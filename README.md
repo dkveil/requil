@@ -6,9 +6,14 @@ Status: early, private, not yet ready for outside use.
 
 ## Layout
 
-- `requil/` is the tool (Vite, React, TypeScript). See `requil/README.md` and `requil/AGENTS.md`.
-- `projects/` holds the projects and `registry.yaml`, the list the tool opens.
-- `docs/` holds the specification, research notes and agent instructions.
+- `requil/` is the tool (Vite, React, TypeScript): `src/`, `bin/`, `tests/`. See `requil/README.md` and `requil/AGENTS.md`. `requil/.claude/skills/requil-dev/` is the contributor skill.
+- `templates/` holds project templates (`projects/<id>/`) and HTML card templates (`cards/<id>/`), each with a `template.yaml`.
+- `skills/` holds the user-facing agent skills: `requil-read`, `requil-edit`, `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code`.
+- `examples/` holds tracked example projects (`demo`, `sandbox`) and `registry.yaml`.
+- `projects/` is the git-ignored local workspace: `registry.local.yaml` and private projects. Projects created in the app go here.
+- `docs/` holds `specs/`, `research/`, `agents/` and `schemas/`.
+
+The app opens the projects listed in `examples/registry.yaml` and `projects/registry.local.yaml`. For contributors: `CONTRIBUTING.md`, `CONTEXT.md` (glossary) and `AGENTS.md`.
 
 ## Run
 

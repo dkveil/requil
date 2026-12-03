@@ -1,0 +1,33 @@
+# Changelog
+
+## Unreleased
+
+### Map and views
+- Local web app (React, Vite dev server with an API plugin) that renders a project folder as views and writes edits back to the files.
+- View types: board (cards and edges on a pannable, zoomable canvas), tree (compact and full mode), list, document (blocks) and HTML page (sandboxed iframe).
+- Views are managed from the tab bar; the details panel, command palette, shortcuts dialog and light, dark and minimal themes are in the shell.
+- Custom HTML card templates for kinds on boards.
+- Draggable panels, with the legend in its own panel.
+
+### Concepts and stages
+- Concepts: named sets of features stored in `concepts/<id>.yaml`, with status, color and group; a concepts panel on the left and per-concept hiding of features in every view.
+- Stages inside a concept: an ordered plan of features, with their own brief and addresses such as `<concept>/<stage>`.
+- Features with overlays, choices, requirements, cost, balance and impact, computed by a domain-free engine from `switches.yaml`.
+
+### Agent index and CLI
+- Generated `INDEX.md`, `FORMAT.md` and `index/*.tsv` that let an agent read a project in a few thousand characters.
+- CLI: `check`, `index`, `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`, `concept`, `export`, `import-json`, `new`, `map-brief` and `hook`.
+- `check` validates entities, references, switches, concepts, views, tracked repositories and project plugin rules, and exits with code 1 on errors.
+
+### Repository support
+- Projects inside a git repository, or cloned from a repository URL (including GitHub shorthand), with a change monitor and the actions fetch, pull, commit and push through local `git` and `gh`.
+
+### Mapping
+- Tracked repositories (`repos` in `project.yaml`, machine paths in `repos.local.yaml`) and `evidence` entries with a repository, file and commit.
+- `map-brief` for updating the map after code changes and `hook` for generating the instructions an application repository carries to keep the map current.
+- Entity states `built`, `planned` and `concept`.
+
+### Templates and skills
+- Project templates `empty`, `product` and `product-model`, a standard HTML card template, and project creation from a template or a copy.
+- Agent skills `requil-read`, `requil-edit`, `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code` and the contributor skill `requil-dev`.
+- Repository layout with `templates/`, `skills/`, `examples/`, a git-ignored `projects/` workspace and documents for contributors.

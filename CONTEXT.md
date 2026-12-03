@@ -1,0 +1,51 @@
+# Requil glossary
+
+The words of the product, in the order you meet them. Use these terms in code, docs and issues.
+
+**Project.** A folder with `project.yaml` that describes one product as Markdown and YAML files. The files are the source of truth; the UI and the CLI read and write them.
+
+**Registry.** The list of projects the app opens: `examples/registry.yaml` (tracked examples) plus `projects/registry.local.yaml` (local, git-ignored). Projects created in the app go to `projects/`.
+
+**Entity.** One thing on the map, stored as `entities/<kind>/<id>.md` with YAML fields and optional Markdown sections. Its address is `kind/id`; a list item inside it is `kind/id#list.key`.
+
+**Kind.** The type of an entity (for example screen, endpoint, table), defined in `kinds/<kind>.yaml`: its fields, summary template and how it is drawn. The tool knows no kinds; every project brings its own.
+
+**Reference.** A field that points to another entity. References form the edges of the graph and drive the queries `refs`, `card` and `path`.
+
+**View.** A tab that shows project data: board (graph of cards and edges), tree (hierarchy), list (filterable rows), document (page made of blocks) or HTML page (free-form content in a sandbox). Views are configured in `views/<id>.yaml`.
+
+**Card and card template.** A card is how an entity is drawn on a board. A card template is an HTML file (`card.html`, with a `template.yaml`) that replaces the built-in card for a kind.
+
+**Feature (switch).** A named option that can be turned on or off in `switches.yaml`. Entities and list items can depend on a feature, so the map shows the product with or without it.
+
+**Choice.** A group of features of which exactly one is on, for example one pricing model out of several.
+
+**Overlay.** A rule that says what a feature adds to, merges into, extends or removes from other entities when it is on.
+
+**Concept.** A named set of features that people discuss and decide on as a whole, stored in `concepts/<id>.yaml`. A concept can be hidden in every view at once and produces a brief for a coding agent.
+
+**Stage.** A step of work inside a concept: an ordered list of the concept's features to build together.
+
+**Brief.** A compact Markdown text for a coding agent: a concept or stage with its features and their impact (`concept`), or what to update on the map after code changes (`map-brief`).
+
+**State.** The `state` of an entity: `built` (exists in the code, needs evidence), `planned` (decided, not built) or `concept` (an idea under discussion).
+
+**Evidence.** The `evidence` of a built entity: where it lives in code, as `repo`, `file` and optionally `endpoint` or `commit`.
+
+**Tracked repository.** An application repository listed under `repos` in `project.yaml`, whose code the map follows. Local checkout paths live in the git-ignored `repos.local.yaml`.
+
+**Mapping.** Updating the map so it matches the code of the tracked repositories, in portions and with evidence. The workflow is described in `docs/specs/mapping.md`.
+
+**Template.** A starter for something new, described by `template.yaml`. A project template is a whole starter project; a card template is an HTML card for boards. Both live in `templates/`.
+
+**Example.** A tracked, neutral project in `examples/` that passes `check` with no findings and serves as a demo and a test fixture.
+
+**Skill.** A folder with `SKILL.md` that teaches an agent one task with Requil (reading, editing, creating projects, views, plugins, mapping). User-facing skills live in `skills/`; the contributor skill `requil-dev` lives in `requil/.claude/skills/`.
+
+**Plugin.** Project-specific code in the project folder: a renderer, a rule for `check` or an importer. It extends one project without changing the tool.
+
+**Index.** What makes reading cheap for agents: the generated `INDEX.md` (project map), `FORMAT.md` and `index/*.tsv`, plus the CLI queries `find`, `list`, `show`, `card`, `refs`, `path`, `subtree` and `impact`. `check` refreshes them.
+
+## How the pieces fit
+
+A project holds entities of the kinds it defines. Views draw those entities, using card templates for boards. Features, choices and overlays let the same map show different variants of the product; concepts group features and stages break a concept into work. Entities carry a state and evidence, so the map can say what is built and where. Agents read the map through the index and the CLI, and edit the files guided by skills. Project templates and examples give new projects a start; the tool in `requil/` knows none of the domain words, they all come from project data.
