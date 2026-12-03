@@ -54,6 +54,7 @@
   --m-primary-hover:#3a3a36;
   --m-backdrop:rgba(28,28,26,.16);
   --m-popover-shadow:0 6px 20px rgba(28,28,26,.06);
+  --m-panel-shadow:0 1px 2px rgba(28,28,26,.06),0 3px 10px rgba(28,28,26,.04);
   --m-dialog-shadow:0 12px 32px rgba(28,28,26,.08);
   --m-mockup-filter:none;
   --m-dot-ring:transparent;
@@ -110,6 +111,7 @@
   --m-primary-hover:#d4d3cd;
   --m-backdrop:rgba(0,0,0,.5);
   --m-popover-shadow:0 8px 24px rgba(0,0,0,.45);
+  --m-panel-shadow:0 1px 2px rgba(0,0,0,.35);
   --m-dialog-shadow:0 16px 40px rgba(0,0,0,.55);
   --m-mockup-filter:brightness(.82) contrast(.96);
   --m-dot-ring:#8a8981;
@@ -507,3 +509,8 @@
 }
 
 :root[data-bp-theme=minimal][data-bp-scheme=dark] .bp-node.bp-sel:not(.bp-k-menu,.bp-k-decision,.bp-outside){background:var(--m-surface-selected)}
+
+[data-bp-theme=minimal]{
+  :is(#bp-tabs,#bp-bar,#bp-features-toggle,#bp-flow-index,#bp-node-detail,#bp-features,#bp-details,#bp-findings,.bp-project-menu,.bp-dialog,.bp-palette,.bp-load-status,.bp-list-main,.bp-list-details){border-color:transparent}
+  :is(#bp-tabs,#bp-bar,#bp-features-toggle,#bp-flow-index,#bp-node-detail,#bp-features,#bp-details){box-shadow:var(--m-panel-shadow)}
+}
