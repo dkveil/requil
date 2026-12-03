@@ -132,18 +132,40 @@ Complaints this product could answer:
 2. **For tech leads and architects who dislike spec sprawl**: "One structured model of the product in git instead of a pile of specs, with planned scope marked as built only when the code proves it."
 3. **For product people working next to a tracker**: "Decide scope visually, then export stages to Jira or GitHub Projects; the map stays the source, the tracker stays the tracker."
 
-## 7. "Senvo"
+## 7. "Nesvo"
 
-No developer tool, library or product management product named "Senvo" was found. Confidence that any candidate below is the intended one is low.
+The name first arrived as "Senvo" through dictation; the owner corrected it to "Nesvo". All facts below were checked on 2026-12-03.
 
-- **Exact spelling, wrong field**: [Senvo GmbH](https://www.senvo.ai/) is a Berlin company selling parcel audit software for logistics. "Senvo by Yulevo" on [AWS Marketplace](https://aws.amazon.com/marketplace/pp/prodview-ygpn4qxmcwkmk) is a security agent product. Neither relates to this product.
-- **Phonetic candidates in the right field**:
-  - **Thenvoi**, now doing business as [BAND](https://band.ai/): infrastructure for agents and humans to collaborate, with a desktop app for managing coding agents.
-  - **Zenflow** by [Zencoder](https://zencoder.ai/zenflow): orchestration where agents read specs, PRDs or architecture docs before coding. A scope brief would be a natural input.
-  - **Senso** ([senso.ai](https://www.senso.ai)): a "context layer for AI agents", aimed at brand and enterprise knowledge, not code.
-  - **Synvo** (synvo.ai): multimodal memory for AI models.
+### What it is
 
-Nothing here is confirmed. The owner should check the spelling or share a link.
+- **Nesvo** ([nesvo.dev](https://nesvo.dev), [GitHub](https://github.com/dkveil/nesvo)) is, in its README's words, "one desktop app for running Claude Code and Codex side by side on this computer and your own servers. You decide what agents can do and which results to accept."
+- **Maker**: the site footer credits Damian Kądziela and the repository is `dkveil/nesvo`. The name matches the author of this repository, so Nesvo appears to be the owner's own tool.
+- **Status**: early pre-release, v0.0.1-alpha.6 dated 30 November 2026; Windows x64 and macOS (Apple silicon and Intel), no Linux build yet. The repository shows 1 star and about 2,700 commits.
+- **Licence and price**: MIT; no pricing is listed.
+- **Data**: no Nesvo account is described. It uses the existing Claude Code, Codex and GitHub CLI sign-ins, and costs are computed "from local transcripts". Where Nesvo stores its own settings and whether it sends telemetry is not stated, so that is unverified.
+- **What it does for agent work** (README claims, not tested here): "writable workers" that change code in separate worktrees, with a diff to review and a choice whether to merge; MCP servers chosen per session; skills picked with `/`; `session_*` tools that start child sessions; workflows with reusable checks, approval forms and fan out over a list; tasks that run on a schedule or when a check changes; an Inbox with rules for approvals and results; pull request review through the GitHub CLI; SSH hosts, phone pairing and cost budgets.
+- **Open point**: the repository description reads "Open-source mobile terminal sessions. Expo for iOS/Android, Rust host", which does not match the README. Not resolved.
+
+Other things with the same name: [nesvo.app](https://nesvo.app) is a private-beta personal finance product ("Canada-first financial intelligence") and nesvo.com is a parked domain. Neither is developer tooling. Confidence that the desktop app is the intended Nesvo: high.
+
+### How the two could work as a pair
+
+**What each side owns**
+
+- This product owns the *what* and the *why*: the map of entities, feature switches with their impact and cost, concepts and stages, the brief for a chosen scope, and the evidence that planned scope is built.
+- Nesvo owns the *how* and the *when*: sessions, worktrees, permissions, approvals, diffs, schedules and spend.
+
+**Where they overlap**
+
+- Stages here and workflows there both sequence work. Stages should stay a statement of scope; Nesvo workflows should stay the execution plan.
+- Both carry agent instructions (skills and `AGENTS.md` here, skills and rules there) and both record decisions (decision entities here, opt-in decision memory there). One side should be the source and the other should link to it.
+- Status exists twice: a concept is "done" only with evidence in code, while Nesvo knows a session finished. A finished session must not flip a concept status on its own.
+
+**Integration ideas**
+
+1. **Stage to fan out.** A Nesvo workflow step runs `blueprint concept <dir> <id> --selected` to get the brief, then fans out over the features of the stage: one writable worker per feature in its own worktree, each with the narrowed brief (`--features`). The person reviews each diff in Nesvo. This needs no new code on the map side.
+2. **Map after merge as an automation.** Nesvo's "when a check changes" trigger starts the planned code mapping skill after a merge in a tracked frontend or backend repository. The proposed map changes, including "built" marks, arrive in the Nesvo Inbox as an approval, which gives the evidence rule a human gate.
+3. **The map as a session tool and a gate.** Once the query commands exist as MCP tools (planned in the agent index spec), enable that server per Nesvo session so every worker can ask `card`, `refs` and `impact`. Use `blueprint check` or `index --verify` as a reusable Nesvo check so a result is not accepted while the map is stale. Nesvo's reported cost per session could later be written next to the estimated cost of a feature.
 
 ## 8. Sources (all checked 2026-12-03)
 
@@ -187,5 +209,6 @@ Nothing here is confirmed. The owner should check the spelling or share a link.
 - https://dev.to/tmfrisinger/spec-driven-development-is-the-prose-spec-drift-trap-reborn-4p99
 - https://www.thoughtworks.com/radar/techniques/ai-driven-documentation-sprawl
 - https://itnext.io/coding-agents-cant-see-your-architecture-diagrams-fix-that-e47ea2cfa763
-- https://www.senvo.ai/ and https://aws.amazon.com/marketplace/pp/prodview-ygpn4qxmcwkmk
-- https://band.ai/ , https://www.senso.ai , https://synvo.ai
+- https://nesvo.dev
+- https://github.com/dkveil/nesvo and https://github.com/dkveil/nesvo/releases/tag/v0.0.1-alpha.6
+- https://nesvo.app (unrelated product with the same name)
