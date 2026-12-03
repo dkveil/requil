@@ -1,17 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { countLabel } from '@core/data';
 import { writeAgentDocs } from '@server/project-fs';
 import { createProjectAt, EMPTY_TEMPLATE_ID, resolveRegistryPath, resolveToolRoot, type ScaffoldSource } from '@server/registry';
 
 import { flagString, type ParsedArgs } from '../parse-args';
 
-const USAGE = 'Użycie: new <katalog docelowy> --id <id> --name <nazwa> [--template <id szablonu> | --copy <katalog projektu>] [--registry <plik>]';
+const USAGE = 'Usage: new <target dir> --id <id> --name <name> [--template <template id> | --copy <project dir>] [--registry <file>]';
 
 const readSource = (parsed: ParsedArgs): ScaffoldSource => {
   const template = flagString(parsed, 'template');
   const copy = flagString(parsed, 'copy');
-  if (template && copy) throw new Error(`--template i --copy wykluczają się. ${USAGE}`);
+  if (template && copy) throw new Error(`--template and --copy are mutually exclusive. ${USAGE}`);
   if (copy) return { copyDir: path.resolve(copy) };
   return { template: template ?? EMPTY_TEMPLATE_ID };
 };
@@ -32,11 +33,11 @@ export const runNewProject = (parsed: ParsedArgs) => {
   const registryPath = readRegistry(parsed, toolRoot);
   const result = createProjectAt({ targetDir, id, name, source: readSource(parsed), registryPath, toolRoot });
   if (result.error != null) {
-    console.error(`BŁĄD ${result.error}`);
+    console.error(`ERROR ${result.error}`);
     return 1;
   }
   const written = writeAgentDocs(result.project.dir);
-  console.log(`Projekt ${result.project.id} założony w ${result.project.dir}; indeks: ${written.files.length} plików.`);
-  console.log(registryPath ? `Rejestr ${registryPath}: dopisano ${result.project.path}.` : 'Bez rejestru (podaj --registry, żeby dopisać).');
+  console.log(`Project ${result.project.id} created in ${result.project.dir}; index: ${countLabel(written.files.length, 'file')}.`);
+  console.log(registryPath ? `Registry ${registryPath}: added ${result.project.path}.` : 'No registry (pass --registry to add the project).');
   return 0;
 };

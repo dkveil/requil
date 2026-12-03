@@ -10,7 +10,7 @@ import { approxTokens } from './tsv';
 export const INDEX_DOC_FILE = 'INDEX.md';
 export const FORMAT_DOC_FILE = 'FORMAT.md';
 export const INDEX_DIR = 'index';
-export const KIND_FORMAT_PATTERN = 'index/format/<rodzaj>.md';
+export const KIND_FORMAT_PATTERN = 'index/format/<kind>.md';
 
 export type AgentFilesInput = { bundle: Bundle; settings: IndexSettings; fingerprint: string; index?: ProjectIndex; toolPath?: string | null };
 

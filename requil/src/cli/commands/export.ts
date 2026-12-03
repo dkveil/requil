@@ -5,7 +5,7 @@ import { flagString, type ParsedArgs } from '../parse-args';
 
 export const runExport = (parsed: ParsedArgs) => {
   const [dir, name] = parsed.positional;
-  if (!dir || !name) throw new Error('Użycie: export <katalog projektu> <nazwa> [--out plik]');
+  if (!dir || !name) throw new Error('Usage: export <project dir> <name> [--out file]');
   const text = `${stringifyExport(loadProject(dir), name)}\n`;
   const out = flagString(parsed, 'out');
   if (!out) {
@@ -13,6 +13,6 @@ export const runExport = (parsed: ParsedArgs) => {
     return 0;
   }
   writeFileSync(out, text, 'utf8');
-  console.log(`Zapisano ${out}.`);
+  console.log(`Wrote ${out}.`);
   return 0;
 };

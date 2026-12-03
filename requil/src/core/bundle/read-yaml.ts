@@ -15,7 +15,7 @@ export const zodFindings = (file: string, issues: { path: PropertyKey[]; message
   issues.map((issue) => ({
     level: 'error',
     code,
-    message: `${issue.path.map(String).join('.') || '(korzeń)'}: ${issue.message}`,
+    message: `${issue.path.map(String).join('.') || '(root)'}: ${issue.message}`,
     file,
     path: issue.path.map(String).join('.'),
   }));

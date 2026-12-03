@@ -31,9 +31,9 @@ export const createProjectAt = ({ targetDir, id, name, source, registryPath, too
   const invalid = validateProjectIdentity(id, name);
   if (invalid) return failure(400, invalid);
   const trimmedName = name.trim();
-  if (registryPath && listRegistryProjects(registryPath).some((project) => project.id === id)) return failure(409, `projekt "${id}" już jest w rejestrze`);
+  if (registryPath && listRegistryProjects(registryPath).some((project) => project.id === id)) return failure(409, `project "${id}" is already in the registry`);
   const dir = path.resolve(targetDir);
-  if (fs.existsSync(dir)) return failure(409, `katalog ${dir} już istnieje`);
+  if (fs.existsSync(dir)) return failure(409, `directory ${dir} already exists`);
   const sources = resolveScaffoldSources(toolRoot, source);
   if (typeof sources === 'string') return failure(404, sources);
   const entryPath = registryPath ? registryEntryPath(registryPath, dir) : path.basename(dir);
@@ -55,7 +55,7 @@ const resolveInputSource = (input: CreateProjectInput, registryPath: string): Sc
   if (input.mode === 'empty') return { template: EMPTY_TEMPLATE_ID };
   if (input.mode === 'template') return { template: input.source ?? '' };
   const project = listRegistryProjects(registryPath).find((candidate) => candidate.id === input.source);
-  return project ? { copyDir: project.dir } : `nie ma projektu "${input.source ?? ''}"`;
+  return project ? { copyDir: project.dir } : `there is no project "${input.source ?? ''}"`;
 };
 
 export const createProject = ({ input, registryPath, toolRoot }: CreateProjectParams): CreateProjectResult => {

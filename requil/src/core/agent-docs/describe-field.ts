@@ -11,23 +11,23 @@ export const describeType = (def: FieldDef): string => {
     case 'ref': {
       const target = [...(def.kind ? [def.kind] : []), ...(def.kinds ?? [])].join(' | ');
       const options = [
-        def.by ? `po polu ${def.by}` : '',
-        def.separator ? `postać id${def.separator}${def.item ? splitItemPath(def.item).key ?? def.item : 'element'}` : def.item ? `element ${def.item}` : '',
-        def.also?.length ? `też: ${def.also.join(', ')}` : '',
-        def.loose ? 'tekst spoza bytów dozwolony' : '',
+        def.by ? `by field ${def.by}` : '',
+        def.separator ? `form id${def.separator}${def.item ? splitItemPath(def.item).key ?? def.item : 'item'}` : def.item ? `item ${def.item}` : '',
+        def.also?.length ? `also: ${def.also.join(', ')}` : '',
+        def.loose ? 'text outside entities allowed' : '',
       ].filter(Boolean);
       return options.length ? `ref -> ${target}, ${options.join(', ')}` : `ref -> ${target}`;
     }
     case 'list':
-      return `lista: ${describeType(def.of)}`;
+      return `list: ${describeType(def.of)}`;
     case 'object':
-      return def.open ? 'obiekt (otwarty)' : 'obiekt';
+      return def.open ? 'object (open)' : 'object';
     case 'map':
-      return `mapa ${def.keys ? `(klucz: ref -> ${def.keys.kind})` : '(klucz: tekst)'}: ${describeType(def.of)}`;
+      return `map ${def.keys ? `(key: ref -> ${def.keys.kind})` : '(key: text)'}: ${describeType(def.of)}`;
     case 'children':
-      return `children: lista id -> ${def.kind}`;
+      return `children: list of ids -> ${def.kind}`;
     case 'embed':
-      return `embed: byt ${def.kind} w środku`;
+      return `embed: a ${def.kind} entity inside`;
     default:
       return def.type;
   }

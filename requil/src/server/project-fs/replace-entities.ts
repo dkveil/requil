@@ -35,7 +35,7 @@ export type ReplaceEntitiesResult = { written: Record<string, number>; findings:
 const invalidId = (kind: string, id: string): Finding => ({
   level: 'error',
   code: 'id-invalid',
-  message: `„${id}” nie jest poprawnym id (${ENTITY_ID_RULE}).`,
+  message: `“${id}” is not a valid id (${ENTITY_ID_RULE}).`,
   kind,
   id,
 });
@@ -49,7 +49,7 @@ const idFindings = ({ kindIds, entities, orders }: ReplaceEntitiesParams): Findi
 export const replaceEntities = (params: ReplaceEntitiesParams): ReplaceEntitiesResult => {
   const { dir, kinds, kindIds, entities, orders } = params;
   const unknownKind = kindIds.find((kindId) => !kinds[kindId]);
-  if (unknownKind != null) throw new Error(`Nieznany rodzaj „${unknownKind}”.`);
+  if (unknownKind != null) throw new Error(`Unknown kind “${unknownKind}”.`);
   const findings = idFindings(params);
   if (findings.length) return { written: {}, findings };
   const written: Record<string, number> = {};

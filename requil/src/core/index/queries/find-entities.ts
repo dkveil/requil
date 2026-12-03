@@ -18,7 +18,7 @@ const ID_CONTAINS = 2;
 const ALIAS_MATCH = 3;
 const SUMMARY_MATCH = 4;
 const FIELD_MATCH = 5;
-const VALUE_PATH = '(wartość)';
+const VALUE_PATH = '(value)';
 
 const objectDefOf = (bundle: Bundle, def: FieldDef | undefined) => (def?.type === 'embed' ? kindObjectDef(bundle, def.kind) : def);
 
@@ -48,7 +48,7 @@ const matchNode = (bundle: Bundle, node: IndexNode, summary: string, wanted: str
   if (id.startsWith(wanted)) return { rank: ID_PREFIX, where: 'id' };
   if (id.includes(wanted)) return { rank: ID_CONTAINS, where: 'id' };
   if (readStringList(node.data, ALIASES_KEY).some((alias) => foldText(alias).includes(wanted))) return { rank: ALIAS_MATCH, where: ALIASES_KEY };
-  if (foldText(summary).includes(wanted)) return { rank: SUMMARY_MATCH, where: 'opis' };
+  if (foldText(summary).includes(wanted)) return { rank: SUMMARY_MATCH, where: 'summary' };
   const field = findInValue(bundle, node.data, kindObjectDef(bundle, node.kind), wanted, '') ?? (node.notes && foldText(node.notes).includes(wanted) ? NOTES_PATH : null);
   return field ? { rank: FIELD_MATCH, where: field } : null;
 };

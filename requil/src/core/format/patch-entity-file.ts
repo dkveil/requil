@@ -12,7 +12,7 @@ type PatchState = { document: Document; blocks: BodyBlock[]; kind: KindDef; upda
 
 const openDocument = (frontMatter: string | null): Document => {
   const document: Document = parseDocument(frontMatter ?? '');
-  if (document.errors.length) throw new Error(`Frontmatter nie jest poprawnym YAML: ${document.errors[0]?.message ?? ''}`);
+  if (document.errors.length) throw new Error(`Frontmatter is not valid YAML: ${document.errors[0]?.message ?? ''}`);
   if (!isMap(document.contents)) document.contents = createYamlNode(document, {});
   return document;
 };
@@ -155,7 +155,7 @@ export const patchEntityFile = (text: string, kind: KindDef, patch: EntityPatch)
   const sections = new Map((kind.sections ?? []).map((section) => [section.field, section]));
   for (const [path, value] of state.updates) {
     const section = sections.get(path);
-    if (!section) throw new Error(`Rodzaj ${kind.id} nie ma sekcji dla pola ${path}`);
+    if (!section) throw new Error(`Kind ${kind.id} has no section for field ${path}`);
     writeSection(state, section, value);
   }
   dropEmptyPlaceholders(state);

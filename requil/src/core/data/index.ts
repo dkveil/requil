@@ -1,4 +1,5 @@
 export { isRecord } from './record';
+export { countLabel } from './count-label';
 export { readList, readListMap, readNumber, readPath, readString, readStringList, readText, splitPath } from './path';
 export { childDef, defAtPath, itemDef, kindObjectDef, referencedKinds, refKinds } from './field-defs';
 export { ALIAS_SEPARATOR, embeddedId, idFieldOf } from './entities';

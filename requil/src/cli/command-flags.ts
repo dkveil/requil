@@ -21,13 +21,13 @@ export const COMMAND_FLAGS: Record<string, string[]> = {
   new: ['id', 'name', 'template', 'copy', 'registry'],
 };
 
-const flagList = (flags: string[]) => (flags.length ? flags.map((flag) => `--${flag}`).join(', ') : 'brak');
+const flagList = (flags: string[]) => (flags.length ? flags.map((flag) => `--${flag}`).join(', ') : 'none');
 
 export const unknownFlagError = (command: string, parsed: ParsedArgs): string | null => {
   const allowed = COMMAND_FLAGS[command] ?? [];
   const unknown = Object.keys(parsed.flags).find((flag) => !allowed.includes(flag));
   if (unknown == null) return null;
   const [closest] = closestNames(allowed, unknown, 1);
-  const hint = closest ? ` Może: --${closest}?` : '';
-  return `Nieznana flaga --${unknown} dla komendy ${command}.${hint} Dozwolone: ${flagList(allowed)}.`;
+  const hint = closest ? ` Did you mean --${closest}?` : '';
+  return `Unknown flag --${unknown} for command ${command}.${hint} Allowed: ${flagList(allowed)}.`;
 };

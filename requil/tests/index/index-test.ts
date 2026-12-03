@@ -1,5 +1,7 @@
 import { dirname, resolve } from 'node:path';
 
+import { countLabel } from '@core/data';
+
 import { checkListCommand, checkNewCommand } from './checks-agent-commands';
 import { checkBudgets } from './checks-budget';
 import { checkConsistency } from './checks-consistency';
@@ -30,8 +32,8 @@ export const main = async () => {
       ...(await checkNewCommand(dirname(panel), copies.dirOf(MODEL))),
       ...(await checkFreshnessAndLinks(panel)),
     ];
-    for (const problem of problems) console.log(`BŁĄD ${problem}`);
-    console.log(problems.length ? `WYNIK: ${problems.length} problemów` : 'WYNIK: OK');
+    for (const problem of problems) console.log(`FAIL ${problem}`);
+    console.log(problems.length ? `RESULT: ${countLabel(problems.length, 'problem')}` : 'RESULT: OK');
     return problems.length ? 1 : 0;
   } finally {
     copies.remove();

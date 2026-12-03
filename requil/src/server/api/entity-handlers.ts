@@ -12,7 +12,7 @@ type EntityRouteParams = { host: ApiHost; projectId: string; kind: string; entit
 
 const resolveEntityTarget = ({ host, projectId, kind, entityId }: EntityRouteParams, response: ServerResponse) => {
   if (!isEntityId(kind) || !isEntityId(entityId)) {
-    sendJson(response, 400, { error: 'nieprawidłowy rodzaj albo id bytu' });
+    sendJson(response, 400, { error: 'invalid kind or entity id' });
     return null;
   }
   const project = findRegistryProject(host, projectId);
@@ -21,7 +21,7 @@ const resolveEntityTarget = ({ host, projectId, kind, entityId }: EntityRoutePar
     return null;
   }
   if (!hasKind(project.dir, kind)) {
-    sendJson(response, 404, { error: `nieznany rodzaj "${kind}"` });
+    sendJson(response, 404, { error: `unknown kind "${kind}"` });
     return null;
   }
   return project.dir;
@@ -33,7 +33,7 @@ const markEntityAndOrderWrite = (dir: string, { kind, entityId }: EntityRoutePar
   markServerWrite([entityFileOf(dir, kind, entityId), orderFileOf(dir, kind)]);
 
 const sendEntityNotFound = (response: ServerResponse, { kind, entityId }: EntityRouteParams) =>
-  sendJson(response, 404, { error: `nie ma bytu ${kind}/${entityId}` });
+  sendJson(response, 404, { error: `there is no entity ${kind}/${entityId}` });
 
 export const patchEntityRoute = async (params: EntityRouteParams, request: IncomingMessage, response: ServerResponse) => {
   const parsed = EntityPatchSchema.safeParse(await readJsonBody(request));
@@ -52,7 +52,7 @@ export const createEntityRoute = async (params: EntityRouteParams, request: Inco
   if (!parsed.success) return sendJson(response, 400, { error: parsed.error.message });
   const dir = resolveEntityTarget(params, response);
   if (!dir) return;
-  if (hasEntity(dir, params.kind, params.entityId)) return sendJson(response, 409, { error: `byt ${params.kind}/${params.entityId} już istnieje` });
+  if (hasEntity(dir, params.kind, params.entityId)) return sendJson(response, 409, { error: `entity ${params.kind}/${params.entityId} already exists` });
   markEntityAndOrderWrite(dir, params);
   createEntity(dir, params.kind, params.entityId, parsed.data);
   scheduleIndexRefresh(dir);

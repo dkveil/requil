@@ -8,8 +8,8 @@ import { readGenerated } from './project-copy';
 import { runCli } from './run-cli';
 
 const NOTE_FILE = 'entities/lane/panel.md';
-const LINK_EDGE = 'lane/panel\t(notatki)\tlink\ttable/account';
-const MENTION_EDGE = 'lane/panel\t(notatki)\tmention\ttable/workspace_client';
+const LINK_EDGE = 'lane/panel\t(notes)\tlink\ttable/account';
+const MENTION_EDGE = 'lane/panel\t(notes)\tmention\ttable/workspace_client';
 
 const differingFiles = (left: Record<string, string>, right: Record<string, string>) =>
   [...new Set([...Object.keys(left), ...Object.keys(right)])].filter((path) => left[path] !== right[path]);
@@ -20,8 +20,8 @@ export const checkDeterminism = async (dir: string): Promise<string[]> => {
   await runCli(['index', dir]);
   const second = readGenerated(dir);
   const differing = differingFiles(first, second);
-  console.log(`determinizm: ${Object.keys(first).length} plików, różnych po drugim przebiegu: ${differing.length}`);
-  return differing.length ? [`indeks niedeterministyczny: ${differing.join(', ')}`] : [];
+  console.log(`determinism: ${Object.keys(first).length} files, different after the second run: ${differing.length}`);
+  return differing.length ? [`the index is not deterministic: ${differing.join(', ')}`] : [];
 };
 
 const edgesText = (dir: string) => readFileSync(join(dir, 'index/edges.tsv'), 'utf8');
@@ -29,22 +29,22 @@ const edgesText = (dir: string) => readFileSync(join(dir, 'index/edges.tsv'), 'u
 export const checkFreshnessAndLinks = async (dir: string): Promise<string[]> => {
   const problems: string[] = [];
   const fresh = await runCli(['index', dir, '--verify']);
-  appendFileSync(join(dir, NOTE_FILE), '\nZobacz [[table/account]] i tabelę workspace_client.\n');
+  appendFileSync(join(dir, NOTE_FILE), '\nSee [[table/account]] and the workspace_client table.\n');
   const stale = await runCli(['index', dir, '--verify']);
   const staleCheck = await runCli(['check', dir, '--no-write']);
   await runCli(['index', dir]);
   const refreshed = await runCli(['index', dir, '--verify']);
-  console.log(`świeżość: przed zmianą ${fresh.code}, po zmianie ${stale.code} (check --no-write ${staleCheck.code}), po index ${refreshed.code}`);
-  if (fresh.code !== 0 || stale.code !== 1 || staleCheck.code !== 1 || refreshed.code !== 0) problems.push('wykrywanie nieaktualnego indeksu nie działa');
-  if (!staleCheck.out.includes('index-stale')) problems.push('check --no-write nie zgłasza index-stale');
+  console.log(`freshness: before the change ${fresh.code}, after the change ${stale.code} (check --no-write ${staleCheck.code}), after index ${refreshed.code}`);
+  if (fresh.code !== 0 || stale.code !== 1 || staleCheck.code !== 1 || refreshed.code !== 0) problems.push('stale index detection does not work');
+  if (!staleCheck.out.includes('index-stale')) problems.push('check --no-write does not report index-stale');
   const edges = edgesText(dir);
-  if (!edges.includes(LINK_EDGE)) problems.push('brak krawędzi link z wikilinka');
-  if (!edges.includes(MENTION_EDGE)) problems.push('brak krawędzi mention');
-  appendFileSync(join(dir, NOTE_FILE), '\nZepsuty [[table/nie-ma-takiej]].\n');
+  if (!edges.includes(LINK_EDGE)) problems.push('no link edge from the wikilink');
+  if (!edges.includes(MENTION_EDGE)) problems.push('no mention edge');
+  appendFileSync(join(dir, NOTE_FILE), '\nBroken [[table/no-such-table]].\n');
   const findings = indexFindings(loadProject(dir)).filter((finding) => finding.code === 'link-missing');
   const broken = await runCli(['check', dir]);
-  console.log(`wikilinki: link ${edges.includes(LINK_EDGE)}, mention ${edges.includes(MENTION_EDGE)}, link-missing ${findings.length}, check z zepsutym linkiem: kod ${broken.code}`);
-  if (findings.length !== 1 || broken.code !== 1) problems.push('zepsuty wikilink nie daje link-missing');
+  console.log(`wikilinks: link ${edges.includes(LINK_EDGE)}, mention ${edges.includes(MENTION_EDGE)}, link-missing ${findings.length}, check with a broken link: code ${broken.code}`);
+  if (findings.length !== 1 || broken.code !== 1) problems.push('a broken wikilink does not give link-missing');
   return problems;
 };
 
@@ -58,11 +58,11 @@ export const checkLinkedProject = async (dir: string): Promise<string[]> => {
   const show = await runCli(['show', dir, 'organizations', '--brief']);
   const impact = await runCli(['impact', dir, 'anything']);
   const unknown = await runCli(['card', dir, 'table/organization']);
-  console.log(`product-model: index ${index.code}, verify ${verify.code}, find ${find.code}, card ${card.code}, refs ${refs.code}, show ${show.code}, impact ${impact.code}, nieznany adres ${unknown.code}`);
-  if ([index, verify, find, card, refs, show].some((run) => run.code !== 0)) problems.push('product-model: komenda zakończona błędem');
-  if (!find.out.includes('table/organizations')) problems.push('product-model: find nie znajduje table/organizations');
-  if (!card.out.includes('panel:table/workspace') || !refs.out.includes('panel:table/workspace')) problems.push('product-model: brak odwołania panel:table/workspace');
-  if (impact.code !== 1) problems.push('product-model: impact bez przełączników powinien dać kod 1');
-  if (unknown.code !== 1 || !unknown.out.includes('table/organizations')) problems.push('product-model: nieznany adres bez podpowiedzi');
+  console.log(`product-model: index ${index.code}, verify ${verify.code}, find ${find.code}, card ${card.code}, refs ${refs.code}, show ${show.code}, impact ${impact.code}, unknown address ${unknown.code}`);
+  if ([index, verify, find, card, refs, show].some((run) => run.code !== 0)) problems.push('product-model: a command ended with an error');
+  if (!find.out.includes('table/organizations')) problems.push('product-model: find does not find table/organizations');
+  if (!card.out.includes('panel:table/workspace') || !refs.out.includes('panel:table/workspace')) problems.push('product-model: no reference to panel:table/workspace');
+  if (impact.code !== 1) problems.push('product-model: impact without switches should give code 1');
+  if (unknown.code !== 1 || !unknown.out.includes('table/organizations')) problems.push('product-model: unknown address without a suggestion');
   return problems;
 };

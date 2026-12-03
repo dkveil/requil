@@ -2,27 +2,27 @@
 
 A database table.
 
-Plik: `entities/table/<id>.md`. Id: nazwa pliku, powtórzona w polu `id`.
-Opis w spisie (summary): `{name}: {summary}` albo `{name}`.
+File: `entities/table/<id>.md`. Id: the file name, repeated in the `id` field.
+Summary in the index (summary): `{name}: {summary}` or `{name}`.
 
-## Pola
+## Fields
 
-- `name`: string; wymagane
+- `name`: string; required
 - `summary`: text
 - `feature`: ref -> feature. Feature this table belongs to.
-- `fields`: lista: obiekt; klucz elementu: name. Columns in display order.
-- `fields[].name`: string; wymagane
+- `fields`: list: object; item key: name. Columns in display order.
+- `fields[].name`: string; required
 - `fields[].type`: string
 - `fields[].pk`: boolean
 - `fields[].fk`: ref -> table. Table this foreign key points at.
 - `fields[].note`: string
-- `notes`: lista: string
+- `notes`: list: string
 
-## Sekcje treści
+## Content sections
 
-- `## Notes` -> `notes` (punkty „- ”)
+- `## Notes` -> `notes` (“- ” items)
 
-## Przykład (`entities/table/sessions.md`)
+## Example (`entities/table/sessions.md`)
 
 ````markdown
 ---

@@ -22,7 +22,7 @@ const WATCH_TIMEOUT_MS = 5000;
 const INDEX_TIMEOUT_MS = 10000;
 const REFRESH_PROJECT = 'product-model';
 const REFRESH_ENTITY = { kind: 'module', id: 'klienci' };
-const REFRESH_NOTE = ['', 'Notatka dopisana przez test odświeżania indeksu.', ''].join('\n');
+const REFRESH_NOTE = ['', 'Note appended by the index refresh test.', ''].join('\n');
 const WATCH_POLL_MS = 100;
 
 const withProject = async <T>(files: Record<string, string>, run: (dir: string) => T | Promise<T>): Promise<T> => {
@@ -43,9 +43,9 @@ const checkRequiresCycle = () =>
     const off = engine.set(on, 'b', false);
     const findings = checkProject(bundle).filter((finding) => finding.code === 'requires-cycle');
     return [
-      { label: 'cykl requires: włączenie kończy się i włącza cały cykl', ok: !!(on.values.a && on.values.b && on.values.c) && !on.values.d },
-      { label: 'cykl requires: wyłączenie wyłącza zależne', ok: !off.values.a && !off.values.b && !off.values.c && !off.values.d },
-      { label: 'cykl requires: lint zgłasza jeden błąd requires-cycle', ok: findings.length === 1 && findings[0]?.level === 'error', detail: JSON.stringify(findings) },
+      { label: 'requires cycle: enabling terminates and enables the whole cycle', ok: !!(on.values.a && on.values.b && on.values.c) && !on.values.d },
+      { label: 'requires cycle: disabling disables the dependents', ok: !off.values.a && !off.values.b && !off.values.c && !off.values.d },
+      { label: 'requires cycle: lint reports one requires-cycle error', ok: findings.length === 1 && findings[0]?.level === 'error', detail: JSON.stringify(findings) },
     ];
   });
 
@@ -54,8 +54,8 @@ const checkBrokenSwitches = () =>
     const findings = checkProject(loadProject(dir)).filter((finding) => finding.code === 'switches-config');
     const exitCode = await runCheck({ positional: [dir], flags: { 'no-write': true } }, null);
     return [
-      { label: 'zepsuty switches.yaml: błąd switches-config', ok: findings.some((finding) => finding.level === 'error') },
-      { label: 'zepsuty switches.yaml: check kończy się kodem 1', ok: exitCode === 1, detail: String(exitCode) },
+      { label: 'broken switches.yaml: switches-config error', ok: findings.some((finding) => finding.level === 'error') },
+      { label: 'broken switches.yaml: check ends with code 1', ok: exitCode === 1, detail: String(exitCode) },
     ];
   });
 
@@ -86,10 +86,10 @@ const checkIdValidation = () => {
     });
     const after = listTree(root).join('|');
     return [
-      { label: 'id: wzorzec odrzuca wiodącą kropkę', ok: !isEntityId('.hidden') && !isEntityId('..') && isEntityId('a.b') },
-      { label: 'id: createEntity odrzuca ../../x', ok: createError.startsWith('id-invalid'), detail: createError },
-      { label: 'id: replaceEntities zwraca id-invalid', ok: result.findings.some((finding) => finding.code === 'id-invalid') },
-      { label: 'id: nic nie zostało zapisane', ok: before === after && !existsSync(join(root, 'x.md')) && !existsSync(join(root, 'a', 'x.md')) },
+      { label: 'id: the pattern rejects a leading dot', ok: !isEntityId('.hidden') && !isEntityId('..') && isEntityId('a.b') },
+      { label: 'id: createEntity rejects ../../x', ok: createError.startsWith('id-invalid'), detail: createError },
+      { label: 'id: replaceEntities returns id-invalid', ok: result.findings.some((finding) => finding.code === 'id-invalid') },
+      { label: 'id: nothing was written', ok: before === after && !existsSync(join(root, 'x.md')) && !existsSync(join(root, 'a', 'x.md')) },
     ];
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -98,7 +98,7 @@ const checkIdValidation = () => {
 
 const checkUnset = (): Check[] => {
   const { problems } = checkPatchSample();
-  return [{ label: 'unset pola z sekcją usuwa wartość z frontmattera', ok: !problems.length, detail: problems.join('; ') }];
+  return [{ label: 'unset of a field with a section removes the value from the frontmatter', ok: !problems.length, detail: problems.join('; ') }];
 };
 
 const putState = (url: string, headers: Record<string, string>) =>
@@ -121,17 +121,17 @@ const checkServer = async (registry: string, url: string): Promise<Check[]> => {
   const plain = await putState(url, { 'content-type': 'text/plain' });
   const foreign = await putState(url, { 'content-type': 'application/json', origin: FOREIGN_ORIGIN });
   const own = await putState(url, { 'content-type': 'application/json', origin: url });
-  const outside = writeSampleProject({ 'project.yaml': 'id: outside\nname: Spoza katalogu rejestru\n' });
+  const outside = writeSampleProject({ 'project.yaml': 'id: outside\nname: Outside the registry directory\n' });
   try {
     const projectFile = join(outside, 'project.yaml');
     const deniedBefore = (await fetch(fsUrl(url, projectFile))).status;
     appendFileSync(registry, `  - path: ${outside.replaceAll('\\', '/')}\n`, 'utf8');
     const allowed = await waitFor(async () => (await fetch(fsUrl(url, projectFile))).status === 200);
     return [
-      { label: 'API: text/plain daje 4xx', ok: isClientError(plain.status), detail: String(plain.status) },
-      { label: 'API: obcy Origin daje 4xx', ok: isClientError(foreign.status), detail: String(foreign.status) },
-      { label: 'API: własny Origin z JSON przechodzi', ok: own.status === 200, detail: String(own.status) },
-      { label: 'fs.allow: projekt dodany po starcie jest serwowany bez restartu', ok: deniedBefore !== 200 && allowed, detail: String(deniedBefore) },
+      { label: 'API: text/plain gives 4xx', ok: isClientError(plain.status), detail: String(plain.status) },
+      { label: 'API: a foreign Origin gives 4xx', ok: isClientError(foreign.status), detail: String(foreign.status) },
+      { label: 'API: own Origin with JSON passes', ok: own.status === 200, detail: String(own.status) },
+      { label: 'fs.allow: a project added after start is served without a restart', ok: deniedBefore !== 200 && allowed, detail: String(deniedBefore) },
     ];
   } finally {
     rmSync(outside, { recursive: true, force: true });
@@ -150,18 +150,18 @@ const checkIndexRefresh = async (registry: string, url: string): Promise<Check[]
   const patch = await fetch(`${url}/api/projects/${REFRESH_PROJECT}/entities/${kind}/${id}`, {
     method: 'PATCH',
     headers: { 'content-type': 'application/json', origin: url },
-    body: JSON.stringify({ set: { summary: 'Opis zmieniony przez test odświeżania indeksu.' } }),
+    body: JSON.stringify({ set: { summary: 'Summary changed by the index refresh test.' } }),
   });
   const staleAfterPatch = !(await isIndexFresh(dir));
   const afterPatch = await waitFor(() => isIndexFresh(dir), INDEX_TIMEOUT_MS);
   return [
-    { label: 'serwer: zmiana pliku bytu odświeża indeks (index --verify = 0)', ok: freshBefore && afterFileChange },
-    { label: 'serwer: edycja z UI odświeża indeks', ok: patch.status === 200 && staleAfterPatch && afterPatch, detail: `${patch.status} ${staleAfterPatch} ${afterPatch}` },
+    { label: 'server: a change of an entity file refreshes the index (index --verify = 0)', ok: freshBefore && afterFileChange },
+    { label: 'server: an edit from the UI refreshes the index', ok: patch.status === 200 && staleAfterPatch && afterPatch, detail: `${patch.status} ${staleAfterPatch} ${afterPatch}` },
   ];
 };
 
 export const main = async ([registry, url]: string[], runtime: CliRuntime | null = null) => {
-  if (!registry || !url) throw new Error('Użycie: core-test <registry.yaml> <url serwera>');
+  if (!registry || !url) throw new Error('Usage: core-test <registry.yaml> <server url>');
   const checks = [
     ...(await checkRequiresCycle()),
     ...(await checkBrokenSwitches()),
@@ -173,8 +173,8 @@ export const main = async ([registry, url]: string[], runtime: CliRuntime | null
     ...(await checkServer(registry, url)),
     ...(await checkIndexRefresh(registry, url)),
   ];
-  for (const check of checks) console.log(`${check.ok ? 'OK ' : 'BŁĄD'} ${check.label}${check.ok || !check.detail ? '' : ` (${check.detail})`}`);
+  for (const check of checks) console.log(`${check.ok ? 'OK  ' : 'FAIL'} ${check.label}${check.ok || !check.detail ? '' : ` (${check.detail})`}`);
   const failed = checks.filter((check) => !check.ok).length;
-  console.log(`WYNIK: ${checks.length - failed}/${checks.length}`);
+  console.log(`RESULT: ${checks.length - failed}/${checks.length}`);
   return failed ? 1 : 0;
 };

@@ -1,3 +1,5 @@
+import { countLabel } from '@core/data';
+
 import { baseAddress, formatItemAddress, parseAddress } from '../address';
 import type { IndexEdge, IndexEmbedding, IndexEntity, ProjectIndex } from '../index.types';
 import { incomingEdges, outgoingEdges } from './edges-of';
@@ -60,37 +62,37 @@ const cardAddress = (card: EntityCard) => (card.item ? formatItemAddress(card.en
 
 const groupLine = (card: EntityCard, group: CardGroup) => {
   const hidden = group.total - group.addresses.length;
-  const more = hidden > 0 ? ` i jeszcze ${hidden} (reszta: bp refs . ${cardAddress(card)} --${group.direction} --rel ${group.rel} --kind ${group.kind})` : '';
+  const more = hidden > 0 ? ` and ${hidden} more (rest: requil refs . ${cardAddress(card)} --${group.direction} --rel ${group.rel} --kind ${group.kind})` : '';
   return `  ${group.rel} ${group.kind} (${group.total}): ${group.addresses.join(', ')}${more}`;
 };
 
 const childrenLine = (card: EntityCard, limit: number) => {
   const { children } = card;
-  const more = children.length > limit ? ` i jeszcze ${children.length - limit} (reszta: bp subtree . ${card.entity.address} --depth 1 --offset ${limit + 1})` : '';
-  return `dzieci (${children.length}): ${children.slice(0, limit).join(', ')}${more}`;
+  const more = children.length > limit ? ` and ${children.length - limit} more (rest: requil subtree . ${card.entity.address} --depth 1 --offset ${limit + 1})` : '';
+  return `children (${children.length}): ${children.slice(0, limit).join(', ')}${more}`;
 };
 
 const embeddingLine = (embedding: IndexEmbedding) =>
-  `  ${embedding.owner} (${embedding.path}, plik ${embedding.file})${embedding.condition ? ` warunek ${embedding.condition}` : ''}: ${embedding.summary || '(brak opisu)'}`;
+  `  ${embedding.owner} (${embedding.path}, file ${embedding.file})${embedding.condition ? ` condition ${embedding.condition}` : ''}: ${embedding.summary || '(no summary)'}`;
 
 const fileLines = (card: EntityCard): string[] => {
   const { entity, embeddings } = card;
   const isSingleEmbedding = !!entity.owner && embeddings.length === 1;
-  if (!embeddings.length || isSingleEmbedding) return [entity.owner ? `plik: ${entity.file} (osadzony w ${entity.owner})` : `plik: ${entity.file}`];
-  const head = entity.owner ? [`osadzenia (${embeddings.length}; treść każdego: bp show . ${entity.address}):`] : [`plik: ${entity.file}`, `nakładki (${embeddings.length}; treść: bp show . ${entity.address}):`];
+  if (!embeddings.length || isSingleEmbedding) return [entity.owner ? `file: ${entity.file} (embedded in ${entity.owner})` : `file: ${entity.file}`];
+  const head = entity.owner ? [`embeddings (${embeddings.length}; content of each: requil show . ${entity.address}):`] : [`file: ${entity.file}`, `overlays (${embeddings.length}; content: requil show . ${entity.address}):`];
   return [...head, ...embeddings.map(embeddingLine)];
 };
 
 export const formatEntityCard = (card: EntityCard, limit = CARD_GROUP_LIMIT): string[] => {
   const { entity } = card;
-  const lines = [`adres: ${cardAddress(card)}`, `opis: ${entity.summary || '(brak)'}`];
-  if (entity.state) lines.push(`stan: ${entity.state}`);
-  if (entity.condition) lines.push(`warunek: ${entity.condition}${entity.condition.includes('^') ? ' (^ = po przodku)' : ''}`);
+  const lines = [`address: ${cardAddress(card)}`, `summary: ${entity.summary || '(none)'}`];
+  if (entity.state) lines.push(`state: ${entity.state}`);
+  if (entity.condition) lines.push(`condition: ${entity.condition}${entity.condition.includes('^') ? ' (^ = from an ancestor)' : ''}`);
   lines.push(...fileLines(card));
-  if (card.ancestors.length) lines.push(`przodkowie: ${card.ancestors.join(' > ')}`);
+  if (card.ancestors.length) lines.push(`ancestors: ${card.ancestors.join(' > ')}`);
   if (card.children.length) lines.push(childrenLine(card, limit));
-  if (card.outgoing.length) lines.push('wskazuje:', ...card.outgoing.map((group) => groupLine(card, group)));
-  if (card.incoming.length) lines.push('wskazywany przez:', ...card.incoming.map((group) => groupLine(card, group)));
-  if (card.impactLines) lines.push(`wpływ przełącznika: ${card.impactLines} linii (bp impact . ${entity.id})`);
+  if (card.outgoing.length) lines.push('points to:', ...card.outgoing.map((group) => groupLine(card, group)));
+  if (card.incoming.length) lines.push('referenced by:', ...card.incoming.map((group) => groupLine(card, group)));
+  if (card.impactLines) lines.push(`switch impact: ${countLabel(card.impactLines, 'line')} (requil impact . ${entity.id})`);
   return lines;
 };

@@ -37,7 +37,7 @@ export const requiresCycleFindings = (context: SwitchContext): Finding[] => {
     return {
       level: 'error',
       code: 'requires-cycle',
-      message: `Cykl w ${context.config.fields.requires}: ${[...cycle, first].join(' -> ')}.`,
+      message: `Cycle in ${context.config.fields.requires}: ${[...cycle, first].join(' -> ')}.`,
       file: entity?.file,
       kind: entity?.kind,
       id: first,

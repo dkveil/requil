@@ -12,10 +12,10 @@ export const INDEX_TABLE_FILES = {
 } as const;
 
 export const INDEX_TABLE_COLUMNS = {
-  entities: ['adres', 'opis', 'stan', 'warunek'],
-  edges: ['z', 'ścieżka', 'relacja', 'do', 'warunek'],
-  tree: ['adres', 'głębokość', 'przodkowie'],
-  impact: ['przełącznik', 'obszar', 'cel', 'tekst'],
+  entities: ['address', 'summary', 'state', 'condition'],
+  edges: ['from', 'path', 'relation', 'to', 'condition'],
+  tree: ['address', 'depth', 'ancestors'],
+  impact: ['switch', 'area', 'target', 'text'],
 } as const;
 
 export const buildIndexTables = (index: ProjectIndex): Record<string, string> => ({

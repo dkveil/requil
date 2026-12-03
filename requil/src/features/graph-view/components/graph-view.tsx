@@ -8,7 +8,7 @@ export const GraphView = ({ view }: ViewProps) => {
     return (
       <section className="bp-shell-message">
         <h2>{view.name}</h2>
-        <p>Konfiguracja widoku planszy jest niepoprawna: {parsed.error}</p>
+        <p>Invalid board view configuration: {parsed.error}</p>
       </section>
     );
   }

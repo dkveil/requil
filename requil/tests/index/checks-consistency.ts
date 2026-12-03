@@ -37,7 +37,7 @@ export const checkConsistency = (dir: string): string[] => {
   const index = buildProjectIndex(bundle);
   const problems: string[] = [];
   const dangling = index.edges.filter((edge) => ['ref', 'item', 'child', 'key', 'embed'].includes(edge.rel) && !addressExists(bundle, index, edge.to));
-  if (dangling.length) problems.push(`krawędzie ref do nieistniejących adresów: ${dangling.slice(0, 5).map((edge) => `${edge.from} -> ${edge.to}`).join(', ')}`);
+  if (dangling.length) problems.push(`ref edges to missing addresses: ${dangling.slice(0, 5).map((edge) => `${edge.from} -> ${edge.to}`).join(', ')}`);
   const baseAddresses = new Set(index.nodes.filter((node) => !node.owner).map((node) => node.address));
   const fromIndex = new Set(
     index.edges.filter((edge) => baseAddress(edge.to) === TARGET && ['ref', 'item', 'key', 'child'].includes(edge.rel) && baseAddresses.has(edge.from)).map((edge) => edge.from),
@@ -46,8 +46,8 @@ export const checkConsistency = (dir: string): string[] => {
   if (!sameSet(fromIndex, independent)) {
     const missing = [...independent].filter((item) => !fromIndex.has(item));
     const extra = [...fromIndex].filter((item) => !independent.has(item));
-    problems.push(`odwołania do ${TARGET} niezgodne: brak ${missing.join(', ') || '-'}, nadmiar ${extra.join(', ') || '-'}`);
+    problems.push(`references to ${TARGET} do not match: missing ${missing.join(', ') || '-'}, extra ${extra.join(', ') || '-'}`);
   }
-  console.log(`zgodność: ${index.edges.length} krawędzi, ref bez celu: ${dangling.length}, źródła ${TARGET}: indeks ${fromIndex.size}, niezależnie ${independent.size}`);
+  console.log(`consistency: ${index.edges.length} edges, refs without a target: ${dangling.length}, sources of ${TARGET}: index ${fromIndex.size}, independent ${independent.size}`);
   return problems;
 };

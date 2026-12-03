@@ -9,7 +9,7 @@ const buildIndex = (bundle: Bundle) =>
 
 const expandEntity = (context: AssembleContext, entity: Entity): Record<string, unknown> => {
   const key = `${entity.kind}:${entity.id}`;
-  if (context.stack.has(key)) throw new Error(`Cykl w polach children: ${[...context.stack, key].join(' -> ')}`);
+  if (context.stack.has(key)) throw new Error(`Cycle in children fields: ${[...context.stack, key].join(' -> ')}`);
   context.stack.add(key);
   const fields = context.bundle.kinds[entity.kind]?.fields ?? {};
   const result = mapFields(context.bundle.kinds, entity.data, fields, (kind, item) => {
@@ -45,7 +45,7 @@ const assembleRoot = (context: AssembleContext, root: ExportRoot): unknown => {
   }
   if (root.as === 'single') {
     const entity = root.id ? list.find((item) => item.id === root.id) : list[0];
-    if (!entity) throw new Error(`Brak bytu ${root.kind}${root.id ? `:${root.id}` : ''} dla klucza „${root.key}”.`);
+    if (!entity) throw new Error(`No entity ${root.kind}${root.id ? `:${root.id}` : ''} for key “${root.key}”.`);
     return expandEntity(context, entity);
   }
   return list.map((entity) => expandEntity(context, entity));

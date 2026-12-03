@@ -4,10 +4,10 @@ import { dirname, join } from 'node:path';
 
 export type SampleFiles = Record<string, string>;
 
-export const SWITCH_KIND_FILE = ['id: toggle', 'name: Przełącznik', 'fields:', '  name: { type: string }', '  requires: { type: list, of: { type: ref, kind: toggle } }', ''].join('\n');
+export const SWITCH_KIND_FILE = ['id: toggle', 'name: Switch', 'fields:', '  name: { type: string }', '  requires: { type: list, of: { type: ref, kind: toggle } }', ''].join('\n');
 
 export const CYCLE_FILES: SampleFiles = {
-  'project.yaml': 'id: sample\nname: Próbka\n',
+  'project.yaml': 'id: sample\nname: Sample\n',
   'switches.yaml': 'kind: toggle\n',
   'kinds/toggle.yaml': SWITCH_KIND_FILE,
   'entities/toggle/a.md': '---\nid: a\nname: A\nrequires: [b]\n---\n',

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { stringifyExport } from '@core/assemble';
+import { countLabel } from '@core/data';
 import { parseEntityFile, serializeEntityFile } from '@core/format';
 import { loadProject } from '@server/project-fs';
 import { firstDifference } from './first-difference';
@@ -14,11 +15,11 @@ const EXPORT_NAME = 'schema';
 
 const checkExport = () => {
   const match = SCHEMA_SCRIPT.exec(readFileSync(REFERENCE_HTML, 'utf8'));
-  if (!match?.[1]) return ['brak skryptu schema we wzorcu'];
+  if (!match?.[1]) return ['no schema script in the reference'];
   const actual = `\n${stringifyExport(loadProject(PROJECT_DIR), EXPORT_NAME)}\n`;
   const difference = firstDifference(match[1], actual);
-  console.log(difference ? `export: RÓŻNICA\n${difference}` : `export: zgodny co do bajta (${actual.length} znaków)`);
-  return difference ? ['export różni się od wzorca'] : [];
+  console.log(difference ? `export: DIFFERENCE\n${difference}` : `export: byte-identical (${countLabel(actual.length, 'char')})`);
+  return difference ? ['the export differs from the reference'] : [];
 };
 
 const checkFiles = () => {
@@ -36,19 +37,19 @@ const checkFiles = () => {
       if (again !== text) problems.push(`${entity.file}: ${firstDifference(text, again) ?? ''}`);
     }
   }
-  console.log(`parse -> serialize: ${count - problems.length}/${count} plików identycznych`);
+  console.log(`parse -> serialize: ${count - problems.length}/${count} files identical`);
   return problems;
 };
 
 const checkPatch = () => {
   const { problems, patched } = checkPatchSample();
-  console.log(problems.length ? `patch: BŁĘDY\n${patched}` : 'patch: komentarze, kolejność kluczy i notatki zachowane');
+  console.log(problems.length ? `patch: ERRORS\n${patched}` : 'patch: comments, key order and notes preserved');
   return problems;
 };
 
 export const main = async (): Promise<number> => {
   const problems = [...checkExport(), ...checkFiles(), ...checkPatch()];
   for (const problem of problems) console.log(`- ${problem}`);
-  console.log(problems.length ? `WYNIK: ${problems.length} problemów` : 'WYNIK: OK');
+  console.log(problems.length ? `RESULT: ${countLabel(problems.length, 'problem')}` : 'RESULT: OK');
   return problems.length ? 1 : 0;
 };

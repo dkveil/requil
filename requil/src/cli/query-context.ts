@@ -8,7 +8,7 @@ export type QueryContext = { indexed: IndexedProject; target: string; paging: Pa
 
 export const openQuery = (parsed: ParsedArgs, usage: string): QueryContext => {
   const [dir, target] = parsed.positional;
-  if (!dir || !target) throw new Error(`Użycie: ${usage}`);
+  if (!dir || !target) throw new Error(`Usage: ${usage}`);
   return { indexed: loadIndexedProject(dir), target, paging: readPaging(parsed) };
 };
 

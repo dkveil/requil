@@ -15,35 +15,35 @@ const isCommonState = (value: unknown): value is CommonState => COMMON_STATES.so
 
 const checkEvidence = (context: LintContext, value: unknown, path: string) => {
   if (!Array.isArray(value)) {
-    report(context, 'error', 'evidence-type', path, 'evidence musi być listą wpisów { file | commit | endpoint, note }.');
+    report(context, 'error', 'evidence-type', path, 'evidence must be a list of { file | commit | endpoint, note } entries.');
     return;
   }
   value.forEach((item, index) => {
     const itemPath = joinPath(path, index);
     if (!isRecord(item)) {
-      report(context, 'error', 'evidence-type', itemPath, 'wpis evidence musi być obiektem.');
+      report(context, 'error', 'evidence-type', itemPath, 'an evidence entry must be an object.');
       return;
     }
     for (const [key, entry] of Object.entries(item)) {
-      if (!EVIDENCE_KEYS.has(key)) report(context, 'warning', 'evidence-key', joinPath(itemPath, key), 'nieznany klucz wpisu evidence.');
-      else if (typeof entry !== 'string') report(context, 'error', 'evidence-type', joinPath(itemPath, key), 'oczekiwano tekstu.');
+      if (!EVIDENCE_KEYS.has(key)) report(context, 'warning', 'evidence-key', joinPath(itemPath, key), 'unknown key of an evidence entry.');
+      else if (typeof entry !== 'string') report(context, 'error', 'evidence-type', joinPath(itemPath, key), 'expected text.');
     }
-    if (!EVIDENCE_TARGET_KEYS.some((key) => key in item)) report(context, 'warning', 'evidence-empty', itemPath, 'wpis evidence bez file, commit ani endpoint.');
+    if (!EVIDENCE_TARGET_KEYS.some((key) => key in item)) report(context, 'warning', 'evidence-empty', itemPath, 'evidence entry without file, commit or endpoint.');
   });
 };
 
 const checkAliases = (context: LintContext, value: unknown, path: string) => {
   if (Array.isArray(value) && value.every((item) => typeof item === 'string')) return;
-  report(context, 'error', 'aliases-type', path, 'aliases musi być listą tekstów.');
+  report(context, 'error', 'aliases-type', path, 'aliases must be a list of texts.');
 };
 
 const checkCondition = (context: LintContext, value: unknown, path: string) => {
   if (typeof value !== 'string' || !value) {
-    report(context, 'error', 'condition-type', path, 'warunek musi wskazywać id przełącznika.');
+    report(context, 'error', 'condition-type', path, 'the condition must point to a switch id.');
     return;
   }
   if (context.switchIds && !context.switchIds.has(value)) {
-    report(context, 'error', 'condition-unknown', path, `nieznany przełącznik „${value}”.`);
+    report(context, 'error', 'condition-unknown', path, `unknown switch “${value}”.`);
   }
 };
 

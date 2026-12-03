@@ -20,7 +20,7 @@ const PRODUCT_LIST_VIEW = 'katalog';
 const PRODUCT_LIST_ROW = 'organizations';
 const PRODUCT_CANVAS_VIEW = 'architektura';
 const PALETTE_QUERY = 'org';
-const EMPTY_LIST_QUERY = 'zzzz-brak-wynikow';
+const EMPTY_LIST_QUERY = 'zzzz-no-results';
 const OPEN_TIMEOUT_MS = 30000;
 const THEME_DIRECTORIES = { minimal: 'minimal', 'minimal-dark': 'minimal-dark', 'minimal-system': 'minimal-system' };
 
@@ -60,8 +60,8 @@ const shoot = async (side, shots, directory) => {
     }
     await side.page.screenshot({ path: join(directory, `${shot.name}.png`) });
   }
-  console.log(`screenshots [${side.label}]: ${shots.length} plików w ${directory}${missing.length ? `, brakujące elementy: ${missing.join('; ')}` : ''}`);
-  if (side.errors.length) console.log(`screenshots [${side.label}] błędy konsoli: ${side.errors.join(' | ')}`);
+  console.log(`screenshots [${side.label}]: files in ${directory}: ${shots.length}${missing.length ? `, missing elements: ${missing.join('; ')}` : ''}`);
+  if (side.errors.length) console.log(`screenshots [${side.label}] console errors: ${side.errors.join(' | ')}`);
 };
 
 const openProject = async (side, projectId) => {
@@ -150,12 +150,12 @@ const shootProductModel = async (side, directory) => {
     await side.page.keyboard.press('Escape');
     await side.settle();
   }
-  console.log(`screenshots [${side.label}]: ${PRODUCT_SHOTS.length} ujęć projektu ${PRODUCT_PROJECT}${missing.length ? `, nieudane: ${missing.join(', ')}` : ''}`);
+  console.log(`screenshots [${side.label}]: shots of project ${PRODUCT_PROJECT}: ${PRODUCT_SHOTS.length}${missing.length ? `, failed: ${missing.join(', ')}` : ''}`);
 };
 
 const shootTool = async (browser, shots, toolUrl, theme) => {
   const server = toolUrl ? null : await startToolServer().catch((error) => {
-    console.log(`screenshots: serwer narzędzia nie wystartował: ${error.message}`);
+    console.log(`screenshots: the tool server did not start: ${error.message}`);
     return null;
   });
   const url = toolUrl ?? server?.url;
@@ -166,7 +166,7 @@ const shootTool = async (browser, shots, toolUrl, theme) => {
     await shoot(side, shots, directory);
     await shootProductModel(side, directory);
   } catch (error) {
-    console.log(`screenshots: narzędzie niedostępne (${url}): ${String(error.message).split('\n')[0]}`);
+    console.log(`screenshots: tool unavailable (${url}): ${String(error.message).split('\n')[0]}`);
   } finally {
     await server?.close();
   }

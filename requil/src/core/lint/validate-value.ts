@@ -7,11 +7,11 @@ import { joinPath, report, type LintContext } from './lint-context';
 type ObjectShape = { fields: Record<string, FieldDef>; open?: boolean; idField?: string | false };
 
 const typeError = (context: LintContext, path: string, expected: string) =>
-  report(context, 'error', 'type', path, `oczekiwano: ${expected}.`);
+  report(context, 'error', 'type', path, `expected: ${expected}.`);
 
 const checkChildren = (context: LintContext, kind: string, value: unknown, path: string) => {
   if (!Array.isArray(value)) {
-    typeError(context, path, 'lista id');
+    typeError(context, path, 'list of ids');
     return;
   }
   value.forEach((item, index) => {
@@ -28,7 +28,7 @@ const checkEmbed = (context: LintContext, kind: string, value: unknown, path: st
   const def = context.bundle.kinds[kind];
   if (!def) return;
   if (!isRecord(value)) {
-    typeError(context, path, `obiekt rodzaju ${kind}`);
+    typeError(context, path, `object of kind ${kind}`);
     return;
   }
   validateObject(context, value, { fields: def.fields, open: def.open, idField: def.idField }, path);
@@ -36,7 +36,7 @@ const checkEmbed = (context: LintContext, kind: string, value: unknown, path: st
 
 const checkMap = (context: LintContext, def: Extract<FieldDef, { type: 'map' }>, value: unknown, path: string) => {
   if (!isRecord(value)) {
-    typeError(context, path, 'mapa');
+    typeError(context, path, 'map');
     return;
   }
   for (const [key, item] of Object.entries(value)) {
@@ -51,19 +51,19 @@ export const validateValue = (context: LintContext, def: FieldDef, value: unknow
   switch (def.type) {
     case 'string':
     case 'text':
-      if (typeof value !== 'string') typeError(context, path, 'tekst');
+      if (typeof value !== 'string') typeError(context, path, 'text');
       return;
     case 'number':
-      if (typeof value !== 'number' || Number.isNaN(value)) typeError(context, path, 'liczba');
+      if (typeof value !== 'number' || Number.isNaN(value)) typeError(context, path, 'number');
       return;
     case 'boolean':
-      if (typeof value !== 'boolean') typeError(context, path, 'true albo false');
+      if (typeof value !== 'boolean') typeError(context, path, 'true or false');
       return;
     case 'any':
       return;
     case 'enum':
       if (!def.values.some((option) => option.value === value)) {
-        report(context, 'error', 'enum-value', path, `wartość „${String(value)}” spoza listy: ${def.values.map((option) => option.value).join(', ')}.`);
+        report(context, 'error', 'enum-value', path, `value “${String(value)}” is not on the list: ${def.values.map((option) => option.value).join(', ')}.`);
       }
       return;
     case 'ref':
@@ -71,14 +71,14 @@ export const validateValue = (context: LintContext, def: FieldDef, value: unknow
       return;
     case 'list':
       if (!Array.isArray(value)) {
-        typeError(context, path, 'lista');
+        typeError(context, path, 'list');
         return;
       }
       value.forEach((item, index) => validateValue(context, def.of, item, joinPath(path, index), null));
       return;
     case 'object':
       if (!isRecord(value)) {
-        typeError(context, path, 'obiekt');
+        typeError(context, path, 'object');
         return;
       }
       validateObject(context, value, { fields: def.fields, open: def.open }, path);
@@ -103,13 +103,13 @@ export const validateObject = (context: LintContext, data: Record<string, unknow
   for (const [key, def] of Object.entries(shape.fields)) {
     const value = data[key];
     if (value == null) {
-      if (def.required) report(context, 'error', 'required', joinPath(path, key), 'brak wymaganego pola.');
+      if (def.required) report(context, 'error', 'required', joinPath(path, key), 'required field is missing.');
       continue;
     }
     validateValue(context, def, value, joinPath(path, key), siblings);
   }
   if (shape.open) return;
   for (const key of Object.keys(data)) {
-    if (!(key in shape.fields) && !allowed.has(key)) report(context, 'warning', 'unknown-key', joinPath(path, key), 'nieznany klucz.');
+    if (!(key in shape.fields) && !allowed.has(key)) report(context, 'warning', 'unknown-key', joinPath(path, key), 'unknown key.');
   }
 };

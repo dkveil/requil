@@ -9,20 +9,20 @@ import { writeSampleProject, type SampleFiles } from './sample-project';
 type Check = { label: string; ok: boolean; detail?: string };
 
 const TYPED_REF_FILES: SampleFiles = {
-  'project.yaml': 'id: typed\nname: Odwołania typowane\n',
+  'project.yaml': 'id: typed\nname: Typed references\n',
   'kinds/node.yaml': [
     'id: node',
-    'name: Węzeł',
+    'name: Node',
     'fields:',
     '  title: { type: string }',
     '  anchor: { type: string }',
     '  goto: { type: ref, kind: node, by: anchor, also: [home] }',
     '',
   ].join('\n'),
-  'kinds/box.yaml': ['id: box', 'name: Pudełko', 'fields:', '  cols: { type: list, of: { type: object, fields: { name: { type: string, required: true } } } }', ''].join('\n'),
+  'kinds/box.yaml': ['id: box', 'name: Box', 'fields:', '  cols: { type: list, of: { type: object, fields: { name: { type: string, required: true } } } }', ''].join('\n'),
   'kinds/adder.yaml': [
     'id: adder',
-    'name: Dopisuje',
+    'name: Adder',
     'fields:',
     '  cols: { type: map, keys: { kind: box }, of: { type: list, of: { type: object, fields: { name: { type: string, required: true } } } } }',
     '',
@@ -36,7 +36,7 @@ const TYPED_REF_FILES: SampleFiles = {
     '    of: { type: object, fields: { target: { type: ref, kind: box, item: cols.name, separator: ".", loose: true } } }',
     '',
   ].join('\n'),
-  'entities/node/start.md': '---\nid: start\ntitle: Początek\nanchor: entry\n---\n',
+  'entities/node/start.md': '---\nid: start\ntitle: Start\nanchor: entry\n---\n',
   'entities/node/jump.md': '---\nid: jump\ngoto: entry\n---\n',
   'entities/node/back.md': '---\nid: back\ngoto: home\n---\n',
   'entities/node/lost.md': '---\nid: lost\ngoto: nowhere\n---\n',
@@ -51,7 +51,7 @@ const TYPED_REF_FILES: SampleFiles = {
     '  - { target: b1.z }',
     '  - { target: "b1.x (fallback)" }',
     '  - { target: b1 }',
-    '  - { target: wolny tekst }',
+    '  - { target: free text }',
     "  - { target: '' }",
     '---',
     '',
@@ -76,18 +76,18 @@ export const checkTypedRefs = (): Check[] => {
     const title = jump ? render('{goto.title}', { bundle, scope: entityScope(bundle, jump) }) : '';
     const referenced = findReferenced(bundle, { type: 'ref', kind: 'box', item: 'cols.name', separator: '.' }, 'b1.x');
     return [
-      { label: 'ref by: brak kotwicy to jeden błąd ref-missing (also i trafienia bez znalezisk)', ok: missing.length === 1 && missing[0] === 'lost', detail: JSON.stringify(missing) },
-      { label: 'ref separator: brak elementu to jedno ostrzeżenie (nakładka i tekst luźny pominięte)', ok: itemMissing.length === 1 && itemMissing[0]?.level === 'warning' && itemMissing[0].message.includes('„y”'), detail: JSON.stringify(itemMissing) },
-      { label: 'indeks: by daje krawędź ref do bytu z kotwicą', ok: jumpOut.includes('node/start'), detail: jumpOut.join(', ') },
-      { label: 'indeks: wartość z also nie daje krawędzi', ok: !backOut.length, detail: JSON.stringify(backOut) },
+      { label: 'ref by: a missing anchor is one ref-missing error (also and hits without findings)', ok: missing.length === 1 && missing[0] === 'lost', detail: JSON.stringify(missing) },
+      { label: 'ref separator: a missing item is one warning (overlay and loose text skipped)', ok: itemMissing.length === 1 && itemMissing[0]?.level === 'warning' && itemMissing[0].message.includes('“y”'), detail: JSON.stringify(itemMissing) },
+      { label: 'index: by gives a ref edge to the entity with the anchor', ok: jumpOut.includes('node/start'), detail: jumpOut.join(', ') },
+      { label: 'index: a value from also gives no edge', ok: !backOut.length, detail: JSON.stringify(backOut) },
       {
-        label: 'indeks: id.element daje item z #lista.klucz, tekst luźny pominięty',
+        label: 'index: id.item gives item with #list.key, loose text skipped',
         ok: planOut.includes('item box/b1#cols.x') && planOut.includes('item box/b1#cols.y') && planOut.includes('ref box/b1') && planOut.length === 4,
         detail: planOut.join(', '),
       },
-      { label: 'indeks: kto wskazuje na box/b1 zawiera plan', ok: boxIn.length === 4, detail: String(boxIn.length) },
-      { label: 'szablon: {goto.title} idzie po kotwicy', ok: title === 'Początek', detail: title },
-      { label: 'findReferenced: id.element wskazuje byt', ok: referenced?.id === 'b1', detail: referenced?.id },
+      { label: 'index: what points to box/b1 includes the plan', ok: boxIn.length === 4, detail: String(boxIn.length) },
+      { label: 'template: {goto.title} follows the anchor', ok: title === 'Start', detail: title },
+      { label: 'findReferenced: id.item points to the entity', ok: referenced?.id === 'b1', detail: referenced?.id },
     ];
   } finally {
     rmSync(dir, { recursive: true, force: true });

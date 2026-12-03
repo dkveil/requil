@@ -9,7 +9,7 @@ export const readJsonText = (source: string) => {
   const file = source.slice(0, hash);
   const id = source.slice(hash + 1);
   const match = SCRIPT_PATTERN(id).exec(readFileSync(file, 'utf8'));
-  if (!match?.[1]) throw new Error(`W ${file} nie ma <script id="${id}">.`);
+  if (!match?.[1]) throw new Error(`${file} has no <script id="${id}">.`);
   return match[1];
 };
 

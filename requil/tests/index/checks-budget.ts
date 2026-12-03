@@ -19,19 +19,19 @@ export const checkBudgets = async (dir: string): Promise<string[]> => {
   const impact = await runCli(['impact', dir, 'self-signup']);
   const path = await runCli(['path', dir, 'step/bulk-summary']);
   const rows: BudgetRow[] = [
-    { question: 'mapa projektu (INDEX.md)', before: '17 797 (INDEX.md + FORMAT.md)', after: tokens(readFileSync(join(dir, 'INDEX.md'), 'utf8')), limit: 1200 },
-    { question: 'kto wskazuje na table/account (cały byt): grep edges.tsv', before: '20 800 (46 plików)', after: tokens(edgesGrep(dir, ACCOUNT_WHOLE_PATTERN)), limit: 1000 },
-    { question: 'kto wskazuje na table/account z kolumnami: grep edges.tsv', before: '20 800 (46 plików)', after: tokens(edgesGrep(dir, ACCOUNT_IN_PATTERN)), limit: 1600 },
-    { question: 'kto wskazuje na table/account: refs --in', before: '20 800 (46 plików)', after: tokens(refs.out), limit: 1000 },
-    { question: 'co zmienia self-signup: impact', before: '4 900 (18 plików)', after: tokens(impact.out), limit: 600 },
-    { question: 'gałąź do step/bulk-summary: path', before: '13 700 (90 plików)', after: tokens(path.out), limit: 200 },
+    { question: 'project map (INDEX.md)', before: '17 797 (INDEX.md + FORMAT.md)', after: tokens(readFileSync(join(dir, 'INDEX.md'), 'utf8')), limit: 1200 },
+    { question: 'what points to table/account (whole entity): grep edges.tsv', before: '20 800 (46 files)', after: tokens(edgesGrep(dir, ACCOUNT_WHOLE_PATTERN)), limit: 1000 },
+    { question: 'what points to table/account with columns: grep edges.tsv', before: '20 800 (46 files)', after: tokens(edgesGrep(dir, ACCOUNT_IN_PATTERN)), limit: 1600 },
+    { question: 'what points to table/account: refs --in', before: '20 800 (46 files)', after: tokens(refs.out), limit: 1000 },
+    { question: 'what self-signup changes: impact', before: '4 900 (18 files)', after: tokens(impact.out), limit: 600 },
+    { question: 'branch to step/bulk-summary: path', before: '13 700 (90 files)', after: tokens(path.out), limit: 200 },
   ];
-  console.log('| pytanie | przed (tokeny) | po (tokeny) | limit |');
+  console.log('| question | before (tokens) | after (tokens) | limit |');
   console.log('| --- | --- | --- | --- |');
   for (const row of rows) console.log(`| ${row.question} | ${row.before} | ${row.after} | ${row.limit} |`);
-  const problems = rows.filter((row) => row.after > row.limit).map((row) => `budżet przekroczony: ${row.question} (${row.after} > ${row.limit})`);
-  if ([refs, impact, path].some((run) => run.code !== 0)) problems.push('komenda zapytania zakończona kodem różnym od 0');
-  if (!refs.out.includes('step/login-verify')) problems.push('refs --in table/account nie pokazuje step/login-verify');
-  if (!path.out.includes('step/login-form')) problems.push('path step/bulk-summary nie zaczyna się od step/login-form');
+  const problems = rows.filter((row) => row.after > row.limit).map((row) => `budget exceeded: ${row.question} (${row.after} > ${row.limit})`);
+  if ([refs, impact, path].some((run) => run.code !== 0)) problems.push('a query command ended with a non-zero code');
+  if (!refs.out.includes('step/login-verify')) problems.push('refs --in table/account does not show step/login-verify');
+  if (!path.out.includes('step/login-form')) problems.push('path step/bulk-summary does not start with step/login-form');
   return problems;
 };

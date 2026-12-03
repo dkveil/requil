@@ -1,4 +1,4 @@
-adres	głębokość	przodkowie
+address	depth	ancestors
 stage/sign-in-stage	0	
 feature/sign-in	1	stage/sign-in-stage
 endpoint/post-sessions	2	stage/sign-in-stage > feature/sign-in

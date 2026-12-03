@@ -1,3 +1,4 @@
+import { countLabel } from '@core/data';
 import { lookupItem, showEntity } from '@core/index';
 
 import { flagString, type ParsedArgs } from '../parse-args';
@@ -8,13 +9,13 @@ const SECTION_SEPARATOR = ',';
 const NODE_SEPARATOR = '\n\n';
 
 export const runShow = (parsed: ParsedArgs) => {
-  const context = openQuery(parsed, 'show <katalog> <adres> [--brief] [--sections a,b]');
+  const context = openQuery(parsed, 'show <dir> <address> [--brief] [--sections a,b]');
   const resolved = resolveEntity(context);
   if (!resolved) return 1;
   const { indexed, paging } = context;
   const nodes = indexed.index.nodes.filter((candidate) => candidate.address === resolved.entity.address);
   const [first] = nodes;
-  if (!first) return reportError(`Brak danych bytu ${resolved.entity.address}.`, paging);
+  if (!first) return reportError(`No data for entity ${resolved.entity.address}.`, paging);
   if (resolved.item) {
     const lookup = lookupItem(indexed.index, resolved.entity, resolved.item);
     if (lookup.error != null) return reportError(lookup.error, paging, { suggestions: lookup.suggestions });
@@ -26,7 +27,7 @@ export const runShow = (parsed: ParsedArgs) => {
   const failed = results.find((result) => 'error' in result);
   if (failed && 'error' in failed) return reportError(failed.error, paging);
   const texts = results.flatMap((result) => ('text' in result ? [result.text] : []));
-  const head = shown.length > 1 ? [`${resolved.entity.address}: ${shown.length} wystąpień (byt i nakładki albo kilka osadzeń)`] : [];
+  const head = shown.length > 1 ? [`${resolved.entity.address}: ${countLabel(shown.length, 'occurrence')} (the entity and its overlays, or several embeddings)`] : [];
   printText([...head, ...texts].join(NODE_SEPARATOR), paging);
   return 0;
 };

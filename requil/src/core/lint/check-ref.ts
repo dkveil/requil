@@ -11,15 +11,15 @@ const WORD_PATTERN = '[\\p{L}\\p{N}_-]+';
 const REGEXP_SPECIAL_PATTERN = /[.*+?^${}()|[\]\\]/g;
 
 const reportUnresolved = (context: LintContext, resolution: RefResolution, kinds: string[], value: string, path: string, by?: string) => {
-  if (resolution.status === 'alias-unknown') report(context, 'error', 'ref-alias', path, `nieznany alias projektu „${resolution.alias}” (brak w uses).`);
-  else if (resolution.status === 'alias-unloaded') report(context, 'warning', 'ref-alias-unloaded', path, `projekt „${resolution.alias}” nie został wczytany, odwołanie niesprawdzone.`);
-  else if (by) report(context, 'error', 'ref-missing', path, `brak bytu rodzaju ${kinds.join(' | ')} z polem ${by} równym „${value}”.`);
-  else report(context, 'error', 'ref-missing', path, `brak bytu „${value}” rodzaju ${kinds.join(' | ')}.`);
+  if (resolution.status === 'alias-unknown') report(context, 'error', 'ref-alias', path, `unknown project alias “${resolution.alias}” (not in uses).`);
+  else if (resolution.status === 'alias-unloaded') report(context, 'warning', 'ref-alias-unloaded', path, `project “${resolution.alias}” was not loaded, reference not checked.`);
+  else if (by) report(context, 'error', 'ref-missing', path, `no entity of kind ${kinds.join(' | ')} with field ${by} equal to “${value}”.`);
+  else report(context, 'error', 'ref-missing', path, `no entity “${value}” of kind ${kinds.join(' | ')}.`);
 };
 
 export const checkRefValue = (context: LintContext, kinds: string[], value: unknown, path: string) => {
   if (typeof value !== 'string' || !value) {
-    report(context, 'error', 'ref-type', path, 'odwołanie musi być niepustym id.');
+    report(context, 'error', 'ref-type', path, 'a reference must be a non-empty id.');
     return null;
   }
   const resolution = resolveRef(context, kinds, value);
@@ -42,7 +42,7 @@ const reportLooseSuspect = (context: LintContext, def: RefDef, value: string, pa
   if (!separator || !looksLikeCompound(value, separator)) return;
   const head = value.slice(0, value.indexOf(separator));
   if (isAnyEntityId(context, head)) return;
-  report(context, 'warning', 'ref-loose-suspect', path, `„${value}” wygląda jak odwołanie (id${separator}element), ale „${head}” nie jest id żadnego bytu; literówka?`);
+  report(context, 'warning', 'ref-loose-suspect', path, `“${value}” looks like a reference (id${separator}item), but “${head}” is not the id of any entity; a typo?`);
 };
 
 const listHasItem = (list: unknown, key: string | null, value: string) =>
@@ -65,7 +65,7 @@ const checkItemRef = (context: LintContext, def: RefDef, item: string, value: st
   const ownerField = siblings ? siblingOwnerField(def, siblings.fields) : null;
   const ownerId = ownerField && siblings ? siblings.data[ownerField] : null;
   if (typeof ownerId !== 'string') {
-    report(context, 'error', 'ref-item-owner', path, 'odwołanie do elementu wymaga obok pola ref wskazującego byt.');
+    report(context, 'error', 'ref-item-owner', path, 'a reference to an item needs a sibling ref field that points to the entity.');
     return;
   }
   const resolution = resolveRef(context, refKinds(def), ownerId);
@@ -73,7 +73,7 @@ const checkItemRef = (context: LintContext, def: RefDef, item: string, value: st
   const { list, key } = splitItemPath(item);
   if (listHasItem(readPath(resolution.data, list), key, value)) return;
   if (addedByOwnEntity(context, refKinds(def), ownerId, key, value)) return;
-  report(context, 'warning', 'ref-item-missing', path, `„${ownerId}” nie ma elementu „${value}” w ${list} (może go dopisywać nakładka).`);
+  report(context, 'warning', 'ref-item-missing', path, `“${ownerId}” has no item “${value}” in ${list} (an overlay may add it).`);
 };
 
 const checkElement = (context: LintContext, def: RefDef, found: FoundResolution, element: string | null, path: string) => {
@@ -81,12 +81,12 @@ const checkElement = (context: LintContext, def: RefDef, found: FoundResolution,
   const { list, key } = splitItemPath(def.item);
   if (listHasItem(readPath(found.data, list), key, element)) return;
   if (addedByAnyEntity(context, refKinds(def), found.id, key, element)) return;
-  report(context, 'warning', 'ref-item-missing', path, `„${found.id}” nie ma elementu „${element}” w ${list} (może go dopisywać nakładka).`);
+  report(context, 'warning', 'ref-item-missing', path, `“${found.id}” has no item “${element}” in ${list} (an overlay may add it).`);
 };
 
 const checkCompoundRef = (context: LintContext, def: RefDef, value: unknown, path: string) => {
   if (typeof value !== 'string' || !value) {
-    report(context, 'error', 'ref-type', path, 'odwołanie musi być niepustym tekstem.');
+    report(context, 'error', 'ref-type', path, 'a reference must be a non-empty text.');
     return;
   }
   const kinds = refKinds(def);
@@ -96,7 +96,7 @@ const checkCompoundRef = (context: LintContext, def: RefDef, value: unknown, pat
     const resolution = resolveRef(context, kinds, candidate.head, matches);
     if (resolution.status === 'found') {
       if (def.by && byMatchCount(context, def, kinds, candidate.head) > 1) {
-        report(context, 'error', 'ref-by-ambiguous', path, `wartość „${candidate.head}” pola ${def.by} powtarza się w rodzaju ${kinds.join(' | ')}; odwołanie jest niejednoznaczne.`);
+        report(context, 'error', 'ref-by-ambiguous', path, `value “${candidate.head}” of field ${def.by} repeats in kind ${kinds.join(' | ')}; the reference is ambiguous.`);
       }
       checkElement(context, def, resolution, candidate.element, path);
       return;
@@ -114,7 +114,7 @@ const checkCompoundRef = (context: LintContext, def: RefDef, value: unknown, pat
 export const checkRef = (context: LintContext, def: RefDef, value: unknown, path: string, siblings: Siblings | null) => {
   if (def.item && isSiblingItemRef(def)) {
     if (typeof value !== 'string' || !value) {
-      report(context, 'error', 'ref-type', path, 'odwołanie musi być niepustym tekstem.');
+      report(context, 'error', 'ref-type', path, 'a reference must be a non-empty text.');
       return;
     }
     checkItemRef(context, def, def.item, value, path, siblings);

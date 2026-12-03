@@ -15,13 +15,13 @@ export type SwitchReportResult = { report: SwitchReport } | { error: string };
 export const switchReport = (bundle: Bundle, index: ProjectIndex, text: string): SwitchReportResult => {
   const switchKind = index.switchKind;
   const engine = createSwitchEngine(bundle);
-  if (!switchKind || !engine.enabled) return { error: 'Projekt nie ma przełączników (switches.yaml).' };
+  if (!switchKind || !engine.enabled) return { error: 'The project has no switches (switches.yaml).' };
   const { kind, id } = parseAddress(text.trim());
-  if (kind && kind !== switchKind) return { error: `Przełączniki to byty rodzaju ${switchKind}, nie ${kind}.` };
+  if (kind && kind !== switchKind) return { error: `Switches are entities of kind ${switchKind}, not ${kind}.` };
   const view = engine.switchView(id);
   if (!view) {
     const known = engine.switches().map((item) => item.id).filter((item) => item.includes(id) || id.includes(item)).slice(0, 3);
-    return { error: `Nie ma przełącznika „${id}”.${known.length ? ` Może: ${known.join(', ')}.` : ''}` };
+    return { error: `There is no switch “${id}”.${known.length ? ` Did you mean: ${known.join(', ')}?` : ''}` };
   }
   const groups = engine.impact(id).groups.filter((group) => group.lines.length).map((group) => ({
     id: group.id,

@@ -29,14 +29,14 @@ export type CopySource = { dir: string; entries: string[] };
 export type ScaffoldSource = { template: string } | { copyDir: string };
 
 export const resolveTemplateSource = (toolRoot: string, templateId: string): CopySource | string => {
-  if (!PROJECT_ID_PATTERN.test(templateId)) return `nieprawidłowy szablon "${templateId}"`;
+  if (!PROJECT_ID_PATTERN.test(templateId)) return `invalid template "${templateId}"`;
   const dir = resolveTemplateDir(toolRoot, templateId);
-  if (!fs.existsSync(path.join(dir, PROJECT_FILE))) return `nie ma szablonu "${templateId}"`;
+  if (!fs.existsSync(path.join(dir, PROJECT_FILE))) return `there is no template "${templateId}"`;
   return { dir, entries: fs.readdirSync(dir).filter((entry) => !TEMPLATE_SKIPPED_ENTRIES.has(entry)) };
 };
 
 const resolveProjectCopySources = (toolRoot: string, projectDir: string): CopySource[] | string => {
-  if (!fs.existsSync(path.join(projectDir, PROJECT_FILE))) return `nie ma projektu w ${projectDir}`;
+  if (!fs.existsSync(path.join(projectDir, PROJECT_FILE))) return `there is no project in ${projectDir}`;
   const instructions = resolveTemplateSource(toolRoot, EMPTY_TEMPLATE_ID);
   const instructionSources = typeof instructions === 'string' ? [] : [{ dir: instructions.dir, entries: AGENT_INSTRUCTION_FILES }];
   return [{ dir: projectDir, entries: COPIED_PROJECT_ENTRIES }, ...instructionSources];
@@ -81,8 +81,8 @@ export const scaffoldProject = ({ targetDir, id, name, sources, afterCopy }: Sca
 };
 
 export const validateProjectIdentity = (id: string, name: string): string | null => {
-  if (!PROJECT_ID_PATTERN.test(id)) return 'id: małe litery, cyfry, "-" i "_", do 64 znaków';
-  if (!name.trim()) return 'name: nazwa jest wymagana';
+  if (!PROJECT_ID_PATTERN.test(id)) return 'id: lowercase letters, digits, "-" and "_", up to 64 chars';
+  if (!name.trim()) return 'name: a name is required';
   return null;
 };
 

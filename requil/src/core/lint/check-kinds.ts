@@ -26,9 +26,9 @@ const refOptionFindings = (bundle: Bundle, kind: KindDef, file: string): Finding
     .flatMap((def) => {
       const targets = refKinds(def).map((id) => bundle.kinds[id]).filter((target): target is KindDef => !!target);
       const problems: string[] = [];
-      if (def.by && targets.some((target) => !hasField(target, def.by ?? ''))) problems.push(`pole by „${def.by}” nie istnieje w rodzaju docelowym`);
-      if (def.separator && def.item && targets.some((target) => !hasField(target, splitItemPath(def.item ?? '').list))) problems.push(`lista item „${def.item}” nie istnieje w rodzaju docelowym`);
-      return problems.map((message): Finding => ({ level: 'error', code: 'kind-ref-option', message: `Odwołanie do ${refKinds(def).join(' | ')}: ${message}.`, file, kind: kind.id }));
+      if (def.by && targets.some((target) => !hasField(target, def.by ?? ''))) problems.push(`by field “${def.by}” does not exist in the target kind`);
+      if (def.separator && def.item && targets.some((target) => !hasField(target, splitItemPath(def.item ?? '').list))) problems.push(`item list “${def.item}” does not exist in the target kind`);
+      return problems.map((message): Finding => ({ level: 'error', code: 'kind-ref-option', message: `Reference to ${refKinds(def).join(' | ')}: ${message}.`, file, kind: kind.id }));
     });
 
 export const checkKinds = (bundle: Bundle): Finding[] =>
@@ -36,7 +36,7 @@ export const checkKinds = (bundle: Bundle): Finding[] =>
     const file = `kinds/${kind.id}.yaml`;
     const unknown = [...new Set(Object.values(kind.fields).flatMap(referencedKinds))].filter((id) => !bundle.kinds[id]);
     return [
-      ...unknown.map((id): Finding => ({ level: 'error', code: 'kind-ref-unknown', message: `Pole odwołuje się do nieznanego rodzaju „${id}”.`, file, kind: kind.id })),
+      ...unknown.map((id): Finding => ({ level: 'error', code: 'kind-ref-unknown', message: `The field references an unknown kind “${id}”.`, file, kind: kind.id })),
       ...refOptionFindings(bundle, kind, file),
     ];
   });

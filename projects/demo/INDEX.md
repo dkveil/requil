@@ -1,8 +1,8 @@
 # Demo product (`demo`)
 
-Źródło: sha256:ce41d9a91bc8. Bytów: 17, krawędzi: 31. Plik generowany, nie edytuj.
+Source: sha256:ce41d9a91bc8. Entities: 17, edges: 31. Generated file, do not edit.
 
-## Rodzaje
+## Kinds
 
 - `endpoint` Endpoints (5): A backend endpoint.
 - `feature` Features (3): A named piece of product scope.
@@ -10,26 +10,26 @@
 - `stage` Stages (2): A delivery stage.
 - `table` Tables (3): A database table.
 
-Hierarchie: `endpoint.feature` -> feature (rodzic), `feature.stage` -> stage (rodzic), `screen.feature` -> feature (rodzic), `table.feature` -> feature (rodzic).
-Widoki UI: Board (`board`, graph), Plan (`plan`, tree), Catalog (`catalog`, list).
+Hierarchies: `endpoint.feature` -> feature (parent), `feature.stage` -> stage (parent), `screen.feature` -> feature (parent), `table.feature` -> feature (parent).
+UI views: Board (`board`, graph), Plan (`plan`, tree), Catalog (`catalog`, list).
 
-## Indeks (TSV; grep, nie czytaj w całości)
+## Index (TSV; grep, do not read in full)
 
-- `index/entities.tsv` (405 tok.): adres, opis, stan, warunek
-- `index/edges.tsv` (497 tok.): z, ścieżka, relacja, do, warunek
-- `index/tree.tsv` (279 tok.): adres, głębokość, przodkowie
-- `FORMAT.md` (899 tok.): format, przed pierwszą edycją
-- `index/format/<rodzaj>.md` (283 tok.): pola i przykład rodzaju
+- `index/entities.tsv` (408 tok.): address, summary, state, condition
+- `index/edges.tsv` (498 tok.): from, path, relation, to, condition
+- `index/tree.tsv` (278 tok.): address, depth, ancestors
+- `FORMAT.md` (935 tok.): format, before the first edit
+- `index/format/<kind>.md` (286 tok.): fields and an example of the kind
 
-Relacje: ref. Adres `rodzaj/id`, element `rodzaj/id#lista.klucz`.
+Relations: ref. Address `kind/id`, item `kind/id#list.key`.
 
-## Przepisy (`bp` = `node ../../requil/bin/requil.mjs`, `.` = ten katalog, grep w bash)
+## Recipes (`requil` = `node ../../requil/bin/requil.mjs`, `.` = this directory, grep in bash)
 
-- Co to za byt: `bp card . table/users` albo `grep $'^table/users\t' index/entities.tsv`
-- Szukanie: `bp find . słowo [--kind rodzaj]`; byty rodzaju: `bp list . <rodzaj>`
-- Kto wskazuje: `bp refs . table/users --in` albo `grep -E $'\ttable/users(#[^\t]*)?\t' index/edges.tsv`
-- Na co wskazuje: `bp refs . endpoint/post-sessions --out` albo `grep $'^endpoint/post-sessions\t' index/edges.tsv`
-- Drzewo: `bp path . endpoint/post-sessions`, `bp subtree . endpoint/post-sessions --depth 2` albo `grep $'^endpoint/post-sessions\t' index/tree.tsv`
-- Treść: `bp show . table/users --brief` albo plik `entities/<rodzaj>/<id>.md`
+- What an entity is: `requil card . table/users` or `grep $'^table/users\t' index/entities.tsv`
+- Search: `requil find . word [--kind kind]`; entities of a kind: `requil list . <kind>`
+- What points to it: `requil refs . table/users --in` or `grep -E $'\ttable/users(#[^\t]*)?\t' index/edges.tsv`
+- What it points to: `requil refs . endpoint/post-sessions --out` or `grep $'^endpoint/post-sessions\t' index/edges.tsv`
+- Tree: `requil path . endpoint/post-sessions`, `requil subtree . endpoint/post-sessions --depth 2` or `grep $'^endpoint/post-sessions\t' index/tree.tsv`
+- Content: `requil show . table/users --brief` or the file `entities/<kind>/<id>.md`
 
-Po edycji `bp check .` (odświeża indeks); `bp index . --verify` = kod 1, gdy indeks nieaktualny. Bez CLI potwierdzaj w pliku bytu.
+After editing `requil check .` (refreshes the index); `requil index . --verify` = exit code 1 when the index is stale. Without the CLI confirm in the entity file.

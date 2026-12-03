@@ -1,4 +1,4 @@
-adres	opis	stan	warunek
+address	summary	state	condition
 endpoint/post-sessions	POST /sessions: Checks the credentials and creates a session.	built	
 endpoint/get-me	GET /me: Returns the signed-in user.	built	
 endpoint/delete-sessions	DELETE /sessions/current: Ends the current session.	planned	

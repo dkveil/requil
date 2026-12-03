@@ -19,10 +19,10 @@ export const loadKinds = (files: ProjectFiles): LoadedKinds => {
     }
     const kind = parsed.data;
     if (kind.id !== baseName(file)) {
-      findings.push({ level: 'error', code: 'kind-id-mismatch', message: `id rodzaju „${kind.id}” nie zgadza się z nazwą pliku.`, file, kind: kind.id });
+      findings.push({ level: 'error', code: 'kind-id-mismatch', message: `kind id “${kind.id}” does not match the file name.`, file, kind: kind.id });
     }
     if (kinds[kind.id]) {
-      findings.push({ level: 'error', code: 'kind-duplicate', message: `Rodzaj „${kind.id}” zdefiniowany więcej niż raz.`, file, kind: kind.id });
+      findings.push({ level: 'error', code: 'kind-duplicate', message: `Kind “${kind.id}” defined more than once.`, file, kind: kind.id });
       continue;
     }
     kinds[kind.id] = kind;

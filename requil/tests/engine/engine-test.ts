@@ -49,7 +49,7 @@ const check = (report: Report, label: string, expected: unknown, actual: unknown
   report.comparisons += 1;
   const left = stableJson(expected);
   const right = stableJson(actual);
-  if (left !== right) report.differences.push(`${label}\n  wzorzec: ${left.slice(0, 600)}\n  silnik:  ${right.slice(0, 600)}`);
+  if (left !== right) report.differences.push(`${label}\n  reference: ${left.slice(0, 600)}\n  engine:    ${right.slice(0, 600)}`);
 };
 
 const collectObjects = (value: unknown, found: Json[] = []): Json[] => {
@@ -72,30 +72,30 @@ type Suite = { name: string; schema: Json; bundle: Bundle; engine: SwitchEngine;
 const compareDerived = (suite: Suite, oracle: Oracle, state: SwitchState, label: string) => {
   const { engine, report, schema } = suite;
   const features = schema.features as Json[];
-  check(report, `${label}: tabele efektywne`, oracleTables(call(oracle, 'effectiveTables') as Json[]), engineTables(engine.effective(state, 'table')));
-  check(report, `${label}: aplikacje zewnętrzne`, oracleExternals(call(oracle, 'effectiveExternals') as Json[]), engineExternals(engine.effective(state, 'external')));
+  check(report, `${label}: effective tables`, oracleTables(call(oracle, 'effectiveTables') as Json[]), engineTables(engine.effective(state, 'table')));
+  check(report, `${label}: external applications`, oracleExternals(call(oracle, 'effectiveExternals') as Json[]), engineExternals(engine.effective(state, 'external')));
   call(oracle, 'renderFeatures');
   check(report, `${label}: panel`, parsePanelHtml(sink(oracle, 'featureList').innerHTML), enginePanel(engine.panel(state)));
-  check(report, `${label}: podsumowanie`, parseSummaryHtml(sink(oracle, 'summary').innerHTML), engineSummary(engine, state));
-  check(report, `${label}: licznik włączonych`, sink(oracle, 'countSink').textContent, engine.panel(state).enabledCount ? String(engine.panel(state).enabledCount) : '');
+  check(report, `${label}: summary`, parseSummaryHtml(sink(oracle, 'summary').innerHTML), engineSummary(engine, state));
+  check(report, `${label}: enabled counter`, sink(oracle, 'countSink').textContent, engine.panel(state).enabledCount ? String(engine.panel(state).enabledCount) : '');
   const panel: HtmlSink = { innerHTML: '', textContent: '' };
   call(oracle, 'renderOpenQuestions', panel);
-  check(report, `${label}: sprawy otwarte`, parseOpenQuestionsHtml(panel.innerHTML), engineOpenQuestions(engine));
+  check(report, `${label}: open questions`, parseOpenQuestionsHtml(panel.innerHTML), engineOpenQuestions(engine));
   for (const feature of features) {
     const id = String(feature.id);
     const cost = call(oracle, 'featureCost', feature) as Json;
     const counts = engine.cost(id).counts;
-    check(report, `${label}: koszt ${id}`, [cost.tables, cost.fields, cost.removed], [counts['new-tables'], counts['new-columns'], counts['removed-columns']]);
-    check(report, `${label}: etykieta kosztu ${id}`, call(oracle, 'costLabel', cost), engine.cost(id).label);
-    check(report, `${label}: sprawy otwarte ${id}`, call(oracle, 'openCountFor', feature), engine.openCount(id));
-    check(report, `${label}: decyzje ${id}`, (call(oracle, 'decisionsFor', feature) as Json[]).map((item) => item.id), engine.decisionsFor(id).map((item) => item.id));
-    check(report, `${label}: wpływ ${id}`, oracleImpact(call(oracle, 'featureImpact', feature) as Record<string, Json[]>), engineImpact(engine.impact(id)));
+    check(report, `${label}: cost ${id}`, [cost.tables, cost.fields, cost.removed], [counts['new-tables'], counts['new-columns'], counts['removed-columns']]);
+    check(report, `${label}: cost label ${id}`, call(oracle, 'costLabel', cost), engine.cost(id).label);
+    check(report, `${label}: open questions ${id}`, call(oracle, 'openCountFor', feature), engine.openCount(id));
+    check(report, `${label}: decisions ${id}`, (call(oracle, 'decisionsFor', feature) as Json[]).map((item) => item.id), engine.decisionsFor(id).map((item) => item.id));
+    check(report, `${label}: impact ${id}`, oracleImpact(call(oracle, 'featureImpact', feature) as Record<string, Json[]>), engineImpact(engine.impact(id)));
   }
   const objects = collectObjects(schema.tree);
   check(report, `${label}: isOn`, objects.map((item) => call(oracle, 'isOn', item)), objects.map((item) => engine.isOn(state, item)));
   const steps = suite.bundle.entities.step ?? [];
   const nodes = new Map(objects.filter((item) => typeof item.id === 'string').map((item) => [item.id, item]));
-  check(report, `${label}: isOn bytów`, steps.map((step) => call(oracle, 'isOn', nodes.get(step.id))), steps.map((step) => engine.isOn(state, step)));
+  check(report, `${label}: isOn of entities`, steps.map((step) => call(oracle, 'isOn', nodes.get(step.id))), steps.map((step) => engine.isOn(state, step)));
 };
 
 const runCase = (suite: Suite, label: string, saved: Json | null, random: () => number) => {
@@ -117,28 +117,28 @@ const runCase = (suite: Suite, label: string, saved: Json | null, random: () => 
       state = engine.set(state, id, on);
       check(report, `${caseLabel}: set ${step} ${id}=${on}`, oracle.state.features, state.values);
     }
-    compareDerived(suite, oracle, state, `${caseLabel} po set`);
+    compareDerived(suite, oracle, state, `${caseLabel} after set`);
   }
 };
 
 const runSuite = (suite: Suite) => {
   const { schema, report, bundle } = suite;
   const features = schema.features as Json[];
-  check(report, 'konfiguracja: brak błędów', [], suite.engine.findings);
-  check(report, 'konfiguracja: silnik aktywny', true, suite.engine.enabled);
+  check(report, 'configuration: no errors', [], suite.engine.findings);
+  check(report, 'configuration: engine active', true, suite.engine.enabled);
   const oracle = suite.factory(schema, {});
-  check(report, 'kolejność everyNode', (call(oracle, 'everyNode') as Json[]).map((node) => node.id), depthFirstEntities(bundle, 'step').map((step) => step.id));
+  check(report, 'everyNode order', (call(oracle, 'everyNode') as Json[]).map((node) => node.id), depthFirstEntities(bundle, 'step').map((step) => step.id));
   const random = createRandom(1);
-  runCase(suite, 'domyślny', null, random);
-  runCase(suite, 'wszystko wyłączone', Object.fromEntries(features.map((feature) => [feature.id, false])), random);
-  runCase(suite, 'wszystko włączone', Object.fromEntries(features.map((feature) => [feature.id, true])), random);
+  runCase(suite, 'default', null, random);
+  runCase(suite, 'everything off', Object.fromEntries(features.map((feature) => [feature.id, false])), random);
+  runCase(suite, 'everything on', Object.fromEntries(features.map((feature) => [feature.id, true])), random);
   for (let index = 0; index < RANDOM_CASES; index += 1) {
     const saved: Json = {};
     for (const feature of features) {
       if (random() < MISSING_SHARE) continue;
       saved[String(feature.id)] = random() < 0.5;
     }
-    runCase(suite, `losowy ${index}`, saved, random);
+    runCase(suite, `random ${index}`, saved, random);
   }
 };
 
@@ -161,19 +161,19 @@ const checkNonTrivial = (suite: Suite) => {
     tables: (call(oracle, 'effectiveTables') as unknown[]).length,
     externals: (call(oracle, 'effectiveExternals') as unknown[]).length,
   };
-  console.log(`[${suite.name}] rozmiary wzorca: ${JSON.stringify({ ...sizes, impactLines })}`);
+  console.log(`[${suite.name}] reference sizes: ${JSON.stringify({ ...sizes, impactLines })}`);
   const isTrivial = Object.values(sizes).some((size) => !size) || impactLines <= features.length;
-  if (isTrivial) report.differences.push('wzorzec zwrócił puste dane: parser albo wycinanie nie działa');
+  if (isTrivial) report.differences.push('the reference returned empty data: the parser or the extraction does not work');
   report.comparisons += 1;
-  if (!engine.enabled) report.differences.push('silnik nieaktywny');
+  if (!engine.enabled) report.differences.push('engine inactive');
 };
 
 const MUTATIONS: [string, (config: Json) => void][] = [
-  ['kolejność grup wpływu', (config) => ((config.impact as Json).groups as Json[]).reverse()],
-  ['wariant szablonu', (config) => ((((config.impact as Json).scans as Json[])[0] as Json).rules as Json[]).forEach((rule) => Array.isArray(rule.when) && rule.when.reverse())],
-  ['forma liczby mnogiej', (config) => (((config.cost as Json).counters as Json[])[0] as Json).forms = ['a', 'b', 'c']],
-  ['kolejność nakładek', (config) => (config.overlays as Json[]).reverse()],
-  ['stempel pochodzenia', (config) => (((config.overlays as Json[])[0] as Json).stamp = [])],
+  ['impact group order', (config) => ((config.impact as Json).groups as Json[]).reverse()],
+  ['template variant', (config) => ((((config.impact as Json).scans as Json[])[0] as Json).rules as Json[]).forEach((rule) => Array.isArray(rule.when) && rule.when.reverse())],
+  ['plural form', (config) => (((config.cost as Json).counters as Json[])[0] as Json).forms = ['a', 'b', 'c']],
+  ['overlay order', (config) => (config.overlays as Json[]).reverse()],
+  ['origin stamp', (config) => (((config.overlays as Json[])[0] as Json).stamp = [])],
 ];
 
 const runMutationSelfTest = (patternSchema: Json, systems: Record<string, Json>, switchesConfig: unknown, factory: OracleFactory): string[] =>
@@ -182,13 +182,13 @@ const runMutationSelfTest = (patternSchema: Json, systems: Record<string, Json>,
     mutate(config);
     const bundle = buildPatternBundle(patternSchema, systems, config);
     const suite: Suite = { name, schema: patternSchema, bundle, engine: createSwitchEngine(bundle), factory, report: createReport() };
-    runCase(suite, 'mutacja', null, createRandom(7));
-    console.log(`[mutacja: ${name}] wykrytych różnic: ${suite.report.differences.length}`);
-    return suite.report.differences.length ? [] : [`mutacja niewykryta: ${name}`];
+    runCase(suite, 'mutation', null, createRandom(7));
+    console.log(`[mutation: ${name}] detected differences: ${suite.report.differences.length}`);
+    return suite.report.differences.length ? [] : [`mutation not detected: ${name}`];
   });
 
 const printReport = (name: string, report: Report) => {
-  console.log(`[${name}] porównań: ${report.comparisons}, różnic: ${report.differences.length}`);
+  console.log(`[${name}] comparisons: ${report.comparisons}, differences: ${report.differences.length}`);
   for (const difference of report.differences.slice(0, MAX_REPORTED)) console.log(difference);
 };
 
@@ -198,7 +198,7 @@ const loadRealBundle = async (projectDir: string): Promise<Bundle | null> => {
     const projectFs = await import('@server/project-fs');
     return projectFs.loadProject(projectDir);
   } catch (error) {
-    console.log(`[projekt] pominięty: ${error instanceof Error ? error.message : String(error)}`);
+    console.log(`[project] skipped: ${error instanceof Error ? error.message : String(error)}`);
     return null;
   }
 };
@@ -213,13 +213,13 @@ export const main = async (): Promise<number> => {
   const switchesConfig: unknown = parse(readFileSync(resolve(projectDir, 'switches.yaml'), 'utf8'));
   const patternBundle = buildPatternBundle(patternSchema, systems, switchesConfig);
   const suites: Suite[] = [
-    { name: 'wzorzec', schema: patternSchema, bundle: patternBundle, engine: createSwitchEngine(patternBundle), factory, report: createReport() },
+    { name: 'reference', schema: patternSchema, bundle: patternBundle, engine: createSwitchEngine(patternBundle), factory, report: createReport() },
   ];
   const realBundle = await loadRealBundle(projectDir);
   if (realBundle) {
-    suites.push({ name: 'projekt', schema: patternSchema, bundle: realBundle, engine: createSwitchEngine(realBundle), factory, report: createReport() });
+    suites.push({ name: 'project', schema: patternSchema, bundle: realBundle, engine: createSwitchEngine(realBundle), factory, report: createReport() });
   } else {
-    console.log('[projekt] pominięty: brak wczytanego projektu reference-project');
+    console.log('[project] skipped: the reference-project project was not loaded');
   }
   for (const suite of suites) {
     checkNonTrivial(suite);
@@ -230,6 +230,6 @@ export const main = async (): Promise<number> => {
   undetected.forEach((line) => console.log(line));
   const comparisons = suites.reduce((sum, suite) => sum + suite.report.comparisons, 0);
   const differences = suites.reduce((sum, suite) => sum + suite.report.differences.length, 0) + undetected.length;
-  console.log(`Razem porównań: ${comparisons}, różnic: ${differences}`);
+  console.log(`Comparisons: ${comparisons}, differences: ${differences}`);
   return differences ? 1 : 0;
 };

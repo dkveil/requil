@@ -16,12 +16,12 @@ const openComparedSide = async (browser, options) => {
   if (options.mode === 'reference-only') return { side: null, close: async () => {} };
   const server = options.toolUrl ? null : await startToolServer();
   const url = options.toolUrl ?? server.url;
-  console.log(`parity: narzędzie pod ${url}${server ? ` (rejestr ${server.registry})` : ''}`);
+  console.log(`parity: tool at ${url}${server ? ` (registry ${server.registry})` : ''}`);
   try {
     return { side: await createToolSide(browser, 'tool', url), close: async () => server?.close() };
   } catch (error) {
     await server?.close();
-    throw new Error(`narzędzie niedostępne (${url}): ${String(error.message).split('\n')[0]}`);
+    throw new Error(`tool unavailable (${url}): ${String(error.message).split('\n')[0]}`);
   }
 };
 
@@ -51,7 +51,7 @@ const runStates = async ({ reference, compared, states, options, want }) => {
       result.differences.push(...differences.map((item) => ({ state: state.name, ...item })));
       result.overlaps.push(...countOverlaps(right).map((item) => ({ state: state.name, ...item })));
     }
-    console.log(`parity: ${state.name} gotowy w ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    console.log(`parity: ${state.name} ready in ${((Date.now() - started) / 1000).toFixed(1)} s`);
   }
   return result;
 };
@@ -82,8 +82,8 @@ const main = async () => {
       ...outcome,
     };
     printSummary(result);
-    if (outcome.written.length) console.log(`parity: zapisano ${outcome.written.length} migawek w ${REFERENCE_SNAPSHOT_DIR}`);
-    console.log(`parity: raport ${await writeReport(result)}`);
+    if (outcome.written.length) console.log(`parity: snapshots written to ${REFERENCE_SNAPSHOT_DIR}: ${outcome.written.length}`);
+    console.log(`parity: report ${await writeReport(result)}`);
     return isPassing(result) ? 0 : 1;
   } finally {
     await browser.close();

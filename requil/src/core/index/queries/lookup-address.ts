@@ -25,20 +25,20 @@ export const suggestAddresses = (index: ProjectIndex, text: string, limit = SUGG
 
 const notFound = (index: ProjectIndex, text: string, reason: string): AddressLookup => {
   const suggestions = suggestAddresses(index, text);
-  const hint = suggestions.length ? ` Może: ${suggestions.join(', ')}.` : '';
-  return { error: `${reason} Adres ma postać rodzaj/id.${hint}`, suggestions };
+  const hint = suggestions.length ? ` Did you mean: ${suggestions.join(', ')}?` : '';
+  return { error: `${reason} An address has the form kind/id.${hint}`, suggestions };
 };
 
 export const lookupAddress = (index: ProjectIndex, text: string): AddressLookup => {
   const { alias, kind, id, item } = parseAddress(text.trim());
-  if (alias) return { error: `„${text}” to byt projektu „${alias}”: uruchom komendę na katalogu tego projektu.`, suggestions: [] };
+  if (alias) return { error: `“${text}” is an entity of project “${alias}”: run the command on the directory of that project.`, suggestions: [] };
   if (kind) {
     const entity = index.byAddress.get(formatAddress(kind, id));
-    return entity ? { entity, item } : notFound(index, text, `Nie ma bytu „${formatAddress(kind, id)}”.`);
+    return entity ? { entity, item } : notFound(index, text, `There is no entity “${formatAddress(kind, id)}”.`);
   }
   const matches = index.entities.filter((entity) => entity.id === id);
   const [only] = matches;
   if (matches.length === 1 && only) return { entity: only, item };
-  if (matches.length > 1) return { error: `Id „${id}” jest w kilku rodzajach: ${matches.map((entity) => entity.address).join(', ')}.`, suggestions: matches.map((entity) => entity.address) };
-  return notFound(index, text, `Nie ma bytu „${id}”.`);
+  if (matches.length > 1) return { error: `Id “${id}” is in several kinds: ${matches.map((entity) => entity.address).join(', ')}.`, suggestions: matches.map((entity) => entity.address) };
+  return notFound(index, text, `There is no entity “${id}”.`);
 };

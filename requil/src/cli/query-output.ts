@@ -1,3 +1,5 @@
+import { countLabel } from '@core/data';
+
 import { flagString, type ParsedArgs } from './parse-args';
 
 const DEFAULT_LIMIT = 40;
@@ -9,7 +11,7 @@ const readCount = (parsed: ParsedArgs, name: string, fallback: number) => {
   const value = flagString(parsed, name);
   if (value == null) return fallback;
   const count = Number(value);
-  if (!Number.isInteger(count) || count < 0) throw new Error(`--${name} wymaga liczby całkowitej >= 0.`);
+  if (!Number.isInteger(count) || count < 0) throw new Error(`--${name} needs an integer >= 0.`);
   return count;
 };
 
@@ -56,7 +58,7 @@ export const printList = <T>({ items, paging, format, header = [] }: ListOutput<
   }
   if (!paging.limit) {
     for (const line of header) console.log(line);
-    console.log(`razem: ${items.length} (--limit 0 pokazuje tylko liczbę)`);
+    console.log(`total: ${items.length} (--limit 0 shows only the count)`);
     return;
   }
   const page = items.slice(paging.offset, paging.offset + paging.limit);
@@ -64,8 +66,8 @@ export const printList = <T>({ items, paging, format, header = [] }: ListOutput<
   const body = fitBudget(page.map(format), Math.max(paging.budget - headerChars, 0));
   for (const line of [...header, ...body]) console.log(line);
   const next = paging.offset + body.length;
-  if (body.length < page.length) console.log(`obcięto do ${paging.budget} znaków; pokazano ${body.length} z ${items.length}; dalej: --offset ${next} albo --budget`);
-  else if (next < items.length) console.log(`pokazano ${body.length} z ${items.length}; dalej: --offset ${next}`);
+  if (body.length < page.length) console.log(`cut to ${countLabel(paging.budget, 'char')}; shown ${body.length} of ${items.length}; next: --offset ${next} or --budget`);
+  else if (next < items.length) console.log(`shown ${body.length} of ${items.length}; next: --offset ${next}`);
 };
 
 const printJsonText = (text: string, paging: Paging) => {
@@ -82,7 +84,7 @@ export const printText = (text: string, paging: Paging) => {
   const kept = fitBudget(lines.slice(paging.offset), paging.budget);
   for (const line of kept) console.log(line);
   const next = paging.offset + kept.length;
-  if (next < lines.length) console.log(`obcięto do ${paging.budget} znaków (linie ${paging.offset + 1}-${next} z ${lines.length}); dalej: --offset ${next} albo --budget`);
+  if (next < lines.length) console.log(`cut to ${countLabel(paging.budget, 'char')} (lines ${paging.offset + 1}-${next} of ${lines.length}); next: --offset ${next} or --budget`);
 };
 
 export const printJsonWithin = <T>(value: T, paging: Paging, shrink: (value: T) => T | null) => {

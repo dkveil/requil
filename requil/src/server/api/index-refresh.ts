@@ -14,7 +14,7 @@ const refreshNow = (dir: string) => {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     failures.set(dir, message);
-    console.error(`${LOG_CONTEXT} ${dir}: indeks nie został odświeżony (ponowienie przy następnej zmianie): ${message}`);
+    console.error(`${LOG_CONTEXT} ${dir}: the index was not refreshed (retry on the next change): ${message}`);
   }
 };
 

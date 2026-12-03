@@ -23,15 +23,15 @@ const formatterFor = (direction: EdgeDirection, address: string) => {
 };
 
 const headerFor = (direction: EdgeDirection, address: string) => {
-  if (direction === 'in') return [`do: ${address}`, 'z\tścieżka\trelacja[\t#element][\t[warunek]]'];
-  if (direction === 'out') return [`z: ${address}`, 'ścieżka\trelacja\tdo[\t[warunek]]'];
-  return ['z\tścieżka\trelacja\tdo[\t[warunek]]'];
+  if (direction === 'in') return [`to: ${address}`, 'from\tpath\trelation[\t#item][\t[condition]]'];
+  if (direction === 'out') return [`from: ${address}`, 'path\trelation\tto[\t[condition]]'];
+  return ['from\tpath\trelation\tto[\t[condition]]'];
 };
 
 export const runRefs = (parsed: ParsedArgs) => {
-  const context = openQuery(parsed, `refs <katalog> <adres> [--in] [--out] [--rel ${EDGE_RELATIONS.join('|')}] [--kind rodzaj]`);
+  const context = openQuery(parsed, `refs <dir> <address> [--in] [--out] [--rel ${EDGE_RELATIONS.join('|')}] [--kind kind]`);
   const rel = flagString(parsed, 'rel');
-  if (rel && !isRelation(rel)) return reportError(`Nieznana relacja „${rel}”. Dostępne: ${EDGE_RELATIONS.join(', ')}.`, context.paging);
+  if (rel && !isRelation(rel)) return reportError(`Unknown relation “${rel}”. Available: ${EDGE_RELATIONS.join(', ')}.`, context.paging);
   const resolved = resolveEntity(context);
   if (!resolved) return 1;
   const { item, entity } = resolved;

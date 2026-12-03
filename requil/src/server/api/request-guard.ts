@@ -26,12 +26,12 @@ const mediaTypeOf = (contentType: string | undefined) => (contentType ?? '').spl
 
 export const guardApiRequest = (request: IncomingMessage): GuardRejection | null => {
   const host = request.headers.host ?? '';
-  if (!LOOPBACK_HOSTNAMES.has(hostnameOf(host))) return { status: 403, error: `niedozwolony adres serwera "${host}"` };
+  if (!LOOPBACK_HOSTNAMES.has(hostnameOf(host))) return { status: 403, error: `server address "${host}" is not allowed` };
   const { origin } = request.headers;
-  if (origin && originHost(origin) !== host) return { status: 403, error: `żądanie z obcej strony "${origin}"` };
+  if (origin && originHost(origin) !== host) return { status: 403, error: `request from a foreign site "${origin}"` };
   const method = request.method ?? 'GET';
   if (METHODS_WITH_BODY.has(method) && mediaTypeOf(request.headers['content-type']) !== JSON_MEDIA_TYPE) {
-    return { status: 415, error: `wymagany Content-Type: ${JSON_MEDIA_TYPE}` };
+    return { status: 415, error: `Content-Type required: ${JSON_MEDIA_TYPE}` };
   }
   return null;
 };

@@ -21,19 +21,19 @@ export const hierarchyLine = (bundle: Bundle) => {
     Object.entries(kind.fields).flatMap(([field, def]) => (def.type === 'children' ? [`${code(`${kind.id}.${field}`)} -> ${def.kind}`] : [])),
   );
   const parents = Object.keys(bundle.kinds).flatMap((kind) =>
-    parentRefFields(bundle, kind).map(([field, def]) => `${code(`${kind}.${field}`)} -> ${refTargets(def.kind, def.kinds)} (rodzic)`),
+    parentRefFields(bundle, kind).map(([field, def]) => `${code(`${kind}.${field}`)} -> ${refTargets(def.kind, def.kinds)} (parent)`),
   );
   const pairs = [...children, ...parents].sort(compareText);
-  return pairs.length ? `Hierarchie: ${pairs.join(', ')}.` : '';
+  return pairs.length ? `Hierarchies: ${pairs.join(', ')}.` : '';
 };
 
 export const viewsLine = (bundle: Bundle) =>
-  bundle.views.length ? `Widoki UI: ${bundle.views.map((view) => `${view.name} (${code(view.id)}, ${view.type})`).join(', ')}.` : '';
+  bundle.views.length ? `UI views: ${bundle.views.map((view) => `${view.name} (${code(view.id)}, ${view.type})`).join(', ')}.` : '';
 
 export const usesLine = (bundle: Bundle) => {
   const uses = bundle.project.uses ?? [];
   if (!uses.length) return '';
-  return `Projekty powiązane (${code('uses')}): ${uses.map((use) => `${code(use.as)} -> ${code(use.path)}`).join(', ')}; adres ${code('alias:rodzaj/id')}, komendy dla nich uruchamiaj w ich katalogu.`;
+  return `Linked projects (${code('uses')}): ${uses.map((use) => `${code(use.as)} -> ${code(use.path)}`).join(', ')}; address ${code('alias:kind/id')}, run commands for them in their directory.`;
 };
 
 const countBy = (values: string[]) => {
@@ -48,9 +48,9 @@ export const switchesLine = (bundle: Bundle, switchKind: string | null) => {
   const views = engine.switches();
   const groups = countBy(views.map((view) => view.group).filter(Boolean)).map(([group, count]) => `${group} (${count})`);
   const choices = [...new Set(views.map((view) => view.choice).filter(Boolean))].map((choice) => engine.choiceName(choice));
-  const parts = [`Przełączniki: byty ${code(switchKind)} (${views.length}), nakładki w ${code('switches.yaml')}.`];
-  if (groups.length) parts.push(`Grupy przełączników: ${groups.join(', ')}.`);
-  if (choices.length) parts.push(`Wybory (dokładnie jeden wariant): ${choices.join(', ')}.`);
+  const parts = [`Switches: ${code(switchKind)} entities (${views.length}), overlays in ${code('switches.yaml')}.`];
+  if (groups.length) parts.push(`Switch groups: ${groups.join(', ')}.`);
+  if (choices.length) parts.push(`Choices (exactly one variant): ${choices.join(', ')}.`);
   return parts.join(' ');
 };
 
@@ -69,7 +69,7 @@ const deepestNode = (index: ProjectIndex): string | null =>
 export type IndexExamples = { entity: string; target: string; source: string; node: string | null; switchId: string | null };
 
 export const indexExamples = (index: ProjectIndex): IndexExamples => {
-  const target = mostReferenced(index) ?? '<adres>';
+  const target = mostReferenced(index) ?? '<address>';
   const source = index.edges[0]?.from ?? target;
   return { entity: target, target, source, node: deepestNode(index), switchId: index.impact[0]?.switch ?? null };
 };

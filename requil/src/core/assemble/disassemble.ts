@@ -26,7 +26,7 @@ const resolveId = (context: DisassembleContext, kindId: string, item: Record<str
   const explicit = preferred ?? (kind && kind.idField !== false && item[kind.idField] != null ? String(item[kind.idField]) : null);
   if (explicit != null) {
     if (taken.has(explicit)) {
-      context.result.findings.push({ level: 'error', code: 'import-duplicate', message: `Powtórzone id „${explicit}” rodzaju ${kindId}.`, kind: kindId, id: explicit });
+      context.result.findings.push({ level: 'error', code: 'import-duplicate', message: `Duplicate id “${explicit}” of kind ${kindId}.`, kind: kindId, id: explicit });
       const unique = uniqueSlug(explicit, taken);
       taken.add(unique);
       return unique;
@@ -42,7 +42,7 @@ const resolveId = (context: DisassembleContext, kindId: string, item: Record<str
 };
 
 const splitEntity = (context: DisassembleContext, kindId: string, item: unknown, preferredId: string | null = null): string => {
-  if (!isRecord(item)) throw new Error(`Element rodzaju ${kindId} nie jest obiektem.`);
+  if (!isRecord(item)) throw new Error(`Item of kind ${kindId} is not an object.`);
   const id = resolveId(context, kindId, item, preferredId);
   const entity: ImportedEntity = { kind: kindId, id, data: {} };
   context.result.entities.push(entity);
@@ -59,24 +59,24 @@ const splitRoot = (context: DisassembleContext, root: ExportRoot, value: unknown
     return;
   }
   if (root.as === 'map') {
-    if (!isRecord(value)) throw new Error(`Klucz „${root.key}” powinien być mapą.`);
+    if (!isRecord(value)) throw new Error(`Key “${root.key}” should be a map.`);
     for (const [key, item] of Object.entries(value)) splitEntity(context, root.kind, item, key);
     return;
   }
-  if (!Array.isArray(value)) throw new Error(`Klucz „${root.key}” powinien być listą.`);
+  if (!Array.isArray(value)) throw new Error(`Key “${root.key}” should be a list.`);
   for (const item of value) splitEntity(context, root.kind, item);
 };
 
 export const disassemble = (json: unknown, def: ExportDef, kinds: Record<string, KindDef>): DisassembleResult => {
-  if (!isRecord(json)) throw new Error('Dokument JSON musi być obiektem.');
+  if (!isRecord(json)) throw new Error('The JSON document must be an object.');
   const context: DisassembleContext = { def, kinds, taken: new Map(), result: { entities: [], orders: {}, findings: [] } };
   for (const root of def.root) {
-    if (!(root.key in json)) context.result.findings.push({ level: 'warning', code: 'import-key-missing', message: `Dokument nie ma klucza „${root.key}”.` });
+    if (!(root.key in json)) context.result.findings.push({ level: 'warning', code: 'import-key-missing', message: `The document has no key “${root.key}”.` });
     splitRoot(context, root, json[root.key]);
   }
   const known = new Set(def.root.map((root) => root.key));
   for (const key of Object.keys(json)) {
-    if (!known.has(key)) context.result.findings.push({ level: 'warning', code: 'import-key-unknown', message: `Klucz „${key}” nie jest objęty eksportem i zostanie pominięty.` });
+    if (!known.has(key)) context.result.findings.push({ level: 'warning', code: 'import-key-unknown', message: `Key “${key}” is not covered by the export and will be skipped.` });
   }
   return context.result;
 };

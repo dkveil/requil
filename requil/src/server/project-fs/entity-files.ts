@@ -7,12 +7,12 @@ import { readKind } from './kind-file';
 import { appendToOrder, removeFromOrder } from './order-file';
 
 const assertKind = (kind: string) => {
-  if (!isEntityId(kind)) throw new Error(`id-invalid: niepoprawny rodzaj „${kind}” (${ENTITY_ID_RULE}).`);
+  if (!isEntityId(kind)) throw new Error(`id-invalid: invalid kind “${kind}” (${ENTITY_ID_RULE}).`);
 };
 
 export const entityFileOf = (dir: string, kind: string, id: string) => {
   assertKind(kind);
-  if (!isEntityId(id)) throw new Error(`id-invalid: niepoprawne id „${id}” (${ENTITY_ID_RULE}).`);
+  if (!isEntityId(id)) throw new Error(`id-invalid: invalid id “${id}” (${ENTITY_ID_RULE}).`);
   return join(dir, entityFilePath(kind, id));
 };
 
@@ -27,7 +27,7 @@ export const hasEntity = (dir: string, kind: string, id: string) => existsSync(e
 
 export const patchEntity = (dir: string, kind: string, id: string, patch: EntityPatch) => {
   const path = entityFileOf(dir, kind, id);
-  if (!existsSync(path)) throw new Error(`Brak bytu ${kind}/${id}.`);
+  if (!existsSync(path)) throw new Error(`There is no entity ${kind}/${id}.`);
   const next = patchEntityFile(readFileSync(path, 'utf8'), readKind(dir, kind), patch);
   writeFileSync(path, next, 'utf8');
 };
@@ -35,7 +35,7 @@ export const patchEntity = (dir: string, kind: string, id: string, patch: Entity
 export const createEntity = (dir: string, kind: string, id: string, data: EntityData) => {
   const path = entityFileOf(dir, kind, id);
   const kindDef = readKind(dir, kind);
-  if (existsSync(path)) throw new Error(`Byt ${kind}/${id} już istnieje.`);
+  if (existsSync(path)) throw new Error(`Entity ${kind}/${id} already exists.`);
   const withId = kindDef.idField === false || kindDef.idField in data ? data : { [kindDef.idField]: id, ...data };
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, serializeEntityFile(withId, kindDef), 'utf8');

@@ -6,14 +6,14 @@ import { readYaml, zodFindings } from './read-yaml';
 export type LoadedProjectConfig = { project: ProjectConfig; conditions: ConditionKeys; findings: Finding[] };
 
 const fallbackProject = (root: string): ProjectConfig => {
-  const name = root.split(/[\\/]/).filter(Boolean).pop() ?? 'projekt';
+  const name = root.split(/[\\/]/).filter(Boolean).pop() ?? 'project';
   return { id: name, name };
 };
 
 export const loadProjectConfig = (files: ProjectFiles, root: string): LoadedProjectConfig => {
   const text = files[PROJECT_FILE];
   if (text == null) {
-    const findings: Finding[] = [{ level: 'error', code: 'project-missing', message: 'Brak pliku project.yaml.', file: PROJECT_FILE }];
+    const findings: Finding[] = [{ level: 'error', code: 'project-missing', message: 'File project.yaml is missing.', file: PROJECT_FILE }];
     return { project: fallbackProject(root), conditions: DEFAULT_CONDITION_KEYS, findings };
   }
   const read = readYaml(text, PROJECT_FILE);

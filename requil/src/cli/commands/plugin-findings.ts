@@ -27,7 +27,7 @@ const resolveLogicEntry = (target: string): PluginEntry | null => {
 const isModule = (loaded: unknown): loaded is Record<string, unknown> => !!loaded && typeof loaded === 'object';
 
 const parseLoaded = (loaded: unknown, isLogic: boolean): ParsedLogic => {
-  if (!isModule(loaded)) return { logic: null, error: 'moduł nie eksportuje niczego' };
+  if (!isModule(loaded)) return { logic: null, error: 'the module exports nothing' };
   if (isLogic) return parsePluginLogic({ rules: loaded.rules, importers: loaded.importers });
   const { plugin, error } = parseBlueprintPlugin(loaded.plugin);
   return plugin ? { logic: plugin, error: null } : { logic: null, error };
@@ -40,7 +40,7 @@ const loadPluginLogic = async (bundle: Bundle, entry: PluginEntry, pluginPath: s
   try {
     loaded = await runtime.loadModule(entry.file);
   } catch (error) {
-    return loadFailure(pluginPath, 'plugin-load', `Nie udało się wczytać pluginu: ${error instanceof Error ? error.message : String(error)}`);
+    return loadFailure(pluginPath, 'plugin-load', `Could not load the plugin: ${error instanceof Error ? error.message : String(error)}`);
   }
   const { logic, error } = parseLoaded(loaded, entry.isLogic);
   if (!logic) return loadFailure(pluginPath, 'plugin-invalid', error);
@@ -54,7 +54,7 @@ export const pluginFindings = async (bundle: Bundle, dir: string, runtime: CliRu
   for (const pluginPath of bundle.project.plugins ?? []) {
     const entry = resolveLogicEntry(path.resolve(dir, pluginPath));
     if (!entry) {
-      findings.push({ level: 'error', code: 'plugin-not-found', file: pluginPath, message: `Nie znaleziono pluginu „${pluginPath}”.` });
+      findings.push({ level: 'error', code: 'plugin-not-found', file: pluginPath, message: `Plugin “${pluginPath}” not found.` });
       continue;
     }
     const baseId = path.basename(pluginPath);

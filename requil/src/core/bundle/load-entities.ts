@@ -46,13 +46,13 @@ const checkOrder = (kind: string, order: string[], list: Entity[]): Finding[] =>
   const listed = new Set<string>();
   const findings: Finding[] = [];
   for (const id of order) {
-    if (listed.has(id)) findings.push({ level: 'warning', code: 'order-duplicate', message: `„${id}” występuje w _order.yaml więcej niż raz.`, file, kind, id });
-    if (!ids.has(id)) findings.push({ level: 'warning', code: 'order-unknown', message: `_order.yaml wymienia „${id}”, którego nie ma.`, file, kind, id });
+    if (listed.has(id)) findings.push({ level: 'warning', code: 'order-duplicate', message: `“${id}” appears in _order.yaml more than once.`, file, kind, id });
+    if (!ids.has(id)) findings.push({ level: 'warning', code: 'order-unknown', message: `_order.yaml lists “${id}”, which does not exist.`, file, kind, id });
     listed.add(id);
   }
   if (!order.length && list.length <= 1) return findings;
   for (const entity of list) {
-    if (!listed.has(entity.id)) findings.push({ level: 'warning', code: 'order-missing', message: `Bytu „${entity.id}” nie ma w _order.yaml, trafia na koniec.`, file: entity.file, kind, id: entity.id });
+    if (!listed.has(entity.id)) findings.push({ level: 'warning', code: 'order-missing', message: `Entity “${entity.id}” is not in _order.yaml, it goes to the end.`, file: entity.file, kind, id: entity.id });
   }
   return findings;
 };
@@ -72,12 +72,12 @@ export const loadEntities = (files: ProjectFiles, kinds: Record<string, KindDef>
     if (!kind) {
       if (!unknownKinds.has(ref.kind)) {
         unknownKinds.add(ref.kind);
-        findings.push({ level: 'error', code: 'kind-unknown', message: `Katalog bytów rodzaju „${ref.kind}”, którego nie ma w kinds/.`, file: `${ENTITIES_DIR}/${ref.kind}/`, kind: ref.kind });
+        findings.push({ level: 'error', code: 'kind-unknown', message: `Entity directory of kind “${ref.kind}”, which is not in kinds/.`, file: `${ENTITIES_DIR}/${ref.kind}/`, kind: ref.kind });
       }
       continue;
     }
     if (!isEntityId(ref.id)) {
-      findings.push({ level: 'error', code: 'id-invalid', message: `Nazwa pliku „${ref.id}” nie jest poprawnym id (${ENTITY_ID_RULE}).`, file: ref.file, kind: ref.kind, id: ref.id });
+      findings.push({ level: 'error', code: 'id-invalid', message: `File name “${ref.id}” is not a valid id (${ENTITY_ID_RULE}).`, file: ref.file, kind: ref.kind, id: ref.id });
     }
     const parsed = parseEntityFile(files[ref.file] ?? '', kind);
     findings.push(...parsed.findings.map((finding) => ({ ...finding, file: ref.file, kind: ref.kind, id: ref.id })));

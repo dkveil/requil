@@ -1,4 +1,4 @@
-z	ścieżka	relacja	do	warunek
+from	path	relation	to	condition
 endpoint/post-sessions	feature	ref	feature/sign-in	
 endpoint/post-sessions	tables.table	ref	table/users	
 endpoint/post-sessions	tables.table	ref	table/sessions	

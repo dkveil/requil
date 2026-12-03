@@ -5,7 +5,7 @@ import { openQuery, reportError, resolveEntity } from '../query-context';
 import { printJsonWithin, printText } from '../query-output';
 
 export const runCard = (parsed: ParsedArgs) => {
-  const context = openQuery(parsed, 'card <katalog> <adres> [--limit N]');
+  const context = openQuery(parsed, 'card <dir> <address> [--limit N]');
   const resolved = resolveEntity(context);
   if (!resolved) return 1;
   const { indexed, paging } = context;

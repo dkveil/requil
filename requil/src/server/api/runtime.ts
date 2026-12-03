@@ -11,7 +11,7 @@ import { deleteViewRoute, duplicateViewRoute, patchViewRoute, postViewRoute, put
 export type { ApiHost } from './api-host.types';
 export { projectsForChangedFiles } from './project-changes';
 
-const sendMethodNotAllowed = (response: ServerResponse) => sendJson(response, 405, { error: 'metoda niedozwolona' });
+const sendMethodNotAllowed = (response: ServerResponse) => sendJson(response, 405, { error: 'method not allowed' });
 
 const dispatch = async (host: ApiHost, route: ApiRoute, request: IncomingMessage, response: ServerResponse) => {
   const method = request.method ?? 'GET';
@@ -54,7 +54,7 @@ const dispatch = async (host: ApiHost, route: ApiRoute, request: IncomingMessage
     const params = { host, projectId: route.projectId, conceptId: route.conceptId };
     return method === 'GET' ? getConceptBriefRoute(params, request, response) : sendMethodNotAllowed(response);
   }
-  return sendJson(response, 404, { error: 'nieznany adres API' });
+  return sendJson(response, 404, { error: 'unknown API address' });
 };
 
 export const handleApiRequest = async (host: ApiHost, request: IncomingMessage, response: ServerResponse) => {

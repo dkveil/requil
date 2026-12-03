@@ -50,7 +50,7 @@ const findMissing = (value, path, found) => {
     return found;
   }
   if (value === null || typeof value !== 'object') return found;
-  if (typeof value.missing === 'string') found.push(`${path}: brak elementu ${value.missing}`);
+  if (typeof value.missing === 'string') found.push(`${path}: missing element ${value.missing}`);
   for (const [key, item] of Object.entries(value)) findMissing(item, `${path}.${key}`, found);
   return found;
 };

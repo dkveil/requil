@@ -34,10 +34,10 @@ const checkEntityId = (context: LintContext, entity: Entity) => {
   if (!kind || kind.idField === false) return;
   const value = entity.data[kind.idField];
   if (value == null) {
-    report(context, 'warning', 'id-missing', kind.idField, `brak pola ${kind.idField} (powinno być „${entity.id}”).`);
+    report(context, 'warning', 'id-missing', kind.idField, `missing field ${kind.idField} (should be “${entity.id}”).`);
     return;
   }
-  if (String(value) !== entity.id) report(context, 'error', 'id-mismatch', kind.idField, `„${String(value)}” nie zgadza się z nazwą pliku „${entity.id}”.`);
+  if (String(value) !== entity.id) report(context, 'error', 'id-mismatch', kind.idField, `“${String(value)}” does not match the file name “${entity.id}”.`);
 };
 
 const multiParentFindings = (parents: Map<string, string[]>): Finding[] =>
@@ -45,17 +45,17 @@ const multiParentFindings = (parents: Map<string, string[]>): Finding[] =>
     .filter(([, owners]) => owners.length > 1)
     .map(([key, owners]) => {
       const [kind = '', id = ''] = key.split(':');
-      return { level: 'warning', code: 'children-multi-parent', message: `„${id}” jest dzieckiem kilku bytów: ${owners.join(', ')}.`, kind, id };
+      return { level: 'warning', code: 'children-multi-parent', message: `“${id}” is a child of several entities: ${owners.join(', ')}.`, kind, id };
     });
 
 export const lintBundle = (bundle: Bundle): Finding[] => {
   const { registry, duplicates } = buildEntityRegistry(bundle);
   const switchIds = readSwitchIds(bundle);
   const findings: Finding[] = [...checkKinds(bundle)];
-  if (!switchIds && usesConditions(bundle)) findings.push({ level: 'warning', code: 'switches-missing', message: 'Brak switches.yaml z polem kind: warunki obecności nie zostały sprawdzone.' });
+  if (!switchIds && usesConditions(bundle)) findings.push({ level: 'warning', code: 'switches-missing', message: 'No switches.yaml with a kind field: presence conditions were not checked.' });
   const merged = mergedKinds(bundle);
   for (const duplicate of duplicates.filter((item) => !merged.has(item.kind))) {
-    findings.push({ level: 'warning', code: 'duplicate-id', message: `Byt „${duplicate.id}” rodzaju ${duplicate.kind} zdefiniowany więcej niż raz: ${duplicate.owners.join(', ')}.`, kind: duplicate.kind, id: duplicate.id });
+    findings.push({ level: 'warning', code: 'duplicate-id', message: `Entity “${duplicate.id}” of kind ${duplicate.kind} defined more than once: ${duplicate.owners.join(', ')}.`, kind: duplicate.kind, id: duplicate.id });
   }
   const parents = new Map<string, string[]>();
   for (const [kindId, list] of Object.entries(bundle.entities)) {

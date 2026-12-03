@@ -7,7 +7,7 @@ import { readProjectFiles } from './read-project-files';
 const loadLinked = (root: string, alias: string, path: string): LinkedProject | Finding => {
   const linkedRoot = resolve(root, path);
   if (!existsSync(linkedRoot)) {
-    return { level: 'error', code: 'uses-missing', message: `Projekt „${alias}” (${path}) nie istnieje.`, file: PROJECT_FILE };
+    return { level: 'error', code: 'uses-missing', message: `Project “${alias}” (${path}) does not exist.`, file: PROJECT_FILE };
   }
   const linked = buildBundle(readProjectFiles(linkedRoot), linkedRoot);
   return { alias, root: linkedRoot, project: linked.project, kinds: linked.kinds, entities: linked.entities };

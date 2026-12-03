@@ -2,22 +2,22 @@
 
 A delivery stage. Groups the features that ship together.
 
-Plik: `entities/stage/<id>.md`. Id: nazwa pliku, powtórzona w polu `id`.
-Opis w spisie (summary): `{name}: {goal}` albo `{name}`.
+File: `entities/stage/<id>.md`. Id: the file name, repeated in the `id` field.
+Summary in the index (summary): `{name}: {goal}` or `{name}`.
 
-## Pola
+## Fields
 
-- `name`: string; wymagane
+- `name`: string; required
 - `order`: number. Position of the stage in the plan.
 - `goal`: text
-- `done`: lista: string
+- `done`: list: string
 
-## Sekcje treści
+## Content sections
 
-- `## Goal` -> `goal` (akapit)
-- `## Done when` -> `done` (punkty „- ”)
+- `## Goal` -> `goal` (paragraph)
+- `## Done when` -> `done` (“- ” items)
 
-## Przykład (`entities/stage/sign-in-stage.md`)
+## Example (`entities/stage/sign-in-stage.md`)
 
 ````markdown
 ---

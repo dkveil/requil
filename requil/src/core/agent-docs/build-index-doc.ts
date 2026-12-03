@@ -5,8 +5,8 @@ import { INDEX_TABLE_COLUMNS, INDEX_TABLE_FILES } from './build-index-tables';
 import { hierarchyLine, indexExamples, kindLines, switchesLine, usesLine, viewsLine } from './index-doc-parts';
 import { code } from './markdown-table';
 
-export const FINGERPRINT_PREFIX = 'Źródło: sha256:';
-export const TOOL_PLACEHOLDER = '<narzędzie>';
+export const FINGERPRINT_PREFIX = 'Source: sha256:';
+export const TOOL_PLACEHOLDER = '<tool>';
 
 export type IndexDocInput = { bundle: Bundle; index: ProjectIndex; fingerprint: string; fileTokens: Record<string, number>; toolPath?: string | null };
 
@@ -20,17 +20,17 @@ const recipes = (index: ProjectIndex) => {
   const example = indexExamples(index);
   const { entities, edges, tree, impact } = INDEX_TABLE_FILES;
   const lines = [
-    `- Co to za byt: ${code(`bp card . ${example.entity}`)} albo ${grep(`^${pattern(example.entity)}\\t`, entities)}`,
-    `- Szukanie: ${code('bp find . słowo [--kind rodzaj]')}; byty rodzaju: ${code('bp list . <rodzaj>')}`,
-    `- Kto wskazuje: ${code(`bp refs . ${example.target} --in`)} albo ${grep(`\\t${pattern(example.target)}(#[^\\t]*)?\\t`, edges, true)}`,
-    `- Na co wskazuje: ${code(`bp refs . ${example.source} --out`)} albo ${grep(`^${pattern(example.source)}\\t`, edges)}`,
+    `- What an entity is: ${code(`requil card . ${example.entity}`)} or ${grep(`^${pattern(example.entity)}\\t`, entities)}`,
+    `- Search: ${code('requil find . word [--kind kind]')}; entities of a kind: ${code('requil list . <kind>')}`,
+    `- What points to it: ${code(`requil refs . ${example.target} --in`)} or ${grep(`\\t${pattern(example.target)}(#[^\\t]*)?\\t`, edges, true)}`,
+    `- What it points to: ${code(`requil refs . ${example.source} --out`)} or ${grep(`^${pattern(example.source)}\\t`, edges)}`,
   ];
-  if (example.node) lines.push(`- Drzewo: ${code(`bp path . ${example.node}`)}, ${code(`bp subtree . ${example.node} --depth 2`)} albo ${grep(`^${pattern(example.node)}\\t`, tree)}`);
+  if (example.node) lines.push(`- Tree: ${code(`requil path . ${example.node}`)}, ${code(`requil subtree . ${example.node} --depth 2`)} or ${grep(`^${pattern(example.node)}\\t`, tree)}`);
   if (example.switchId) {
     const switchPattern = pattern(example.switchId);
-    lines.push(`- Przełącznik: ${code(`bp impact . ${example.switchId}`)} albo ${grep(`^${switchPattern}\\t`, impact)}; byty zależne: ${grep(`[+-]${switchPattern}\\\\^?([ |]|$)`, entities, true)}`);
+    lines.push(`- Switch: ${code(`requil impact . ${example.switchId}`)} or ${grep(`^${switchPattern}\\t`, impact)}; dependent entities: ${grep(`[+-]${switchPattern}\\\\^?([ |]|$)`, entities, true)}`);
   }
-  lines.push(`- Treść: ${code(`bp show . ${example.entity} --brief`)} albo plik ${code('entities/<rodzaj>/<id>.md')}`);
+  lines.push(`- Content: ${code(`requil show . ${example.entity} --brief`)} or the file ${code('entities/<kind>/<id>.md')}`);
   return lines;
 };
 
@@ -38,8 +38,8 @@ const IMPACT_AREA_EXAMPLES = 2;
 
 const impactNote = (index: ProjectIndex) => {
   const areas = [...new Set(index.impact.map((row) => row.group))].slice(0, IMPACT_AREA_EXAMPLES);
-  const examples = areas.length ? `, np. ${areas.join(', ')}` : '';
-  return `${INDEX_TABLE_COLUMNS.impact.join(', ')} (obszar = grupa linii wpływu${examples}; nie grupa przełączników)`;
+  const examples = areas.length ? `, e.g. ${areas.join(', ')}` : '';
+  return `${INDEX_TABLE_COLUMNS.impact.join(', ')} (area = group of impact lines${examples}; not a switch group)`;
 };
 
 const fileNotes = (index: ProjectIndex): Record<string, string> => ({
@@ -47,8 +47,8 @@ const fileNotes = (index: ProjectIndex): Record<string, string> => ({
   [INDEX_TABLE_FILES.edges]: INDEX_TABLE_COLUMNS.edges.join(', '),
   [INDEX_TABLE_FILES.tree]: INDEX_TABLE_COLUMNS.tree.join(', '),
   [INDEX_TABLE_FILES.impact]: impactNote(index),
-  'FORMAT.md': 'format, przed pierwszą edycją',
-  'index/format/<rodzaj>.md': 'pola i przykład rodzaju',
+  'FORMAT.md': 'format, before the first edit',
+  'index/format/<kind>.md': 'fields and an example of the kind',
 });
 
 const fileLines = (index: ProjectIndex, fileTokens: Record<string, number>) =>
@@ -58,7 +58,7 @@ const fileLines = (index: ProjectIndex, fileTokens: Record<string, number>) =>
 
 const conditionLine = (index: ProjectIndex) =>
   index.switchKind
-    ? `Warunek (${code('entities.tsv')}, ${code('edges.tsv')}): ${code('+adres')} tylko z przełącznikiem, ${code('-adres')} bez niego, ${code('^')} po przodku; spacja = i, ${code('|')} = lub.`
+    ? `Condition (${code('entities.tsv')}, ${code('edges.tsv')}): ${code('+address')} only with the switch, ${code('-address')} without it, ${code('^')} from an ancestor; space = and, ${code('|')} = or.`
     : '';
 
 export const buildIndexDoc = ({ bundle, index, fingerprint, fileTokens, toolPath }: IndexDocInput) => {
@@ -68,16 +68,16 @@ export const buildIndexDoc = ({ bundle, index, fingerprint, fileTokens, toolPath
   const parts = [
     `# ${project.name} (${code(project.id)})`,
     project.description ?? '',
-    `${FINGERPRINT_PREFIX}${fingerprint}. Bytów: ${index.entities.length}, krawędzi: ${index.edges.length}. Plik generowany, nie edytuj.`,
-    `## Rodzaje\n\n${kindLines(bundle).join('\n')}`,
+    `${FINGERPRINT_PREFIX}${fingerprint}. Entities: ${index.entities.length}, edges: ${index.edges.length}. Generated file, do not edit.`,
+    `## Kinds\n\n${kindLines(bundle).join('\n')}`,
     [hierarchyLine(bundle), switchesLine(bundle, index.switchKind), viewsLine(bundle), usesLine(bundle)].filter(Boolean).join('\n'),
-    `## Indeks (TSV; grep, nie czytaj w całości)\n\n${fileLines(index, fileTokens).join('\n')}`,
+    `## Index (TSV; grep, do not read in full)\n\n${fileLines(index, fileTokens).join('\n')}`,
     [
-      `Relacje: ${relations.length ? relations.join(', ') : 'brak'}. Adres ${code('rodzaj/id')}, element ${code('rodzaj/id#lista.klucz')}.`,
+      `Relations: ${relations.length ? relations.join(', ') : 'none'}. Address ${code('kind/id')}, item ${code('kind/id#list.key')}.`,
       conditionLine(index),
     ].filter(Boolean).join('\n'),
-    `## Przepisy (${code('bp')} = ${code(`node ${tool}/bin/requil.mjs`)}, ${code('.')} = ten katalog, grep w bash)\n\n${recipes(index).join('\n')}`,
-    `Po edycji ${code('bp check .')} (odświeża indeks); ${code('bp index . --verify')} = kod 1, gdy indeks nieaktualny. Bez CLI potwierdzaj w pliku bytu.`,
+    `## Recipes (${code('requil')} = ${code(`node ${tool}/bin/requil.mjs`)}, ${code('.')} = this directory, grep in bash)\n\n${recipes(index).join('\n')}`,
+    `After editing ${code('requil check .')} (refreshes the index); ${code('requil index . --verify')} = exit code 1 when the index is stale. Without the CLI confirm in the entity file.`,
   ];
   return `${parts.filter(Boolean).join('\n\n')}\n`;
 };

@@ -59,8 +59,8 @@ export const checkGraphPlacement = async (page, errors, projectsDir) => {
     firstPass[view] = cards.map(cardKey).sort().join('|');
     layout[view] = { positions: Object.fromEntries(cards.map((card) => [card.id, { x: card.left, y: card.top }])) };
     const pairs = overlapPairs(cards);
-    const problems = [...(cards.length ? [] : ['brak kart']), ...(pairs.length ? [`nakładania ${pairs.length}: ${pairs.slice(0, 4).join(', ')}`] : []), ...errors.slice(before)];
-    console.log(`${problems.length ? 'BŁĄD' : 'OK  '} ${PLACEMENT_PROJECT}/${view} ${cards.length} kart, nakładania: ${pairs.length}${problems.length ? `; ${problems.join('; ')}` : ''}`);
+    const problems = [...(cards.length ? [] : ['no cards']), ...(pairs.length ? [`overlaps ${pairs.length}: ${pairs.slice(0, 4).join(', ')}`] : []), ...errors.slice(before)];
+    console.log(`${problems.length ? 'FAIL' : 'OK  '} ${PLACEMENT_PROJECT}/${view} cards: ${cards.length}, overlaps: ${pairs.length}${problems.length ? `; ${problems.join('; ')}` : ''}`);
     failed += problems.length ? 1 : 0;
   }
   await openPlacementProject(page);
@@ -71,6 +71,6 @@ export const checkGraphPlacement = async (page, errors, projectsDir) => {
     if (cards.map(cardKey).sort().join('|') !== firstPass[view]) moved.push(view);
   }
   const saved = await readSavedLayout(projectsDir);
-  console.log(`${moved.length ? 'BŁĄD' : 'OK  '} układ zapisany w ui/layout.json i taki sam po ponownym wczytaniu (${Object.keys(saved).length} plansz w pliku)${moved.length ? `; zmienione: ${moved.join(', ')}` : ''}`);
+  console.log(`${moved.length ? 'FAIL' : 'OK  '} layout saved in ui/layout.json and the same after reloading (boards in the file: ${Object.keys(saved).length})${moved.length ? `; changed: ${moved.join(', ')}` : ''}`);
   return { failed: failed + (moved.length ? 1 : 0), layout };
 };

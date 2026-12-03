@@ -14,7 +14,7 @@ const THEMES = ['classic', 'minimal', 'minimal-dark', 'minimal-system'];
 export const readThemeArg = (argv) => {
   const theme = readFlag(argv, 'theme');
   if (theme == null) return null;
-  if (!THEMES.includes(theme)) throw new Error(`args: nieznany motyw ${theme} (dostępne: ${THEMES.join(', ')})`);
+  if (!THEMES.includes(theme)) throw new Error(`args: unknown theme ${theme} (available: ${THEMES.join(', ')})`);
   return theme === 'classic' ? null : theme;
 };
 
@@ -22,7 +22,7 @@ export const parseArgs = (argv) => {
   const only = readFlag(argv, 'only');
   const scopes = typeof only === 'string' ? only.split(',').map((item) => item.trim()).filter(Boolean) : SCOPES;
   const unknown = scopes.filter((scope) => !SCOPES.includes(scope));
-  if (unknown.length) throw new Error(`args: nieznane zakresy ${unknown.join(', ')} (dostępne: ${SCOPES.join(', ')})`);
+  if (unknown.length) throw new Error(`args: unknown scopes ${unknown.join(', ')} (available: ${SCOPES.join(', ')})`);
   const states = readFlag(argv, 'states');
   const tolerance = readFlag(argv, 'tolerance');
   const toolUrl = readFlag(argv, 'tool-url');

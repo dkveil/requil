@@ -5,7 +5,7 @@ import { readRegistryFile } from './registry-file';
 
 export type RegistryProject = RegistryEntry & { dir: string };
 
-const MISSING_MANIFEST_DESCRIPTION = 'Brak poprawnego project.yaml';
+const MISSING_MANIFEST_DESCRIPTION = 'No valid project.yaml';
 
 export const listRegistryProjects = (registryPath: string): RegistryProject[] => {
   const seen = new Set<string>();

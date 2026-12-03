@@ -23,7 +23,7 @@ export type ExportDef = z.infer<typeof ExportDefSchema>;
 
 export const readExportDef = (bundle: { exports: Record<string, unknown> }, name: string): ExportDef => {
   const raw = bundle.exports[name];
-  if (raw == null) throw new Error(`Brak eksportu „${name}” (exports/${name}.yaml).`);
+  if (raw == null) throw new Error(`No export “${name}” (exports/${name}.yaml).`);
   const parsed = ExportDefSchema.safeParse(raw);
   if (!parsed.success) throw new Error(`exports/${name}.yaml: ${parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`).join('; ')}`);
   return parsed.data;

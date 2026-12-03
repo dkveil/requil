@@ -24,7 +24,7 @@ const walk = (root: string, relative: string, files: ProjectFiles) => {
 };
 
 export const readProjectFiles = (dir: string): ProjectFiles => {
-  if (!existsSync(dir)) throw new Error(`Brak katalogu projektu: ${dir}`);
+  if (!existsSync(dir)) throw new Error(`Project directory is missing: ${dir}`);
   const files: ProjectFiles = {};
   walk(dir, '', files);
   return files;

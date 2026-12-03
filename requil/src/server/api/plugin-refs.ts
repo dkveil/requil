@@ -29,7 +29,7 @@ export const resolvePluginRefs = (projectDir: string, pluginPaths: string[]) => 
     const entry = resolvePluginEntry(path.resolve(projectDir, pluginPath));
     if (!entry && hasLogicOnly(path.resolve(projectDir, pluginPath))) continue;
     if (!entry) {
-      findings.push({ level: 'error', code: 'plugin-not-found', message: `Nie znaleziono pluginu "${pluginPath}" (szukano pliku albo ${PLUGIN_ENTRY_FILES.join(', ')})`, file: pluginPath });
+      findings.push({ level: 'error', code: 'plugin-not-found', message: `Plugin "${pluginPath}" not found (looked for a file or ${PLUGIN_ENTRY_FILES.join(', ')})`, file: pluginPath });
       continue;
     }
     plugins.push({ id: pluginIdOf(pluginPath), url: toBrowserFsUrl(entry) });

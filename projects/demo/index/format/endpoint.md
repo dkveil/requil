@@ -2,25 +2,25 @@
 
 A backend endpoint. The contract between a screen and the data behind it.
 
-Plik: `entities/endpoint/<id>.md`. Id: nazwa pliku, powtórzona w polu `id`.
-Opis w spisie (summary): `{method} {path}: {summary}` albo `{method} {path}`.
+File: `entities/endpoint/<id>.md`. Id: the file name, repeated in the `id` field.
+Summary in the index (summary): `{method} {path}: {summary}` or `{method} {path}`.
 
-## Pola
+## Fields
 
-- `method`: enum: GET, POST, PUT, PATCH, DELETE; wymagane
-- `path`: string; wymagane
+- `method`: enum: GET, POST, PUT, PATCH, DELETE; required
+- `path`: string; required
 - `summary`: text
 - `feature`: ref -> feature. Feature this endpoint belongs to.
-- `tables`: lista: obiekt. Tables this endpoint reads or writes.
-- `tables[].table`: ref -> table; wymagane
+- `tables`: list: object. Tables this endpoint reads or writes.
+- `tables[].table`: ref -> table; required
 - `tables[].access`: enum: read, write
-- `notes`: lista: string
+- `notes`: list: string
 
-## Sekcje treści
+## Content sections
 
-- `## Notes` -> `notes` (punkty „- ”)
+- `## Notes` -> `notes` (“- ” items)
 
-## Przykład (`entities/endpoint/get-me.md`)
+## Example (`entities/endpoint/get-me.md`)
 
 ````markdown
 ---

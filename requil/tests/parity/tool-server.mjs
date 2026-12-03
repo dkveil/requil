@@ -19,7 +19,7 @@ const findFreePort = () =>
   });
 
 const copyProjects = async () => {
-  if (!existsSync(PROJECTS_DIR)) throw new Error(`tool-server: brak katalogu projektów ${PROJECTS_DIR}`);
+  if (!existsSync(PROJECTS_DIR)) throw new Error(`tool-server: projects directory is missing: ${PROJECTS_DIR}`);
   const root = await mkdtemp(join(tmpdir(), 'blueprint-parity-'));
   const projects = join(root, 'projects');
   await cp(PROJECTS_DIR, projects, { recursive: true });

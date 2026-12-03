@@ -7,26 +7,26 @@ import { code } from './markdown-table';
 const sortedKinds = (bundle: Bundle) => Object.values(bundle.kinds).sort((left, right) => compareText(left.id, right.id));
 
 const fileRules = () => [
-  '## Plik bytu',
+  '## Entity file',
   [
-    `- Jeden byt to plik ${code('entities/<rodzaj>/<id>.md')}: frontmatter YAML z danymi, potem sekcje ${code('## Nagłówek')} zadeklarowane w rodzaju. Nazwa pliku to id (litery, cyfry, ${code('-')}, ${code('_')}, ${code('.')}).`,
-    '- Kolejność kluczy frontmattera jest kolejnością pól w danych i w eksporcie JSON: nie przestawiaj kluczy.',
-    `- Klucz bez wartości (np. ${code('details:')}) wyznacza miejsce pola przeniesionego do sekcji. Sekcja ${code('list')} to punkty ${code('- tekst')}, sekcja ${code('text')} to akapit.`,
-    '- Tekst przed pierwszą sekcją i nagłówki spoza rodzaju to wolne notatki: zapis je zachowuje, nie trafiają do danych ani eksportu.',
-    `- Kolejność bytów rodzaju: ${code('entities/<rodzaj>/_order.yaml')} (nowy byt dopisz do listy).`,
+    `- One entity is one file ${code('entities/<kind>/<id>.md')}: YAML frontmatter with the data, then the ${code('## Heading')} sections declared in the kind. The file name is the id (letters, digits, ${code('-')}, ${code('_')}, ${code('.')}).`,
+    '- The order of frontmatter keys is the order of fields in the data and in the JSON export: do not reorder keys.',
+    `- A key without a value (e.g. ${code('details:')}) marks the place of a field moved to a section. A ${code('list')} section holds ${code('- text')} items, a ${code('text')} section is a paragraph.`,
+    '- Text before the first section and headings outside the kind are free notes: saving keeps them, they do not reach the data or the export.',
+    `- Order of the entities of a kind: ${code('entities/<kind>/_order.yaml')} (append a new entity to the list).`,
   ].join('\n'),
 ];
 
 const commonFields = (bundle: Bundle) => {
   const { when, unless } = bundle.conditions;
   return [
-    '## Pola wspólne (na bycie i na każdym obiekcie)',
+    '## Common fields (on an entity and on every object)',
     [
-      `- ${code('state')}: built, planned albo concept; ${code('state: built')} wymaga ${code('evidence')}.`,
-      `- ${code('evidence')}: lista ${code('{ file | commit | endpoint, note }')}.`,
-      `- ${code(when)}: id przełącznika; obiekt istnieje tylko, gdy przełącznik jest włączony.`,
-      `- ${code(unless)}: id przełącznika; obiekt znika, gdy przełącznik jest włączony.`,
-      `- ${code('aliases')}: lista dodatkowych nazw bytu (szukanie w ${code('find')}, wzmianki).`,
+      `- ${code('state')}: built, planned or concept; ${code('state: built')} requires ${code('evidence')}.`,
+      `- ${code('evidence')}: a list of ${code('{ file | commit | endpoint, note }')}.`,
+      `- ${code(when)}: switch id; the object exists only when the switch is on.`,
+      `- ${code(unless)}: switch id; the object disappears when the switch is on.`,
+      `- ${code('aliases')}: a list of extra names of the entity (search in ${code('find')}, mentions).`,
     ].join('\n'),
   ];
 };
@@ -34,41 +34,41 @@ const commonFields = (bundle: Bundle) => {
 const referenceRules = (bundle: Bundle) => {
   const aliases = (bundle.project.uses ?? []).map((use) => `${code(use.as)} (${use.path})`);
   return [
-    '## Odwołania i adresy',
+    '## References and addresses',
     [
-      `- Pole ${code('ref')} zawiera id bytu wskazanego rodzaju; ${code('alias:id')} wskazuje byt projektu z ${code('uses')}${aliases.length ? `: ${aliases.join(', ')}` : ''}.`,
-      `- Pole ${code('children')} to lista id dzieci, a pole ${code('ref')} z ${code('parent: true')} wskazuje rodzica (hierarchia). Mapa z ${code('keys')} ma za klucze id bytów. ${code('ref')} z ${code('item')} wskazuje element listy w bycie z sąsiedniego pola ${code('ref')}; z ${code('separator')} wartość to ${code('id.element')} w jednym tekście. ${code('by')} wskazuje byt po wartości jego pola zamiast ${code('id')}, ${code('also')} to wartości dozwolone, które nie są bytem.`,
-      `- Pole ${code('embed')} zawiera cały byt innego rodzaju; indeks pokazuje go pod adresem tego rodzaju.`,
-      `- Adres w indeksie i CLI: ${code('rodzaj/id')}; element listy ${code('rodzaj/id#lista.klucz')}; byt projektu powiązanego ${code('alias:rodzaj/id')}.`,
-      '- Klucz elementu listy to pierwsze wymagane pole tekstowe elementu, gdy wartości wyglądają jak id i są unikalne (np. nazwa kolumny). Lista bez klucza nie dodaje segmentu do ścieżki; element pokazuje wtedy numer (`#lista.0`).',
+      `- A ${code('ref')} field holds the id of an entity of the given kind; ${code('alias:id')} points to an entity of a project from ${code('uses')}${aliases.length ? `: ${aliases.join(', ')}` : ''}.`,
+      `- A ${code('children')} field is a list of child ids, and a ${code('ref')} field with ${code('parent: true')} points to the parent (hierarchy). A map with ${code('keys')} has entity ids as its keys. A ${code('ref')} with ${code('item')} points to a list item in the entity from the sibling ${code('ref')} field; with ${code('separator')} the value is ${code('id.item')} in one text. ${code('by')} points to an entity by the value of its field instead of ${code('id')}, ${code('also')} lists allowed values that are not entities.`,
+      `- An ${code('embed')} field holds a whole entity of another kind; the index shows it under the address of that kind.`,
+      `- Address in the index and the CLI: ${code('kind/id')}; list item ${code('kind/id#list.key')}; entity of a linked project ${code('alias:kind/id')}.`,
+      '- The key of a list item is the first required text field of the item, when the values look like ids and are unique (e.g. a column name). A list without a key adds no segment to the path; the item then shows its number (`#list.0`).',
     ].join('\n'),
   ];
 };
 
 const proseRules = (settings: IndexSettings) => {
   const mentions = settings.mentions
-    ? `- Wzmianki: id bytów rodzajów ${settings.mentions.kinds.map(code).join(', ')}${settings.mentions.compoundOnly ? ' (tylko id złożone)' : ''} i ich ${code('aliases')} znalezione jako całe słowa w tekstach trafiają do indeksu jako relacja ${code('mention')}.`
-    : `- Wzmianki (niepodlinkowane id w tekście) są wyłączone; włącza je ${code('index.mentions')} w ${code('project.yaml')}.`;
+    ? `- Mentions: ids of entities of kinds ${settings.mentions.kinds.map(code).join(', ')}${settings.mentions.compoundOnly ? ' (compound ids only)' : ''} and their ${code('aliases')} found as whole words in texts go to the index as the ${code('mention')} relation.`
+    : `- Mentions (unlinked ids in text) are off; ${code('index.mentions')} in ${code('project.yaml')} turns them on.`;
   return [
-    '## Linki w tekście',
+    '## Links in text',
     [
-      `- Wikilink ${code('[[rodzaj/id]]')}, ${code('[[rodzaj/id#lista.klucz]]')} albo ${code('[[rodzaj/id|tekst]]')} w sekcjach, wolnych notatkach i polach typu ${code('text')}; w kodzie (odwrotne apostrofy) nie jest linkiem. ${code('check')} zgłasza link do nieistniejącego bytu albo elementu (${code('link-missing')}) i nieznany alias (${code('link-alias')}); link bez rodzaju działa, gdy id jest jednoznaczne.`,
+      `- A wikilink ${code('[[kind/id]]')}, ${code('[[kind/id#list.key]]')} or ${code('[[kind/id|text]]')} in sections, free notes and ${code('text')} fields; inside code (backticks) it is not a link. ${code('check')} reports a link to a missing entity or item (${code('link-missing')}) and an unknown alias (${code('link-alias')}); a link without a kind works when the id is unambiguous.`,
       mentions,
     ].join('\n'),
   ];
 };
 
 const editingRules = () => [
-  '## Edycja',
+  '## Editing',
   [
-    `- Treść: ${code('entities/')}, ${code('kinds/')}, ${code('project.yaml')}, ${code('switches.yaml')}, ${code('views/')}, ${code('exports/')}.`,
-    `- Nie edytuj: ${code('INDEX.md')}, ${code('FORMAT.md')}, ${code('index/')} (generowane) ani ${code('ui/')} (stan interfejsu).`,
-    `- Po edycji uruchom ${code('blueprint check <katalog>')}: waliduje odwołania i odświeża indeks.`,
+    `- Content: ${code('entities/')}, ${code('kinds/')}, ${code('project.yaml')}, ${code('switches.yaml')}, ${code('views/')}, ${code('exports/')}.`,
+    `- Do not edit: ${code('INDEX.md')}, ${code('FORMAT.md')}, ${code('index/')} (generated) or ${code('ui/')} (interface state).`,
+    `- After editing run ${code('requil check <dir>')}: it validates references and refreshes the index.`,
   ].join('\n'),
 ];
 
 const kindList = (bundle: Bundle) => [
-  '## Format rodzajów',
+  '## Kind formats',
   sortedKinds(bundle)
     .map((kind) => `- ${code(kind.id)} ${kind.name}: ${code(kindFormatFile(kind.id))}`)
     .join('\n'),
@@ -76,8 +76,8 @@ const kindList = (bundle: Bundle) => [
 
 export const buildFormatDoc = (bundle: Bundle, settings: IndexSettings) => {
   const parts = [
-    `# Format projektu: ${bundle.project.name}`,
-    `Plik generowany przez ${code('blueprint index')} i ${code('blueprint check')}. Nie edytuj ręcznie. Przed edycją bytu przeczytaj też format jego rodzaju.`,
+    `# Project format: ${bundle.project.name}`,
+    `Generated by ${code('requil index')} and ${code('requil check')}. Do not edit by hand. Before editing an entity also read the format of its kind.`,
     ...fileRules(),
     ...commonFields(bundle),
     ...referenceRules(bundle),

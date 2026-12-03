@@ -6,17 +6,17 @@ export const MINIMAL_PROJECT_ID = 'tree-minimal';
 export const MINIMAL_VIEWS = { children: 'tree', parent: 'tree-parent' };
 
 const NODES = [
-  { id: 'root', name: 'Korzeń', children: ['left', 'right'] },
-  { id: 'left', name: 'Lewa gałąź', children: ['leaf'], parent: 'root' },
-  { id: 'right', name: 'Prawa gałąź', parent: 'root' },
-  { id: 'leaf', name: 'Liść', parent: 'left' },
+  { id: 'root', name: 'Root', children: ['left', 'right'] },
+  { id: 'left', name: 'Left branch', children: ['leaf'], parent: 'root' },
+  { id: 'right', name: 'Right branch', parent: 'root' },
+  { id: 'leaf', name: 'Leaf', parent: 'left' },
 ];
 
 export const MINIMAL_NODE_COUNT = NODES.length;
 
 export const RULES_ONLY_FINDING = 'rules-only-plugin';
 
-export const UI_RULE_MESSAGE = 'Reguła pluginu widoczna w aplikacji';
+export const UI_RULE_MESSAGE = 'Plugin rule visible in the app';
 
 export const UI_RULE_RUNS_KEY = '__blueprintUiRuleRuns';
 
@@ -43,18 +43,18 @@ const UI_RULES_PLUGIN = [
 const RULES_ONLY_PLUGIN = [
   "import type { Rule } from '@core/model';",
   '',
-  `export const rules: Rule[] = [{ id: 'rules-only', check: () => [{ level: 'warning', code: '${RULES_ONLY_FINDING}', message: 'Reguła z rules.ts' }] }];`,
+  `export const rules: Rule[] = [{ id: 'rules-only', check: () => [{ level: 'warning', code: '${RULES_ONLY_FINDING}', message: 'Rule from rules.ts' }] }];`,
   '',
 ].join('\n');
 
 const FILES = {
-  'project.yaml': `id: ${MINIMAL_PROJECT_ID}\nname: Drzewo minimalne\nviews: [${MINIMAL_VIEWS.children}, ${MINIMAL_VIEWS.parent}]\nplugins: [plugins/rules-only, plugins/ui-rules]\n`,
+  'project.yaml': `id: ${MINIMAL_PROJECT_ID}\nname: Minimal tree\nviews: [${MINIMAL_VIEWS.children}, ${MINIMAL_VIEWS.parent}]\nplugins: [plugins/rules-only, plugins/ui-rules]\n`,
   'plugins/rules-only/rules.ts': RULES_ONLY_PLUGIN,
   'plugins/ui-rules/index.ts': UI_RULES_PLUGIN,
   'kinds/node.yaml': [
     'id: node',
-    'name: Węzeł',
-    'plural: Węzły',
+    'name: Node',
+    'plural: Nodes',
     'idField: id',
     'summary: "{name}"',
     'fields:',
@@ -63,8 +63,8 @@ const FILES = {
     '  parent: { type: ref, kind: node }',
     '',
   ].join('\n'),
-  [`views/${MINIMAL_VIEWS.children}.yaml`]: `id: ${MINIMAL_VIEWS.children}\nname: Dzieci\ntype: tree\nkind: node\nchildren: children\ntitle: "{name}"\n`,
-  [`views/${MINIMAL_VIEWS.parent}.yaml`]: `id: ${MINIMAL_VIEWS.parent}\nname: Rodzic\ntype: tree\nkind: node\nparent: parent\ntitle: "{name}"\n`,
+  [`views/${MINIMAL_VIEWS.children}.yaml`]: `id: ${MINIMAL_VIEWS.children}\nname: Children\ntype: tree\nkind: node\nchildren: children\ntitle: "{name}"\n`,
+  [`views/${MINIMAL_VIEWS.parent}.yaml`]: `id: ${MINIMAL_VIEWS.parent}\nname: Parent\ntype: tree\nkind: node\nparent: parent\ntitle: "{name}"\n`,
   'entities/node/_order.yaml': NODES.map((node) => `- ${node.id}\n`).join(''),
 };
 

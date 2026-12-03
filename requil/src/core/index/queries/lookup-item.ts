@@ -18,6 +18,6 @@ export const lookupItem = (index: ProjectIndex, entity: IndexEntity, item: strin
   const list = segments.slice(0, -1).join('.');
   const keys = list ? [...new Set(nodes.flatMap((node) => listItemKeys(index.bundle, node, list)))] : [];
   const suggestions = closestNames(keys, segments.at(-1) ?? '', SUGGESTION_LIMIT).map((key) => formatItemAddress(entity.address, `${list}.${key}`));
-  const hint = suggestions.length ? ` Może: ${suggestions.join(', ')}.` : ' Element ma postać lista.klucz (np. fields.email).';
-  return { error: `${entity.address} nie ma elementu „${item}”.${hint}`, suggestions };
+  const hint = suggestions.length ? ` Did you mean: ${suggestions.join(', ')}?` : ' An item has the form list.key (e.g. fields.email).';
+  return { error: `${entity.address} has no item “${item}”.${hint}`, suggestions };
 };

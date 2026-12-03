@@ -15,7 +15,7 @@ export const ListView = ({ view }: ViewProps) => {
     return (
       <section className="bp-shell-message">
         <h2>{view.name}</h2>
-        <p>Niepoprawna konfiguracja widoku listy: {parsed.error}</p>
+        <p>Invalid list view configuration: {parsed.error}</p>
       </section>
     );
   }

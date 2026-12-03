@@ -9,8 +9,8 @@ export const importerFindings = (bundle: Bundle, plugins: KnownPlugin[]): Findin
     const where = `importers[${index}]`;
     const owner = plugins.find((plugin) => plugin.ids.includes(importer.plugin));
     if (!owner) {
-      return [{ level: 'warning', code: 'importer-plugin-missing', file: PROJECT_FILE, message: `${where}: nie ma pluginu „${importer.plugin}” w plugins.` }];
+      return [{ level: 'warning', code: 'importer-plugin-missing', file: PROJECT_FILE, message: `${where}: there is no plugin “${importer.plugin}” in plugins.` }];
     }
     if (!owner.importerIds || owner.importerIds.includes(importer.id)) return [];
-    return [{ level: 'warning', code: 'importer-missing', file: PROJECT_FILE, message: `${where}: plugin „${importer.plugin}” nie ma importera „${importer.id}”.` }];
+    return [{ level: 'warning', code: 'importer-missing', file: PROJECT_FILE, message: `${where}: plugin “${importer.plugin}” has no importer “${importer.id}”.` }];
   });

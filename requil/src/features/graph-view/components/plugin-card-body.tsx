@@ -11,7 +11,7 @@ export const PluginCardBody = ({ env, node, card }: PluginCardBodyProps) => {
     return (
       <header>
         <h2>{node.id}</h2>
-        <p>Brak renderera „{card.renderer}” w pluginach projektu.</p>
+        <p>No renderer “{card.renderer}” in the project plugins.</p>
       </header>
     );
   }

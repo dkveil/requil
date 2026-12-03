@@ -1,28 +1,28 @@
 # Sandbox (`sandbox`)
 
-Źródło: sha256:30e08a6c45f1. Bytów: 0, krawędzi: 0. Plik generowany, nie edytuj.
+Source: sha256:30e08a6c45f1. Entities: 0, edges: 0. Generated file, do not edit.
 
-## Rodzaje
+## Kinds
 
 - `element` Elements (0): A sample entity kind.
 
-Widoki UI: Elements (`elements`, list).
+UI views: Elements (`elements`, list).
 
-## Indeks (TSV; grep, nie czytaj w całości)
+## Index (TSV; grep, do not read in full)
 
-- `index/entities.tsv` (7 tok.): adres, opis, stan, warunek
-- `index/edges.tsv` (8 tok.): z, ścieżka, relacja, do, warunek
-- `FORMAT.md` (848 tok.): format, przed pierwszą edycją
-- `index/format/<rodzaj>.md` (106 tok.): pola i przykład rodzaju
+- `index/entities.tsv` (9 tok.): address, summary, state, condition
+- `index/edges.tsv` (9 tok.): from, path, relation, to, condition
+- `FORMAT.md` (883 tok.): format, before the first edit
+- `index/format/<kind>.md` (111 tok.): fields and an example of the kind
 
-Relacje: brak. Adres `rodzaj/id`, element `rodzaj/id#lista.klucz`.
+Relations: none. Address `kind/id`, item `kind/id#list.key`.
 
-## Przepisy (`bp` = `node ../../requil/bin/requil.mjs`, `.` = ten katalog, grep w bash)
+## Recipes (`requil` = `node ../../requil/bin/requil.mjs`, `.` = this directory, grep in bash)
 
-- Co to za byt: `bp card . <adres>` albo `grep $'^<adres>\t' index/entities.tsv`
-- Szukanie: `bp find . słowo [--kind rodzaj]`; byty rodzaju: `bp list . <rodzaj>`
-- Kto wskazuje: `bp refs . <adres> --in` albo `grep -E $'\t<adres>(#[^\t]*)?\t' index/edges.tsv`
-- Na co wskazuje: `bp refs . <adres> --out` albo `grep $'^<adres>\t' index/edges.tsv`
-- Treść: `bp show . <adres> --brief` albo plik `entities/<rodzaj>/<id>.md`
+- What an entity is: `requil card . <address>` or `grep $'^<address>\t' index/entities.tsv`
+- Search: `requil find . word [--kind kind]`; entities of a kind: `requil list . <kind>`
+- What points to it: `requil refs . <address> --in` or `grep -E $'\t<address>(#[^\t]*)?\t' index/edges.tsv`
+- What it points to: `requil refs . <address> --out` or `grep $'^<address>\t' index/edges.tsv`
+- Content: `requil show . <address> --brief` or the file `entities/<kind>/<id>.md`
 
-Po edycji `bp check .` (odświeża indeks); `bp index . --verify` = kod 1, gdy indeks nieaktualny. Bez CLI potwierdzaj w pliku bytu.
+After editing `requil check .` (refreshes the index); `requil index . --verify` = exit code 1 when the index is stale. Without the CLI confirm in the entity file.

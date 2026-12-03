@@ -50,13 +50,13 @@ const checkCase = async (page, errors, testCase, mode) => {
   const tree = await openView(page, testCase, mode);
   const expectedClass = mode === 'compact' ? 'bp-diagram' : 'bp-tree';
   const problems = [
-    ...(tree.error ? [`błąd konfiguracji: ${tree.error}`] : []),
-    ...(tree.container?.split(' ').includes(expectedClass) ? [] : [`brak kontenera ${expectedClass} (jest: ${tree.container})`]),
-    ...(tree.nodes === testCase.nodes ? [] : [`węzłów ${tree.nodes}, oczekiwano ${testCase.nodes}`]),
-    ...(tree.placed === tree.nodes ? [] : [`bez pozycji: ${tree.nodes - tree.placed}`]),
+    ...(tree.error ? [`configuration error: ${tree.error}`] : []),
+    ...(tree.container?.split(' ').includes(expectedClass) ? [] : [`no ${expectedClass} container (found: ${tree.container})`]),
+    ...(tree.nodes === testCase.nodes ? [] : [`${tree.nodes} nodes, expected ${testCase.nodes}`]),
+    ...(tree.placed === tree.nodes ? [] : [`without a position: ${tree.nodes - tree.placed}`]),
     ...errors.slice(before),
   ];
-  console.log(`${problems.length ? 'BŁĄD' : 'OK  '} ${testCase.project}/${testCase.view} [${mode}]: ${tree.nodes} węzłów${problems.length ? `; ${problems.join('; ')}` : ''}`);
+  console.log(`${problems.length ? 'FAIL' : 'OK  '} ${testCase.project}/${testCase.view} [${mode}]: ${tree.nodes} nodes${problems.length ? `; ${problems.join('; ')}` : ''}`);
   return problems.length;
 };
 
@@ -69,10 +69,10 @@ const checkRulesOnlyPlugin = async (projects) => {
     (error) => `${error.stdout ?? ''}${error.stderr ?? ''}`,
   );
   const problems = [
-    ...(output.includes(`[${RULES_ONLY_FINDING}]`) ? [] : ['brak znaleziska z rules.ts']),
+    ...(output.includes(`[${RULES_ONLY_FINDING}]`) ? [] : ['no finding from rules.ts']),
     ...(output.includes('plugin-not-found') ? ['plugin-not-found'] : []),
   ];
-  console.log(`${problems.length ? 'BŁĄD' : 'OK  '} CLI check: plugin z samym rules.ts${problems.length ? `; ${problems.join('; ')}` : ''}`);
+  console.log(`${problems.length ? 'FAIL' : 'OK  '} CLI check: plugin with rules.ts only${problems.length ? `; ${problems.join('; ')}` : ''}`);
   return problems.length;
 };
 
@@ -92,7 +92,7 @@ const run = async () => {
     await openView(page, PRODUCT_MODEL, 'compact');
     await mkdir(join(PARITY_DOCS_DIR, 'tool'), { recursive: true });
     await page.screenshot({ path: SCREENSHOT });
-    console.log(`zrzut: ${SCREENSHOT}`);
+    console.log(`screenshot: ${SCREENSHOT}`);
     await removeProjectUi(server.projects);
     const placement = await checkGraphPlacement(page, errors, server.projects);
     failed += placement.failed;
@@ -102,8 +102,8 @@ const run = async () => {
     await page.click('#bp-zoom-fit');
     await page.waitForTimeout(300);
     await page.screenshot({ path: GRAPH_SCREENSHOT });
-    console.log(`zrzut: ${GRAPH_SCREENSHOT}`);
-    console.log(failed ? `wynik: ${failed} błędów` : 'wynik: OK');
+    console.log(`screenshot: ${GRAPH_SCREENSHOT}`);
+    console.log(failed ? `RESULT: ${failed} failed` : 'RESULT: OK');
     return failed ? 1 : 0;
   } finally {
     await browser.close();

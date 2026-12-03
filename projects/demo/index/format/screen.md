@@ -2,25 +2,25 @@
 
 A frontend screen or page.
 
-Plik: `entities/screen/<id>.md`. Id: nazwa pliku, powtórzona w polu `id`.
-Opis w spisie (summary): `{name}: {summary}` albo `{name}`.
+File: `entities/screen/<id>.md`. Id: the file name, repeated in the `id` field.
+Summary in the index (summary): `{name}: {summary}` or `{name}`.
 
-## Pola
+## Fields
 
-- `name`: string; wymagane
+- `name`: string; required
 - `summary`: text
 - `route`: string. Frontend route, for example /login.
 - `feature`: ref -> feature. Feature this screen belongs to.
-- `calls`: lista: obiekt. Endpoints this screen calls.
-- `calls[].endpoint`: ref -> endpoint; wymagane
+- `calls`: list: object. Endpoints this screen calls.
+- `calls[].endpoint`: ref -> endpoint; required
 - `calls[].note`: string
-- `notes`: lista: string
+- `notes`: list: string
 
-## Sekcje treści
+## Content sections
 
-- `## Notes` -> `notes` (punkty „- ”)
+- `## Notes` -> `notes` (“- ” items)
 
-## Przykład (`entities/screen/login.md`)
+## Example (`entities/screen/login.md`)
 
 ````markdown
 ---

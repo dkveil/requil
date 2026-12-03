@@ -11,7 +11,7 @@ export const checkPluginRulesInUi = async (page, errors) => {
   const runs = await page.evaluate((key) => globalThis[key] ?? 0, UI_RULE_RUNS_KEY);
   await page.keyboard.press('Escape');
   const shown = findings.filter((text) => text === UI_RULE_MESSAGE).length;
-  const problems = [...(shown === 1 ? [] : [`znaleziska reguły w panelu: ${shown}`]), ...(runs === 1 ? [] : [`reguła uruchomiona ${runs} razy`]), ...errors.slice(before)];
-  console.log(`${problems.length ? 'BŁĄD' : 'OK  '} reguła pluginu w panelu znalezisk: ${shown} wpis, ${runs} uruchomienie, ${findings.length} znalezisk${problems.length ? `; ${problems.join('; ')}` : ''}`);
+  const problems = [...(shown === 1 ? [] : [`rule findings in the panel: ${shown}`]), ...(runs === 1 ? [] : [`rule runs: ${runs}`]), ...errors.slice(before)];
+  console.log(`${problems.length ? 'FAIL' : 'OK  '} plugin rule in the findings panel: entries ${shown}, runs ${runs}, findings ${findings.length}${problems.length ? `; ${problems.join('; ')}` : ''}`);
   return problems.length ? 1 : 0;
 };

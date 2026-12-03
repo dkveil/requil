@@ -2,21 +2,21 @@
 
 A named piece of product scope. Screens, endpoints and tables point at the feature they belong to.
 
-Plik: `entities/feature/<id>.md`. Id: nazwa pliku, powtórzona w polu `id`.
-Opis w spisie (summary): `{name}: {summary}` albo `{name}`.
+File: `entities/feature/<id>.md`. Id: the file name, repeated in the `id` field.
+Summary in the index (summary): `{name}: {summary}` or `{name}`.
 
-## Pola
+## Fields
 
-- `name`: string; wymagane
+- `name`: string; required
 - `summary`: text
 - `stage`: ref -> stage. Stage in which the feature ships.
-- `notes`: lista: string
+- `notes`: list: string
 
-## Sekcje treści
+## Content sections
 
-- `## Notes` -> `notes` (punkty „- ”)
+- `## Notes` -> `notes` (“- ” items)
 
-## Przykład (`entities/feature/sign-in.md`)
+## Example (`entities/feature/sign-in.md`)
 
 ````markdown
 ---

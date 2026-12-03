@@ -14,7 +14,7 @@ export const INDEX_FILE = 'INDEX.md';
 export const FORMAT_FILE = 'FORMAT.md';
 export const ENTITY_ID_PATTERN = /^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,95}$/;
 
-export const ENTITY_ID_RULE = 'litery, cyfry, -, _, ., bez kropki na początku, do 96 znaków';
+export const ENTITY_ID_RULE = 'letters, digits, -, _, ., no leading dot, up to 96 chars';
 
 export const isEntityId = (value: string) => ENTITY_ID_PATTERN.test(value);
 

@@ -12,7 +12,7 @@ export const findRegistryProject = (host: ApiHost, projectId: string): RegistryP
   listRegistryProjects(host.registryPath).find((project) => project.id === projectId) ?? null;
 
 export const sendProjectNotFound = (response: ServerResponse, projectId: string) =>
-  sendJson(response, 404, { error: `nie ma projektu "${projectId}" w rejestrze` });
+  sendJson(response, 404, { error: `there is no project "${projectId}" in the registry` });
 
 export const resolveProjectDir = (host: ApiHost, projectId: string, response: ServerResponse): string | null => {
   const project = findRegistryProject(host, projectId);

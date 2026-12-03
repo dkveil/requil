@@ -6,7 +6,7 @@ import { readJsonSource } from '../read-json-source';
 
 export const runImportJson = (parsed: ParsedArgs) => {
   const [dir, name, source] = parsed.positional;
-  if (!dir || !name || !source) throw new Error('Użycie: import-json <katalog projektu> <nazwa eksportu> <plik.json | plik.html#idSkryptu>');
+  if (!dir || !name || !source) throw new Error('Usage: import-json <project dir> <export name> <file.json | file.html#scriptId>');
   const bundle = loadProject(dir);
   const def = readExportDef(bundle, name);
   const result = disassemble(readJsonSource(source), def, bundle.kinds);
@@ -15,6 +15,6 @@ export const runImportJson = (parsed: ParsedArgs) => {
   const { written, findings } = replaceEntities({ dir, kinds: bundle.kinds, kindIds: exportKinds(def, bundle.kinds), entities: result.entities, orders: result.orders });
   printFindings(findings);
   if (findings.length) return 1;
-  console.log(`Zapisano byty: ${Object.entries(written).map(([kind, count]) => `${kind}: ${count}`).join(', ')}.`);
+  console.log(`Wrote entities: ${Object.entries(written).map(([kind, count]) => `${kind}: ${count}`).join(', ')}.`);
   return 0;
 };

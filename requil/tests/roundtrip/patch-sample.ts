@@ -3,7 +3,7 @@ import { parseEntityFile, patchEntityFile } from '@core/format';
 
 const SAMPLE_KIND: KindDef = {
   id: 'sample',
-  name: 'Próbka',
+  name: 'Sample',
   idField: 'id',
   fields: {
     name: { type: 'string' },
@@ -13,52 +13,52 @@ const SAMPLE_KIND: KindDef = {
     answer: { type: 'text' },
   },
   sections: [
-    { field: 'question', heading: 'Pytanie', type: 'text' },
-    { field: 'context', heading: 'Kontekst', type: 'list' },
-    { field: 'answer', heading: 'Odpowiedź', type: 'text' },
+    { field: 'question', heading: 'Question', type: 'text' },
+    { field: 'context', heading: 'Context', type: 'list' },
+    { field: 'answer', heading: 'Answer', type: 'text' },
   ],
 };
 
 const SAMPLE_FILE = [
   '---',
-  '# komentarz nad danymi',
+  '# comment above the data',
   'id: sample',
-  'name: Stara nazwa # komentarz w linii',
+  'name: Old name # inline comment',
   'question:',
-  'owner: zespół',
+  'owner: team',
   'context:',
   'answer:',
   '---',
   '',
-  'Wolna notatka przed sekcjami.',
+  'Free note before the sections.',
   '',
-  '## Pytanie',
+  '## Question',
   '',
-  'Czy patch zachowuje plik?',
+  'Does the patch keep the file?',
   '',
-  '## Notatki własne',
+  '## Own notes',
   '',
-  '- punkt spoza definicji',
+  '- item outside the definition',
   '',
-  '## Kontekst',
+  '## Context',
   '',
-  '- pierwszy',
+  '- first',
   '',
 ].join('\n');
 
 const FRONT_SECTION_FILE = [
   '---',
   'id: sample',
-  'name: Nazwa',
+  'name: Name',
   'question: |-',
-  '  Pierwsza linia',
-  '  druga linia',
-  'owner: zespół',
+  '  First line',
+  '  second line',
+  'owner: team',
   '---',
   '',
-  '## Kontekst',
+  '## Context',
   '',
-  '- punkt',
+  '- item',
   '',
 ].join('\n');
 
@@ -66,32 +66,32 @@ const checkUnsetFrontSection = (): string[] => {
   const patched = patchEntityFile(FRONT_SECTION_FILE, SAMPLE_KIND, { unset: ['question', 'context'] });
   const parsed = parseEntityFile(patched, SAMPLE_KIND);
   const problems: string[] = [];
-  if ('question' in parsed.data) problems.push('unset pola z sekcją nie usunął wartości z frontmattera');
-  if ('context' in parsed.data) problems.push('unset pola z sekcją nie usunął sekcji');
-  if (Object.keys(parsed.data).join(',') !== 'id,name,owner') problems.push(`unset: klucze ${Object.keys(parsed.data).join(',')}`);
+  if ('question' in parsed.data) problems.push('unset of a field with a section did not remove the value from the frontmatter');
+  if ('context' in parsed.data) problems.push('unset of a field with a section did not remove the section');
+  if (Object.keys(parsed.data).join(',') !== 'id,name,owner') problems.push(`unset: keys ${Object.keys(parsed.data).join(',')}`);
   return problems;
 };
 
 export const checkPatchSample = () => {
   const problems: string[] = [];
   const patched = patchEntityFile(SAMPLE_FILE, SAMPLE_KIND, {
-    set: { name: 'Nowa nazwa', context: ['pierwszy', 'drugi'] },
-    sections: { answer: 'Tak.' },
+    set: { name: 'New name', context: ['first', 'second'] },
+    sections: { answer: 'Yes.' },
   });
   const expectIncludes = (fragment: string, label: string) => {
-    if (!patched.includes(fragment)) problems.push(`brak: ${label}`);
+    if (!patched.includes(fragment)) problems.push(`missing: ${label}`);
   };
-  expectIncludes('# komentarz nad danymi', 'komentarz nad danymi');
-  expectIncludes('name: Nowa nazwa # komentarz w linii', 'komentarz w linii przy zmienionym kluczu');
-  expectIncludes('Wolna notatka przed sekcjami.', 'wolna notatka');
-  expectIncludes('## Notatki własne\n\n- punkt spoza definicji', 'sekcja spoza definicji');
-  expectIncludes('## Kontekst\n\n- pierwszy\n- drugi', 'zmieniona lista w sekcji');
-  expectIncludes('## Odpowiedź\n\nTak.', 'nowa sekcja');
+  expectIncludes('# comment above the data', 'comment above the data');
+  expectIncludes('name: New name # inline comment', 'inline comment next to the changed key');
+  expectIncludes('Free note before the sections.', 'free note');
+  expectIncludes('## Own notes\n\n- item outside the definition', 'section outside the definition');
+  expectIncludes('## Context\n\n- first\n- second', 'changed list in a section');
+  expectIncludes('## Answer\n\nYes.', 'new section');
   const parsed = parseEntityFile(patched, SAMPLE_KIND);
   const order = Object.keys(parsed.data).join(',');
-  if (order !== 'id,name,question,owner,context,answer') problems.push(`kolejność kluczy: ${order}`);
-  if (parsed.data.question !== 'Czy patch zachowuje plik?') problems.push('sekcja Pytanie zmieniona');
-  if (!parsed.notes?.includes('Wolna notatka') || !parsed.notes.includes('Notatki własne')) problems.push('notatki nie wróciły z parse');
+  if (order !== 'id,name,question,owner,context,answer') problems.push(`key order: ${order}`);
+  if (parsed.data.question !== 'Does the patch keep the file?') problems.push('the Question section changed');
+  if (!parsed.notes?.includes('Free note') || !parsed.notes.includes('Own notes')) problems.push('notes did not come back from parse');
   problems.push(...checkUnsetFrontSection());
   return { problems, patched };
 };

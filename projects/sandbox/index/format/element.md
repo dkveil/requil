@@ -2,15 +2,15 @@
 
 A sample entity kind. Rename it and its fields, or add your own kinds in the kinds/ directory.
 
-Plik: `entities/element/<id>.md`. Id: nazwa pliku, powtórzona w polu `id`.
-Opis w spisie (summary): `{summary}`.
+File: `entities/element/<id>.md`. Id: the file name, repeated in the `id` field.
+Summary in the index (summary): `{summary}`.
 
-## Pola
+## Fields
 
-- `name`: string; wymagane
+- `name`: string; required
 - `summary`: text
-- `notes`: lista: string
+- `notes`: list: string
 
-## Sekcje treści
+## Content sections
 
-- `## Notes` -> `notes` (punkty „- ”)
+- `## Notes` -> `notes` (“- ” items)

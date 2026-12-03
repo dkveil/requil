@@ -6,7 +6,7 @@ import { walkObject } from './walk-data';
 
 export type ProseText = { path: string; text: string };
 
-export const NOTES_PATH = '(notatki)';
+export const NOTES_PATH = '(notes)';
 
 const WIKILINK_PATTERN = /\[\[([^\]|\n]+)(?:\|([^\]\n]*))?\]\]/g;
 const CODE_PATTERN = /```[\s\S]*?(?:```|$)|`[^`\n]*`/g;

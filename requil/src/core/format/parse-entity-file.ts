@@ -12,7 +12,7 @@ const finding = (level: Finding['level'], code: string, message: string): Findin
 
 const readFrontMatter = (frontMatter: string | null, findings: Finding[]): EntityData => {
   if (frontMatter == null) {
-    findings.push(finding('error', 'front-matter-missing', 'Brak frontmattera YAML (plik musi zaczynać się od ---).'));
+    findings.push(finding('error', 'front-matter-missing', 'Missing YAML frontmatter (the file must start with ---).'));
     return {};
   }
   const document = parseDocument(frontMatter);
@@ -24,7 +24,7 @@ const readFrontMatter = (frontMatter: string | null, findings: Finding[]): Entit
   const value: unknown = document.toJS();
   if (value == null) return {};
   if (isRecord(value)) return value;
-  findings.push(finding('error', 'front-matter-shape', 'Frontmatter musi być mapą klucz: wartość.'));
+  findings.push(finding('error', 'front-matter-shape', 'Frontmatter must be a key: value map.'));
   return {};
 };
 
@@ -58,10 +58,10 @@ export const parseEntityFile = (text: string, kind: KindDef): ParsedEntityFile =
       freeBlocks.push(block);
       continue;
     }
-    if (seen.has(section.heading)) findings.push(finding('warning', 'section-duplicate', `Sekcja „${section.heading}” występuje więcej niż raz, liczy się ostatnia.`));
+    if (seen.has(section.heading)) findings.push(finding('warning', 'section-duplicate', `Section “${section.heading}” appears more than once, the last one counts.`));
     seen.add(section.heading);
     const { value, problems } = readSection(section, block);
-    for (const line of problems) findings.push(finding('warning', 'section-line', `Sekcja „${section.heading}”: linia bez „- ” potraktowana jako punkt: ${line}`));
+    for (const line of problems) findings.push(finding('warning', 'section-line', `Section “${section.heading}”: line without “- ” treated as an item: ${line}`));
     applySection(data, section, value);
   }
   removeEmptyPlaceholders(data, kind);

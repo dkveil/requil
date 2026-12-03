@@ -8,7 +8,7 @@ const VALUE_PREVIEW_CHARS = 180;
 const CONSOLE_ERROR_PREVIEW = 10;
 
 const preview = (value) => {
-  if (value === undefined) return '(brak)';
+  if (value === undefined) return '(none)';
   const text = JSON.stringify(value);
   return text.length > VALUE_PREVIEW_CHARS ? `${text.slice(0, VALUE_PREVIEW_CHARS)}...` : text;
 };
@@ -25,14 +25,14 @@ export const isPassing = (result) =>
 export const printSummary = (result) => {
   const counts = countBy(result.differences);
   const lines = [
-    `parity: tryb ${result.mode}, przeglądarka ${result.engine}`,
-    `stany: ${result.states.length}, zakresy: ${result.scopes.join(',')}, porównania: ${result.compared}, czas: ${(result.durationMs / 1000).toFixed(1)} s`,
-    `różnice: ${result.differences.length}`,
-    ...result.scopes.filter((scope) => scope in counts).map((scope) => `  ${scope}: treść ${counts[scope].content}, geometria ${counts[scope].geometry}`),
-    ...result.sides.map((side) => `błędy konsoli [${side.label}]: ${side.errors.length}${side.errors.length ? `\n    ${side.errors.slice(0, CONSOLE_ERROR_PREVIEW).join('\n    ')}` : ''}`),
-    `błędy harnessu: ${result.harnessErrors.length}${result.harnessErrors.length ? `\n    ${result.harnessErrors.slice(0, CONSOLE_ERROR_PREVIEW).join('\n    ')}` : ''}`,
-    `nakładania [${result.overlapSide}]: ${result.overlaps.length}${result.overlaps.length ? `\n    ${result.overlaps.slice(0, CONSOLE_ERROR_PREVIEW).map((item) => `${item.state} ${item.where}: ${item.pairs.slice(0, 3).join(', ')}`).join('\n    ')}` : ''}`,
-    `wynik: ${isPassing(result) ? 'OK' : 'BŁĄD'}`,
+    `parity: mode ${result.mode}, browser ${result.engine}`,
+    `states: ${result.states.length}, scopes: ${result.scopes.join(',')}, comparisons: ${result.compared}, time: ${(result.durationMs / 1000).toFixed(1)} s`,
+    `differences: ${result.differences.length}`,
+    ...result.scopes.filter((scope) => scope in counts).map((scope) => `  ${scope}: content ${counts[scope].content}, geometry ${counts[scope].geometry}`),
+    ...result.sides.map((side) => `console errors [${side.label}]: ${side.errors.length}${side.errors.length ? `\n    ${side.errors.slice(0, CONSOLE_ERROR_PREVIEW).join('\n    ')}` : ''}`),
+    `harness errors: ${result.harnessErrors.length}${result.harnessErrors.length ? `\n    ${result.harnessErrors.slice(0, CONSOLE_ERROR_PREVIEW).join('\n    ')}` : ''}`,
+    `overlaps [${result.overlapSide}]: ${result.overlaps.length}${result.overlaps.length ? `\n    ${result.overlaps.slice(0, CONSOLE_ERROR_PREVIEW).map((item) => `${item.state} ${item.where}: ${item.pairs.slice(0, 3).join(', ')}`).join('\n    ')}` : ''}`,
+    `RESULT: ${isPassing(result) ? 'OK' : 'FAIL'}`,
   ];
   console.log(lines.join('\n'));
 };
@@ -51,24 +51,24 @@ const scopeSection = (scope, differences) => {
 export const writeReport = async (result) => {
   const counts = countBy(result.differences);
   const lines = [
-    '# Raport parity',
+    '# Parity report',
     '',
-    `- Tryb: ${result.mode}`,
-    `- Strony: ${result.sides.map((side) => side.label).join(' vs ')}`,
-    `- Przeglądarka: ${result.engine}`,
-    `- Stany (${result.states.length}): ${result.states.join(', ')}`,
-    `- Porównania: ${result.compared}, czas: ${(result.durationMs / 1000).toFixed(1)} s`,
-    `- Wynik: ${isPassing(result) ? 'OK' : 'BŁĄD'}`,
+    `- Mode: ${result.mode}`,
+    `- Sides: ${result.sides.map((side) => side.label).join(' vs ')}`,
+    `- Browser: ${result.engine}`,
+    `- States (${result.states.length}): ${result.states.join(', ')}`,
+    `- Comparisons: ${result.compared}, time: ${(result.durationMs / 1000).toFixed(1)} s`,
+    `- Result: ${isPassing(result) ? 'OK' : 'FAIL'}`,
     '',
-    '| Zakres | Treść | Geometria |',
+    '| Scope | Content | Geometry |',
     '| --- | --- | --- |',
     ...result.scopes.filter((scope) => scope in counts).map((scope) => `| ${scope} | ${counts[scope].content} | ${counts[scope].geometry} |`),
     '',
-    ...result.sides.flatMap((side) => [`Błędy konsoli [${side.label}]: ${side.errors.length}`, ...side.errors.slice(0, REPORT_LIMIT_PER_SCOPE).map((error) => `- ${error}`), '']),
-    `Błędy harnessu: ${result.harnessErrors.length}`,
+    ...result.sides.flatMap((side) => [`Console errors [${side.label}]: ${side.errors.length}`, ...side.errors.slice(0, REPORT_LIMIT_PER_SCOPE).map((error) => `- ${error}`), '']),
+    `Harness errors: ${result.harnessErrors.length}`,
     ...result.harnessErrors.slice(0, REPORT_LIMIT_PER_SCOPE).map((error) => `- ${error}`),
     '',
-    `Nakładania [${result.overlapSide}]: ${result.overlaps.length}`,
+    `Overlaps [${result.overlapSide}]: ${result.overlaps.length}`,
     ...result.overlaps.slice(0, REPORT_LIMIT_PER_SCOPE).map((item) => `- \`${item.state}\` ${item.where}: ${item.pairs.join(', ')}`),
     '',
     ...SCOPES.flatMap((scope) => scopeSection(scope, result.differences)),

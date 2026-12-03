@@ -9,7 +9,7 @@ const knownKinds = (index: ProjectIndex) => [...new Set(index.entities.map((enti
 export const listEntities = (index: ProjectIndex, kinds: string[], kind: string): ListEntitiesResult => {
   if (!kinds.includes(kind)) {
     const available = [...new Set([...kinds, ...knownKinds(index)])].sort();
-    return { entities: null, error: `Nie ma rodzaju „${kind}”. Rodzaje: ${available.join(', ')}.` };
+    return { entities: null, error: `There is no kind “${kind}”. Kinds: ${available.join(', ')}.` };
   }
   const entities = index.entities
     .filter((entity: IndexEntity) => entity.kind === kind)

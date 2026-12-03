@@ -10,17 +10,17 @@ const INDENT = '  ';
 const readDepth = (parsed: ParsedArgs) => {
   const value = flagString(parsed, 'depth');
   const depth = value == null ? DEFAULT_DEPTH : Number(value);
-  if (!Number.isInteger(depth) || depth < 0) throw new Error('--depth wymaga liczby całkowitej >= 0.');
+  if (!Number.isInteger(depth) || depth < 0) throw new Error('--depth needs an integer >= 0.');
   return depth;
 };
 
 export const runSubtree = (parsed: ParsedArgs) => {
-  const context = openQuery(parsed, 'subtree <katalog> <adres> [--depth N]');
+  const context = openQuery(parsed, 'subtree <dir> <address> [--depth N]');
   const resolved = resolveEntity(context);
   if (!resolved) return 1;
   const depth = readDepth(parsed);
   const lines = subtreeLines(context.indexed.index, resolved.entity.address, depth);
-  if (!lines.length) return reportError(`${resolved.entity.address} nie należy do żadnej hierarchii (pole children albo ref z parent: true).`, context.paging);
+  if (!lines.length) return reportError(`${resolved.entity.address} is not part of any hierarchy (a children field or a ref with parent: true).`, context.paging);
   const format = (line: (typeof lines)[number]) => {
     const hidden = line.depth === depth && line.children ? ` [+${line.children}]` : '';
     return `${INDENT.repeat(line.depth)}${line.address}\t${line.summary}${hidden}`;
