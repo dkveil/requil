@@ -1,139 +1,139 @@
-# Indeks dla agentów
+# Agent index
 
-Uzupełnia rozdział 9 specu. Podstawa: research i pomiary w [../research/agent-indexing.md](../research/agent-indexing.md).
+A supplement to section 9 of the spec. Basis: the research and measurements in [../research/agent-indexing.md](../research/agent-indexing.md).
 
 ## 1. Problem
 
-Pomiar na `reference-project` (tokeny liczone jako znaki / 3,5):
+A measurement on `reference-project` (tokens counted as characters / 3.5):
 
-- 234 pliki bytów to ok. 51,7 tys. tokenów.
-- Dotychczasowe `INDEX.md` i `FORMAT.md` to razem 17,8 tys. tokenów, czyli jedna trzecia treści, a agent czytał je w całości.
-- Pytanie "które byty odwołują się do tabeli `account`" wymagało przeczytania 46 plików (20,8 tys. tokenów), bo odwołania wsteczne nie były nigdzie zapisane.
+- The 234 entity files are about 51.7k tokens.
+- The previous `INDEX.md` and `FORMAT.md` are 17.8k tokens together, a third of the content, and an agent read them in full.
+- The question "which entities refer to the table `account`" required reading 46 files (20.8k tokens), because back references were not recorded anywhere.
 
-## 2. Zasady
+## 2. Principles
 
-1. Warstwy i ujawnianie progresywne: mała mapa, potem spisy do grepa, potem plik bytu. Agent nigdy nie musi czytać spisu w całości.
-2. Jeden fakt w jednej linii, kolumny rozdzielone tabulatorem. TSV jest najtańszym formatem dla tych danych (lista krawędzi: 12,5 tys. tokenów jako TSV, 14,8 tys. jako tabela Markdown, 19,0 tys. jako YAML, 20,4 tys. jako JSONL).
-3. Adres zamiast ścieżki. Ścieżka pliku wynika z adresu, więc indeks jej nie powtarza.
-4. Indeks jest pochodną treści: generowany, deterministyczny (bez dat), z odciskiem źródeł. Odwołań wstecznych nie dopisujemy do plików bytów.
-5. Bez języka zapytań: komendy CLI mają stałe znaczenie i kilka flag. Te same komendy staną się narzędziami MCP.
-6. Bez indeksu wektorowego i bez bazy: pliki tekstowe, grep i CLI.
+1. Layers and progressive disclosure: a small map, then listings for grep, then the entity file. An agent never has to read a listing in full.
+2. One fact per line, columns separated by a tab. TSV is the cheapest format for this data (the edge list: 12.5k tokens as TSV, 14.8k as a Markdown table, 19.0k as YAML, 20.4k as JSONL).
+3. An address instead of a path. The file path follows from the address, so the index does not repeat it.
+4. The index is derived from the content: generated, deterministic (no dates), with a source fingerprint. We do not write back references into entity files.
+5. No query language: the CLI commands have a fixed meaning and a few flags. The same commands will become MCP tools.
+6. No vector index and no database: text files, grep and the CLI.
 
-## 3. Adres bytu
+## 3. Entity address
 
-- `rodzaj/id`: byt. Plik: `entities/<rodzaj>/<id>.md`. Zawsze z rodzajem, bo to samo `id` może istnieć w kilku rodzajach.
-- `rodzaj/id#lista.klucz`: element listy w bycie, po kluczu naturalnym (np. `table/account#fields.email`), nie po numerze.
-- `alias:rodzaj/id`: byt projektu wskazanego w `uses`.
+- `kind/id`: an entity. File: `entities/<kind>/<id>.md`. Always with the kind, because the same `id` can exist in several kinds.
+- `kind/id#list.key`: a list item in an entity, by natural key (for example `table/account#fields.email`), not by number.
+- `alias:kind/id`: an entity of a project named in `uses`.
 
-## 4. Pliki generowane
+## 4. Generated files
 
-Wszystkie powstają przez `blueprint index <katalog>` (robi to także `check` i serwer aplikacji po zmianie treści).
+All of them are produced by `requil index <directory>` (`check` does it too, and so does the app server after a content change).
 
-| Plik | Zawartość | Jak używać |
+| File | Content | How to use |
 | --- | --- | --- |
-| `INDEX.md` | Mapa projektu, poniżej 200 linii (do 1,2 tys. tokenów): opis, rodzaje z liczbą bytów i jednym zdaniem, hierarchie (pola `children` i `ref` z `parent: true`), grupy przełączników, widoki (linia tylko, gdy są), projekty z `uses` (alias -> ścieżka), rozmiary plików indeksu w tokenach, relacje obecne w `edges.tsv` ("brak", gdy projekt nie ma krawędzi), schemat adresu, legenda warunków (tylko w projektach z przełącznikami), przepisy "pytanie -> komenda albo grep" ze skrótem `bp` = `node <ścieżka narzędzia względem projektu>/bin/requil.mjs` (`<narzędzie>`, gdy ścieżki nie da się policzyć, np. inny dysk), linia `Źródło: sha256:<12 znaków>` | czytać w całości, zawsze jako pierwszy |
-| `FORMAT.md` | Zasady wspólne formatu (ok. 1,5 tys. tokenów): plik bytu, sekcje, pola wspólne, adresy, wikilinki, kolejność, czego nie edytować | czytać przed pierwszą edycją |
-| `index/format/<rodzaj>.md` | Format jednego rodzaju: pola w jednej linii każde, odwołania, wartości list, sekcje, jeden krótki przykład | czytać przed edycją bytu tego rodzaju |
-| `index/entities.tsv` | `adres`, `opis`, `stan`, `warunek`: jeden byt w linii, w kolejności kolekcji | grep po id albo słowie |
-| `index/edges.tsv` | `z`, `ścieżka`, `relacja`, `do`, `warunek`: jedna krawędź w linii; `warunek` pusty, gdy krawędź istnieje zawsze | `grep -E $'\t<adres>(#[^\t]*)?\t'` = kto wskazuje; `grep $'^<adres>\t'` = na co wskazuje |
-| `index/tree.tsv` | `adres`, `głębokość` (korzeń = 0), `przodkowie` (adresy od korzenia rozdzielone ` > `) dla rodzajów z hierarchią (pole `children` albo pole `ref` z `parent: true`); brak pliku, gdy projekt nie ma hierarchii | grep po adresie = cała gałąź od korzenia |
-| `index/impact.tsv` | `przełącznik`, `obszar` (id grupy linii wpływu z `impact.group` nakładki w `switches.yaml`, np. baza, ścieżki; to nie grupa przełączników), `cel`, `tekst`: wpływ każdego przełącznika, tylko linie z celem (tylko projekty z `switches.yaml`) | `grep $'^<adres przełącznika>\t'` |
+| `INDEX.md` | The project map, under 200 lines (up to 1.2k tokens): description, kinds with entity counts and one sentence, hierarchies (`children` fields and `ref` with `parent: true`), switch groups, views (a line only when there are any), projects from `uses` (alias -> path), sizes of the index files in tokens, the relations present in `edges.tsv` ("none" when the project has no edges), the address scheme, the legend of conditions (only in projects with switches), recipes "question -> command or grep" with the shortcut `requil` = `node <tool path relative to the project>/bin/requil.mjs` (`<tool>` when the path cannot be computed, for example another drive), the line `Source: sha256:<12 characters>` | read in full, always first |
+| `FORMAT.md` | The common format rules (about 1.5k tokens): entity file, sections, common fields, addresses, wikilinks, order, what not to edit | read before the first edit |
+| `index/format/<kind>.md` | The format of one kind: fields one per line, references, list values, sections, one short example | read before editing an entity of that kind |
+| `index/entities.tsv` | `address`, `summary`, `state`, `condition`: one entity per line, in collection order | grep by id or word |
+| `index/edges.tsv` | `from`, `path`, `relation`, `to`, `condition`: one edge per line; `condition` is empty when the edge always exists | `grep -E $'\t<address>(#[^\t]*)?\t'` = who points to it; `grep $'^<address>\t'` = what it points to |
+| `index/tree.tsv` | `address`, `depth` (root = 0), `ancestors` (addresses from the root separated by ` > `) for kinds with a hierarchy (a `children` field or a `ref` field with `parent: true`); no file when the project has no hierarchy | grep by address = the whole branch from the root |
+| `index/impact.tsv` | `switch`, `area` (the id of the group of impact lines from `impact.group` of an overlay in `switches.yaml`, for example database, flows; this is not a switch group), `target`, `text`: the impact of every switch, only lines with a target (only projects with `switches.yaml`) | `grep $'^<switch address>\t'` |
 
-Relacje w `edges.tsv`:
+Relations in `edges.tsv`:
 
-| Relacja | Znaczenie |
+| Relation | Meaning |
 | --- | --- |
-| `ref` | pole typu `ref` wskazujące cały byt; z `by` do bytu o wskazanej wartości pola; wartości z `also`, tekst luźny (`loose`) i odwołania do nieistniejących bytów nie dają krawędzi (te ostatnie zgłasza `check`) |
-| `child` | pole typu `children` (rodzic -> dziecko) |
-| `key` | klucz mapy z `keys` (np. przełącznik dopisuje pola do tabeli) |
-| `item` | każde odwołanie do elementu listy, cel zawsze `rodzaj/id#lista.klucz`: `ref` z `item` bez `separator` (element bytu z sąsiedniego pola) i `ref` z `separator`, gdy wartość wskazuje element |
-| `embed` | byt osadzony w polu `embed`; w `entities.tsv` ma adres swojego rodzaju i warunek przełącznika, który go wnosi |
-| `when`, `unless` | warunek obecności wskazujący przełącznik (także na zagnieżdżonym obiekcie) |
-| `link` | wikilink w prozie |
-| `mention` | niepodlinkowana wzmianka id w tekście (tylko gdy projekt je włączy) |
+| `ref` | a field of type `ref` pointing to a whole entity; with `by` to the entity with the given field value; values from `also`, loose text (`loose`) and references to nonexistent entities give no edge (`check` reports the last ones) |
+| `child` | a field of type `children` (parent -> child) |
+| `key` | a map key with `keys` (for example a switch adds fields to a table) |
+| `item` | every reference to a list item, the target is always `kind/id#list.key`: `ref` with `item` without `separator` (an item of the entity from the neighboring field) and `ref` with `separator`, when the value points to an item |
+| `embed` | an entity embedded in an `embed` field; in `entities.tsv` it has the address of its kind and the condition of the switch that brings it in |
+| `when`, `unless` | a presence condition pointing to a switch (also on a nested object) |
+| `link` | a wikilink in prose |
+| `mention` | an unlinked mention of an id in text (only when the project enables them) |
 
-Kolumna `ścieżka` to ścieżka pola w bycie źródłowym (`fields.workspace_id.fk`, `kids`, `reads.table`), z kluczem naturalnym elementu listy, gdy rodzaj go ma. Lista bez klucza nie dodaje segmentu (bez numeru pozycji), a identyczne krawędzie są scalane. Link z wolnych notatek ma ścieżkę `(notatki)`.
+The `path` column is the path of the field in the source entity (`fields.workspace_id.fk`, `kids`, `reads.table`), with the natural key of the list item when the kind has one. A list without a key adds no segment (no position number), and identical edges are merged. A link from the free notes has the path `(notes)`.
 
-Klucz naturalny elementu listy: pierwsze wymagane pole typu `string` obiektu listy (dla listy `embed`: id bytu), o ile w danej liście wszystkie wartości wyglądają jak id (litery, cyfry, `_`, `.`, `-`, nie same cyfry) i są unikalne; inaczej lista nie ma klucza. `show rodzaj/id#lista.N` przyjmuje też numer pozycji.
+The natural key of a list item: the first required field of type `string` of the list object (for an `embed` list: the entity id), provided that in the given list all values look like ids (letters, digits, `_`, `.`, `-`, not digits only) and are unique; otherwise the list has no key. `show kind/id#list.N` also accepts a position number.
 
-Warunek w `entities.tsv` (i w `card`): pełny warunek obecności bytu jako koniunkcja członów rozdzielonych spacją, człon to alternatywa literałów rozdzielonych `|`. Literał: `+rodzaj/id` (pole `when`), `-rodzaj/id` (pole `unless`), z `^` na końcu, gdy pochodzi od przodka w hierarchii. Warunek bytu = jego własne `when`/`unless` i warunki wszystkich przodków (np. `+feature/dash-deadlines +feature/start-screen^`). Byt osadzony przez przełącznik ma `+<adres przełącznika>`; osadzony przez kilka przełączników ma alternatywę (`+feature/auth-local|+feature/auth-server`); byt z własnym plikiem i nakładkami z przełączników jest bezwarunkowy. `card` wymienia wszystkie osadzenia (właściciel, ścieżka, plik, warunek, opis), `show` treść każdego.
+The condition in `entities.tsv` (and in `card`): the full presence condition of the entity as a conjunction of terms separated by a space, where a term is an alternative of literals separated by `|`. A literal: `+kind/id` (the `when` field), `-kind/id` (the `unless` field), with `^` at the end when it comes from an ancestor in the hierarchy. The condition of an entity = its own `when`/`unless` and the conditions of all its ancestors (for example `+feature/dash-deadlines +feature/start-screen^`). An entity embedded by a switch has `+<switch address>`; one embedded by several switches has an alternative (`+feature/auth-local|+feature/auth-server`); an entity with its own file and overlays from switches is unconditional. `card` lists all embeddings (owner, path, file, condition, summary), `show` the content of each.
 
-Warunek w `edges.tsv`: warunek węzła, z którego krawędź wychodzi (dla bytu osadzonego: warunek tego osadzenia, a nie całego adresu), i `when`/`unless` obiektów na ścieżce pola (np. element listy z własnym `when`). Ta sama krawędź z kilku osadzeń albo elementów ma alternatywę ich warunków; alternatywa `+x|-x` znika (krawędź bezwarunkowa).
+The condition in `edges.tsv`: the condition of the node the edge leaves from (for an embedded entity: the condition of that embedding, not of the whole address), and the `when`/`unless` of the objects on the field path (for example a list item with its own `when`). The same edge from several embeddings or items has the alternative of their conditions; the alternative `+x|-x` disappears (an unconditional edge).
 
-## 5. Linki i wzmianki w prozie
+## 5. Links and mentions in prose
 
-- Wikilink `[[rodzaj/id]]`, `[[rodzaj/id#lista.klucz]]` albo `[[rodzaj/id|tekst]]` w sekcjach treści, wolnych notatkach i polach typu `text`. Wikilink w kodzie (`` `...` `` i bloki ```` ``` ````) nie jest linkiem. `check` zgłasza link do nieistniejącego bytu albo elementu listy (`link-missing`) i link z aliasem spoza `uses` (`link-alias`). UI pokazuje wikilink jako odnośnik do bytu (link do elementu otwiera byt, element w podpowiedzi), link `alias:rodzaj/id` jako nieklikalne odwołanie do innego projektu z nazwą aliasu. Linki trafiają do `edges.tsv` jako `link`.
-- Istniejącej prozy projektu `reference-project` nie przepisujemy na wikilinki: zmieniłoby to eksport JSON i test bezstratności.
-- Wzmianki: `project.yaml` może włączyć wyszukiwanie id wskazanych rodzajów jako całych słów w tekstach innych bytów:
+- A wikilink `[[kind/id]]`, `[[kind/id#list.key]]` or `[[kind/id|text]]` in body sections, free notes and fields of type `text`. A wikilink in code (`` `...` `` and ```` ``` ```` blocks) is not a link. `check` reports a link to a nonexistent entity or list item (`link-missing`) and a link with an alias outside `uses` (`link-alias`). The UI shows a wikilink as a link to the entity (a link to an item opens the entity, the item is in the tooltip), and a link `alias:kind/id` as a non-clickable reference to another project with the alias name. Links go to `edges.tsv` as `link`.
+- We do not rewrite the existing prose of the project `reference-project` into wikilinks: it would change the JSON export and the round-trip test.
+- Mentions: `project.yaml` can enable searching for the ids of the given kinds as whole words in the texts of other entities:
 
 ```yaml
 index:
   mentions:
     kinds: [table]
-    compoundOnly: false   # true = tylko id złożone (z "_", "-" albo cyfrą), bo proste słowa dają szum
+    compoundOnly: false   # true = compound ids only (with "_", "-" or a digit), because plain words give noise
 ```
 
-  Wynik to relacja `mention`. Domyślnie wyłączone: w pomiarze 69% wzmianek dotyczyło id będących zwykłymi słowami. Skanowana jest tylko proza: sekcje treści, wolne notatki, pola `text` i `string`; elementy list tekstów bez spacji (wartości słownikowe, np. `values: [a, b]`) i pola `enum` są pomijane.
-- Pole wspólne `aliases` (lista stringów) na bycie: dodatkowe nazwy używane przez `find` i przez wzmianki.
+  The result is the `mention` relation. Off by default: in the measurement 69% of the mentions concerned ids that are ordinary words. Only prose is scanned: body sections, free notes, `text` and `string` fields; items of lists of texts without spaces (dictionary values, for example `values: [a, b]`) and `enum` fields are skipped.
+- The common field `aliases` (a list of strings) on an entity: additional names used by `find` and by mentions.
 
-## 6. Streszczenia
+## 6. Summaries
 
-Szablon `summary` w definicji rodzaju daje kolumnę `opis`. Reguły: jedno zdanie, 40-140 znaków, z kontekstem odróżniającym byt od sąsiadów (nie sam tytuł). Szablon może być listą wariantów (silnik szablonów rdzenia), żeby byty bez tytułu też miały opis; filtr `{pole|cut:N}` ucina tekst do N znaków na granicy słowa i dopisuje `...`. `check` ostrzega: `summary-empty` (pusty opis), `summary-short` (poniżej 20 znaków), `summary-long` (powyżej 160), `summary-duplicate` (ten sam opis w dwóch bytach jednego rodzaju). Szablony obu projektów w paczce dają 0 takich ostrzeżeń.
+The `summary` template in the kind definition gives the `summary` column. Rules: one sentence, 40-140 characters, with context that tells the entity apart from its neighbors (not just the title). The template can be a list of variants (the core template engine), so that entities without a title have a summary too; the filter `{field|cut:N}` cuts the text to N characters at a word boundary and appends `...`. `check` warns: `summary-empty` (empty summary), `summary-short` (under 20 characters), `summary-long` (over 160), `summary-duplicate` (the same summary in two entities of one kind). The templates of both projects in the bundle give 0 such warnings.
 
-## 7. Komendy zapytań
+## 7. Query commands
 
-Wszystkie: `node bin/requil.mjs <komenda> <katalog projektu> ...`. Wyjście domyślnie zwięzłe, w liniach TSV albo krótkim tekście. Każda komenda ma listę dozwolonych flag; nieznana flaga kończy się kodem 1 z podpowiedzią najbliższej. Wspólne flagi zapytań: `--limit N` (domyślnie 40; w `card` limit adresów na grupę, domyślnie 12; `0` = tylko liczba `razem: N`), `--offset N`, `--budget ZNAKI` (domyślnie 6000), `--json` (zwarty JSON w jednej linii, też przycięty do `--limit` i `--budget`). Gdy wynik jest ucięty, ostatnia linia mówi `pokazano N z M; dalej: --offset N` albo `obcięto do B znaków ...`; ucięta grupa `card` podpowiada `reszta: bp refs <adres> --in|--out --rel <relacja> --kind <rodzaj>`. Zapytania liczą indeks z treści na żywo, nie czytają plików `index/`. Nieznany adres kończy się kodem 1 i podpowiada do 3 adresów (to samo id w innych rodzajach, potem najbliższe id); samo `id` bez rodzaju działa, gdy jest jednoznaczne.
+All of them: `node bin/requil.mjs <command> <project directory> ...`. The output is concise by default, in TSV lines or short text. Every command has a list of allowed flags; an unknown flag ends with exit code 1 and a suggestion of the closest one. Shared query flags: `--limit N` (default 40; in `card` the limit of addresses per group, default 12; `0` = only the count `total: N`), `--offset N`, `--budget CHARACTERS` (default 6000), `--json` (compact JSON on one line, also cut to `--limit` and `--budget`). When the result is cut, the last line says `shown N of M; next: --offset N` or `truncated to B characters ...`; a cut `card` group hints `rest: requil refs <address> --in|--out --rel <relation> --kind <kind>`. Queries compute the index from the content live, they do not read the `index/` files. An unknown address ends with exit code 1 and suggests up to 3 addresses (the same id in other kinds, then the closest ids); a bare `id` without a kind works when it is unambiguous.
 
-| Komenda | Wynik |
+| Command | Result |
 | --- | --- |
-| `index <katalog> [--verify]` | generuje indeks; `--verify` nie pisze, tylko porównuje odcisk i kończy się kodem 1, gdy indeks jest nieaktualny |
-| `find <katalog> <tekst> [--kind rodzaj]` | byty pasujące po id, aliasie, streszczeniu albo tekście pól: `adres`, `opis`, miejsce trafienia (element listy po kluczu naturalnym, np. `columns.id.note`, numer tylko dla list bez klucza); nieznany rodzaj kończy się kodem 1 z listą rodzajów |
-| `list <katalog> <rodzaj>` | wszystkie byty rodzaju w kolejności kolekcji (z osadzonymi): `adres`, `opis`; nieznany rodzaj kończy się kodem 1 z listą rodzajów |
-| `show <katalog> <adres> [--brief] [--sections a,b]` | plik bytu; `--brief` to pola proste i lista sekcji z rozmiarami, `--sections` wybrane sekcje; adres z `#` pokazuje sam element listy |
-| `card <katalog> <adres>` | karta kontekstu: opis, stan, warunek, plik albo lista osadzeń/nakładek, odwołania wychodzące i przychodzące pogrupowane po relacji i rodzaju (z licznikami i podpowiedzią reszty), miejsce w hierarchii, wpływ, jeśli byt jest przełącznikiem; adres `rodzaj/id#lista.klucz` daje kartę elementu |
-| `refs <katalog> <adres> [--in] [--out] [--rel relacja] [--kind rodzaj]` | krawędzie bytu z warunkiem (`[warunek]` na końcu linii); `--kind` filtruje rodzaj drugiego końca; adres `rodzaj/id#lista.klucz` pokazuje tylko krawędzie do elementu i z jego pól, nieistniejący element kończy się kodem 1 z podpowiedzią |
-| `path <katalog> <adres>` | przodkowie w hierarchii od korzenia |
-| `subtree <katalog> <adres> [--depth N]` | potomkowie jako wcięta lista |
-| `impact <katalog> <id przełącznika>` | wpływ przełącznika z kosztem; puste grupy są pomijane |
+| `index <directory> [--verify]` | generates the index; `--verify` does not write, it only compares the fingerprint and ends with exit code 1 when the index is out of date |
+| `find <directory> <text> [--kind kind]` | entities matching by id, alias, summary or field text: `address`, `summary`, the place of the hit (a list item by natural key, for example `columns.id.note`, a number only for lists without a key); an unknown kind ends with exit code 1 and the list of kinds |
+| `list <directory> <kind>` | all entities of the kind in collection order (with embedded ones): `address`, `summary`; an unknown kind ends with exit code 1 and the list of kinds |
+| `show <directory> <address> [--brief] [--sections a,b]` | the entity file; `--brief` is the simple fields and the list of sections with sizes, `--sections` the chosen sections; an address with `#` shows just the list item |
+| `card <directory> <address>` | a context card: summary, state, condition, the file or the list of embeddings/overlays, outgoing and incoming references grouped by relation and kind (with counters and a hint for the rest), the place in the hierarchy, the impact if the entity is a switch; an address `kind/id#list.key` gives the card of the item |
+| `refs <directory> <address> [--in] [--out] [--rel relation] [--kind kind]` | the edges of the entity with the condition (`[condition]` at the end of the line); `--kind` filters the kind of the other end; an address `kind/id#list.key` shows only the edges to the item and from its fields, a nonexistent item ends with exit code 1 and a hint |
+| `path <directory> <address>` | the ancestors in the hierarchy from the root |
+| `subtree <directory> <address> [--depth N]` | the descendants as an indented list |
+| `impact <directory> <switch id>` | the impact of the switch with its cost; empty groups are skipped |
 | `concept <project dir> [concept id] [--features a,b,c \| --selected]` | without an id the list of concepts, with an id the brief of the concept for a coding agent; the shared query flags do not apply, see [concepts.md](concepts.md) |
 
-Komenda zakładająca projekt (bez UI, ta sama funkcja co `POST /api/projects`, `createProjectAt` w `src/server/registry/create-project.ts`):
+The command that creates a project (without the UI, the same function as `POST /api/projects`, `createProjectAt` in `src/server/registry/create-project.ts`):
 
 ```
-node bin/requil.mjs new <katalog docelowy> --id <id> --name <nazwa> [--template <id szablonu> | --copy <katalog projektu>] [--registry <plik>]
+node bin/requil.mjs new <target directory> --id <id> --name <name> [--template <template id> | --copy <project directory>] [--registry <file>]
 ```
 
-- Bez `--template` i `--copy`: szablon `empty`. Szablon kopiuje cały katalog `templates/<id>/` poza bytami, `ui/` i indeksem (więc także `AGENTS.md` i `CLAUDE.md`).
-- `--copy`: `project.yaml`, `kinds/`, `views/`, `switches.yaml`, `details.yaml`, `exports/`, `plugins/` wskazanego projektu, bez bytów i bez `ui/`, oraz `AGENTS.md` i `CLAUDE.md` z szablonu `empty`.
-- `project.yaml` dostaje nowe `id` i `name`, bez `description`. Katalog docelowy nie może istnieć, `id` nie może być w rejestrze (kod 1).
-- Rejestr: `--registry <plik>` (tworzony, gdy go nie ma) albo domyślny (`REQUIL_REGISTRY` albo `../projects/registry.yaml` względem narzędzia), gdy istnieje. Wpis to ścieżka względem pliku rejestru. Bez rejestru projekt powstaje, ale nie jest dopisany.
-- Na końcu komenda zapisuje indeks (`INDEX.md`, `FORMAT.md`, `index/`).
+- Without `--template` and `--copy`: the `empty` template. A template copies the whole directory `templates/<id>/` except entities, `ui/` and the index (so also `AGENTS.md` and `CLAUDE.md`).
+- `--copy`: `project.yaml`, `kinds/`, `views/`, `switches.yaml`, `details.yaml`, `exports/`, `plugins/` of the given project, without entities and without `ui/`, plus `AGENTS.md` and `CLAUDE.md` from the `empty` template.
+- `project.yaml` gets the new `id` and `name`, without `description`. The target directory must not exist, the `id` must not be in the registry (exit code 1).
+- Registry: `--registry <file>` (created when it does not exist) or the default one (`REQUIL_REGISTRY` or `../projects/registry.yaml` relative to the tool), when it exists. The entry is a path relative to the registry file. Without a registry the project is created but not registered.
+- At the end the command writes the index (`INDEX.md`, `FORMAT.md`, `index/`).
 
-## 8. Świeżość
+## 8. Freshness
 
-- Odcisk: sha256 z posortowanej listy `ścieżka + treść` wszystkich plików treści (te same pliki, które czyta wczytywanie projektu: bez `ui/`, `plugins/`, `index/`, `INDEX.md`, `FORMAT.md`), pierwsze 12 znaków, w `INDEX.md`. Projekty z `uses` nie wchodzą do odcisku.
-- `check` odświeża indeks. `check --no-write` i `index --verify` porównują wszystkie pliki indeksu co do bajta z wygenerowanymi na nowo (to obejmuje odcisk, a także zmianę generatora), zgłaszają `index-stale` i kończą się kodem 1. `check` zgłasza też `link-missing` (błąd), `link-ambiguous` i `summary-empty` (ostrzeżenia).
-- Serwer aplikacji odświeża indeks po każdej zmianie treści: po edycji z UI (zapis bytu przez API) i po zmianie pliku przez agenta (obserwator katalogu projektu), z opóźnieniem 400 ms liczonym od ostatniej zmiany. Pliki indeksu są pomijane przez obserwatora, więc zapis indeksu nie wywołuje kolejnego odświeżenia. Sprawdza to `npm run test:core` (`index --verify` kończy się kodem 0 po zmianie pliku i po edycji przez API).
-- Błąd odświeżania w serwerze nie znika: trafia do logu serwera (`[index-refresh] <katalog>: indeks nie został odświeżony ...`), a odświeżenie jest ponawiane przy następnej zmianie treści.
-- Generator sortuje po kodach znaków (bez porównań zależnych od locale), więc wynik nie zależy od systemu.
-- `INDEX.md` zawiera ścieżkę narzędzia względem katalogu projektu (skrót `bp`), więc przeniesienie projektu albo narzędzia zmienia `INDEX.md` i `index --verify` zgłosi nieaktualny indeks do najbliższego `check`.
-- Zasada dla agenta zapisana w `INDEX.md`: po własnej edycji uruchom `check`; bez CLI traktuj indeks jako wskazówkę i potwierdzaj w pliku bytu.
+- Fingerprint: sha256 of the sorted list `path + content` of all content files (the same files that project loading reads: without `ui/`, `plugins/`, `index/`, `INDEX.md`, `FORMAT.md`), the first 12 characters, in `INDEX.md`. Projects from `uses` do not go into the fingerprint.
+- `check` refreshes the index. `check --no-write` and `index --verify` compare all index files byte for byte with freshly generated ones (this covers the fingerprint and also a change of the generator), report `index-stale` and end with exit code 1. `check` also reports `link-missing` (an error), `link-ambiguous` and `summary-empty` (warnings).
+- The app server refreshes the index after every content change: after an edit from the UI (an entity write through the API) and after a file change made by an agent (the watcher of the project directory), with a delay of 400 ms counted from the last change. The index files are skipped by the watcher, so writing the index does not trigger another refresh. This is checked by `npm run test:core` (`index --verify` ends with exit code 0 after a file change and after an edit through the API).
+- A refresh error in the server does not disappear: it goes to the server log (`[index-refresh] <directory>: the index was not refreshed ...`), and the refresh is retried on the next content change.
+- The generator sorts by character codes (no locale-dependent comparisons), so the result does not depend on the system.
+- `INDEX.md` contains the tool path relative to the project directory (the shortcut `requil`), so moving the project or the tool changes `INDEX.md`, and `index --verify` will report a stale index until the next `check`.
+- The rule for an agent written in `INDEX.md`: after your own edit run `check`; without the CLI treat the index as a hint and confirm in the entity file.
 
-## 9. Budżety (bramka testu)
+## 9. Budgets (test gate)
 
-Dla `reference-project`:
+For `reference-project`:
 
-| Pytanie | Przed | Cel po zmianie |
+| Question | Before | Target after the change |
 | --- | --- | --- |
-| Start pracy: mapa projektu | 17,8 tys. tokenów (`INDEX.md` + `FORMAT.md`) | `INDEX.md` do 1,2 tys. |
-| Kto wskazuje na `table/account` | 46 plików, 20,8 tys. | `refs --in` albo grep `$'\ttable/account\t'` (cały byt): do 1 tys.; grep z elementami `(#[^\t]*)?\t` (także kolumny migracji, odwołania typowane): do 1,6 tys. |
-| Co zmienia `self-signup` | ok. 18 plików, 4,9 tys. | `impact`: do 600 |
-| Gałąź do `step/bulk-summary` | 90 plików, 13,7 tys. | `path`: do 200 |
+| Starting work: the project map | 17.8k tokens (`INDEX.md` + `FORMAT.md`) | `INDEX.md` up to 1.2k |
+| Who points to `table/account` | 46 files, 20.8k | `refs --in` or grep `$'\ttable/account\t'` (whole entity): up to 1k; grep with items `(#[^\t]*)?\t` (also migration columns, typed references): up to 1.6k |
+| What `self-signup` changes | about 18 files, 4.9k | `impact`: up to 600 |
+| The branch to `step/bulk-summary` | 90 files, 13.7k | `path`: up to 200 |
 
-`refs --in` pokazuje najpierw krawędzie do całego bytu, potem do jego elementów (`#lista.klucz`).
+`refs --in` shows the edges to the whole entity first, then the ones to its items (`#list.key`).
 
-Test `npm run test:index` sprawdza budżety, nieznane flagi, pełne warunki i osadzenia, kolumnę warunku w `edges.tsv`, relację `item` i zapytania o element, hierarchię z `parent: true` w `product-model`, wikilinki do elementów, w kodzie i z nieznanym aliasem, wzmianki bez list słownikowych, `--json`, `--limit 0`, podpowiedź reszty w `card`, `find --kind`, ostrzeżenia streszczeń i odwołań typowanych (`ref-by-ambiguous`, `ref-loose-suspect`) na kopii projektu, odwołania typowane (kolumny migracji w `refs --in table/account`, krok docelowy przejścia w `refs --out`), determinizm (dwa przebiegi dają identyczne pliki), wykrywanie nieaktualnego indeksu, zgodność krawędzi z danymi oraz komendy `list` (wszystkie byty rodzaju, stronicowanie, nieznany rodzaj) i `new` (szablon, kopia z `AGENTS.md`, wpisy w rejestrze, odrzucony duplikat id).
+The test `npm run test:index` checks the budgets, unknown flags, full conditions and embeddings, the condition column in `edges.tsv`, the `item` relation and item queries, the hierarchy from `parent: true` in `product-model`, wikilinks to items, in code and with an unknown alias, mentions without dictionary lists, `--json`, `--limit 0`, the hint for the rest in `card`, `find --kind`, warnings about summaries and typed references (`ref-by-ambiguous`, `ref-loose-suspect`) on a copy of the project, typed references (migration columns in `refs --in table/account`, the target step of a transition in `refs --out`), determinism (two runs give identical files), detection of a stale index, consistency of the edges with the data, and the commands `list` (all entities of a kind, paging, unknown kind) and `new` (template, copy with `AGENTS.md`, registry entries, a rejected duplicate id).
 
-## 10. Poza zakresem
+## 10. Out of scope
 
-Indeks wektorowy, streszczenia generowane przez model, własny język zapytań, odwołania wsteczne zapisywane w plikach bytów, serwer MCP (komendy są do niego przygotowane: stałe nazwy, wynik w `--json`).
+A vector index, summaries generated by a model, an own query language, back references written into entity files, an MCP server (the commands are prepared for it: fixed names, the result in `--json`).

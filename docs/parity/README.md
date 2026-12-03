@@ -1,46 +1,46 @@
-# Testy porównawcze: wzorzec kontra narzędzie
+# Parity tests: the reference page against the tool
 
-Harness: `requil/tests/parity/` (Playwright, Chromium). Porównuje stronę wzorca `reference/reference-project/db-playground.html` z widokami narzędzia dla projektu `reference-project`.
+Harness: `requil/tests/parity/` (Playwright, Chromium). It compares the reference page `reference/reference-project/db-playground.html` with the views of the tool for the project `reference-project`.
 
-## Komendy (z katalogu `requil/`)
+## Commands (from the `requil/` directory)
 
-- `npm run test:parity`: pełne porównanie wzorca z narzędziem (serwer Vite startuje sam, z tymczasową kopią `projects/`).
-- `node tests/parity/run.mjs --tool-url=http://127.0.0.1:4310`: porównanie z już działającym serwerem.
-- `node tests/parity/run.mjs --self`: wzorzec porównany sam ze sobą na dwóch niezależnych stronach (dowód deterministyczności ekstraktora).
-- `node tests/parity/run.mjs --reference-only`: zapis oczekiwanych migawek do `tests/parity/out/reference/<stan>.json`.
-- Flagi: `--only=switches,model,details,flows,migration,nav,overlaps`, `--states=N` (pierwsze N stanów z listy), `--state=default,all-on`, `--tolerance=1`, `--headed`, `--inject-diff` (test negatywny w trybie `--self`), `--theme=classic|minimal|minimal-dark|minimal-system` (narzędzie otwarte z parametrem `?theme=`; domyślnie klasyczny).
-- Motyw minimalny ma inną typografię i odstępy, więc nie porównujemy go z wzorcem co do piksela: dla niego liczy się zakres `overlaps`, czyli `node tests/parity/run.mjs --only=overlaps --theme=minimal` i `--theme=minimal-dark` (0 nakładań).
-- `node tests/parity/screenshots.mjs [--reference-only] [--tool-url=...] [--theme=minimal|minimal-dark]`: zrzuty do `docs/parity/reference/` i `docs/parity/tool/`, a z `--theme` do `docs/parity/minimal/` albo `docs/parity/minimal-dark/` (bez zrzutów wzorca). Do każdego katalogu narzędzia trafiają też ujęcia projektu `product-model` (`product-model-list.png`, `product-model-canvas.png`, `product-model-new-project.png`).
-- `node tests/parity/pixel-diff.mjs`: porównuje piksele par `reference/<nazwa>.png` i `tool/<nazwa>.png` (tolerancja 8 na kanał), wynik w `docs/parity/pixel-diff.json`: liczba i udział różnych pikseli, ramka różnic, liczba różnic poza paskiem zakładek (lewy górny róg 450x52, gdzie narzędzie ma przycisk projektu). `npm run test:screenshots` uruchamia zrzuty i porównanie po kolei.
+- `npm run test:parity`: a full comparison of the reference page with the tool (the Vite server starts by itself, with a temporary copy of `projects/`).
+- `node tests/parity/run.mjs --tool-url=http://127.0.0.1:4310`: a comparison against an already running server.
+- `node tests/parity/run.mjs --self`: the reference page compared with itself on two independent pages (proof that the extractor is deterministic).
+- `node tests/parity/run.mjs --reference-only`: writes the expected snapshots to `tests/parity/out/reference/<state>.json`.
+- Flags: `--only=switches,model,details,flows,migration,nav,overlaps`, `--states=N` (the first N states from the list), `--state=default,all-on`, `--tolerance=1`, `--headed`, `--inject-diff` (a negative test in `--self` mode), `--theme=classic|minimal|minimal-dark|minimal-system` (the tool opened with the `?theme=` parameter; classic by default).
+- The minimal theme has different typography and spacing, so we do not compare it with the reference page pixel by pixel: for it the scope `overlaps` counts, that is `node tests/parity/run.mjs --only=overlaps --theme=minimal` and `--theme=minimal-dark` (0 overlaps).
+- `node tests/parity/screenshots.mjs [--reference-only] [--tool-url=...] [--theme=minimal|minimal-dark]`: screenshots to `docs/parity/reference/` and `docs/parity/tool/`, and with `--theme` to `docs/parity/minimal/` or `docs/parity/minimal-dark/` (without screenshots of the reference page). Every tool directory also gets shots of the project `product-model` (`product-model-list.png`, `product-model-canvas.png`, `product-model-new-project.png`).
+- `node tests/parity/pixel-diff.mjs`: compares the pixels of the pairs `reference/<name>.png` and `tool/<name>.png` (a tolerance of 8 per channel), the result is in `docs/parity/pixel-diff.json`: the number and share of different pixels, the bounding box of the differences, the number of differences outside the tab bar (the top left corner 450x52, where the tool has the project button). `npm run test:screenshots` runs the screenshots and the comparison in turn.
 
-Wynik: podsumowanie w konsoli i `tests/parity/out/report.md` (pierwsze 50 różnic na zakres). Kod wyjścia 0 tylko przy braku różnic, błędów konsoli po obu stronach i nakładających się węzłów.
+Result: a summary in the console and `tests/parity/out/report.md` (the first 50 differences per scope). Exit code 0 only when there are no differences, no console errors on either side and no overlapping nodes.
 
-## Stany
+## States
 
-`default` (pusty zapis), `all-off`, `all-on`, `random-01` do `random-20`. Przełączniki losuje ten sam LCG co `reference/reference-project/generators/tests/sweep.mjs` (ziarno 7, ta sama kolejność wywołań), pozostałe pola stanu (zakładka, tryb kart, filtr gałęzi, ekrany, panel, otwarte grupy, pozycje) osobny LCG z ziarnem 17.
+`default` (an empty saved state), `all-off`, `all-on`, `random-01` to `random-20`. The switches are drawn by the same LCG as `reference/reference-project/generators/tests/sweep.mjs` (seed 7, the same order of calls), the other state fields (tab, card mode, branch filter, screens, panel, open groups, positions) by a separate LCG with seed 17.
 
-## Umowa DOM
+## DOM contract
 
-Narzędzie renderuje tę samą strukturę elementów co wzorzec. Klasy i id mają prefiks `bp-`, atrybuty `data-*` są bez zmian. Atrybuty `data-bp-*` są ignorowane (przestrzeń na potrzeby narzędzia). Stan steruje `window.blueprint.applyState(...)`, mapowanie stanu wzorca jest w `tests/parity/tool-driver.mjs`.
+The tool renders the same element structure as the reference page. Classes and ids have the `bp-` prefix, `data-*` attributes are unchanged. `data-bp-*` attributes are ignored (a namespace for the tool's own needs). The state is driven by `window.blueprint.applyState(...)`, the mapping of the reference page state is in `tests/parity/tool-driver.mjs`.
 
-## Zrzuty
+## Screenshots
 
-| Plik | Co pokazuje |
+| File | What it shows |
 | --- | --- |
-| `model-default.png` | Model bazy, stan domyślny |
-| `model-feature-details.png` | Panel funkcji i szczegóły funkcji `self-signup` |
-| `model-all-on-arranged.png` | Wszystkie funkcje włączone, po "Ułóż" i "Dopasuj" |
-| `flows-compact-all.png` | Ścieżki, tryb zwarty, cała aplikacja |
-| `flows-compact-selected.png` | Tryb zwarty, gałąź `hub`, zaznaczony węzeł `bulk-summary` |
-| `flows-full-branch.png` | Tryb pełny, gałąź `login` |
-| `migration-top.png` | Migracja, góra strony |
-| `migration-filter-partial.png` | Migracja, filtr "Częściowo" |
+| `model-default.png` | Database model, default state |
+| `model-feature-details.png` | The features panel and the details of the feature `self-signup` |
+| `model-all-on-arranged.png` | All features enabled, after "Arrange" and "Fit" |
+| `flows-compact-all.png` | Flows, compact mode, the whole app |
+| `flows-compact-selected.png` | Compact mode, the branch `hub`, the node `bulk-summary` selected |
+| `flows-full-branch.png` | Full mode, the branch `login` |
+| `migration-top.png` | Migration, the top of the page |
+| `migration-filter-partial.png` | Migration, the filter "Częściowo" |
 
-Katalogi `tool/`, `minimal/` i `minimal-dark/` mają też ujęcia spoza wzorca:
+The directories `tool/`, `minimal/` and `minimal-dark/` also have shots from outside the reference page:
 
-| Plik | Co pokazuje | Skąd |
+| File | What it shows | Where from |
 | --- | --- | --- |
-| `product-model-list.png`, `product-model-canvas.png`, `product-model-new-project.png` | lista, plansza po "Ułóż", dialog "Nowy projekt" w projekcie `product-model` | `screenshots.mjs` |
-| `product-model-relations.png` | panel szczegółów listy z blokiem "Powiązania" (`table/organizations`) | jednorazowy skrypt Playwright przy przeglądzie motywów |
-| `product-model-tree.png` (tylko `tool/`) | drzewo etapów, tryb zwarty | `npm run test:views` |
-| `product-model-fundament.png` (tylko `tool/`) | plansza "Fundament (E0)" bez `ui/layout.json`, po automatycznym rozmieszczeniu węzłów bez pozycji, "Dopasuj" | `npm run test:views` |
+| `product-model-list.png`, `product-model-canvas.png`, `product-model-new-project.png` | the list, a board after "Arrange", the "New project" dialog in the project `product-model` | `screenshots.mjs` |
+| `product-model-relations.png` | the details panel of the list with the "Relations" block (`table/organizations`) | a one-off Playwright script during the theme review |
+| `product-model-tree.png` (only `tool/`) | the tree of stages, compact mode | `npm run test:views` |
+| `product-model-fundament.png` (only `tool/`) | the board "Fundament (E0)" without `ui/layout.json`, after the automatic placement of nodes without a position, "Fit" | `npm run test:views` |

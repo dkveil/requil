@@ -1,8 +1,8 @@
-# Widok `html` (strona dowolna)
+# The `html` view (free-form page)
 
-Zakładka z dowolną treścią HTML. Służy do dokumentacji i stron, których nie da się złożyć z danych: agent pisze plik HTML, aplikacja go pokazuje. Kod: `requil/src/features/html-view/`.
+A tab with arbitrary HTML content. It is for documentation and pages that cannot be assembled from data: an agent writes an HTML file, the app shows it. Code: `requil/src/features/html-view/`.
 
-## Pliki
+## Files
 
 ```yaml
 # views/notes.yaml
@@ -11,25 +11,25 @@ name: Notes
 type: html
 ```
 
-Treść leży obok, w `views/notes.html` (albo w pliku wskazanym kluczem `file`, ścieżka względem katalogu projektu). Loader dokleja ją do definicji widoku jako pole `html`; reguła działa dla każdego typu widoku, więc plugin też może z niej korzystać.
+The content lives next to it, in `views/notes.html` (or in the file named by the `file` key, a path relative to the project directory). The loader attaches it to the view definition as the `html` field; the rule works for every view type, so a plugin can use it too.
 
-## Zachowanie
+## Behavior
 
-- Strona działa w ramce `iframe` z `sandbox="allow-scripts"`: skrypty i style strony działają, ale strona nie ma dostępu do aplikacji ani do jej pochodzenia.
-- Aplikacja dokleja podstawowy arkusz (czcionka, marginesy, tabele) i kolory motywu jako zmienne CSS: `--bp-bg`, `--bp-surface`, `--bp-text`, `--bp-muted`, `--bp-line`, `--bp-accent`. Strona bez własnych stylów wygląda jak reszta aplikacji, także w motywie ciemnym.
-- Link do bytu: `<a data-entity="rodzaj/id">tekst</a>`. Kliknięcie przenosi do pierwszego widoku, który pokazuje ten rodzaj (to samo `navigate`, co w pozostałych widokach).
-- Pusty albo brakujący plik HTML daje komunikat z nazwą pliku do uzupełnienia.
+- The page runs in an `iframe` with `sandbox="allow-scripts"`: the scripts and styles of the page work, but the page has no access to the app or to its origin.
+- The app adds a base stylesheet (font, margins, tables) and the theme colors as CSS variables: `--bp-bg`, `--bp-surface`, `--bp-text`, `--bp-muted`, `--bp-line`, `--bp-accent`. A page without its own styles looks like the rest of the app, in the dark theme too.
+- A link to an entity: `<a data-entity="kind/id">text</a>`. A click leads to the first view that shows this kind (the same `navigate` as in the other views).
+- An empty or missing HTML file gives a message with the name of the file to fill in.
 
-## Zakładki: dodawanie i menu
+## Tabs: adding and the menu
 
-Przycisk „+” w pasku zakładek otwiera menu typów: Board (`graph`), Tree (`tree`), List (`list`), Document (`doc`), HTML page (`html`). Po wyborze typu okno pyta o nazwę i, zależnie od typu, o rodzaje bytów albo byt źródłowy. Serwer zapisuje `views/<id>.yaml` z konfiguracją startową (`src/core/views/starter-view.ts`) i dopisuje widok do `views` w `project.yaml`:
+The "+" button in the tab bar opens the menu of types: Board (`graph`), Tree (`tree`), List (`list`), Document (`doc`), HTML page (`html`). After a type is picked, the dialog asks for the name and, depending on the type, for the entity kinds or the source entity. The server writes `views/<id>.yaml` with a starter configuration (`src/core/views/starter-view.ts`) and adds the view to `views` in `project.yaml`:
 
-- `graph`: karta `list` na każdy wybrany rodzaj, kolor rodzaju, krawędzie z list obiektów z polem `ref` do wybranych rodzajów, układ `mode: kinds`.
-- `tree`: hierarchia po polach `ref` z `parent: true`; typ jest niedostępny, gdy żaden rodzaj takiego pola nie ma.
-- `list`: kolumny nazwa, rodzaj, stan, opis.
-- `doc`: nagłówek, opis i sekcja na każdą listę tekstów bytu źródłowego; typ jest niedostępny w projekcie bez bytów.
-- `html`: strona startowa z instrukcją w komentarzu.
+- `graph`: a `list` card for every picked kind, the kind color, edges from lists of objects with a `ref` field to the picked kinds, the layout `mode: kinds`.
+- `tree`: a hierarchy along `ref` fields with `parent: true`; the type is unavailable when no kind has such a field.
+- `list`: the columns name, kind, state, summary.
+- `doc`: a heading, a description and a section for every list of texts of the source entity; the type is unavailable in a project without entities.
+- `html`: a starter page with instructions in a comment.
 
-Prawy przycisk na zakładce (także Shift+F10 i klawisz menu; F2 zmienia nazwę) otwiera menu: Rename, Duplicate, Move left, Move right, Copy file path, Delete (z potwierdzeniem drugim kliknięciem). Zmiana nazwy zapisuje klucz `name` przez Document API biblioteki `yaml`, więc komentarze i kolejność kluczy w pliku widoku zostają. Duplikat kopiuje plik widoku, stronę HTML i zapisany układ planszy.
+A right click on a tab (also Shift+F10 and the menu key; F2 renames) opens the menu: Rename, Duplicate, Move left, Move right, Copy file path, Delete (with confirmation by a second click). Renaming writes the `name` key through the Document API of the `yaml` library, so the comments and the key order in the view file stay. A duplicate copies the view file, the HTML page and the saved board layout.
 
-API: `POST /api/projects/<id>/views` (nowy widok), `PUT /api/projects/<id>/views` (kolejność), `PATCH`, `POST` (duplikat) i `DELETE` na `/api/projects/<id>/views/<widok>`.
+API: `POST /api/projects/<id>/views` (a new view), `PUT /api/projects/<id>/views` (order), `PATCH`, `POST` (duplicate) and `DELETE` on `/api/projects/<id>/views/<view>`.

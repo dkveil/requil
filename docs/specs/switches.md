@@ -1,45 +1,45 @@
-# Przełączniki: schemat `switches.yaml` i silnik
+# Switches: the `switches.yaml` schema and the engine
 
-Plik `switches.yaml` w katalogu projektu jest opcjonalny. Bez niego silnik jest wyłączony: każdy byt jest obecny, nic się nie nakłada, panel przełączników jest pusty. Z nim silnik (`@core/switches`) liczy z danych projektu stan przełączników, stan efektywny bytów (nakładki), koszt, bilans, sprawy otwarte, model panelu i wpływ przełącznika. Silnik nie zna domeny: nazwy pól, rodzajów i wszystkie teksty pochodzą z tego pliku.
+The file `switches.yaml` in the project directory is optional. Without it the engine is off: every entity is present, nothing is overlaid, the switches panel is empty. With it the engine (`@core/switches`) computes from the project data the switch state, the effective state of the entities (overlays), the cost, the balance, the open questions, the panel model and the impact of a switch. The engine knows no domain: the names of fields and kinds and all texts come from this file.
 
-## Klucze najwyższego poziomu
+## Top-level keys
 
-| Klucz | Wymagany | Znaczenie |
+| Key | Required | Meaning |
 | --- | --- | --- |
-| `kind` | tak | Rodzaj bytów, które są przełącznikami. Kolejność przełączników to kolejność kolekcji. |
-| `fields` | nie | Nazwy pól przełącznika: `name`, `short`, `group`, `choice`, `default`, `requires` (domyślnie takie same jak klucze). |
-| `choices` | nie | Wybory: `kind` (rodzaj bytów wyborów, `id` bytu to klucz wyboru) i `name` (pole z nazwą). |
-| `defaultChanges` | nie | Rewizje wartości domyślnych: `kind` oraz pola `rev`, `enable`, `enableIfAny`. |
-| `overlays` | nie | Lista nakładek (niżej). Kolejność ma znaczenie. |
-| `cost` | nie | Liczniki kosztu, separator i teksty. |
-| `open` | nie | Sprawy otwarte i decyzje. |
-| `impact` | nie | Grupy wpływu i skany bytów. |
-| `panel` | nie | `groupCounter: auto` albo `enabled`. |
+| `kind` | yes | The kind of the entities that are switches. The order of the switches is the order of the collection. |
+| `fields` | no | Names of the switch fields: `name`, `short`, `group`, `choice`, `default`, `requires` (by default the same as the keys). |
+| `choices` | no | Choices: `kind` (the kind of the choice entities, the `id` of the entity is the choice key) and `name` (the field with the name). |
+| `defaultChanges` | no | Revisions of the default values: `kind` and the fields `rev`, `enable`, `enableIfAny`. |
+| `overlays` | no | The list of overlays (below). The order matters. |
+| `cost` | no | Cost counters, the separator and texts. |
+| `open` | no | Open questions and decisions. |
+| `impact` | no | Impact groups and entity scans. |
+| `panel` | no | `groupCounter: auto` or `enabled`. |
 
-## Stan
+## State
 
-Stan to `{ values: { <id przełącznika>: boolean }, defaultsRev: number }`.
+The state is `{ values: { <switch id>: boolean }, defaultsRev: number }`.
 
-- `restore(saved)`: wartość z zapisu, a gdy jej brak, `default` przełącznika. Potem każda rewizja z `defaultChanges` o `rev` większym niż zapisane `defaultsRev` włącza przełączniki z `enable` (gdy ma `enableIfAny`, tylko jeśli któryś z wymienionych jest włączony) i podbija `defaultsRev`. Potem w każdym wyborze bez włączonej opcji włącza się pierwsza opcja, a na koniec domyka się `requires` (włączony przełącznik włącza wymagane, aż nic się nie zmienia).
-- `set(state, id, on)`: nie zmienia wejścia. Włączenie włącza rekurencyjnie wymagane i wyłącza pozostałe opcje tego samego wyboru. Wyłączenie wyłącza rekurencyjnie przełączniki, które wymagają wyłączanego. Wyłączenie opcji wyboru nie włącza innej opcji (panel pozwala tylko wybrać opcję). Jedno wywołanie odwiedza każdą parę (przełącznik, wartość) najwyżej raz, więc cykl w `requires` nie zawiesza silnika: włączenie elementu cyklu włącza cały cykl, wyłączenie wyłącza cały cykl. Lint (`checkProject`) zgłasza każdy cykl błędem `requires-cycle`.
-- `isOn(state, item)`: warunki obecności z `bundle.conditions` (w tym projekcie `when: feature`, `unless: hiddenBy`). Działa na bycie i na dowolnym zagnieżdżonym obiekcie.
+- `restore(saved)`: the value from the saved state, and when it is missing, the `default` of the switch. Then every revision from `defaultChanges` with a `rev` greater than the saved `defaultsRev` turns on the switches from `enable` (when it has `enableIfAny`, only if one of the listed ones is on) and bumps `defaultsRev`. Then in every choice without an enabled option the first option is turned on, and finally `requires` is closed (an enabled switch turns on the required ones until nothing changes).
+- `set(state, id, on)`: does not change its input. Turning on recursively turns on the required ones and turns off the other options of the same choice. Turning off recursively turns off the switches that require the one being turned off. Turning off a choice option does not turn on another option (the panel only lets you pick an option). One call visits every pair (switch, value) at most once, so a cycle in `requires` does not hang the engine: turning on an element of the cycle turns on the whole cycle, turning it off turns off the whole cycle. Lint (`checkProject`) reports every cycle as the error `requires-cycle`.
+- `isOn(state, item)`: presence conditions from `bundle.conditions` (in this project `when: feature`, `unless: hiddenBy`). It works on an entity and on any nested object.
 
-## Nakładki
+## Overlays
 
-Każda nakładka ma `id`, `op`, `source` (pole przełącznika z danymi nakładki) i `kind` (rodzaj bytów, na które działa).
+Every overlay has `id`, `op`, `source` (the field of the switch with the overlay data) and `kind` (the kind of the entities it acts on).
 
-| `op` | `source` w przełączniku | Dodatkowe klucze | Działanie |
+| `op` | `source` in the switch | Additional keys | Effect |
 | --- | --- | --- | --- |
-| `add` | lista osadzonych bytów | `lists`, `stamp` | Osadzone byty stają się bytami rodzaju `kind` z `addedBy`. Elementy list z `stamp` dostają pochodzenie `by`. |
-| `merge` | lista osadzonych bytów | `lists` | Byt o tym samym `id` jest scalany: listy z `lists` są doklejane, każdy element z `by`. Byty bazowe też przechodzą przez scalanie (bez `by`). Dane bytu pochodzą z pierwszego źródła. |
-| `extend` | mapa `id bytu -> elementy` | `list` | Elementy są dopisywane na koniec listy `list` wskazanego bytu, z `by`. |
-| `remove` | mapa `id bytu -> wartości` | `list`, `match` | Elementy listy, których pole `match` jest wśród wartości, dostają `removedBy`. Nie znikają. |
+| `add` | a list of embedded entities | `lists`, `stamp` | The embedded entities become entities of the kind `kind` with `addedBy`. The items of the lists from `stamp` get the origin `by`. |
+| `merge` | a list of embedded entities | `lists` | An entity with the same `id` is merged: the lists from `lists` are appended, every item with `by`. Base entities go through the merge too (without `by`). The data of the entity comes from the first source. |
+| `extend` | a map `entity id -> items` | `list` | The items are appended to the end of the list `list` of the given entity, with `by`. |
+| `remove` | a map `entity id -> values` | `list`, `match` | The list items whose `match` field is among the values get `removedBy`. They do not disappear. |
 
-Kolejność: najpierw `add` i `merge` dla wszystkich włączonych przełączników (w kolejności przełączników, a w przełączniku w kolejności nakładek), potem `extend` i `remove` tak samo.
+Order: first `add` and `merge` for all enabled switches (in the order of the switches, and within a switch in the order of the overlays), then `extend` and `remove` in the same way.
 
-Wynik `effective(state, kind)` to lista `EffectiveEntity`: `id`, `kind`, `data` (dane bytu albo osadzonego obiektu), `entity` (byt z projektu, gdy jest), `addedBy` i `lists` (każda lista objęta nakładkami tego rodzaju jako `{ value, by?, removedBy? }[]`). Listy niewymienione w nakładkach czyta się z `data`.
+The result `effective(state, kind)` is a list of `EffectiveEntity`: `id`, `kind`, `data` (the data of the entity or of the embedded object), `entity` (the entity from the project, when there is one), `addedBy` and `lists` (every list covered by overlays of this kind as `{ value, by?, removedBy? }[]`). Lists not named in the overlays are read from `data`.
 
-## Koszt i bilans
+## Cost and balance
 
 ```yaml
 cost:
@@ -50,9 +50,9 @@ cost:
   nothingEnabled: nic
 ```
 
-Licznik liczy elementy w polu `source` wskazanej nakładki: długość listy albo sumę długości list w mapie. Etykieta to niezerowe liczniki jako `<sign><liczba> <forma>` złączone separatorem, z polską odmianą (1 tabela, 2-4 tabele poza 12-14, reszta tabel). Gdy wszystkie są zerowe: `empty`. Bilans sumuje koszty włączonych przełączników, a gdy żaden nie jest włączony, zwraca `nothingEnabled`.
+A counter counts the items in the `source` field of the given overlay: the length of a list or the sum of the lengths of the lists in a map. The label is the non-zero counters as `<sign><number> <form>` joined with the separator, with Polish plural forms (1 tabela, 2-4 tabele except 12-14, tabel for the rest). When all of them are zero: `empty`. The balance sums the costs of the enabled switches, and when none is enabled, it returns `nothingEnabled`.
 
-## Sprawy otwarte
+## Open questions
 
 ```yaml
 open:
@@ -66,16 +66,16 @@ open:
     title: Do ustalenia
 ```
 
-- `openCount(id)`: decyzje, których `related` zawiera przełącznik, plus długość listy `field`.
-- `openTotal()`: suma list `field` wszystkich przełączników plus liczba decyzji.
-- `openQuestions()`: decyzje bez `related` (`foundation`, tekst z `foundationLine`), potem grupy: jedna na wybór albo przełącznik z niepustą listą `field` (linie bez powtórzeń, nazwa wyboru albo przełącznika), potem grupy przełączników, które są pierwsze w `related` jakiejś decyzji. Każda grupa ma `decisionLines` (decyzje z tym przełącznikiem na pierwszym miejscu `related`, tekst z `line`) i `lines`. `total` to suma wszystkich linii.
-- `labels` to teksty dla panelu (silnik ich nie używa).
+- `openCount(id)`: the decisions whose `related` contains the switch, plus the length of the `field` list.
+- `openTotal()`: the sum of the `field` lists of all switches plus the number of decisions.
+- `openQuestions()`: decisions without `related` (`foundation`, text from `foundationLine`), then groups: one per choice or switch with a non-empty `field` list (lines without repeats, the name of the choice or switch), then groups of the switches that are first in the `related` of some decision. Every group has `decisionLines` (the decisions with this switch in the first place of `related`, text from `line`) and `lines`. `total` is the sum of all lines.
+- `labels` are texts for the panel (the engine does not use them).
 
 ## Panel
 
-`panel(state)` zwraca grupy w kolejności pierwszego wystąpienia pola `group`. Wiersz to przełącznik (`name`, `on`, `cost`, `openCount`) albo wybór (jeden wiersz na wybór w miejscu pierwszej opcji: nazwa wyboru, aktywna opcja, opcje z etykietą `short` albo `name`, koszt i sprawy otwarte aktywnej opcji). Licznik grupy to `włączone/wszystkie`, a przy `groupCounter: auto` grupa złożona wyłącznie z opcji wyborów pokazuje liczbę wyborów.
+`panel(state)` returns the groups in the order of the first occurrence of the `group` field. A row is a switch (`name`, `on`, `cost`, `openCount`) or a choice (one row per choice in the place of the first option: the choice name, the active option, the options with the label `short` or `name`, the cost and the open questions of the active option). The group counter is `enabled/all`, and with `groupCounter: auto` a group that consists only of choice options shows the number of choices.
 
-## Wpływ
+## Impact
 
 ```yaml
 impact:
@@ -97,23 +97,23 @@ impact:
             - "Krok „{^title}”: dochodzi {sys.name}: {what}"
 ```
 
-Skan przechodzi byty rodzaju `kind` w głąb od korzeni (byty, których nikt nie ma w polu typu `children`), w kolejności kolekcji, bez powtórek i bez filtrowania warunkami. Byt z niepustym polem `skipIf` jest pomijany. Zakresy to sam byt i elementy list z `scopes`. W każdym zakresie reguły idą po kolei: reguła bez `items` sprawdza sam zakres, reguła z `items` sprawdza elementy wskazanych list (ścieżki z kropką, kilka list jedna po drugiej). Gdy warunek `when` elementu wskazuje przełącznik, powstaje linia z szablonu `when`, gdy `unless`, z szablonu `unless`. Linia ma cel: rodzaj i `id` skanowanego bytu.
+A scan walks the entities of the kind `kind` depth-first from the roots (the entities that nobody has in a field of type `children`), in the order of the collection, without repeats and without filtering by conditions. An entity with a non-empty `skipIf` field is skipped. The scopes are the entity itself and the items of the lists from `scopes`. In every scope the rules run in order: a rule without `items` checks the scope itself, a rule with `items` checks the items of the given lists (dotted paths, several lists one after another). When the `when` condition of an element points to the switch, a line is made from the `when` template, and when `unless` does, from the `unless` template. The line has a target: the kind and `id` of the scanned entity.
 
-Nakładka może mieć `impact: { group, text, per }`. Dla `add` i `merge` linia powstaje na każdy osadzony byt (`{$entity}` to jego `id`). Dla `extend` i `remove` linia powstaje na każdy element (`per: item`, `{$item}` to element, `{$entity}` to `id` bytu docelowego) albo raz na byt (`per: entity`). Celem jest byt docelowy. Linie nakładek idą po liniach skanów, w kolejności nakładek.
+An overlay can have `impact: { group, text, per }`. For `add` and `merge` a line is made for every embedded entity (`{$entity}` is its `id`). For `extend` and `remove` a line is made for every item (`per: item`, `{$item}` is the item, `{$entity}` is the `id` of the target entity) or once per entity (`per: entity`). The target is the target entity. The overlay lines come after the scan lines, in the order of the overlays.
 
-W każdej grupie linia o tekście, który już jest, jest pomijana. Pusta grupa z `empty` dostaje jedną linię z tym tekstem, bez celu.
+In every group a line whose text is already there is skipped. An empty group with `empty` gets one line with that text, without a target.
 
-## Szablony (`@core/template`)
+## Templates (`@core/template`)
 
-- `{ścieżka}` czyta pola po kropkach. Pole typu `ref` w definicji rodzaju przeskakuje do wskazanego bytu (`{lane.name}`). `id` bytu jest dostępne jako `{lane.id}`.
-- `^` na początku to zakres nadrzędny (`{^title}`, `{^^title}`).
-- `{$entity}`, `{$item}`: zmienne nakładek.
-- `{areas|join}` łączy listę przecinkiem ze spacją, `{fields|count}` daje długość.
-- `{genre|label}` daje etykietę pola typu `enum` (`label` z `values`, a gdy jej nie ma, samą wartość). Dla pola typu `ref` daje streszczenie bytu docelowego z szablonu `summary` jego rodzaju (wewnątrz tego streszczenia odwołania z `|label` dają już tylko `id`), a gdy rodzaj nie ma szablonu albo wynik jest pusty, `id` bytu. Działa też na listach (`{tags|label}`, każdy element osobno) i łączy się z innymi filtrami (`{tags|label|count}`). Bez definicji pola (np. przy składaniu JSON) wartość zostaje bez zmian. Samo `{pole}` zawsze daje surową wartość.
-- Lista szablonów to warianty: wygrywa pierwszy, w którym każda ścieżka ma niepustą wartość. Gdy żaden, ostatni.
-- Nie ma warunków, pętli ani funkcji.
+- `{path}` reads fields along the dots. A field of type `ref` in the kind definition jumps to the entity it points to (`{lane.name}`). The `id` of the entity is available as `{lane.id}`.
+- `^` at the beginning is the parent scope (`{^title}`, `{^^title}`).
+- `{$entity}`, `{$item}`: overlay variables.
+- `{areas|join}` joins a list with a comma and a space, `{fields|count}` gives the length.
+- `{genre|label}` gives the label of a field of type `enum` (`label` from `values`, and when there is none, the value itself). For a field of type `ref` it gives the summary of the target entity from the `summary` template of its kind (inside that summary, references with `|label` give only the `id`), and when the kind has no template or the result is empty, the `id` of the entity. It also works on lists (`{tags|label}`, every item separately) and combines with other filters (`{tags|label|count}`). Without a field definition (for example when assembling JSON) the value stays unchanged. A plain `{field}` always gives the raw value.
+- A list of templates is variants: the first one in which every path has a non-empty value wins. When none does, the last one.
+- There are no conditions, loops or functions.
 
-## Przykład minimalny
+## Minimal example
 
 ```yaml
 kind: feature
@@ -127,8 +127,8 @@ cost:
   nothingEnabled: nic
 ```
 
-Pełny przykład: `projects/reference-project/switches.yaml`.
+Full example: `projects/reference-project/switches.yaml`.
 
-## Weryfikacja
+## Verification
 
-`npm run test:engine` porównuje silnik z kodem wzorca wyciętym w locie z `reference/reference-project/db-playground.html` (stan po starcie, kaskady `set`, nakładki z pochodzeniem, koszty, bilans, sprawy otwarte, panel, wpływ każdego przełącznika) dla stanu domyślnego, skrajnych i 48 losowych. Test sprawdza też, że celowo zepsuta konfiguracja daje różnice.
+`npm run test:engine` compares the engine with the code of the reference page cut on the fly from `reference/reference-project/db-playground.html` (the state after start, `set` cascades, overlays with origin, costs, balance, open questions, panel, the impact of every switch) for the default state, the extreme ones and 48 random ones. The test also checks that a deliberately broken configuration gives differences.

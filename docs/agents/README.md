@@ -1,73 +1,73 @@
-# Agenci AI w Requil
+# AI agents in Requil
 
-Skille i instrukcje, dzięki którym agent (Claude Code, Codex i podobne) czyta projekt tanio, zmienia byty, zakłada projekty, konfiguruje widoki, pisze pluginy, mapuje kod i rozwija samo narzędzie. Wszystkie są po polsku, nazwy pól i komend jak w narzędziu.
+Skills and instructions that let an agent (Claude Code, Codex and similar) read a project cheaply, change entities, create projects, configure views, write plugins, map code and develop the tool itself. All of them are in English, with field and command names as in the tool.
 
-## Co jest
+## What is there
 
-Skille w formacie Agent Skills (`SKILL.md` z frontmatterem `name` i `description`, szczegóły w `reference/` i `examples/` czytane tylko w razie potrzeby) w `requil/.claude/skills/`:
+Skills in the Agent Skills format (`SKILL.md` with the frontmatter `name` and `description`, details in `reference/` and `examples/` read only when needed) in `requil/.claude/skills/`:
 
-| Skill | Do czego | Linie `SKILL.md` |
+| Skill | What for | `SKILL.md` lines |
 | --- | --- | --- |
-| `requil-read` | czytanie projektu: `INDEX.md`, grep w `index/*.tsv` (bez `grep -P`), komendy `find`/`list`/`card`/`refs`/`path`/`subtree`/`impact`/`show`, notacja warunków, budżety, uruchomienie aplikacji | 89 |
-| `requil-edit` | dodawanie, zmiana, przemianowanie i usuwanie bytów, `_order.yaml`, odwołania, pola wspólne, `check` i kody znalezisk | 88 |
-| `requil-new-project` | nowy projekt (szablon, kopia, od zera), projekt rodzajów i streszczeń, rejestr, pierwszy widok, kiedy przełączniki | 77 |
-| `requil-views` | widoki `list`, `graph`, `tree`, `doc`, `details.yaml`, `switches.yaml` na sprawdzonych przykładach | 84 |
-| `requil-plugin` | plugin projektu: renderer, widok z kontekstem, reguły (z próbą dającą ostrzeżenie), interfejs importera, plugin czy rdzeń | 75 |
-| `requil-map-code` | mapowanie kodu i produkcji na byty `state: built` z `evidence`, porcjami, bez zgadywania | 66 |
-| `requil-dev` | rozwój narzędzia: warstwy, konwencje, przepisy (typ widoku, blok, komenda), bramka testów, zasada 1:1 | 67 |
+| `requil-read` | reading a project: `INDEX.md`, grep in `index/*.tsv` (without `grep -P`), the commands `find`/`list`/`card`/`refs`/`path`/`subtree`/`impact`/`show`, condition notation, budgets, starting the app | 89 |
+| `requil-edit` | adding, changing, renaming and deleting entities, `_order.yaml`, references, common fields, `check` and finding codes | 88 |
+| `requil-new-project` | a new project (template, copy, from scratch), designing kinds and summaries, the registry, the first view, when to use switches | 77 |
+| `requil-views` | the views `list`, `graph`, `tree`, `doc`, `details.yaml`, `switches.yaml` on verified examples | 84 |
+| `requil-plugin` | a project plugin: renderer, view with context, rules (with a trial that gives a warning), the importer interface, plugin or core | 75 |
+| `requil-map-code` | mapping code and production onto entities with `state: built` and `evidence`, in portions, without guessing | 66 |
+| `requil-dev` | developing the tool: layers, conventions, recipes (view type, block, command), the test gate, the 1:1 rule | 67 |
 
-Instrukcje stałe:
+Standing instructions:
 
-- `requil/AGENTS.md` (i `CLAUDE.md` z linią `@AGENTS.md`): agent rozwijający narzędzie.
-- `projects/reference-project/AGENTS.md`, `projects/product-model/AGENTS.md`, `requil/templates/{empty,product-model}/AGENTS.md` (i `CLAUDE.md` obok): agent pracujący na danych projektu. Krótkie, bo mapę i przepisy niesie generowany `INDEX.md`. Projekt założony z szablonu dostaje je automatycznie (kopia szablonu). Projekt założony jako kopia innego projektu (UI albo `blueprint new --copy`) dostaje je z szablonu `empty`.
+- `requil/AGENTS.md` (and `CLAUDE.md` with the line `@AGENTS.md`): an agent developing the tool.
+- `projects/reference-project/AGENTS.md`, `projects/product-model/AGENTS.md`, `requil/templates/{empty,product-model}/AGENTS.md` (and `CLAUDE.md` next to each): an agent working on project data. They are short, because the map and the recipes are carried by the generated `INDEX.md`. A project created from a template gets them automatically (a copy of the template). A project created as a copy of another project (the UI or `requil new --copy`) gets them from the `empty` template.
 
-## Instalacja
+## Installation
 
-Skille działają od razu, gdy agent pracuje w katalogu `requil/` (Claude Code czyta `.claude/skills/` projektu). Dla pracy w innym repo, np. z danymi projektów:
+The skills work right away when the agent works in the `requil/` directory (Claude Code reads the project's `.claude/skills/`). For work in another repo, for example one with project data:
 
-- Globalnie dla Claude Code: skopiuj albo podlinkuj katalogi `requil/.claude/skills/blueprint-*` do `~/.claude/skills/`.
-- W repo z danymi: skopiuj albo podlinkuj je do `<repo>/.claude/skills/`.
-- Dowiązanie: `ln -s <narzędzie>/.claude/skills/requil-read ~/.claude/skills/requil-read` (Linux, macOS, Git Bash z uprawnieniem do symlinków). Na Windows bez uprawnień administratora: `mklink /J %USERPROFILE%\.claude\skills\requil-read <narzędzie>\.claude\skills\requil-read` (junction).
-- Inne agenty (np. Codex): skopiuj katalogi do ich katalogu skilli, jeśli go obsługują. Każdy `AGENTS.md` projektu i narzędzia wymienia ścieżki `SKILL.md`, więc agent bez obsługi skilli czyta je wprost.
+- Globally for Claude Code: copy or link the directories `requil/.claude/skills/requil-*` into `~/.claude/skills/`.
+- In the repo with the data: copy or link them into `<repo>/.claude/skills/`.
+- A link: `ln -s <tool>/.claude/skills/requil-read ~/.claude/skills/requil-read` (Linux, macOS, Git Bash with permission for symlinks). On Windows without administrator rights: `mklink /J %USERPROFILE%\.claude\skills\requil-read <tool>\.claude\skills\requil-read` (a junction).
+- Other agents (for example Codex): copy the directories into their skills directory, if they support one. Every `AGENTS.md` of a project and of the tool lists the `SKILL.md` paths, so an agent without skill support reads them directly.
 
-Skille nie zawierają ścieżek bezwzględnych. Narzędzie wskazują względnie (trzy poziomy nad `SKILL.md`, a od projektu w paczce `../../requil`); po instalacji globalnej agent bierze ścieżkę narzędzia z `AGENTS.md` projektu albo pyta usera.
+The skills contain no absolute paths. They point to the tool relatively (three levels above `SKILL.md`, and from a project in the bundle `../../requil`); after a global installation the agent takes the tool path from the project's `AGENTS.md` or asks the user.
 
-## Pliki `AGENTS.md` w projekcie a indeks
+## `AGENTS.md` files in a project and the index
 
-Wczytywanie projektu pomija `AGENTS.md` i `CLAUDE.md` w katalogu projektu (`SKIPPED_ROOT_FILES` w `src/server/project-fs/read-project-files.ts`), więc nie wchodzą do odcisku `sha256` w `INDEX.md`: ich zmiana nie unieważnia indeksu, a `check` nie traktuje ich jako bytów.
+Project loading skips `AGENTS.md` and `CLAUDE.md` in the project directory (`SKIPPED_ROOT_FILES` in `src/server/project-fs/read-project-files.ts`), so they do not go into the `sha256` fingerprint in `INDEX.md`: changing them does not invalidate the index, and `check` does not treat them as entities.
 
-## Jak sprawdzono
+## How it was verified
 
-Wszystkie komendy, ścieżki i nazwy pól w skillach sprawdzono w kodzie (`src/cli/`, `src/core/model/*.types.ts`, schematy w `src/core/schema/`, `src/core/views/`, `src/core/switches/`) i uruchomieniem na kopiach projektów w katalogu tymczasowym. Przykłady YAML (`requil-new-project/examples/starter/`, `requil-views/examples/`, `requil-plugin/examples/`) dają `check` z kodem 0. Dodatkowo aplikacja (serwer Vite z rejestrem w katalogu tymczasowym, Playwright) otworzyła wszystkie widoki przykładów (`list`, `graph`, `tree`, `doc`, widok z pluginu, karta `plugin`) bez błędów konsoli i bez błędu konfiguracji widoku.
+All commands, paths and field names in the skills were checked in the code (`src/cli/`, `src/core/model/*.types.ts`, the schemas in `src/core/schema/`, `src/core/views/`, `src/core/switches/`) and by running them on copies of the projects in a temporary directory. The YAML examples (`requil-new-project/examples/starter/`, `requil-views/examples/`, `requil-plugin/examples/`) give `check` with exit code 0. In addition the app (a Vite server with the registry in a temporary directory, Playwright) opened all views of the examples (`list`, `graph`, `tree`, `doc`, a view from a plugin, a `plugin` card) without console errors and without a view configuration error.
 
-### Próba 1: czytanie (`requil-read`) na kopii `reference-project`
+### Trial 1: reading (`requil-read`) on a copy of `reference-project`
 
-| Krok | Znaki |
+| Step | Characters |
 | --- | --- |
 | `SKILL.md` | 6 003 |
 | `INDEX.md` | 3 898 |
-| "kto wskazuje na `table/account`": `card . table/account` (byty pogrupowane po relacji i rodzaju) | 1 081 |
-| ten sam zakres krawędź po krawędzi: `refs . table/account --in` (strona 40 z 67) | 1 751 |
-| "co zmienia `self-signup`": `impact . self-signup` | 666 |
-| "ścieżka do `step/bulk-summary`": `path . step/bulk-summary` | 408 |
+| "who points to `table/account`": `card . table/account` (entities grouped by relation and kind) | 1 081 |
+| the same scope edge by edge: `refs . table/account --in` (page of 40 out of 67) | 1 751 |
+| "what `self-signup` changes": `impact . self-signup` | 666 |
+| "the path to `step/bulk-summary`": `path . step/bulk-summary` | 408 |
 
-Razem z danych projektu 6,1 tys. znaków (`INDEX.md`, `card`, `impact`, `path`), z pełną listą krawędzi 6,7 tys. Dawniej te same trzy pytania wymagały ok. 150 plików bytów (ok. 140 tys. znaków) plus starego `INDEX.md` i `FORMAT.md`. Wniosek z próby: na pytanie "kto wskazuje" `card` odpowiada taniej niż `refs` (krawędzie do elementów listy, np. `#fields.status`, mnożą linie `refs`); skill to teraz mówi.
+In total 6.1k characters from the project data (`INDEX.md`, `card`, `impact`, `path`), 6.7k with the full edge list. Previously the same three questions required about 150 entity files (about 140k characters) plus the old `INDEX.md` and `FORMAT.md`. The conclusion from the trial: for the question "who points to" `card` answers more cheaply than `refs` (edges to list items, for example `#fields.status`, multiply the `refs` lines); the skill now says so.
 
-### Próba 2: edycja (`requil-edit`) na kopii `reference-project`
+### Trial 2: editing (`requil-edit`) on a copy of `reference-project`
 
-Dodano tabelę `table/invoice_export` z kluczem obcym `fk: workspace` i decyzję `decision/invoice-export-format` z `tables: [invoice_export]` i wikilinkiem w sekcji, oba id dopisane do `_order.yaml`. Przeczytane: `FORMAT.md` (3 558 znaków), `index/format/table.md` (1 212), `index/format/decision.md` (1 539), końcówki `_order.yaml`. Wynik: `check` kod 0, 0 błędów, 0 ostrzeżeń, `index --verify` kod 0, `card` pokazuje krawędzie `ref` i `link` z decyzji. Luka znaleziona próbą: lista kolumn z jednym elementem z `values: [csv, pdf]` w stylu flow przechodzi `check`, ale narzędzie zapisałoby ją w stylu blokowym (test bezstratności liczy styl). Skill opisuje teraz regułę stylu.
+Added the table `table/invoice_export` with the foreign key `fk: workspace` and the decision `decision/invoice-export-format` with `tables: [invoice_export]` and a wikilink in a section, both ids added to `_order.yaml`. Read: `FORMAT.md` (3 558 characters), `index/format/table.md` (1 212), `index/format/decision.md` (1 539), the ends of `_order.yaml`. Result: `check` exit code 0, 0 errors, 0 warnings, `index --verify` exit code 0, `card` shows the `ref` and `link` edges from the decision. A gap found by the trial: a column list with one item with `values: [csv, pdf]` in flow style passes `check`, but the tool would write it in block style (the round-trip test counts the style). The skill now describes the style rule.
 
-### Próba 3: nowy projekt (`requil-new-project`)
+### Trial 3: a new project (`requil-new-project`)
 
-Kopia `templates/empty` do katalogu tymczasowego, `project.yaml` z nowym `id`, rodzaje `author` i `book` (`book.author: ref`, `genre: enum`, sekcje), widok `list` z filtrami, po jednym bycie. Wynik: `check` kod 0, 0 znalezisk, indeks zapisany (6 plików), streszczenia w `entities.tsv` z autorem przez odwołanie. Widok otwiera się w aplikacji bez błędów. Luka: szablon `summary` daje surową wartość `enum` (`novel`, nie `Powieść`); skill to opisuje.
+A copy of `templates/empty` into a temporary directory, `project.yaml` with a new `id`, the kinds `author` and `book` (`book.author: ref`, `genre: enum`, sections), a `list` view with filters, one entity of each. Result: `check` exit code 0, 0 findings, the index written (6 files), the summaries in `entities.tsv` with the author through a reference. The view opens in the app without errors. A gap: the `summary` template gives the raw `enum` value (`novel`, not `Powieść`); the skill describes it.
 
-## Znane luki narzędzia (stan na 2026-12-03, po poprawkach indeksu)
+## Known gaps of the tool (as of 2026-12-03, after the index fixes)
 
-- `INDEX.md` zawiera ścieżkę narzędzia względem projektu (skrót `bp`): przeniesienie projektu albo narzędzia daje `index-stale` do najbliższego `check`. Gdy ścieżki nie da się policzyć (inny dysk), `INDEX.md` pisze `<narzędzie>`.
-- Hierarchię liczą osobno widok `tree` (klucz `parent` albo `children` w widoku) i indeks (pole `children` albo `ref` z `parent: true` w rodzaju). Widok nie czyta jeszcze `parent: true`; oba muszą wskazywać to samo pole.
-- Indeks (`core/index/walk-data.ts`) i `collectRefs` (`core/data`, używane przez UI i `buildBackrefIndex`) to dwa walkery definicji pól: indeks daje ścieżki z kluczem naturalnym, warunki elementów i osadzenia, `collectRefs` numery pozycji i bez osadzeń. Zbiory bytów wskazujących `table/account` są zgodne (test `checks-consistency`).
-- Podpowiedź reszty w `card` to `refs ... --rel <relacja> --kind <rodzaj>` bez `--offset` (`refs` liczy krawędzie, karta unikalne adresy).
-- Krawędzie widoku `graph` wymagają listy obiektów (`edges[].list`); pojedyncze pole `ref` ani lista samych id nie dają krawędzi.
-- Wikilink w polu użytym w `summary` zostaje w opisie jako `[[rodzaj/id]]`.
+- `INDEX.md` contains the tool path relative to the project (the shortcut `requil`): moving the project or the tool gives `index-stale` until the next `check`. When the path cannot be computed (another drive), `INDEX.md` writes `<tool>`.
+- The hierarchy is computed separately by the `tree` view (the key `parent` or `children` in the view) and by the index (a `children` field or a `ref` with `parent: true` in the kind). The view does not read `parent: true` yet; both must point to the same field.
+- The index (`core/index/walk-data.ts`) and `collectRefs` (`core/data`, used by the UI and by `buildBackrefIndex`) are two walkers of the field definitions: the index gives paths with the natural key, item conditions and embeddings, `collectRefs` gives position numbers and no embeddings. The sets of entities pointing to `table/account` agree (the test `checks-consistency`).
+- The hint for the rest in `card` is `refs ... --rel <relation> --kind <kind>` without `--offset` (`refs` counts edges, the card counts unique addresses).
+- The edges of the `graph` view require a list of objects (`edges[].list`); a single `ref` field or a list of bare ids gives no edges.
+- A wikilink in a field used in `summary` stays in the summary as `[[kind/id]]`.
 
-Usunięte 2026-12-03: nieznana flaga CLI daje kod 1 z podpowiedzią; `INDEX.md` ma skrót `bp` ze ścieżką narzędzia, linię `uses`, legendę warunków tylko z przełącznikami i grep bez `-P`; pełne warunki (przodkowie, alternatywa osadzeń) w `entities.tsv`, `card` i `show`; kolumna `warunek` w `edges.tsv`; relacja `item` dla każdego celu z `#` i zapytania o element (`refs`/`card` z `#lista.klucz`); `ref-by-ambiguous`, `ref-loose-suspect`, brak krawędzi do nieistniejących celów; hierarchia z `parent: true`; wikilinki do elementów, w kodzie i z nieznanym aliasem (`link-alias`); wzmianki tylko z prozy; zwarty `--json` z limitem i budżetem, `--limit 0`, `find --kind` i miejsce trafienia z kluczem; ostrzeżenia `summary-short`, `summary-long`, `summary-duplicate` i filtr `|cut:N`; porównania bez locale; log błędu odświeżania w serwerze; reguły pluginu z osobnym `try` (`plugin-rule-error`, `plugin-rule-invalid`). Wcześniej: CLI ładuje `rules.ts` pluginu; filtr `|label`; "Relacje: brak"; komendy `list` i `new`.
+Removed on 2026-12-03: an unknown CLI flag gives exit code 1 with a suggestion; `INDEX.md` has the shortcut `requil` with the tool path, the `uses` line, the legend of conditions only with switches and grep without `-P`; full conditions (ancestors, the alternative of embeddings) in `entities.tsv`, `card` and `show`; the `condition` column in `edges.tsv`; the `item` relation for every target with `#` and item queries (`refs`/`card` with `#list.key`); `ref-by-ambiguous`, `ref-loose-suspect`, no edges to nonexistent targets; the hierarchy from `parent: true`; wikilinks to items, in code and with an unknown alias (`link-alias`); mentions only from prose; compact `--json` with a limit and a budget, `--limit 0`, `find --kind` and the place of the hit with the key; the warnings `summary-short`, `summary-long`, `summary-duplicate` and the filter `|cut:N`; comparisons without locale; the log of a refresh error in the server; plugin rules with a separate `try` (`plugin-rule-error`, `plugin-rule-invalid`). Earlier: the CLI loads the plugin's `rules.ts`; the filter `|label`; "Relations: none"; the commands `list` and `new`.

@@ -1,8 +1,8 @@
-# Widok `list`
+# The `list` view
 
-Tabela bytów wskazanych rodzajów z filtrami, sortowaniem i panelem szczegółów po prawej. Z panelu szczegółów otwiera się formularz edycji bytu. Kod: `requil/src/features/list-view/` (schemat konfiguracji: `requil/src/core/views/list-view.schema.ts`) i `requil/src/features/entity-editor/`.
+A table of the entities of the given kinds with filters, sorting and a details panel on the right. The edit form of an entity opens from the details panel. Code: `requil/src/features/list-view/` (configuration schema: `requil/src/core/views/list-view.schema.ts`) and `requil/src/features/entity-editor/`.
 
-## Przykład
+## Example
 
 ```yaml
 id: katalog
@@ -23,48 +23,48 @@ filters:
 sort: { column: 0, dir: asc }
 ```
 
-## Klucze
+## Keys
 
-| Klucz | Domyślnie | Znaczenie |
+| Key | Default | Meaning |
 | --- | --- | --- |
-| `kinds` | wymagane | Lista rodzajów bytów pokazanych w tabeli. Kolejność wierszy bez sortowania: rodzaje w tej kolejności, w każdym rodzaju kolejność z `_order.yaml`. |
-| `columns` | jedna kolumna `Id` | Kolumny tabeli (niżej). |
-| `title` | `{id}` | Szablon tytułu bytu: nagłówek szczegółów, etykiety linków do bytów, etykiety opcji w filtrach i w polach `ref` formularza. Może być listą wariantów. |
-| `subtitle` | brak | Szablon akapitu pod nagłówkiem szczegółów. |
-| `filters` | `[]` | Filtry po wartości pola: `field` (ścieżka z kropkami) i `label`. Opcje to wartości występujące w bytach; `enum` pokazuje etykietę, `ref` tytuł wskazanego bytu, lista daje osobną opcję dla każdego elementu. |
-| `sort` | brak | Sortowanie startowe: `column` (indeks kolumny od 0) i `dir` (`asc` albo `desc`). |
-| `stateFilter` | `true` | Filtr pola wspólnego `state` (wartości `built`, `planned`, `concept` i „Brak”). |
-| `editable` | `true` | Przycisk „Edytuj” w szczegółach. |
-| `common` | `{ state: state, evidence: evidence }` | Nazwy kluczy pól wspólnych. |
-| `labels` | teksty powłoki | Teksty interfejsu: `kind`, `state`, `evidence`, `search`, `all`, `none`, `empty`, `pick`, `backrefs`, `edit`, `addedBy`, `readOnly`, `count`. |
-| `detailsWidth` | `380` | Szerokość panelu szczegółów w pikselach. |
+| `kinds` | required | The list of entity kinds shown in the table. Row order without sorting: the kinds in this order, within each kind the order from `_order.yaml`. |
+| `columns` | one column `Id` | The table columns (below). |
+| `title` | `{id}` | The template of the entity title: the details heading, the labels of links to entities, the option labels in filters and in the `ref` fields of the form. It can be a list of variants. |
+| `subtitle` | none | The template of the paragraph under the details heading. |
+| `filters` | `[]` | Filters by field value: `field` (a dotted path) and `label`. The options are the values that occur in the entities; `enum` shows the label, `ref` the title of the entity pointed to, a list gives a separate option for every item. |
+| `sort` | none | The initial sorting: `column` (the column index from 0) and `dir` (`asc` or `desc`). |
+| `stateFilter` | `true` | A filter of the common field `state` (the values `built`, `planned`, `concept` and "None"). |
+| `editable` | `true` | The "Edit" button in the details. |
+| `common` | `{ state: state, evidence: evidence }` | The key names of the common fields. |
+| `labels` | shell texts | Interface texts: `kind`, `state`, `evidence`, `search`, `all`, `none`, `empty`, `pick`, `backrefs`, `edit`, `addedBy`, `readOnly`, `count`. |
+| `detailsWidth` | `380` | The width of the details panel in pixels. |
 
-Kolumna ma `label` i jedno źródło wartości:
+A column has a `label` and one value source:
 
-- `source: id` albo `source: kind` (id bytu albo nazwa rodzaju z definicji),
-- `field: <ścieżka>`: wartość pola sformatowana według definicji rodzaju (`enum` daje etykietę, `ref` tytuł wskazanego bytu, `boolean` „tak” albo „nie”, lista elementy po przecinku),
-- `template: <szablon>`: szablon tekstu (rozdział 6 specu).
+- `source: id` or `source: kind` (the entity id or the kind name from the definition),
+- `field: <path>`: the field value formatted according to the kind definition (`enum` gives the label, `ref` the title of the entity pointed to, `boolean` "yes" or "no", a list its items separated by commas),
+- `template: <template>`: a text template (section 6 of the spec).
 
-Opcje kolumny: `mono: true` (czcionka o stałej szerokości), `wide: true` (szersza kolumna z drobniejszym tekstem).
+Column options: `mono: true` (a fixed-width font), `wide: true` (a wider column with smaller text).
 
-## Zachowanie
+## Behavior
 
-- Wiersze to stan efektywny silnika (`engine.effective`), bez bytów wyłączonych warunkami `when` i `unless`. Byty dodane przez przełącznik są oznaczone kolorem i mają w szczegółach informację, który przełącznik je dodał; nie da się ich edytować.
-- Wyszukiwanie przeszukuje id i teksty wszystkich kolumn (każde słowo musi wystąpić).
-- Kliknięcie nagłówka kolumny przełącza sortowanie: rosnąco, malejąco, startowe. Puste wartości są zawsze na końcu.
-- Szczegóły pokazują pola bytu w kolejności z pliku. Pole z sekcją treści ma nagłówek sekcji. Listy obiektów są tabelką, obiekty listą klucz i wartość. Elementy list z nakładek przełączników są oznaczone, usunięte przekreślone.
-- Odwołanie (`ref`, `children`, klucze `map`) jest linkiem: kliknięcie wywołuje `navigate` store i przenosi do pierwszego widoku, którego konfiguracja wymienia rodzaj bytu; widok listy zaznacza wtedy byt, czyści filtry i przewija do wiersza. Odwołanie do innego projektu (`alias:id`) jest tylko do odczytu, z oznaczeniem aliasu.
-- „Odwołują się tutaj”: byty projektu, których pola `ref`, `children` albo klucze `map` wskazują ten byt.
-- Pola wspólne: `state` jako znacznik przy nagłówku, `evidence` jako lista wpisów.
-- Stan widoku (filtry, tekst, sortowanie, zaznaczony byt) jest zapisywany w `ui/state.json` pod `views.<id widoku>`.
-- Identyfikator DOM wiersza: `bp-list-row-<rodzaj>-<id>` (znaki spoza liter, cyfr, `-` i `_` zamienione na `_`). Widok rejestruje możliwości `isEntityShown` i `domId` dla paneli.
+- The rows are the effective state of the engine (`engine.effective`), without the entities turned off by `when` and `unless` conditions. Entities added by a switch are marked with a color and their details say which switch added them; they cannot be edited.
+- Search looks through the id and the texts of all columns (every word must occur).
+- A click on a column header toggles the sorting: ascending, descending, initial. Empty values are always at the end.
+- The details show the fields of the entity in the order from the file. A field with a body section has the section heading. Lists of objects are a small table, objects a key and value list. List items from switch overlays are marked, removed ones are struck through.
+- A reference (`ref`, `children`, `map` keys) is a link: a click calls `navigate` of the store and leads to the first view whose configuration lists the kind of the entity; the list view then selects the entity, clears the filters and scrolls to the row. A reference to another project (`alias:id`) is read-only, marked with the alias.
+- "Referenced by": the entities of the project whose `ref` fields, `children` fields or `map` keys point to this entity.
+- Common fields: `state` as a tag next to the heading, `evidence` as a list of entries.
+- The view state (filters, text, sorting, selected entity) is saved in `ui/state.json` under `views.<view id>`.
+- The DOM identifier of a row: `bp-list-row-<kind>-<id>` (characters other than letters, digits, `-` and `_` replaced with `_`). The view registers the capabilities `isEntityShown` and `domId` for the panels.
 
-## Formularz edycji
+## Edit form
 
-Formularz powstaje z definicji rodzaju:
+The form is built from the kind definition:
 
-- pola skalarne: `string` (pole tekstowe), `text` (pole wielowierszowe), `number`, `boolean` (pole wyboru), `enum` (lista wartości), `ref` bez `item` (wybór z bytów wskazanych rodzajów; odwołanie `alias:id` jest tylko do odczytu),
-- pole wspólne `state` (gdy rodzaj nie definiuje go sam),
-- sekcje opisowe: `text` jako pole wielowierszowe, `list` jako jeden punkt w linii.
+- scalar fields: `string` (a text field), `text` (a multiline field), `number`, `boolean` (a checkbox), `enum` (a list of values), `ref` without `item` (a pick from the entities of the given kinds; an `alias:id` reference is read-only),
+- the common field `state` (when the kind does not define it itself),
+- descriptive sections: `text` as a multiline field, `list` as one bullet per line.
 
-Pola złożone (`list` bez sekcji, `object`, `map`, `children`, `embed`) nie są edytowane w formularzu. Zapis wysyła tylko zmienione pola (`set`, a wyczyszczone pole jako `unset`) przez akcję `patchEntity`; serwer zmienia wskazane klucze przez Document API biblioteki `yaml`, więc komentarze YAML, kolejność kluczy, wolne notatki i sekcje spoza definicji zostają. Dowód: `node tests/editor/run.mjs`.
+Compound fields (`list` without a section, `object`, `map`, `children`, `embed`) are not edited in the form. Saving sends only the changed fields (`set`, and a cleared field as `unset`) through the `patchEntity` action; the server changes the given keys through the Document API of the `yaml` library, so YAML comments, key order, free notes and sections outside the definition stay. Proof: `node tests/editor/run.mjs`.

@@ -1,8 +1,8 @@
-# Widok `tree`: hierarchia
+# The `tree` view: hierarchy
 
-Widok rysuje byty jednego albo kilku rodzajów jako drzewo. Ma dwa tryby: zwarty (diagram z węzłami stałej wielkości) i pełny (karty z całą treścią węzła). Obok płótna są dwa panele: indeks (`#bp-flow-index`) z filtrem gałęzi, trybem kart i legendami, oraz panel węzła (`#bp-node-detail`) otwierany kliknięciem węzła w trybie zwartym.
+The view draws entities of one or several kinds as a tree. It has two modes: compact (a diagram with nodes of a fixed size) and full (cards with the whole content of the node). Next to the canvas there are two panels: the index (`#bp-flow-index`) with the branch filter, the card mode and the legends, and the node panel (`#bp-node-detail`) opened by clicking a node in compact mode.
 
-Kod: `requil/src/features/tree-view/`. Schemat konfiguracji: `requil/src/core/views/tree-view.schema.ts` (zod, czysty moduł, używany też przez CLI). Przykłady: `projects/reference-project/views/flows.yaml` (pełna konfiguracja), `projects/product-model/views/plan.yaml` (kilka rodzajów, hierarchia przez odwołanie do rodzica).
+Code: `requil/src/features/tree-view/`. Configuration schema: `requil/src/core/views/tree-view.schema.ts` (zod, a pure module, also used by the CLI). Examples: `projects/reference-project/views/flows.yaml` (a full configuration), `projects/product-model/views/plan.yaml` (several kinds, hierarchy through a reference to the parent).
 
 ## Minimum
 
@@ -15,63 +15,63 @@ children: children
 title: "{name}"
 ```
 
-Wymagane są trzy rzeczy: rodzaj (`kind` albo `kinds`), źródło hierarchii (`children` albo `parent`) i szablon tytułu (`title`). Wszystko inne jest opcjonalne i ma wartości domyślne.
+Three things are required: the kind (`kind` or `kinds`), the hierarchy source (`children` or `parent`) and the title template (`title`). Everything else is optional and has default values.
 
-## Dane
+## Data
 
-- Hierarchia z pola dzieci: `children: <pole>` wskazuje listę `id` bytów podrzędnych. Korzenie to byty, których żaden byt drzewa nie wymienia jako dziecka.
-- Hierarchia z odwołania do rodzica: `parent: <pole>` wskazuje pole `ref` w dziecku z `id` rodzica. Lista pól (`parent: [feature, stage]`) bierze pierwsze niepuste, więc rodzaje mogą wskazywać rodzica różnymi polami. Korzenie to byty bez rodzica (albo z rodzicem spoza drzewa). Byty w cyklu odwołań stają się korzeniami.
-- Kilka rodzajów: `kinds` to lista rodzajów, każdy wpis to nazwa rodzaju albo obiekt `{ kind, title, text, caption, index }` z własnymi szablonami, ważniejszymi niż szablony wspólne. Kolejność węzłów: kolejność rodzajów, potem `_order.yaml`. `id` muszą być unikalne w obrębie drzewa (przy powtórzeniu wygrywa pierwszy byt).
-- Szablony są liczone względem bytu węzła (opis szablonów: rozdział 6 specu). Dostępne są też zmienne `{$kind}` (id rodzaju) i `{$kindName}` (nazwa rodzaju z definicji).
-- Węzeł i każdy element list (chipy, notatki, efekty, elementy makiety) podlega warunkom obecności (`when`/`unless` albo nazwy z `conditions` projektu). Element z warunkiem `when` dostaje klasę `bp-feature` i atrybut `data-feature`.
+- Hierarchy from a children field: `children: <field>` points to the list of `id` of the child entities. The roots are the entities that no entity of the tree lists as a child.
+- Hierarchy from a reference to the parent: `parent: <field>` points to the `ref` field in the child with the `id` of the parent. A list of fields (`parent: [feature, stage]`) takes the first non-empty one, so kinds can point to the parent with different fields. The roots are the entities without a parent (or with a parent outside the tree). Entities in a reference cycle become roots.
+- Several kinds: `kinds` is a list of kinds, where every entry is a kind name or an object `{ kind, title, text, caption, index }` with its own templates, which take precedence over the shared templates. Node order: the order of the kinds, then `_order.yaml`. The `id` values must be unique within the tree (on a repeat the first entity wins).
+- Templates are evaluated against the entity of the node (templates are described in section 6 of the spec). The variables `{$kind}` (the kind id) and `{$kindName}` (the kind name from the definition) are available too.
+- A node and every list item (chips, notes, effects, mockup items) are subject to presence conditions (`when`/`unless` or the names from the project's `conditions`). An item with a `when` condition gets the class `bp-feature` and the attribute `data-feature`.
 
-## Klucze konfiguracji
+## Configuration keys
 
-| Klucz | Znaczenie |
+| Key | Meaning |
 | --- | --- |
-| `kind` / `kinds` | Rodzaj albo lista rodzajów węzłów (dokładnie jedno z dwóch). |
-| `children` / `parent` | Pole listy dzieci albo pole odwołania do rodzica (dokładnie jedno z dwóch). |
-| `title` | Szablon tytułu węzła (wymagany). |
-| `text` | Szablon tekstu karty. |
-| `caption` | Szablon podpisu nad tytułem karty (po etykiecie wariantu). Bez wariantu jest też podpisem węzła na diagramie. |
-| `edgeLabel` | Szablon etykiety krawędzi od rodzica do węzła. |
-| `heading` | Szablon nagłówka nad korzeniem. |
-| `variant` | Wariant kształtu: `field` (pole wariantu, enum z etykietami w definicji rodzaju), `diamond` (wartości rysowane w trybie zwartym jako romb). Węzeł dostaje klasę `bp-k-<wartość>`, indeks pokazuje legendę wariantów. |
-| `anchors` | Kotwice i przejścia: `field` (pole kotwicy, cel filtra gałęzi), `goto` (pole przejścia: węzeł z wypełnionym polem pokazuje nazwę kotwicy, do której prowadzi, a kliknięcie skacze do niej), `aliases` (`{ anchor, switch, on, off }`: przejście do `anchor` prowadzi do `on`, gdy przełącznik jest włączony, inaczej do `off`). |
-| `group` | Dekoracja grupą: `field` (pole odwołania w węźle), `kind` (rodzaj bytu grupy), `name` i `color` (szablony względem bytu grupy), `owner` (szablon właściciela grupy, domyślnie `{id}`) i `own` (wartość `owner` grupy własnej). Węzeł z grupy innej niż własna dostaje klasę `bp-outside` i nazwę grupy w podpisie, krawędź między grupami jest kolorowana, przejścia biorą kolor grupy własnej, indeks pokazuje legendę grup. |
-| `screen` | Makieta: `field` (pole obiektu makiety), `renderer` (nazwa renderera z pluginu), `title` (pole tytułu makiety, pokazywane pod nazwą węzła). Węzeł z makietą ma klasę `bp-has-screen` i miniaturę na diagramie; bez `screen` indeks nie pokazuje przełącznika miniatur. |
-| `notes` | Notatki: `list` (pole listy), `text` (szablon względem notatki). |
-| `chips` | Sekcje chipów: `title`, `list`, `label` i `text` (szablony, mogą być listą wariantów), `dot` (szablon koloru kropki), `link` (opcjonalnie: `field` z id bytu, `kind`, `view`, `attribute`; chip z wypełnionym polem staje się przyciskiem `data-<attribute>`, który przenosi do bytu w widoku `view`). Szablony liczone są względem elementu listy (`^` to węzeł). |
-| `effects` | Kroki w tle: `list`, `title` (nagłówek sekcji), `group` (pole grupy efektu), `name` i `text` (szablony względem efektu). Efekt pokazuje te same sekcje chipów co węzeł. |
-| `touches` | Skąd brać grupy "dotknięte" przez węzeł (chipy pod węzłem na diagramie): lista `{ list, group }`. Grupa własna węzła jest pomijana. |
-| `labels` | Teksty: `transition`, `from`, `to`, `index`, `all`, `focusHeading` (szablon nagłówka przy filtrze gałęzi, liczony względem korzenia), `modesTitle`, `modesAria`, `modes.auto/compact/full`, `thumbs`, `variantsLegend`, `groupsLegend`, `close`, `closeAria`. |
-| `home` | Widok startowy płótna `{ x, y, z }`. |
-| `compact` | Stałe trybu zwartego: `stepX`, `stepY`, `nodeWidth`, `nodeHeight`, `pad`, `headingSpace`, `headingLift`, `thumbHeight`, `thumbGap`, `attachGap`, `bus`, `cornerRadius`, `labelCharWidth`, `labelPadding`. |
-| `full` | Stałe trybu pełnego: `cardWidth`, `gapX`, `gapY`, `rootGap`, `headingHeight`, `anchorY`, `bus`, `cornerRadius`, `labelOffsetX`, `labelOffsetY`. |
-| `index` | Indeks: `label` (szablon pozycji w indeksie; węzeł z pustą etykietą nie trafia do indeksu; per rodzaj przez `kinds[].index`), wcięcia `indent`, `indentStep`, `maxDepth`. |
-| `viewport` | Dopasowanie i skoki: `indexPad` (lewy margines przy otwartym indeksie), `panelPad` (prawy przy otwartym panelu węzła), `edgePad`, `jumpOffset`, `jumpShiftX`, `jumpScreenY`, `jumpMinZoom`. |
-| `defaults` | Stan początkowy: `cardMode` (`auto`, `compact`, `full`), `showThumbs`, `indexOpen`. |
+| `kind` / `kinds` | The kind or the list of kinds of the nodes (exactly one of the two). |
+| `children` / `parent` | The field with the list of children or the field with the reference to the parent (exactly one of the two). |
+| `title` | The template of the node title (required). |
+| `text` | The template of the card text. |
+| `caption` | The template of the caption above the card title (after the variant label). Without a variant it is also the caption of the node on the diagram. |
+| `edgeLabel` | The template of the label of the edge from the parent to the node. |
+| `heading` | The template of the heading above a root. |
+| `variant` | The shape variant: `field` (the variant field, an enum with labels in the kind definition), `diamond` (the values drawn as a diamond in compact mode). The node gets the class `bp-k-<value>`, the index shows a legend of the variants. |
+| `anchors` | Anchors and transitions: `field` (the anchor field, the target of the branch filter), `goto` (the transition field: a node with the field filled in shows the name of the anchor it leads to, and a click jumps to it), `aliases` (`{ anchor, switch, on, off }`: a transition to `anchor` leads to `on` when the switch is enabled, otherwise to `off`). |
+| `group` | Decoration with a group: `field` (the reference field in the node), `kind` (the kind of the group entity), `name` and `color` (templates against the group entity), `owner` (the template of the group owner, default `{id}`) and `own` (the `owner` value of the own group). A node from a group other than the own one gets the class `bp-outside` and the group name in the caption, an edge between groups is colored, transitions take the color of the own group, the index shows a legend of the groups. |
+| `screen` | Mockup: `field` (the field with the mockup object), `renderer` (the name of a renderer from the plugin), `title` (the field with the mockup title, shown under the node name). A node with a mockup has the class `bp-has-screen` and a thumbnail on the diagram; without `screen` the index does not show the thumbnails toggle. |
+| `notes` | Notes: `list` (the list field), `text` (a template against the note). |
+| `chips` | Chip sections: `title`, `list`, `label` and `text` (templates, they can be a list of variants), `dot` (the template of the dot color), `link` (optional: `field` with the entity id, `kind`, `view`, `attribute`; a chip with the field filled in becomes a `data-<attribute>` button that leads to the entity in the view `view`). The templates are evaluated against the list item (`^` is the node). |
+| `effects` | Background steps: `list`, `title` (the section heading), `group` (the field with the group of the effect), `name` and `text` (templates against the effect). An effect shows the same chip sections as a node. |
+| `touches` | Where to take the groups "touched" by a node from (the chips under the node on the diagram): a list of `{ list, group }`. The node's own group is skipped. |
+| `labels` | Texts: `transition`, `from`, `to`, `index`, `all`, `focusHeading` (the template of the heading under a branch filter, evaluated against the root), `modesTitle`, `modesAria`, `modes.auto/compact/full`, `thumbs`, `variantsLegend`, `groupsLegend`, `close`, `closeAria`. |
+| `home` | The starting view of the canvas `{ x, y, z }`. |
+| `compact` | Constants of compact mode: `stepX`, `stepY`, `nodeWidth`, `nodeHeight`, `pad`, `headingSpace`, `headingLift`, `thumbHeight`, `thumbGap`, `attachGap`, `bus`, `cornerRadius`, `labelCharWidth`, `labelPadding`. |
+| `full` | Constants of full mode: `cardWidth`, `gapX`, `gapY`, `rootGap`, `headingHeight`, `anchorY`, `bus`, `cornerRadius`, `labelOffsetX`, `labelOffsetY`. |
+| `index` | Index: `label` (the template of an index entry; a node with an empty label does not go into the index; per kind through `kinds[].index`), the indents `indent`, `indentStep`, `maxDepth`. |
+| `viewport` | Fit and jumps: `indexPad` (the left margin with the index open), `panelPad` (the right one with the node panel open), `edgePad`, `jumpOffset`, `jumpShiftX`, `jumpScreenY`, `jumpMinZoom`. |
+| `defaults` | The initial state: `cardMode` (`auto`, `compact`, `full`), `showThumbs`, `indexOpen`. |
 
-Stałe układu mają w schemacie wartości domyślne równe wzorcowi.
+The layout constants have default values in the schema equal to the reference page.
 
-## Zachowanie
+## Behavior
 
-- Tryb `auto` pokazuje karty pełne, gdy filtr gałęzi jest ustawiony, inaczej diagram.
-- Filtr gałęzi szuka węzła z daną kotwicą wśród widocznych węzłów i pokazuje tylko jego poddrzewo. Zmiana filtra albo trybu czyści zaznaczenie i dopasowuje płótno.
-- Tryb zwarty: układ kolumnami według głębokości, liść zajmuje wiersz, rodzic stoi w wierszu pierwszego dziecka. Miniatury makiet powiększają wysokość wiersza.
-- Tryb pełny: karty mierzone po renderze (pomiar tylko po zmianie danych, trybu, korzeni albo układu), dzieci w kolejnej kolumnie, krawędzie z zaokrąglonymi narożnikami.
-- Podpis karty: etykieta wariantu i `caption` rozdzielone ` · `; w panelu węzła między nimi nazwa grupy.
-- Skok do bytu z innego widoku (`navigate` w store) i do kotwicy: gdy węzeł jest poza filtrem, filtr jest zdejmowany; płótno centruje węzeł; w trybie zwartym węzeł zostaje zaznaczony, w pełnym karta mignie.
+- The `auto` mode shows full cards when the branch filter is set, otherwise the diagram.
+- The branch filter looks for the node with the given anchor among the visible nodes and shows only its subtree. Changing the filter or the mode clears the selection and fits the canvas.
+- Compact mode: a layout in columns by depth, a leaf takes a row, a parent stands in the row of its first child. Mockup thumbnails increase the row height.
+- Full mode: cards measured after render (measured only after a change of the data, mode, roots or layout), children in the next column, edges with rounded corners.
+- Card caption: the variant label and `caption` separated by ` · `; in the node panel the group name goes between them.
+- A jump to an entity from another view (`navigate` in the store) and to an anchor: when the node is outside the filter, the filter is removed; the canvas centers the node; in compact mode the node stays selected, in full mode the card flashes.
 
-## Stan widoku
+## View state
 
-Zapisywany w `ui/state.json` pod `views.<id>`: `focus` (kotwica filtra), `cardMode`, `showThumbs`, `indexOpen`. Zaznaczony węzeł nie jest zapisywany.
+Saved in `ui/state.json` under `views.<id>`: `focus` (the anchor of the filter), `cardMode`, `showThumbs`, `indexOpen`. The selected node is not saved.
 
-## Możliwości dla paneli
+## Capabilities for the panels
 
-`registerViewCapabilities('tree', ...)`: `isEntityShown` zwraca prawdę, gdy rodzaj należy do drzewa, a węzeł jest osiągalny z widocznych korzeni przez widoczne dzieci (niezależnie od filtra gałęzi); `domId` to id bytu (wartość `data-node`).
+`registerViewCapabilities('tree', ...)`: `isEntityShown` returns true when the kind belongs to the tree and the node is reachable from the visible roots through visible children (regardless of the branch filter); `domId` is the entity id (the value of `data-node`).
 
-## Testy
+## Tests
 
-- `node tests/parity/run.mjs --only=flows,overlaps,nav`: widok `flows` projektu `reference-project` 1:1 ze wzorcem.
-- `node tests/views/run.mjs`: projekt tymczasowy z jednym rodzajem i konfiguracją minimalną (`kind`, `children` albo `parent`, `title`) w obu trybach bez błędów konsoli oraz widok `plan` projektu `product-model` (27 węzłów); zrzut `docs/parity/tool/product-model-tree.png`.
+- `node tests/parity/run.mjs --only=flows,overlaps,nav`: the `flows` view of the project `reference-project` 1:1 with the reference page.
+- `node tests/views/run.mjs`: a temporary project with one kind and the minimal configuration (`kind`, `children` or `parent`, `title`) in both modes without console errors, and the `plan` view of the project `product-model` (27 nodes); the screenshot `docs/parity/tool/product-model-tree.png`.

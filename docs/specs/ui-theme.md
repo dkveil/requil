@@ -1,92 +1,92 @@
-# Wygląd: motyw klasyczny i minimalny
+# Look: the classic and the minimal theme
 
-Narzędzie ma dwa motywy, a motyw minimalny ma wariant jasny i ciemny. Wszystkie renderują ten sam DOM i te same teksty, różnią się wyłącznie arkuszem stylów.
+The tool has two themes, and the minimal theme has a light and a dark variant. All of them render the same DOM and the same texts, they differ only in the stylesheet.
 
-- **klasyczny** (domyślny): styl wzorca 1:1 (`src/app/styles/classic.css`, nie zmieniamy go). Pilnuje go `npm run test:parity`.
-- **minimalny**: nakładka `src/app/styles/theme-minimal.css`. Wszystkie reguły są pod atrybutem `data-bp-theme="minimal"` na `<html>`, więc w motywie klasycznym nie działa żadna z nich. Wariant wybiera drugi atrybut, `data-bp-scheme="light"` albo `"dark"`: ciemny wariant to wyłącznie inne wartości tych samych tokenów (blok `:root[data-bp-theme=minimal][data-bp-scheme=dark]`). Motyw klasyczny nie ma trybu ciemnego i nie dostaje atrybutu `data-bp-scheme`.
+- **classic** (default): the style of the reference page 1:1 (`src/app/styles/classic.css`, we do not change it). It is guarded by `npm run test:parity`.
+- **minimal**: the overlay `src/app/styles/theme-minimal.css`. All rules are under the attribute `data-bp-theme="minimal"` on `<html>`, so none of them applies in the classic theme. The variant is picked by a second attribute, `data-bp-scheme="light"` or `"dark"`: the dark variant is only other values of the same tokens (the block `:root[data-bp-theme=minimal][data-bp-scheme=dark]`). The classic theme has no dark mode and does not get the `data-bp-scheme` attribute.
 
-## Przełączanie
+## Switching
 
-- Menu projektu (przycisk z nazwą projektu w pasku zakładek), sekcja "Wygląd": `klasyczny` / `minimalny jasny` / `minimalny ciemny` / `minimalny wg systemu`. Ostatni czyta `prefers-color-scheme` i przełącza wariant na bieżąco, gdy system zmieni tryb.
-- Wybór zapisuje się w `localStorage` przeglądarki (klucz `blueprint.theme`). To preferencja oglądającego, nie treść projektu: nie trafia do `projects/*/ui/`.
-- Parametr adresu `?theme=minimal`, `?theme=minimal-dark`, `?theme=minimal-system` albo `?theme=classic` ma pierwszeństwo przed zapisaną preferencją i jest stosowany przed pierwszym renderem (`src/app/main.tsx`). Wybór w menu usuwa parametr z adresu.
-- Kod: `src/shared/lib/theme/` (`resolveInitialTheme`, `applyTheme`, `setTheme`, hook `useTheme`).
-- Testy: `node tests/parity/run.mjs --theme=minimal|minimal-dark ...` i `node tests/parity/screenshots.mjs --theme=minimal|minimal-dark` otwierają narzędzie z tym parametrem. Zrzuty trafiają do `docs/parity/minimal/` i `docs/parity/minimal-dark/`.
+- The project menu (the button with the project name in the tab bar), the "Theme" section: `classic` / `minimal light` / `minimal dark` / `minimal, follow system`. The last one reads `prefers-color-scheme` and switches the variant on the fly when the system changes its mode.
+- The choice is saved in the browser's `localStorage` (key `blueprint.theme`). It is a preference of the viewer, not project content: it does not go to `projects/*/ui/`.
+- The URL parameter `?theme=minimal`, `?theme=minimal-dark`, `?theme=minimal-system` or `?theme=classic` takes precedence over the saved preference and is applied before the first render (`src/app/main.tsx`). A choice in the menu removes the parameter from the URL.
+- Code: `src/shared/lib/theme/` (`resolveInitialTheme`, `applyTheme`, `setTheme`, the hook `useTheme`).
+- Tests: `node tests/parity/run.mjs --theme=minimal|minimal-dark ...` and `node tests/parity/screenshots.mjs --theme=minimal|minimal-dark` open the tool with this parameter. The screenshots go to `docs/parity/minimal/` and `docs/parity/minimal-dark/`.
 
-## Kierunek motywu minimalnego
+## Direction of the minimal theme
 
-Mniej szumu, ta sama informacja. Nic nie jest ukrywane, żaden tekst nie jest zmieniany, brak grafik i fontów z sieci (fonty systemowe jak w motywie klasycznym).
+Less noise, the same information. Nothing is hidden, no text is changed, no images or fonts from the network (system fonts as in the classic theme).
 
-### Tokeny (zmienne CSS na górze `theme-minimal.css`)
+### Tokens (CSS variables at the top of `theme-minimal.css`)
 
-| Grupa | Tokeny | Wartości |
+| Group | Tokens | Values |
 | --- | --- | --- |
-| Powierzchnie | `--m-bg`, `--m-surface`, `--m-surface-hover`, `--m-surface-selected` | ciepła biel płótna `#f7f7f5`, panele `#fff`, najechanie `#f4f4f1`, zaznaczenie `#ecebe7` |
-| Linie | `--m-line`, `--m-line-soft`, `--m-line-strong` | obramowania `#e6e5e1`, podziały wewnątrz paneli `#efeeeb`, najechanie `#cfcdc7` |
-| Tekst | `--m-text`, `--m-text-2`, `--m-text-3` | `#1c1c1a` (17:1), `#45443f` (9.8:1), `#67665f` (5.8:1 na bieli, 5.0:1 na zaznaczeniu): każdy poziom spełnia WCAG AA |
-| Akcent | `--m-accent`, `--m-accent-soft`, `--m-accent-bg`, `--m-accent-line` | jeden fiolet tylko dla elementów wniesionych przez przełącznik: `#6d3fd6` (6.3:1), usunięte `#7e5fd0` (4.7:1), tło podświetlenia `#f4f1fd` |
-| Stany i statusy | `--m-amber-*`, `--m-green-*`, `--m-blue-*`, `--m-red-*` | wyblakłe pastele z ciemnym tekstem (każda para co najmniej 4.9:1): sprawy otwarte i decyzje, migracja i stan "built", stan "planned", błędy |
-| Typografia | `--m-fs-micro`, `--m-fs-meta`, `--m-fs-small`, `--m-fs-body`, `--m-fs-title`, `--m-fs-page` | jedna skala 10 / 11 / 12 / 13 / 15 / 20 px zamiast kilkunastu rozmiarów wzorca (9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 15, 16, 20) |
-| Odstępy i kształt | `--m-space-1..4`, `--m-radius-sm`, `--m-radius`, `--m-radius-lg` | 4 / 8 / 12 / 16 px, promienie 4 / 6 / 8 px |
-| Fokus | `--m-focus` | 2 px ciemnego obrysu na każdym elemencie klikalnym (`:focus-visible`) |
+| Surfaces | `--m-bg`, `--m-surface`, `--m-surface-hover`, `--m-surface-selected` | warm white of the canvas `#f7f7f5`, panels `#fff`, hover `#f4f4f1`, selection `#ecebe7` |
+| Lines | `--m-line`, `--m-line-soft`, `--m-line-strong` | borders `#e6e5e1`, dividers inside panels `#efeeeb`, hover `#cfcdc7` |
+| Text | `--m-text`, `--m-text-2`, `--m-text-3` | `#1c1c1a` (17:1), `#45443f` (9.8:1), `#67665f` (5.8:1 on white, 5.0:1 on the selection): every level meets WCAG AA |
+| Accent | `--m-accent`, `--m-accent-soft`, `--m-accent-bg`, `--m-accent-line` | one violet only for elements brought in by a switch: `#6d3fd6` (6.3:1), removed `#7e5fd0` (4.7:1), highlight background `#f4f1fd` |
+| States and statuses | `--m-amber-*`, `--m-green-*`, `--m-blue-*`, `--m-red-*` | faded pastels with dark text (every pair at least 4.9:1): open questions and decisions, migration and the state "built", the state "planned", errors |
+| Typography | `--m-fs-micro`, `--m-fs-meta`, `--m-fs-small`, `--m-fs-body`, `--m-fs-title`, `--m-fs-page` | one scale 10 / 11 / 12 / 13 / 15 / 20 px instead of the dozen or so sizes of the reference page (9, 9.5, 10, 10.5, 11, 11.5, 12, 12.5, 13, 14, 15, 16, 20) |
+| Spacing and shape | `--m-space-1..4`, `--m-radius-sm`, `--m-radius`, `--m-radius-lg` | 4 / 8 / 12 / 16 px, radii 4 / 6 / 8 px |
+| Focus | `--m-focus` | a 2 px dark outline on every clickable element (`:focus-visible`) |
 
-Kolory aplikacji i systemów (`--app` z danych projektu) zostają bez zmian, bo niosą informację (pasy, chipy, nagłówki kart zewnętrznych, efekty).
+The colors of apps and systems (`--app` from the project data) stay unchanged, because they carry information (bands, chips, headers of external cards, effects).
 
-### Co zmienia się względem klasycznego
+### What changes compared to classic
 
-- Płótno: tło `#f7f7f5`, kropki siatki ledwo widoczne; wyraźniejsze tylko podczas przesuwania płótna albo przeciągania karty.
-- Powierzchnie płaskie: bez cieni pod ekranami i ekranami głównymi (zamiast cienia cieńszy górny pasek), cieńsze obramowania węzłów (1 px, ekran główny 1.5 px), zaznaczenie węzła jako obrys z odstępem.
-- Krawędzie i linie łączące jaśniejsze (`--m-edge`), podświetlone ciemne.
-- Panele (funkcje, szczegóły, mapa ekranów, panel węzła, znaleziska, menu) mają te same promienie, linie i hierarchię: tytuł 15 px albo 13 px pogrubiony, nagłówki sekcji 10 px wersalikami w kolorze `--m-text-3`, treść 12-13 px.
-- Przyciski nawigacji w panelach ("dokąd", "skąd", odwołania, zmiany w bazie) to płaskie kafle na tle `--m-surface-hover` zamiast ramek; odznaki PK/FK/UQ bez ramek, na tle.
-- Każdy element klikalny ma stan `:hover` (tło albo linia) i `:focus-visible` (obrys 2 px).
-- Panel funkcji: pola wyboru przełączników wyglądają jak przełącznik (tor 26x15 px, kciuk `--m-switch-knob`, włączony w `--m-accent`); to wciąż `input type=checkbox`, więc DOM i klawiatura bez zmian. Nagłówek otwartej grupy przykleja się do góry przy przewijaniu, a licznik grupy z co najmniej jednym włączonym przełącznikiem jest ciemny i pogrubiony.
-- Pasek zoomu: procent cyframi o stałej szerokości, cienka podziałka między "+" i "Reset".
-- Dokument migracji: akapity i opisy kroków do 72 znaków szerokości, numery kroków w `--m-text-3`, wiersz "Sprawdzenie" jako wcięcie z zieloną linią po lewej. Plakietki statusu (`.bp-badge`) to kropka w kolorze statusu i słowo, bez tła.
-- Tryb ciemny: linie (`--m-line`) o stopień jaśniejsze (`#383733`), żeby karty i węzły nie ginęły na tle; zaznaczony węzeł dostaje tło `--m-surface-selected` oprócz obrysu.
-- `prefers-reduced-motion: reduce` wyłącza przejścia i animacje (w obu motywach, `shell.css`).
+- Canvas: background `#f7f7f5`, grid dots barely visible; more distinct only while panning the canvas or dragging a card.
+- Flat surfaces: no shadows under screens and main screens (a thinner top bar instead of the shadow), thinner node borders (1 px, main screen 1.5 px), node selection as an outline with a gap.
+- Edges and connecting lines lighter (`--m-edge`), highlighted ones dark.
+- The panels (features, details, screen map, node panel, findings, menu) have the same radii, lines and hierarchy: a 15 px title or a 13 px bold one, section headings 10 px in uppercase in the color `--m-text-3`, content 12-13 px.
+- The navigation buttons in the panels ("to", "from", references, database changes) are flat tiles on the `--m-surface-hover` background instead of frames; the PK/FK/UQ badges have no frames, on a background.
+- Every clickable element has a `:hover` state (background or line) and a `:focus-visible` state (2 px outline).
+- Features panel: the checkboxes of the switches look like a toggle (track 26x15 px, knob `--m-switch-knob`, enabled in `--m-accent`); it is still an `input type=checkbox`, so the DOM and the keyboard are unchanged. The header of an open group sticks to the top while scrolling, and the counter of a group with at least one enabled switch is dark and bold.
+- Zoom bar: the percentage in fixed-width digits, a thin divider between "+" and "Reset".
+- Migration document: paragraphs and step descriptions up to 72 characters wide, step numbers in `--m-text-3`, the "Sprawdzenie" row as an indent with a green line on the left. The status badges (`.bp-badge`) are a dot in the status color and a word, with no background.
+- Dark mode: the lines (`--m-line`) one step lighter (`#383733`), so that cards and nodes do not get lost against the background; a selected node gets the `--m-surface-selected` background in addition to the outline.
+- `prefers-reduced-motion: reduce` turns off transitions and animations (in both themes, `shell.css`).
 
-### Kolory aplikacji (`--app`)
+### App colors (`--app`)
 
-Arkusz klasyczny miesza kolor aplikacji z bielą (`color-mix(... var(--app) 8%, #fff)`), co na ciemnym tle dałoby jasne plamy. Motyw minimalny przelicza te mieszanki tokenami: tło i linie to `--app` zmieszany z `--m-app-base` (biel w jasnym, powierzchnia `#1b1b19` w ciemnym), tekst to `--app` zmieszany z `--m-app-ink` (czerń w jasnym, biel w ciemnym, więc ciemne kolory aplikacji jaśnieją). Proporcje to też tokeny (`--m-app-bg-mix`, `--m-app-band-mix`, `--m-app-line-mix`, `--m-app-text-mix`, `--m-app-solid-mix`). Dotyczy kart systemów zewnętrznych, węzłów i kroków spoza naszej aplikacji, pasów, chipów aplikacji, efektów, górnych pasków i krawędzi przechodzących między aplikacjami. Kropki aplikacji mają kolor z danych w stylu inline, więc w ciemnym wariancie dostają cienki jasny obrys (`--m-dot-ring`), żeby kolor "naszej" aplikacji (prawie czarny) był widoczny.
+The classic stylesheet mixes the app color with white (`color-mix(... var(--app) 8%, #fff)`), which would give light blotches on a dark background. The minimal theme recomputes these mixes with tokens: the background and the lines are `--app` mixed with `--m-app-base` (white in light, the surface `#1b1b19` in dark), the text is `--app` mixed with `--m-app-ink` (black in light, white in dark, so dark app colors get lighter). The proportions are tokens too (`--m-app-bg-mix`, `--m-app-band-mix`, `--m-app-line-mix`, `--m-app-text-mix`, `--m-app-solid-mix`). This applies to the cards of external systems, nodes and steps outside our app, bands, app chips, effects, top bars and edges crossing between apps. The app dots have their color from the data in an inline style, so in the dark variant they get a thin light ring (`--m-dot-ring`), so that the color of "our" app (almost black) is visible.
 
-### Tryb ciemny
+### Dark mode
 
-| Grupa | Wartości ciemne |
+| Group | Dark values |
 | --- | --- |
-| Powierzchnie | tło `#121211`, panele `#1b1b19`, najechanie `#242421`, zaznaczenie `#2f2e2b` |
-| Linie, siatka, krawędzie | `#383733` / `#252422` / `#4a4944`, kropki siatki `#2b2a27` (przy przesuwaniu `#4d4c46`), krawędzie SVG `#77766e` |
-| Tekst | `#ecebe6` (14.5:1), `#c8c7c0` (10:1), `#a09f97` (6.5:1 na panelu, 5.1:1 na zaznaczeniu): AA na każdym poziomie |
-| Akcent przełącznika | `#b49cff` (7.5:1), usunięte `#a08ad8` (5.9:1), tło podświetlenia `#2a2440` |
-| Sprawy otwarte, decyzje | tło `#352a10`, tekst `#f2c96f` (karty "Do ustalenia", odznaki, karta decyzji) |
-| Rekomendacja, "built", migracja | tło `#1b2f1f`, tekst `#97d6a1` |
-| Błędy | tło `#3b1d1e`, tekst `#f4a7a7` |
-| Węzły "menu" | odwrócone: jasna płytka `#d9d8d1` z ciemnym tekstem, żeby zostały odróżnialne od zwykłych ekranów |
-| Przyciski główne | jasne (`--m-text`) z ciemnym tekstem |
+| Surfaces | background `#121211`, panels `#1b1b19`, hover `#242421`, selection `#2f2e2b` |
+| Lines, grid, edges | `#383733` / `#252422` / `#4a4944`, grid dots `#2b2a27` (while panning `#4d4c46`), SVG edges `#77766e` |
+| Text | `#ecebe6` (14.5:1), `#c8c7c0` (10:1), `#a09f97` (6.5:1 on a panel, 5.1:1 on the selection): AA at every level |
+| Switch accent | `#b49cff` (7.5:1), removed `#a08ad8` (5.9:1), highlight background `#2a2440` |
+| Open questions, decisions | background `#352a10`, text `#f2c96f` (the "Do ustalenia" cards, badges, the decision card) |
+| Recommendation, "built", migration | background `#1b2f1f`, text `#97d6a1` |
+| Errors | background `#3b1d1e`, text `#f4a7a7` |
+| "menu" nodes | inverted: a light tile `#d9d8d1` with dark text, so that they stay distinguishable from ordinary screens |
+| Primary buttons | light (`--m-text`) with dark text |
 
-`color-scheme: dark` przełącza natywne kontrolki (pola wyboru, listy rozwijane, paski przewijania). Makiety ekranów z pluginu projektu (`.bp-screen`) zostają jasnym "papierem", lekko przygaszonym filtrem (`--m-mockup-filter`); CSS pluginu w katalogu projektu nie jest zmieniany.
+`color-scheme: dark` switches the native controls (checkboxes, dropdowns, scrollbars). The screen mockups from the project's plugin (`.bp-screen`) stay a light "paper", slightly dimmed with a filter (`--m-mockup-filter`); the plugin CSS in the project directory is not changed.
 
-### Geometria
+### Geometry
 
-Układy planszy i drzewa mierzą DOM. Motyw zmienia wysokości kart tylko w dół albo o ułamki piksela (karty tabel: 11 px zamiast 11.5 px przy tej samej wysokości wiersza), dlatego nic nie zaczyna na siebie nachodzić. Sprawdzian: `node tests/parity/run.mjs --only=overlaps --theme=minimal` i `--theme=minimal-dark` (0 nakładań). Tryb ciemny nie zmienia żadnej miary.
+The layouts of the board and the tree measure the DOM. The theme changes card heights only downward or by fractions of a pixel (table cards: 11 px instead of 11.5 px at the same row height), which is why nothing starts to overlap. The check: `node tests/parity/run.mjs --only=overlaps --theme=minimal` and `--theme=minimal-dark` (0 overlaps). Dark mode changes no measure.
 
-## Części spoza wzorca (oba motywy)
+## Parts outside the reference page (both themes)
 
-Widok listy, formularz edycji, przełącznik projektów, dialog "Nowy projekt", lista znalezisk i komunikaty o błędach widoku nie mają odpowiednika we wzorcu. W motywie klasycznym używają palety i miar wzorca, w minimalnym tokenów motywu.
+The list view, the edit form, the project switcher, the "New project" dialog, the findings list and the view error messages have no counterpart in the reference page. In the classic theme they use the palette and measures of the reference page, in the minimal one the theme tokens.
 
-- Klawiatura: menu projektu otwiera się z fokusem na bieżącym projekcie, strzałki, Home i End przechodzą po pozycjach, Escape zamyka i oddaje fokus przyciskowi projektu, Tab zamyka menu. Dialog "Nowy projekt" zamyka się Escape, trzyma fokus w sobie (Tab, Shift+Tab) i oddaje go przyciskowi projektu. Lista znalezisk zamyka się Escape. Wiersze listy są osiągalne Tabem, Enter i spacja zaznaczają.
-- Stany pustki i błędu: pusta lista, brak zaznaczenia, brak znalezisk, błąd wczytania, błąd konfiguracji widoku (nagłówek na czerwono, gdy komunikat ma rolę `alert`).
-- Okno 1000x700: panel szczegółów listy zajmuje najwyżej 48% szerokości, pasek narzędzi listy się zawija, menu i dialog mieszczą się z marginesem 16 px.
-- Lista: filtr z wartością inną niż "Wszystkie" jest wyróżniony (etykieta i pole w kolorze akcentu); gdy aktywny jest jakikolwiek filtr albo tekst szukania, w pasku pojawia się "Wyczyść filtry", a pusty wynik ma pod komunikatem ten sam przycisk. Krótkie kolumny mieszczą się w jednej linii (wielokropek, pełna treść w `title`), kolumny szerokie (`wide`) do dwóch linii. Kolumna stanu (pole `common.state`) i stan w nagłówku szczegółów to kropka w kolorze stanu i słowo. Nagłówek kolumny bez sortowania pokazuje "↕" przy najechaniu.
-- Szczegóły listy: krótkie wartości (do 60 znaków, bez nowych linii, nie `text`) w siatce etykieta / wartość, długie, listy i tabele pod nią jak dotąd. Pod tytułem: "Kopiuj adres" (kopiuje `rodzaj/id`) i strzałki do poprzedniej i następnej pozycji widocznej listy.
-- Nowy projekt: tryby "Pusty", "Z szablonu", "Kopia" jako karty z jednym zdaniem opisu; wybór źródła pojawia się wewnątrz zaznaczonej karty.
-- Znaleziska wczytania: liczniki "Błędy" i "Ostrzeżenia" na górze, potem grupy według poziomu. Pozycja z plikiem ma "Kopiuj ścieżkę", pozycja z `kind` i `id` ma "Pokaż rodzaj/id" (przejście do widoku z bytem). Pusty stan podpowiada komendę `check`.
+- Keyboard: the project menu opens with focus on the current project, the arrows, Home and End move through the items, Escape closes it and returns focus to the project button, Tab closes the menu. The "New project" dialog closes with Escape, keeps focus inside itself (Tab, Shift+Tab) and returns it to the project button. The findings list closes with Escape. The list rows are reachable with Tab, Enter and Space select.
+- Empty and error states: empty list, no selection, no findings, load error, view configuration error (the heading in red when the message has the role `alert`).
+- A 1000x700 window: the details panel of the list takes at most 48% of the width, the list toolbar wraps, the menu and the dialog fit with a 16 px margin.
+- List: a filter with a value other than "All" is highlighted (label and field in the accent color); when any filter or search text is active, "Clear filters" appears in the bar, and an empty result has the same button under the message. Short columns fit on one line (ellipsis, full content in `title`), wide columns (`wide`) on up to two lines. The state column (the `common.state` field) and the state in the details header are a dot in the state color and a word. The header of a column without sorting shows "↕" on hover.
+- List details: short values (up to 60 characters, no newlines, not `text`) in a label / value grid, long ones, lists and tables below it as before. Under the title: "Copy address" (copies `kind/id`) and arrows to the previous and next item of the visible list.
+- New project: the modes "Empty", "From a template", "Copy kinds and views of another project" as cards with one sentence of description; the source picker appears inside the selected card.
+- Load findings: the counters "Errors" and "Warnings" at the top, then groups by level. An item with a file has "Copy path", an item with `kind` and `id` has "Show kind/id" (a jump to the view with the entity). The empty state suggests the `check` command.
 
-## Powłoka: paleta poleceń i skróty (oba motywy)
+## Shell: command palette and shortcuts (both themes)
 
-Nowe okna powłoki są montowane portalem do `body`, poza kontenerami porównywanymi z wzorcem, i nie istnieją w DOM, dopóki użytkownik ich nie wywoła. Stan "które okno jest otwarte" trzyma `src/features/shortcuts/model/shell-overlays.ts` (jedno okno naraz: paleta, skróty, znaleziska, nowy projekt).
+The new shell windows are mounted with a portal into `body`, outside the containers compared with the reference page, and do not exist in the DOM until the user invokes them. The state "which window is open" is kept by `src/features/shortcuts/model/shell-overlays.ts` (one window at a time: palette, shortcuts, findings, new project).
 
-- **Paleta** (`src/features/command-palette/`): `Ctrl+K` / `⌘K` (także z pola tekstowego; przełącza) albo `/` poza polem tekstowym. Bez zapytania pokazuje widoki, projekty i polecenia; z zapytaniem dodatkowo byty z indeksu projektu (`findEntities`, do 40 wyników) pogrupowane według rodzaju. Każda grupa ma licznik, wynik ma tytuł z podświetlonym dopasowaniem, opis i dopisek (rodzaj, "dopasowano: pole", stan). Strzałki zmieniają wynik, Enter otwiera, Escape zamyka; fokus wraca do elementu sprzed otwarcia. Wybór bytu woła `navigate` (widok, który pokazuje rodzaj; dla przełącznika dodatkowo panel szczegółów).
-- **Skróty** (`?` poza polem tekstowym, menu projektu, paleta): okno z listą w kolumnach; lista jest w `src/features/shortcuts/constants/shortcut-groups.ts`.
-- Skróty globalne nie działają w polach tekstowych (poza `Ctrl+K`), przy otwartym oknie modalnym ani menu projektu i nie zajmują klawiszy płótna (`+`, `=`, `-`, `0`). `J` / `K` działają tylko w widoku listy.
-- Menu projektu ma pozycje "Szukaj…" i "Skróty klawiszowe" z podpowiedzią klawiszy; przy co najmniej 8 projektach nad listą pojawia się pole filtra.
+- **Palette** (`src/features/command-palette/`): `Ctrl+K` / `⌘K` (also from a text field; it toggles) or `/` outside a text field. Without a query it shows views, projects and commands; with a query it also shows entities from the project index (`findEntities`, up to 40 results) grouped by kind. Every group has a counter, and a result has a title with the match highlighted, a description and a note (kind, "matched: field", state). The arrows change the result, Enter opens it, Escape closes; focus returns to the element from before opening. Picking an entity calls `navigate` (the view that shows the kind; for a switch also the details panel).
+- **Shortcuts** (`?` outside a text field, the project menu, the palette): a window with the list in columns; the list is in `src/features/shortcuts/constants/shortcut-groups.ts`.
+- Global shortcuts do not work in text fields (except `Ctrl+K`), with a modal window or the project menu open, and they do not take the canvas keys (`+`, `=`, `-`, `0`). `J` / `K` work only in the list view.
+- The project menu has the items "Search…" and "Keyboard shortcuts" with a key hint; with at least 8 projects a filter field appears above the list.

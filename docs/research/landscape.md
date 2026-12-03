@@ -163,9 +163,9 @@ Other things with the same name: [nesvo.app](https://nesvo.app) is a private-bet
 
 **Integration ideas**
 
-1. **Stage to fan out.** A Nesvo workflow step runs `blueprint concept <dir> <id> --selected` to get the brief, then fans out over the features of the stage: one writable worker per feature in its own worktree, each with the narrowed brief (`--features`). The person reviews each diff in Nesvo. This needs no new code on the map side.
+1. **Stage to fan out.** A Nesvo workflow step runs `requil concept <dir> <id> --selected` to get the brief, then fans out over the features of the stage: one writable worker per feature in its own worktree, each with the narrowed brief (`--features`). The person reviews each diff in Nesvo. This needs no new code on the map side.
 2. **Map after merge as an automation.** Nesvo's "when a check changes" trigger starts the planned code mapping skill after a merge in a tracked frontend or backend repository. The proposed map changes, including "built" marks, arrive in the Nesvo Inbox as an approval, which gives the evidence rule a human gate.
-3. **The map as a session tool and a gate.** Once the query commands exist as MCP tools (planned in the agent index spec), enable that server per Nesvo session so every worker can ask `card`, `refs` and `impact`. Use `blueprint check` or `index --verify` as a reusable Nesvo check so a result is not accepted while the map is stale. Nesvo's reported cost per session could later be written next to the estimated cost of a feature.
+3. **The map as a session tool and a gate.** Once the query commands exist as MCP tools (planned in the agent index spec), enable that server per Nesvo session so every worker can ask `card`, `refs` and `impact`. Use `requil check` or `index --verify` as a reusable Nesvo check so a result is not accepted while the map is stale. Nesvo's reported cost per session could later be written next to the estimated cost of a feature.
 
 ## 8. Sources (all checked 2026-12-03)
 

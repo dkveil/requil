@@ -1,26 +1,26 @@
-# Panele: przełączniki i szczegóły (`details.yaml`)
+# Panels: switches and details (`details.yaml`)
 
-Powłoka ma dwa panele wspólne dla wszystkich widoków:
+The shell has two panels shared by all views:
 
-- panel przełączników (`#bp-features-toggle`, `#bp-features`): grupy, wiersze przełączników i wyborów, koszt, sprawy otwarte, bilans, kopiowanie wyborów. Pokazuje się tylko, gdy projekt ma `switches.yaml` (silnik włączony). Model panelu, koszty, liczniki i sprawy otwarte liczy silnik (`docs/specs/switches.md`).
-- panel szczegółów (`#bp-details`): szczegóły dowolnego bytu dowolnego projektu oraz lista spraw otwartych.
+- the switches panel (`#bp-features-toggle`, `#bp-features`): groups, rows of switches and choices, cost, open questions, balance, copying of the choices. It shows only when the project has `switches.yaml` (engine on). The panel model, costs, counters and open questions are computed by the engine (`docs/specs/switches.md`).
+- the details panel (`#bp-details`): the details of any entity of any project and the list of open questions.
 
-Plik `details.yaml` w katalogu projektu jest opcjonalny. Bez niego panele działają z neutralnymi tekstami, a szczegóły bytu mają układ domyślny z definicji rodzaju. Wszystkie teksty, które widzi użytkownik, pochodzą z tego pliku albo z `switches.yaml` (`open.labels`).
+The file `details.yaml` in the project directory is optional. Without it the panels work with neutral texts, and entity details have the default layout from the kind definition. All texts that the user sees come from this file or from `switches.yaml` (`open.labels`).
 
-## Klucze najwyższego poziomu
+## Top-level keys
 
-| Klucz | Znaczenie |
+| Key | Meaning |
 | --- | --- |
-| `close` | `title` i `label` (aria) przycisku zamykania szczegółów. |
-| `hidden` | Etykiety celu, którego nie ma teraz na widoku: `on` (przełącznik włączony), `off` (wyłączony). |
-| `scalarsTitle` | Nagłówek bloku `scalars` w układzie domyślnym. |
-| `links` | Mapa `rodzaj celu -> link`: jak prowadzić do bytu w widoku (niżej). |
-| `switches` | Teksty panelu przełączników (niżej). |
-| `openQuestions` | Teksty i klasy panelu spraw otwartych (niżej). |
-| `kinds` | Mapa `rodzaj -> układ szczegółów` (niżej). |
-| `relations` | Teksty sekcji powiązań i wikilinków (niżej). |
+| `close` | `title` and `label` (aria) of the button that closes the details. |
+| `hidden` | Labels of a target that is not in the view right now: `on` (switch enabled), `off` (disabled). |
+| `scalarsTitle` | Heading of the `scalars` block in the default layout. |
+| `links` | A map `target kind -> link`: how to lead to an entity in a view (below). |
+| `switches` | Texts of the switches panel (below). |
+| `openQuestions` | Texts and classes of the open questions panel (below). |
+| `kinds` | A map `kind -> details layout` (below). |
+| `relations` | Texts of the relations section and of wikilinks (below). |
 
-## Linki do bytu w widoku
+## Links to an entity in a view
 
 ```yaml
 links:
@@ -28,39 +28,39 @@ links:
   step: { view: flows, attribute: data-go-node, label: ścieżki }
 ```
 
-- `view`: id widoku, który pokazuje byty tego rodzaju. Klik w link woła `navigate({ view, kind, id })` ze store, widok centruje i podświetla byt.
-- `attribute`: nazwa atrybutu `data-*` na przycisku (domyślnie `data-go`). Wartość atrybutu to identyfikator DOM bytu, który podaje widok.
-- `label`: tekst znacznika `<i>` (domyślnie nazwa rodzaju).
-- `hidden`: etykiety dla celu poza widokiem, gdy różnią się od globalnych.
+- `view`: the id of the view that shows entities of this kind. A click on the link calls `navigate({ view, kind, id })` from the store, and the view centers and highlights the entity.
+- `attribute`: the name of the `data-*` attribute on the button (default `data-go`). The attribute value is the DOM identifier of the entity, given by the view.
+- `label`: the text of the `<i>` tag (default: the kind name).
+- `hidden`: labels for a target outside the view, when they differ from the global ones.
 
-Czy cel jest teraz widoczny i jaki ma identyfikator DOM, panel pyta widok przez `getViewCapabilities(type)` (`isEntityShown`, `domId`). Gdy widok nie zarejestrował możliwości, panel liczy widoczność z danych: byt jest w stanie efektywnym, jego warunek obecności jest spełniony, a gdy rodzaj ma pole `children` tego samego rodzaju, każdy przodek od korzenia też jest obecny. Identyfikator DOM to wtedy `id`.
+Whether the target is visible right now and what DOM identifier it has, the panel asks the view through `getViewCapabilities(type)` (`isEntityShown`, `domId`). When the view has not registered capabilities, the panel computes visibility from the data: the entity is in the effective state, its presence condition is met, and when the kind has a `children` field of the same kind, every ancestor from the root is present too. The DOM identifier is then the `id`.
 
-Widoczny cel daje `<button class="go" data-...>tekst<i>etykieta</i></button>`, niewidoczny `<li class="muted">tekst<i>etykieta z hidden</i></li>`, linia bez celu zwykłe `<li>`.
+A visible target gives `<button class="go" data-...>text<i>label</i></button>`, an invisible one `<li class="muted">text<i>label from hidden</i></li>`, a line without a target a plain `<li>`.
 
-## Panel przełączników (`switches`)
+## Switches panel (`switches`)
 
-| Klucz | Domyślnie | Znaczenie |
+| Key | Default | Meaning |
 | --- | --- | --- |
-| `title` | Przełączniki | Przycisk otwierający i nagłówek panelu. |
-| `close` | Zwiń / Zwiń panel | `title` i `label` przycisku zwijania. |
-| `details` | Szczegóły | Przycisk szczegółów w wierszu. |
-| `detailsLabel` | `Szczegóły: {name}` | Etykieta aria przycisku szczegółów (szablon, `{name}`). |
-| `openTotal` | Sprawy otwarte: | Przycisk spraw otwartych w podsumowaniu. |
-| `balance` | Bilans: | Etykieta bilansu. |
-| `copy`, `copied` | Kopiuj wybory, Skopiowano | Przycisk kopiowania i tekst po skopiowaniu. |
-| `copyKey` | switches | Klucz obiektu kopiowanego do schowka: `{"<copyKey>": {id: bool}}`. |
+| `title` | Switches | The opening button and the panel heading. |
+| `close` | Collapse / Collapse panel | `title` and `label` of the collapse button. |
+| `details` | Details | The details button in a row. |
+| `detailsLabel` | `Details: {name}` | The aria label of the details button (a template, `{name}`). |
+| `openTotal` | Open questions: | The open questions button in the summary. |
+| `balance` | Balance: | The balance label. |
+| `copy`, `copied` | Copy choices, Copied | The copy button and the text after copying. |
+| `copyKey` | switches | The key of the object copied to the clipboard: `{"<copyKey>": {id: bool}}`. |
 
-Znaczek spraw otwartych przy wierszu to szablon `open.labels.badge` z `switches.yaml` (`{count}`). Stan panelu (otwarty, rozwinięte grupy) jest w `ui/state.json` (`panelOpen`, `openGroups`). Najechanie na wiersz ustawia `hoveredSwitch` w store, widoki podświetlają elementy wniesione przez ten przełącznik. Wybór opcji wyboru przenosi otwarte szczegóły przełącznika z wyborem na wybraną opcję.
+The open questions badge next to a row is the template `open.labels.badge` from `switches.yaml` (`{count}`). The panel state (open, expanded groups) is in `ui/state.json` (`panelOpen`, `openGroups`). Hovering over a row sets `hoveredSwitch` in the store, and the views highlight the elements brought in by that switch. Picking a choice option moves the open details of a switch that belongs to the choice to the picked option.
 
-## Sprawy otwarte (`openQuestions`)
+## Open questions (`openQuestions`)
 
-Tytuł, podtytuł (`{total}`, `{groups}`) i nagłówek decyzji bez powiązań biorą się z `switches.yaml` `open.labels` (`title`, `summary`, `foundation`); `openQuestions` może je nadpisać tymi samymi kluczami. Dodatkowo:
+The title, the subtitle (`{total}`, `{groups}`) and the heading of the decisions without relations come from `open.labels` in `switches.yaml` (`title`, `summary`, `foundation`); `openQuestions` can override them with the same keys. In addition:
 
-- `close`: `title` i `label` przycisku zamykania (gdy inne niż globalne).
-- `link`: znacznik przy decyzji bez powiązań.
-- `groupClass`, `foundationClass`: klasy przycisków grupy i decyzji (bez prefiksu `bp-`).
+- `close`: `title` and `label` of the close button (when different from the global ones).
+- `link`: the tag next to a decision without relations.
+- `groupClass`, `foundationClass`: classes of the group buttons and decision buttons (without the `bp-` prefix).
 
-## Układ szczegółów rodzaju (`kinds`)
+## Details layout of a kind (`kinds`)
 
 ```yaml
 kinds:
@@ -72,53 +72,53 @@ kinds:
       - { type: list, field: context, title: Kontekst, hideEmpty: true }
 ```
 
-`title` i `subtitle` to szablony (`docs/specs/switches.md`, rozdział o szablonach) liczone na bycie. Zmienne: `{$id}`, `{$kind}` (nazwa rodzaju), `{$cost}` (koszt przełącznika z silnika). `close` nadpisuje przycisk zamykania. `blocks` to lista bloków w kolejności:
+`title` and `subtitle` are templates (`docs/specs/switches.md`, the section on templates) evaluated on the entity. Variables: `{$id}`, `{$kind}` (the kind name), `{$cost}` (the cost of the switch from the engine). `close` overrides the close button. `blocks` is the list of blocks in order:
 
-| `type` | Klucze | Wynik |
+| `type` | Keys | Result |
 | --- | --- | --- |
-| `text` | `text` (szablon), `title`, `tag` (`p` albo `div`), `className`, `hideEmpty` | Opcjonalny `<h3>`, potem akapit. |
-| `list` | `field`, `title`, `className`, `item` (`bold`, `text`: szablony na elemencie), `hideEmpty` | Opcjonalny `<h3>`, potem `<ul>`. Bez `item` elementy to teksty, z `item` `<li><b>..</b>..</li>`. |
-| `impact` | `groups` (opcjonalnie lista id) | Grupy wpływu przełącznika z silnika z liniami jako linkami. Tylko dla rodzaju przełączników. |
-| `sections` | | Niepuste sekcje opisowe z definicji rodzaju, w ich kolejności. |
-| `scalars` | `title`, `exclude` | Pola proste bytu poza sekcjami. |
-| `backrefs` | `kind`, `field`, `title`, `className`, `blocks` (tylko `text` i `list`) | Byty rodzaju `kind`, których pole `field` wskazuje ten byt, jako karty. |
-| `links` | `title`, `sources` | Przyciski do bytów z pól odwołań. Źródło: `field`, `kind`, `mode` (`details` otwiera szczegóły, `go` prowadzi do widoku przez `links`), `text` (szablon na bycie docelowym), `className`. |
-| `relations` | `title`, `limit` (domyślnie 12), `mentions` (domyślnie `true`) | Powiązania z indeksu projektu (niżej). |
+| `text` | `text` (template), `title`, `tag` (`p` or `div`), `className`, `hideEmpty` | An optional `<h3>`, then a paragraph. |
+| `list` | `field`, `title`, `className`, `item` (`bold`, `text`: templates on the item), `hideEmpty` | An optional `<h3>`, then a `<ul>`. Without `item` the items are texts, with `item` `<li><b>..</b>..</li>`. |
+| `impact` | `groups` (optionally a list of ids) | The impact groups of the switch from the engine, with the lines as links. Only for the kind of the switches. |
+| `sections` | | The non-empty descriptive sections from the kind definition, in their order. |
+| `scalars` | `title`, `exclude` | The simple fields of the entity outside the sections. |
+| `backrefs` | `kind`, `field`, `title`, `className`, `blocks` (only `text` and `list`) | The entities of the kind `kind` whose field `field` points to this entity, as cards. |
+| `links` | `title`, `sources` | Buttons to the entities from reference fields. A source: `field`, `kind`, `mode` (`details` opens the details, `go` leads to the view through `links`), `text` (a template on the target entity), `className`. |
+| `relations` | `title`, `limit` (default 12), `mentions` (default `true`) | Relations from the project index (below). |
 
-Klasy (`className`) podaje się bez prefiksu `bp-`, panel go dodaje. Struktura panelu (`header`, `div.body`, `ul.links`, `button.go`, `li.muted`) jest stała.
+Classes (`className`) are given without the `bp-` prefix, the panel adds it. The structure of the panel (`header`, `div.body`, `ul.links`, `button.go`, `li.muted`) is fixed.
 
-Gdy `kinds` nie opisuje rodzaju, działa układ domyślny: tytuł z `name`, `title` albo `id`, podtytuł z nazwą rodzaju, akapit wiodący z szablonu `summary` rodzaju, wpływ (dla przełączników), pola proste, sekcje i powiązania (`relations`). Układ opisany w `kinds` dostaje powiązania tylko wtedy, gdy ma blok `relations`.
+When `kinds` does not describe a kind, the default layout applies: the title from `name`, `title` or `id`, the subtitle with the kind name, a lead paragraph from the `summary` template of the kind, the impact (for switches), the simple fields, the sections and the relations (`relations`). A layout described in `kinds` gets relations only when it has a `relations` block.
 
-## Powiązania (blok `relations`)
+## Relations (the `relations` block)
 
-Źródłem jest indeks projektu z `@core/index` (`buildProjectIndex`, ten sam co w CLI), liczony raz na wczytanie projektu i trzymany w store (`projectIndex`, hook `useProjectIndex()`). Blok pokazuje krawędzie bytu w trzech częściach: odwołania wychodzące, przychodzące i wzmianki (`mention`, słabsza grupa, z obu kierunków). W każdej części grupy są po relacji i rodzaju drugiego końca, z licznikiem; grupa pokazuje do `limit` bytów i tekst `more` dla reszty. Każdy byt to link otwierający jego szczegóły; byt projektu z `uses` jest zwykłym tekstem. Cel elementu listy (`rodzaj/id#lista.klucz`) ma klucz elementu w znaczniku `<i>`. Na bycie powiązania nie zależą od stanu przełączników.
+The source is the project index from `@core/index` (`buildProjectIndex`, the same one as in the CLI), computed once per project load and kept in the store (`projectIndex`, the hook `useProjectIndex()`). The block shows the edges of the entity in three parts: outgoing references, incoming references and mentions (`mention`, a weaker group, from both directions). In every part the groups are by relation and by the kind of the other end, with a counter; a group shows up to `limit` entities and the `more` text for the rest. Every entity is a link that opens its details; an entity of a project from `uses` is plain text. The target of a list item (`kind/id#list.key`) has the item key in an `<i>` tag. On an entity the relations do not depend on the switch state.
 
-Teksty (`relations` w `details.yaml`):
+Texts (`relations` in `details.yaml`):
 
-| Klucz | Domyślnie |
+| Key | Default |
 | --- | --- |
-| `title` | Powiązania |
-| `outgoing` | Wskazuje |
-| `incoming` | Wskazywany przez |
-| `mentions` | Wzmianki |
-| `more` | `i jeszcze {count}` (szablon) |
-| `broken` | nie ma takiego bytu (podpowiedź przy zepsutym wikilinku) |
-| `rels` | mapa `relacja -> etykieta`; domyślnie `ref` odwołanie, `child` hierarchia, `key` klucz mapy, `item` element listy, `embed` osadzenie, `when` warunek, `unless` warunek wykluczający, `link` link |
+| `title` | Relations |
+| `outgoing` | Points to |
+| `incoming` | Referenced by |
+| `mentions` | Mentions |
+| `more` | `and {count} more` (template) |
+| `broken` | no such entity (the hint on a broken wikilink) |
+| `rels` | a map `relation -> label`; by default `ref` reference, `child` hierarchy, `key` map key, `item` list item, `embed` embed, `when` condition, `unless` excluding condition, `link` link |
 
-Szczegóły w widoku `list` pokazują ten sam blok (zamiast dawnej listy odwołań wstecznych); klik prowadzi do bytu przez `navigate`.
+The details in the `list` view show the same block (instead of the former list of back references); a click leads to the entity through `navigate`.
 
-## Wikilinki w tekstach
+## Wikilinks in texts
 
-Teksty akapitów i list panelu szczegółów oraz teksty pól i podtytuł szczegółów w widoku `list` rozpoznają `[[rodzaj/id]]` i `[[rodzaj/id|tekst]]` (`parseWikilinks`, rozwiązanie `resolveIndexLink` z `@core/index`). Link do istniejącego bytu to przycisk `.bp-wikilink` (panel otwiera szczegóły, lista prowadzi do bytu), link do projektu z `uses` to tekst `.bp-wikilink-foreign`, zepsuty link to tekst `.bp-wikilink-broken` z podpowiedzią `broken`. Tekst bez `[[` renderuje się bez zmian w DOM.
+The texts of paragraphs and lists of the details panel, and the field texts and the details subtitle in the `list` view, recognize `[[kind/id]]` and `[[kind/id|text]]` (`parseWikilinks`, resolved by `resolveIndexLink` from `@core/index`). A link to an existing entity is a `.bp-wikilink` button (the panel opens the details, the list leads to the entity), a link to a project from `uses` is the text `.bp-wikilink-foreign`, a broken link is the text `.bp-wikilink-broken` with the `broken` hint. Text without `[[` renders with no change in the DOM.
 
-## Kto otwiera szczegóły
+## Who opens the details
 
-Cel szczegółów jest w store (`details`): `{ kind, id }` albo `{ special: 'open-questions' }`. Panel przełączników otwiera szczegóły przełączników i spraw otwartych. Każdy widok może pokazać szczegóły dowolnego bytu:
+The details target is in the store (`details`): `{ kind, id }` or `{ special: 'open-questions' }`. The switches panel opens the details of switches and of the open questions. Every view can show the details of any entity:
 
-- `showDetails({ kind, id })` albo hook `useShowDetails()` z `@features/details`: otwiera szczegóły i, gdy cel należy do panelu przełączników, otwiera też panel;
-- albo bezpośrednio ze store: `openDetails({ kind, id })` (i `setUi({ panelOpen: true })` dla przełączników, decyzji i spraw otwartych).
-- plansza (`graph`) z opcją widoku `onCardClick: details`: klik w kartę (bez przeciągnięcia, próg `CLICK_THRESHOLD_PX` płótna, nie na przycisku w karcie) otwiera szczegóły bytu. Domyślnie wyłączone; włączone w planszach projektu i szablonu `product-model`.
+- `showDetails({ kind, id })` or the hook `useShowDetails()` from `@features/details`: opens the details and, when the target belongs to the switches panel, opens the panel too;
+- or directly from the store: `openDetails({ kind, id })` (and `setUi({ panelOpen: true })` for switches, decisions and open questions).
+- a board (`graph`) with the view option `onCardClick: details`: a click on a card (without a drag, the canvas threshold `CLICK_THRESHOLD_PX`, not on a button in the card) opens the details of the entity. Off by default; on in the boards of the project and the template `product-model`.
 
-Nawigacja bez jawnego `view` (`navigate({ kind, id })`) wybiera pierwszy widok, którego możliwości (`showsKind`) mówią, że pokazuje ten rodzaj: `graph` (rodzaj w `nodes`), `list` (rodzaj w `kinds`), `doc` (rodzaj źródła i rodzaje list z `items` źródła). Widok bez `showsKind` jest dopasowywany jak wcześniej, po wystąpieniu nazwy rodzaju w konfiguracji. Dopasowanie rejestruje `@features/details` przez `setViewKindMatcher`.
+Navigation without an explicit `view` (`navigate({ kind, id })`) picks the first view whose capabilities (`showsKind`) say that it shows this kind: `graph` (the kind is in `nodes`), `list` (the kind is in `kinds`), `doc` (the kind of the source and the kinds of the lists from the `items` of the source). A view without `showsKind` is matched as before, by the occurrence of the kind name in the configuration. The matching is registered by `@features/details` through `setViewKindMatcher`.
 
-Szczegóły przełączników, bytów rodzaju decyzji i spraw otwartych są widoczne tylko przy otwartym panelu przełączników, jak we wzorcu. Szczegóły pozostałych bytów są widoczne zawsze, gdy cel jest ustawiony. W atrybucie `data-details` przełącznik ma samo `id`, inne byty `<rodzaj>:<id>`.
+The details of switches, of entities of the decision kind and of the open questions are visible only when the switches panel is open, as in the reference page. The details of the other entities are always visible when the target is set. In the `data-details` attribute a switch has just the `id`, other entities `<kind>:<id>`.

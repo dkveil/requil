@@ -1,79 +1,79 @@
-# Widok `graph` (plansza)
+# The `graph` view (board)
 
-Plansza z kartami bytów i krawędziami z pól `ref`. Pan, zoom, "Dopasuj" i "Reset" daje wspólne płótno powłoki. Widok dokłada karty, krawędzie SVG, przeciąganie kart ze skokiem siatki, auto layout kolumnami według powiązań, podświetlenie elementów wniesionych przez przełącznik wskazany w panelu i skok do karty (`navigate`). Kod: `requil/src/features/graph-view/`, schemat: `requil/src/core/views/graph-view.schema.ts`.
+A board with entity cards and edges from `ref` fields. Pan, zoom, "Fit" and "Reset" come from the shared canvas of the shell. The view adds cards, SVG edges, card dragging with grid snapping, auto layout in columns by links, highlighting of the elements brought in by the switch pointed at in the panel, and a jump to a card (`navigate`). Code: `requil/src/features/graph-view/`, schema: `requil/src/core/views/graph-view.schema.ts`.
 
-Komponent nie zna domeny: rodzaje, pola, etykiety, kolory i stałe układu pochodzą z pliku widoku. Struktura DOM odpowiada planszy wzorca: `#bp-model-layer > svg#bp-edges + div#bp-tables`, karta to `article.bp-table` z `data-id`.
+The component knows no domain: kinds, fields, labels, colors and layout constants come from the view file. The DOM structure matches the board of the reference page: `#bp-model-layer > svg#bp-edges + div#bp-tables`, a card is `article.bp-table` with `data-id`.
 
-## Klucze najwyższego poziomu
+## Top-level keys
 
-| Klucz | Domyślnie | Znaczenie |
+| Key | Default | Meaning |
 | --- | --- | --- |
-| `id`, `name`, `type: graph` | wymagane | Jak w każdym widoku. |
-| `home` | `{ x: 20, y: 20, z: 1 }` | Start widoku i cel przycisku "Reset". |
-| `card` | `{ width: 280, anchorY: 18, grid: 20 }` | Szerokość karty używana w geometrii krawędzi i przy centrowaniu, wysokość zaczepienia krawędzi pod górną krawędzią karty, skok siatki przy przeciąganiu i auto layoucie. |
-| `edge` | `{ sameColumnBend: 70, minBend: 40, dotRadius: 3 }` | Wygięcie krzywej, gdy obie karty są w tej samej kolumnie, minimalne wygięcie w pozostałych przypadkach, promień kropki na końcu krawędzi. |
-| `focus` | `{ zoom: 1, screenY: 140 }` | Skok do karty: zoom i pozycja górnej krawędzi karty na ekranie. Karta jest wyśrodkowana w poziomie. |
-| `autoLayout` | brak | Gdy jest, w pasku płótna pojawia się przycisk `#bp-auto-layout`. Pola: `mode` (`tree` albo `kinds`: kolumny według kolejności `nodes`, karty w kolumnie ustawione według sąsiadów z wcześniejszych kolumn), `label` ("Arrange"), `title`, `left` (60), `top` (100), `columnWidth` (360), `gap` (40). Włącza też rozmieszczenie węzłów bez pozycji przy pierwszym renderze (niżej). |
-| `onCardClick` | brak | `details`: klik w kartę (bez przeciągania) otwiera panel szczegółów bytu (`showDetails`). Bez klucza klik niczego nie otwiera (jak we wzorcu). |
-| `nodes` | wymagane | Lista definicji węzłów. Kolejność definicji to kolejność kart w DOM. |
-| `edges` | `[]` | Lista definicji krawędzi. |
+| `id`, `name`, `type: graph` | required | As in every view. |
+| `home` | `{ x: 20, y: 20, z: 1 }` | The start of the view and the target of the "Reset" button. |
+| `card` | `{ width: 280, anchorY: 18, grid: 20 }` | The card width used in edge geometry and when centering, the height of the edge attachment point below the top edge of the card, the grid step for dragging and auto layout. |
+| `edge` | `{ sameColumnBend: 70, minBend: 40, dotRadius: 3 }` | The bend of the curve when both cards are in the same column, the minimal bend in the other cases, the radius of the dot at the end of an edge. |
+| `focus` | `{ zoom: 1, screenY: 140 }` | Jump to a card: the zoom and the position of the top edge of the card on the screen. The card is centered horizontally. |
+| `autoLayout` | none | When present, the button `#bp-auto-layout` appears in the canvas bar. Fields: `mode` (`tree` or `kinds`: columns in the order of `nodes`, the cards in a column placed by their neighbors from earlier columns), `label` ("Arrange"), `title`, `left` (60), `top` (100), `columnWidth` (360), `gap` (40). It also enables the placement of nodes without a position on the first render (below). |
+| `onCardClick` | none | `details`: a click on a card (without dragging) opens the details panel of the entity (`showDetails`). Without the key a click opens nothing (as in the reference page). |
+| `nodes` | required | The list of node definitions. The order of the definitions is the order of the cards in the DOM. |
+| `edges` | `[]` | The list of edge definitions. |
 
-## Węzeł (`nodes[]`)
+## Node (`nodes[]`)
 
-| Klucz | Domyślnie | Znaczenie |
+| Key | Default | Meaning |
 | --- | --- | --- |
-| `kind` | wymagane | Rodzaj bytu. Węzły to byty z `engine.effective(...)` (z nakładkami), które spełniają warunki obecności. |
-| `domPrefix` | `""` | Prefiks `data-id` karty i klucza pozycji w `ui/layout.json`. |
-| `className` | brak | Dodatkowe klasy karty (bez prefiksu `bp-`, dokłada go widok). |
-| `position` | `{ x: x, y: y }` | Pola bytu z pozycją startową. Zapisany układ ma pierwszeństwo. |
-| `layout` | `tree` | `tree`: karta uczestniczy w układzie kolumnowym. `satellite`: karta trafia do ostatniej kolumny, na wysokości średniej środków kart, z którymi łączą ją krawędzie. |
-| `color` | brak | Kolor z bytu odwołującego się wstecz: `kind`, `match` (pole, które wskazuje ten węzeł), `value` (pole z kolorem), `default`, `cssVar` (`--app`). Trafia do stylu karty jako zmienna CSS. |
-| `label` | brak | Etykieta rodzaju nad tytułem karty, np. `Screen`. |
-| `accent` | brak | Kolor rodzaju (wartość CSS): lewa krawędź karty i kolor etykiety. |
-| `meta` | brak | Szablon krótkiej informacji obok etykiety, np. stan i funkcja. Pusty wynik niczego nie rysuje. |
-| `card` | wymagane | Renderer karty (niżej). |
+| `kind` | required | The entity kind. Nodes are the entities from `engine.effective(...)` (with overlays) that meet the presence conditions. |
+| `domPrefix` | `""` | The prefix of the card's `data-id` and of the position key in `ui/layout.json`. |
+| `className` | none | Additional classes of the card (without the `bp-` prefix, the view adds it). |
+| `position` | `{ x: x, y: y }` | The entity fields with the starting position. A saved layout takes precedence. |
+| `layout` | `tree` | `tree`: the card takes part in the column layout. `satellite`: the card goes to the last column, at the height of the average of the centers of the cards it is connected to by edges. |
+| `color` | none | A color from the entity that refers back: `kind`, `match` (the field that points to this node), `value` (the field with the color), `default`, `cssVar` (`--app`). It goes into the card style as a CSS variable. |
+| `label` | none | The kind label above the card title, for example `Screen`. |
+| `accent` | none | The kind color (a CSS value): the left edge of the card and the color of the label. |
+| `meta` | none | A template of short information next to the label, for example the state and the feature. An empty result draws nothing. |
+| `card` | required | The card renderer (below). |
 
-Karta bytu z polem wspólnym `state` dostaje atrybut `data-bp-state`; stany `planned` i `concept` mają przerywaną ramkę, `concept` dodatkowo tytuł kursywą.
+A card of an entity with the common field `state` gets the attribute `data-bp-state`; the states `planned` and `concept` have a dashed border, `concept` also has the title in italics.
 
-Byt wniesiony nakładką `add` dostaje klasę `bp-feature` i `data-feature` z id przełącznika. Elementy list z nakładek (`by`, `removedBy`) dostają `bp-feature` albo `bp-removed` i `data-feature`.
+An entity brought in by an `add` overlay gets the class `bp-feature` and `data-feature` with the switch id. List items from overlays (`by`, `removedBy`) get `bp-feature` or `bp-removed` and `data-feature`.
 
-### Karty
+### Cards
 
-- `type: record`: karta rekordu. `title`, `subtitle` (szablony `@core/template`, `{id}` to id bytu), `rows`, `footer`.
-  - `rows.list`: lista bytu z wierszami. `rows.key`: pole klucza wiersza, wypisywane w atrybucie `data-<keyAttribute>`. `columns`: lista `{ tag: b | span, text: szablon }` (zakres szablonu to element listy, `^` to byt). `badges`: lista `{ field, text }`, wygrywa pierwsza z wartością prawdziwą, trafia do `<em>`. `values`: `{ field, separator }`, lista wartości w `<small>`.
-  - `footer.lines`: lista bytu wypisywana jako `<div>`. `footer.backrefs`: przyciski bytów, które wskazują węzeł przez listę `field` (`kind`, `field`, `attribute` dla `data-<attribute>`, `className`, `text` jako szablon na bycie odwołującym się). Klik otwiera panel i szczegóły tego bytu. `footer.notes`: lista bytu wypisywana jako `<p>` (przypisy). Stopka znika, gdy wszystkie trzy są puste.
-- `type: list`: karta z listą punktów: `title`, opcjonalny `subtitle`, `items` (lista bytu), opcjonalny `itemText` (szablon dla elementów-obiektów).
-- `type: note`: karta-notatka, jak `list`, bez podtytułu.
-- `type: plugin`: `renderer` (nazwa renderera z pluginu projektu, `useRenderer`), opcjonalne `options`. Renderer dostaje `value` (dane bytu), `entity`, `bundle`, `isOn`, `options`.
+- `type: record`: a record card. `title`, `subtitle` (`@core/template` templates, `{id}` is the entity id), `rows`, `footer`.
+  - `rows.list`: the list of the entity with the rows. `rows.key`: the field of the row key, printed in the attribute `data-<keyAttribute>`. `columns`: a list of `{ tag: b | span, text: template }` (the template scope is the list item, `^` is the entity). `badges`: a list of `{ field, text }`, the first one with a truthy value wins and goes into `<em>`. `values`: `{ field, separator }`, a list of values in `<small>`.
+  - `footer.lines`: a list of the entity printed as `<div>`. `footer.backrefs`: buttons of the entities that point to the node through the list `field` (`kind`, `field`, `attribute` for `data-<attribute>`, `className`, `text` as a template on the referring entity). A click opens the panel and the details of that entity. `footer.notes`: a list of the entity printed as `<p>` (footnotes). The footer disappears when all three are empty.
+- `type: list`: a card with a bullet list: `title`, an optional `subtitle`, `items` (a list of the entity), an optional `itemText` (a template for object items).
+- `type: note`: a note card, like `list`, without a subtitle.
+- `type: plugin`: `renderer` (the name of a renderer from the project's plugin, `useRenderer`), optional `options`. The renderer gets `value` (the entity data), `entity`, `bundle`, `isOn`, `options`.
 
-## Krawędź (`edges[]`)
+## Edge (`edges[]`)
 
-Dla każdego węzła rodzaju `kind` i każdego elementu listy `list`:
+For every node of the kind `kind` and every item of the list `list`:
 
-- `source`: pole elementu z id węzła źródłowego. Bez niego źródłem jest sam węzeł.
-- `target`: pole elementu z id węzła docelowego. Bez niego celem jest sam węzeł.
-- `sourceKind`, `targetKind`: rodzaj wskazywanego węzła. Domyślnie z definicji pola `ref` w rodzaju, potem `kind`.
-- `sourceRow`: pole elementu z kluczem wiersza karty źródłowej, z którego wychodzi krawędź. Bez wiersza krawędź wychodzi z wysokości `card.anchorY`.
-- `className`: klasy grupy `<g>` (bez prefiksu). Element z nakładki dokłada `bp-feature`.
-- `layout: true`: krawędź buduje drzewo auto layoutu (rodzic to cel, dziecko to źródło; pomijane elementy usunięte i pętle).
+- `source`: the field of the item with the id of the source node. Without it the source is the node itself.
+- `target`: the field of the item with the id of the target node. Without it the target is the node itself.
+- `sourceKind`, `targetKind`: the kind of the node pointed to. By default from the definition of the `ref` field in the kind, then `kind`.
+- `sourceRow`: the field of the item with the key of the row of the source card that the edge leaves from. Without a row the edge leaves from the height `card.anchorY`.
+- `className`: classes of the `<g>` group (without the prefix). An item from an overlay adds `bp-feature`.
+- `layout: true`: the edge builds the auto layout tree (the parent is the target, the child is the source; removed items and loops are skipped).
 
-Krawędź jest rysowana tylko, gdy obie karty są na planszy. Geometria liczona po renderze z `offsetLeft`/`offsetTop` kart i wiersza, tak jak we wzorcu.
+An edge is drawn only when both cards are on the board. The geometry is computed after render from the `offsetLeft`/`offsetTop` of the cards and the row, as in the reference page.
 
 ## Auto layout
 
-Węzły `tree` połączone krawędziami `layout` układają się od korzeni (węzły bez rodzica) w kolumny `left + n * columnWidth`, dzieci pod sobą z odstępem `gap`, posortowane po liczbie rodziców. Węzły bez powiązań idą do pierwszej kolumny pod pierwszym korzeniem. Węzły `satellite` idą do kolumny za drzewem. Wynik zapisuje się do `ui/layout.json` (węzły nieułożone dostają pozycję startową), potem widok dopasowuje się do kart.
+`tree` nodes connected by `layout` edges are arranged from the roots (nodes without a parent) in columns `left + n * columnWidth`, children one below another with the spacing `gap`, sorted by the number of parents. Nodes without links go to the first column below the first root. `satellite` nodes go to the column after the tree. The result is saved to `ui/layout.json` (nodes that were not arranged get their starting position), then the view fits itself to the cards.
 
-### Węzły bez pozycji
+### Nodes without a position
 
-Węzeł nie ma pozycji, gdy nie ma wpisu w `ui/layout.json` i nie ma liczbowych pól pozycji (`position`). Gdy widok ma `autoLayout`, przy pierwszym renderze planszy (po zamontowaniu, raz) takie węzły są rozmieszczane automatycznie i dopisywane do `ui/layout.json` (pozostałe wpisy zostają):
+A node has no position when it has no entry in `ui/layout.json` and no numeric position fields (`position`). When the view has `autoLayout`, on the first render of the board (after mounting, once) such nodes are placed automatically and added to `ui/layout.json` (the other entries stay):
 
-- Start: na prawo od już ułożonych kart (prawa krawędź najdalszej karty plus `gap`, w górę do skoku siatki), na wysokości najwyższej z nich; gdy żadna karta nie ma pozycji, `left` i `top` z `autoLayout`.
-- Węzły połączone między sobą krawędziami `layout` (i węzły `satellite`) układa auto layout opisany wyżej.
-- Pozostałe idą kolumnami według rodzaju (kolejność definicji `nodes`), jedna karta pod drugą z odstępem `gap`; kolumna zawija się, gdy przekroczy wysokość ułożonego drzewa, ale nie mniej niż 900 px.
-- Karty nie nachodzą na siebie ani na karty już ułożone. Węzły, które pojawią się później (np. po włączeniu przełącznika), nie są rozmieszczane automatycznie: służy do tego przycisk "Ułóż".
+- Start: to the right of the cards already arranged (the right edge of the farthest card plus `gap`, rounded up to the grid step), at the height of the topmost of them; when no card has a position, `left` and `top` from `autoLayout`.
+- Nodes connected to each other by `layout` edges (and `satellite` nodes) are arranged by the auto layout described above.
+- The rest go in columns by kind (the order of the `nodes` definitions), one card below another with the spacing `gap`; a column wraps when it exceeds the height of the arranged tree, but not less than 900 px.
+- Cards do not overlap each other or the cards already arranged. Nodes that appear later (for example after a switch is turned on) are not placed automatically: the "Arrange" button is for that.
 
-W `reference-project` każdy węzeł ma pozycję z pól bytu, więc nic się tam nie zmienia. Sprawdzian: `npm run test:views` (plansze `product-model` bez `ui/`: 0 nakładań, układ zapisany i taki sam po ponownym wczytaniu), zrzut `docs/parity/tool/product-model-fundament.png`.
+In `reference-project` every node has a position from the entity fields, so nothing changes there. The check: `npm run test:views` (the `product-model` boards without `ui/`: 0 overlaps, the layout saved and the same after reloading), the screenshot `docs/parity/tool/product-model-fundament.png`.
 
-## Przykład
+## Example
 
-`projects/reference-project/views/model.yaml` (zakładka "Model bazy" wzorca): notatki, systemy zewnętrzne z kolorem z rodzaju `system`, tabele z wierszami kolumn, plakietkami PK/FK/UQ, ograniczeniami, decyzjami i przypisami, krawędzie z kluczy obcych i z linków systemów zewnętrznych.
+`projects/reference-project/views/model.yaml` (the "Model bazy" tab of the reference page): notes, external systems with a color from the kind `system`, tables with column rows, PK/FK/UQ badges, constraints, decisions and footnotes, edges from foreign keys and from the links of external systems.

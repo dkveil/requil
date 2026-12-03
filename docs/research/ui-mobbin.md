@@ -1,264 +1,264 @@
-# Wzorce UI z Mobbin dla Requil
+# UI patterns from Mobbin for Requil
 
-Data: 2026-12-03. Źródło: Mobbin (platforma web), 16 zapytań, 128 obejrzanych ekranów. Punkt odniesienia: zrzuty `docs/parity/tool/`, `docs/parity/minimal/`, `docs/parity/minimal-dark/` oraz `docs/specs/ui-theme.md`. Przenosimy wzorce i zasady, nie wygląd marek, logotypy ani treści.
+Date: 2026-12-03. Source: Mobbin (web platform), 16 queries, 128 screens reviewed. Point of reference: the screenshots in `docs/parity/tool/`, `docs/parity/minimal/`, `docs/parity/minimal-dark/` and `docs/specs/ui-theme.md`. We carry over patterns and principles, not brand looks, logos or content.
 
-## 1. Streszczenie: wzorce warte przeniesienia
+## 1. Summary: patterns worth carrying over
 
-1. **Paleta poleceń z grupami i stopką skrótów** (Vapi, StackAI, Juicebox). U nas: jedno miejsce, z którego da się skoczyć do dowolnego bytu, widoku, projektu i motywu bez szukania po zakładkach i drzewie.
-2. **Filtry jako "pigułki" z wartością i krzyżykiem** (Twenty, Navattic, Airtable). U nas: na liście od razu widać, które z czterech filtrów są aktywne, i jednym kliknięciem się je zdejmuje.
-3. **Pusty wynik filtra z przyciskiem "Wyczyść filtry"** (Delphi, OpenSea, Grain). U nas: "0 pozycji" przestaje być ślepym zaułkiem.
-4. **Panel szczegółów jako siatka etykieta / wartość** (Twenty, Origin, OpenAI Platform). U nas: pola bytu w panelu listy czytają się jak karta, a nie jak strumień nagłówków.
-5. **Powiązania pogrupowane kierunkiem z licznikiem** (Tana "Mentioned in", Unify "Linked records", Twenty relacje). U nas: sekcja powiązań mówi wprost "wskazuje" i "wskazywany przez", z liczbą i rodzajem przy każdej pozycji.
-6. **Przełączniki funkcji: tytuł, opis, stan po lewej, grupy z nagłówkiem** (Braintrust, Retool, 15Five). U nas: panel funkcji w motywie minimalnym czyta się szybciej, stan jest widoczny na pierwszy rzut oka.
-7. **Zwarta grupa kontrolek płótna z odczytem procentu** (WRITER, Asana, n8n). U nas: pasek zoomu wygląda jak jedna kontrolka, procent nie skacze przy zmianie cyfr.
-8. **Statusy jako kropka plus etykieta** (Gusto, Remote, Slite). U nas: kolumna stanu na liście i plakietki w dokumencie migracji dają się skanować kolorem, bez krzykliwych teł.
-9. **Pasek liczników na górze dokumentu** (Slite, Workable, Searchable). U nas: dokument migracji i lista znalezisk zaczynają od podsumowania liczbowego.
-10. **Lista problemów pogrupowana poziomem z licznikami w zakładkach** (Supabase Security Advisor, Semrush). U nas: znaleziska wczytania dzielą się na błędy i ostrzeżenia, każde z odnośnikiem do pliku lub bytu.
-11. **Dialog skrótów klawiszowych w kolumnach z klawiszami w ramkach** (Subframe, Fabric, Mercury). U nas: skróty narzędzia (płótno, panele, paleta) są odkrywalne pod `?`.
-12. **Tworzenie projektu: opcje źródła jako karty z opisem** (Frame.io, Motion, Maze). U nas: "Pusty / Z szablonu / Kopia" przestaje być trzema gołymi radiami bez wyjaśnienia.
-13. **Wiersze tabeli o stałej wysokości, tekst ucinany wielokropkiem** (Attio, Twenty, Toggl Track). U nas: lista bytów nie łamie "System zewnętrzny" na dwie linie i mieści dwa razy więcej wierszy.
-14. **Ciemny motyw z warstwami powierzchni zamiast cieni** (Quo, Vapi, Neon). U nas: potwierdza obrany kierunek `minimal-dark`; dopracowujemy tylko kontrast linii i stan zaznaczenia.
-15. **Drzewo z chevronami i liniami wcięć** (hilos, Fibery). U nas: lista spoza wzorca (tryb drzewa w widoku listy) zyskuje czytelną hierarchię.
+1. **Command palette with groups and a shortcut footer** (Vapi, StackAI, Juicebox). For us: one place from which you can jump to any entity, view, project and theme without hunting through tabs and the tree.
+2. **Filters as "pills" with a value and a cross** (Twenty, Navattic, Airtable). For us: on the list you see at once which of the four filters are active, and one click removes them.
+3. **Empty filter result with a "Clear filters" button** (Delphi, OpenSea, Grain). For us: "0 items" stops being a dead end.
+4. **Details panel as a label / value grid** (Twenty, Origin, OpenAI Platform). For us: the entity fields in the list panel read like a card, not like a stream of headings.
+5. **Relations grouped by direction with a counter** (Tana "Mentioned in", Unify "Linked records", Twenty relations). For us: the relations section says plainly "points to" and "referenced by", with a count and a kind next to each item.
+6. **Feature toggles: title, description, state on the left, groups with a heading** (Braintrust, Retool, 15Five). For us: the features panel in the minimal theme reads faster, the state is visible at a glance.
+7. **Compact group of canvas controls with a percentage readout** (WRITER, Asana, n8n). For us: the zoom bar looks like one control, the percentage does not jump when digits change.
+8. **Statuses as a dot plus a label** (Gusto, Remote, Slite). For us: the state column on the list and the badges in the migration document can be scanned by color, without loud backgrounds.
+9. **Counter bar at the top of a document** (Slite, Workable, Searchable). For us: the migration document and the findings list start with a numeric summary.
+10. **Issue list grouped by level with counters in tabs** (Supabase Security Advisor, Semrush). For us: the load findings split into errors and warnings, each with a link to a file or an entity.
+11. **Keyboard shortcuts dialog in columns with keys in frames** (Subframe, Fabric, Mercury). For us: the tool's shortcuts (canvas, panels, palette) are discoverable under `?`.
+12. **Project creation: source options as cards with a description** (Frame.io, Motion, Maze). For us: "Empty / From a template / Copy" stops being three bare radios with no explanation.
+13. **Table rows of fixed height, text cut with an ellipsis** (Attio, Twenty, Toggl Track). For us: the entity list does not wrap "System zewnętrzny" onto two lines and fits twice as many rows.
+14. **Dark theme with surface layers instead of shadows** (Quo, Vapi, Neon). For us: it confirms the chosen direction of `minimal-dark`; we only refine the line contrast and the selection state.
+15. **Tree with chevrons and indent lines** (hilos, Fibery). For us: the list outside the reference page (tree mode in the list view) gains a readable hierarchy.
 
-## 2. Obszary
+## 2. Areas
 
-### 2.1 Wizualizator schematu bazy (ERD na płótnie)
+### 2.1 Database schema visualizer (ERD on a canvas)
 
-- [Supabase, Schema Visualizer](https://mobbin.com/screens/c85a4e1b-6afe-431f-843f-fa561d034234?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): ciemne płótno w kropki, karty tabel z paskiem tytułu i menu, wiersz kolumny = ikona klucza, nazwa, typ wyrównany do prawej monospace. Legenda ikon (Primary key, Identity, Unique, Nullable) przypięta na dole płótna, minimapa w prawym dolnym rogu, przycisk "Auto layout" w prawym górnym.
-- [Vercel, Neon schema](https://mobbin.com/screens/817a3207-0185-423e-9313-37472ef382f9?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): jasna wersja tego samego: czarny pasek nagłówka karty, typy szare, krawędzie ortogonalne kończą się kropką przy kolumnie.
-- [Twenty, Data model](https://mobbin.com/screens/5cef3d3f-8af5-4353-9da9-e2d955a6ebb1?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): karty obiektów z licznikiem rekordów, długie listy pól zwinięte do "7 fields" z chevronem; zoom +/-, dopasuj, blokada w małej grupie w lewym dolnym rogu.
+- [Supabase, Schema Visualizer](https://mobbin.com/screens/c85a4e1b-6afe-431f-843f-fa561d034234?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): dark dotted canvas, table cards with a title bar and a menu, a column row = key icon, name, type right-aligned in monospace. An icon legend (Primary key, Identity, Unique, Nullable) pinned to the bottom of the canvas, a minimap in the bottom right corner, an "Auto layout" button in the top right.
+- [Vercel, Neon schema](https://mobbin.com/screens/817a3207-0185-423e-9313-37472ef382f9?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a light version of the same: black card header bar, gray types, orthogonal edges end with a dot at the column.
+- [Twenty, Data model](https://mobbin.com/screens/5cef3d3f-8af5-4353-9da9-e2d955a6ebb1?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): object cards with a record counter, long field lists collapsed to "7 fields" with a chevron; zoom +/-, fit, lock in a small group in the bottom left corner.
 
-Zasada: typ kolumny i znaczniki kluczy to drugi plan (szary, mono, wyrównany do prawej), nazwa to pierwszy plan; legenda znaczników żyje na płótnie, nie w głowie użytkownika.
+Principle: the column type and the key markers are the background layer (gray, mono, right-aligned), the name is the foreground; the marker legend lives on the canvas, not in the user's head.
 
-U nas (`model-default`, `model-feature-details`): karty tabel już mają ten układ (nazwa, typ po prawej, odznaki PK/FK/UQ), a motyw minimalny zdjął z odznak ramki. Brakuje legendy odznak i stylu "dopasowane do krawędzi" dla kolumn FK.
+For us (`model-default`, `model-feature-details`): the table cards already have this layout (name, type on the right, PK/FK/UQ badges), and the minimal theme removed the frames from the badges. What is missing is a badge legend and a "snapped to the edge" style for FK columns.
 
-Decyzja: **przenosimy** spójność drugiego planu (typy i opisy kolumn w `--m-text-3`, mono jak dziś) w koszyku A. **Nie przenosimy** legendy ani zwijania pól: zmieniłyby DOM `#bp-viewport` i wysokości kart, które mierzy układ planszy.
+Decision: **we carry over** the consistency of the background layer (column types and descriptions in `--m-text-3`, mono as today) in bucket A. **We do not carry over** the legend or field collapsing: they would change the DOM of `#bp-viewport` and the card heights that the board layout measures.
 
-### 2.2 Edytor przepływów i diagram węzłów z panelem bocznym
+### 2.2 Flow editor and node diagram with a side panel
 
-- [Twenty, Workflow](https://mobbin.com/screens/539342b6-0804-4bdb-ac10-719181d348a3?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): węzły to małe karty z mikro etykietą rodzaju ("Trigger", "Action") nad tytułem; zaznaczony węzeł ma niebieską ramkę i tło; panel po prawej z nagłówkiem (ikona, nazwa, rodzaj) i zakładkami.
-- [Attio, Workflow runs](https://mobbin.com/screens/2f19fa4d-3b46-4a97-89f8-2b75fe045848?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): status kroku jako mała pigułka nad kartą ("Triggered", "Completed"), łączniki z kropkami na końcach, zoom jako jedna pigułka na dole środka.
-- [Flodesk, Design workflow](https://mobbin.com/screens/daf1786d-d41f-4cfd-8cf4-4ee3b9c45519?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): gałęzie oznaczone kolorowymi pigułkami "Yes"/"No" na linii, zaznaczony węzeł z przerywanym obrysem, panel bez ozdobników.
-- [Quo, Call flow](https://mobbin.com/screens/e444f1f6-e296-4b8f-a60b-f1618b0ee627?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp) (ciemny): etykiety przejść jako pigułki na liniach ("During hours", "Fallback"), karty kroków o jednym poziomie tła.
+- [Twenty, Workflow](https://mobbin.com/screens/539342b6-0804-4bdb-ac10-719181d348a3?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): nodes are small cards with a micro label of the kind ("Trigger", "Action") above the title; the selected node has a blue frame and background; a panel on the right with a header (icon, name, kind) and tabs.
+- [Attio, Workflow runs](https://mobbin.com/screens/2f19fa4d-3b46-4a97-89f8-2b75fe045848?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): step status as a small pill above the card ("Triggered", "Completed"), connectors with dots at the ends, zoom as one pill at the bottom center.
+- [Flodesk, Design workflow](https://mobbin.com/screens/daf1786d-d41f-4cfd-8cf4-4ee3b9c45519?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): branches marked with colored "Yes"/"No" pills on the line, the selected node with a dashed outline, a panel without ornaments.
+- [Quo, Call flow](https://mobbin.com/screens/e444f1f6-e296-4b8f-a60b-f1618b0ee627?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp) (dark): transition labels as pills on the lines ("During hours", "Fallback"), step cards with a single background level.
 
-Zasada: etykieta przejścia czyta się jako pigułka na linii, a nie luźny tekst; rodzaj węzła to mikro nagłówek wersalikami nad tytułem; zaznaczenie to obrys, nie cień.
+Principle: a transition label reads as a pill on the line, not as loose text; the node kind is a micro heading in uppercase above the title; selection is an outline, not a shadow.
 
-U nas (`flows-compact-selected`): nasze węzły mają już mikro nagłówek ("EKRAN · NOWY PANEL"), zaznaczenie jako obrys z odstępem, a panel węzła ma ten sam układ nagłówka. Etykiety przejść ("Zapłać", "Zaznacz i zapłać") są gołym tekstem na linii, w motywie minimalnym jasnoszarym i trudnym do odczytania przy 67%.
+For us (`flows-compact-selected`): our nodes already have a micro heading ("EKRAN · NOWY PANEL"), selection as an outline with a gap, and the node panel has the same header layout. The transition labels ("Zapłać", "Zaznacz i zapłać") are bare text on the line, light gray in the minimal theme and hard to read at 67%.
 
-Decyzja: **przenosimy** etykiety przejść jako pigułki (tło `--m-surface`, linia `--m-line`, promień pełny) w koszyku A, o ile etykiety są elementami HTML, a nie tekstem SVG (do sprawdzenia przed wdrożeniem; w SVG wystarczy `paint-order: stroke` z kolorem tła jako obwódką). **Nie przenosimy** kropek na końcach krawędzi (zmiana markerów SVG wzorca).
+Decision: **we carry over** transition labels as pills (background `--m-surface`, line `--m-line`, full radius) in bucket A, provided the labels are HTML elements and not SVG text (to be checked before implementation; in SVG `paint-order: stroke` with the background color as the stroke is enough). **We do not carry over** the dots at the ends of edges (a change to the SVG markers of the reference page).
 
-### 2.3 Lista flag funkcji z przełącznikami i grupami
+### 2.3 Feature flag list with toggles and groups
 
-- [Braintrust, Feature flags](https://mobbin.com/screens/12f141bb-d3ff-4d6f-b6cb-0df4cc845489?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): przełącznik po lewej, obok pogrubiony tytuł i jedna linia opisu szarym; grupa ma nagłówek z opisem; bez ramek wokół wierszy, rytm z odstępów.
-- [Retool, Beta](https://mobbin.com/screens/0aa5dd2e-64ec-435a-a894-6899c8733680?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): ten sam układ, bardzo gęsty (ok. 32 px na wiersz), włączone przełączniki wyróżnione kolorem, wyłączone prawie niewidoczne.
-- [15Five, Features](https://mobbin.com/screens/f9e5b8f3-f0c3-4337-b83f-a8f97470d4cf?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): grupy z nagłówkiem i kolumną "Status", akcja "Configure" po prawej w każdym wierszu.
-- [Buffer, Beta Features](https://mobbin.com/screens/4b741547-5691-479c-a314-e484131f7426?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): przełącznik grupy nad listą przełączników pozycji.
+- [Braintrust, Feature flags](https://mobbin.com/screens/12f141bb-d3ff-4d6f-b6cb-0df4cc845489?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): toggle on the left, next to it a bold title and one line of description in gray; a group has a heading with a description; no frames around rows, the rhythm comes from spacing.
+- [Retool, Beta](https://mobbin.com/screens/0aa5dd2e-64ec-435a-a894-6899c8733680?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): the same layout, very dense (about 32 px per row), enabled toggles highlighted with color, disabled ones almost invisible.
+- [15Five, Features](https://mobbin.com/screens/f9e5b8f3-f0c3-4337-b83f-a8f97470d4cf?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): groups with a heading and a "Status" column, a "Configure" action on the right in every row.
+- [Buffer, Beta Features](https://mobbin.com/screens/4b741547-5691-479c-a314-e484131f7426?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a group toggle above the list of item toggles.
 
-Zasada: stan jest pierwszą rzeczą w wierszu (po lewej), tytuł drugą, opis trzecią; akcja szczegółów to tekstowy link po prawej; grupy oddziela nagłówek, nie ramka.
+Principle: the state is the first thing in the row (on the left), the title the second, the description the third; the details action is a text link on the right; groups are separated by a heading, not a frame.
 
-U nas (`model-feature-details`, panel "Funkcje"): wiersz ma pole wyboru po lewej, tytuł, opis "+4 kolumny", plakietkę "6 do ustalenia" i link "Szczegóły" po prawej, czyli dokładnie ten wzorzec. Grupy są zwijane z licznikiem "3/7". Różnica: pole wyboru 13 px jest drobne, a liczniki grup są szare jak opisy.
+For us (`model-feature-details`, the "Funkcje" panel): a row has a checkbox on the left, a title, the description "+4 kolumny", the badge "6 do ustalenia" and the link "Szczegóły" on the right, which is exactly this pattern. Groups are collapsible with a counter "3/7". The difference: the 13 px checkbox is tiny, and the group counters are gray like the descriptions.
 
-Decyzja: **przenosimy** w koszyku A: pole wyboru w `#bp-features` jako przełącznik (`appearance: none`, 26x15 px, kciuk przez `::before`, kolor włączenia `--m-accent`), licznik grupy z włączonymi > 0 w `--m-text` i grubszy, nagłówek otwartej grupy przyklejony (`position: sticky`) przy przewijaniu. **Nie przenosimy** przełącznika grupy (Buffer): wymaga nowego DOM i zmienia semantykę wyborów.
+Decision: **we carry over** in bucket A: the checkbox in `#bp-features` as a toggle (`appearance: none`, 26x15 px, thumb through `::before`, enabled color `--m-accent`), the counter of a group with more than 0 enabled in `--m-text` and heavier, the heading of an open group stuck (`position: sticky`) while scrolling. **We do not carry over** the group toggle (Buffer): it needs new DOM and changes the semantics of choices.
 
-### 2.4 Panel boczny szczegółów rekordu
+### 2.4 Record details side panel
 
-- [Twenty, Tasks z panelem](https://mobbin.com/screens/ededb987-eca2-4c04-b352-545c2b874c02?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): nagłówek panelu (ikona, nazwa, "Created about 2 hours ago"), zakładki Home / Timeline / Files, sekcje "General" i "System" zwijane, pola jako siatka: ikona i etykieta szarym w lewej kolumnie, wartość w prawej. Stopka z "Options" i "Open" plus skróty klawiszowe.
-- [Origin, Transaction](https://mobbin.com/screens/a6bd5cdc-2251-4231-9cd4-c459aa708dfa?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): pola w jednej karcie z podziałkami, etykieta po lewej, wartość po prawej z chevronem, gdy prowadzi dalej.
-- [Unify, Person details](https://mobbin.com/screens/f7fd6d02-9f27-44eb-95d7-1bee6e223df0?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): strzałki góra / dół w nagłówku panelu do przechodzenia po rekordach listy bez zamykania.
-- [Airwallex, Invoice](https://mobbin.com/screens/29229f34-803e-4eb1-9f93-e385d9a42632?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): status jako plakietki obok tytułu, ikona kopiowania przy identyfikatorze.
+- [Twenty, Tasks with a panel](https://mobbin.com/screens/ededb987-eca2-4c04-b352-545c2b874c02?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): panel header (icon, name, "Created about 2 hours ago"), tabs Home / Timeline / Files, collapsible sections "General" and "System", fields as a grid: icon and label in gray in the left column, value in the right one. A footer with "Options" and "Open" plus keyboard shortcuts.
+- [Origin, Transaction](https://mobbin.com/screens/a6bd5cdc-2251-4231-9cd4-c459aa708dfa?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): fields in one card with dividers, label on the left, value on the right with a chevron when it leads further.
+- [Unify, Person details](https://mobbin.com/screens/f7fd6d02-9f27-44eb-95d7-1bee6e223df0?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): up / down arrows in the panel header for moving through the list records without closing.
+- [Airwallex, Invoice](https://mobbin.com/screens/29229f34-803e-4eb1-9f93-e385d9a42632?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): status as badges next to the title, a copy icon next to the identifier.
 
-Zasada: panel to karta rekordu: nagłówek z nazwą i rodzajem, potem siatka etykieta / wartość, długie teksty pod siatką; nawigacja po sąsiednich rekordach bez zamykania panelu.
+Principle: the panel is a record card: a header with the name and the kind, then a label / value grid, long texts below the grid; navigation through neighboring records without closing the panel.
 
-U nas: panel funkcji i panel szczegółów płótna są we wzorcu (nie ruszamy DOM). Panel listy (`product-model-list`, część spoza wzorca) układa pola jako nagłówek wersalikami nad wartością ("NAME / organizations", "SUMMARY / ..."), co przy kilku polach daje długi słup; identyfikator nie ma kopiowania.
+For us: the features panel and the canvas details panel are in the reference page (we do not touch the DOM). The list panel (`product-model-list`, a part outside the reference page) lays out fields as an uppercase heading above the value ("NAME / organizations", "SUMMARY / ..."), which gives a long column with several fields; the identifier has no copy action.
 
-Decyzja: **przenosimy** do koszyka C: siatka etykieta / wartość w `features/list-view/components/details-fields.tsx` (krótkie wartości w dwóch kolumnach, długie i tabele pod spodem pełną szerokością), przycisk kopiowania identyfikatora w nagłówku, skróty `J` / `K` (albo strzałki przy fokusie na liście) przechodzące do poprzedniego i następnego wiersza. **Nie przenosimy** zakładek w panelu: nasz panel ma mało sekcji, zakładki ukryłyby powiązania.
+Decision: **we carry over** to bucket C: a label / value grid in `features/list-view/components/details-fields.tsx` (short values in two columns, long ones and tables below at full width), a copy button for the identifier in the header, the shortcuts `J` / `K` (or arrows when focus is on the list) that go to the previous and next row. **We do not carry over** tabs in the panel: our panel has few sections, tabs would hide the relations.
 
-### 2.5 Tabela danych z filtrami, sortowaniem i panelem
+### 2.5 Data table with filters, sorting and a panel
 
-- [Twenty, Companies](https://mobbin.com/screens/b403408e-b983-4cd2-898c-708a2e962ad2?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): aktywne filtry jako pigułki "Address: United States ×" nad tabelą, "+ Add filter", sortowanie w rozwijanym menu z wyszukiwarką pól; wiersze 32 px, liczniki "Count all 3" pod kolumnami.
-- [Navattic, Visitors](https://mobbin.com/screens/ec4931ac-c3ca-46cd-8d07-39ffd02e22a9?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): pasek filtrów z pigułką "Events: Engaged ×", "+ Add filter", "Clear"; stopka "1-6 of 6".
-- [Airtable, Projects](https://mobbin.com/screens/094fb0f9-a0ce-4c53-abc4-a9a25c2a4644?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): filtr wielokrotnego wyboru z polami wyboru i kolorowymi pigułkami statusu w samej liście opcji.
-- [Attio, Companies](https://mobbin.com/screens/3c2d207c-037e-495b-b6c8-50fe3045ed0c?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): menu nagłówka kolumny (sortuj rosnąco, malejąco, ukryj), wiersze jednej linii z wielokropkiem.
+- [Twenty, Companies](https://mobbin.com/screens/b403408e-b983-4cd2-898c-708a2e962ad2?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): active filters as pills "Address: United States ×" above the table, "+ Add filter", sorting in a dropdown menu with a field search; rows of 32 px, counters "Count all 3" under the columns.
+- [Navattic, Visitors](https://mobbin.com/screens/ec4931ac-c3ca-46cd-8d07-39ffd02e22a9?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a filter bar with the pill "Events: Engaged ×", "+ Add filter", "Clear"; the footer "1-6 of 6".
+- [Airtable, Projects](https://mobbin.com/screens/094fb0f9-a0ce-4c53-abc4-a9a25c2a4644?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a multi-select filter with checkboxes and colored status pills in the option list itself.
+- [Attio, Companies](https://mobbin.com/screens/3c2d207c-037e-495b-b6c8-50fe3045ed0c?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a column header menu (sort ascending, descending, hide), single-line rows with an ellipsis.
 
-Zasada: aktywny filtr ma być widoczny jako stan (inne tło, wartość w etykiecie, krzyżyk), nieaktywny ma znikać w tle; wiersz to jedna linia o stałej wysokości; licznik wyników żyje przy filtrach.
+Principle: an active filter should be visible as a state (different background, the value in the label, a cross), an inactive one should fade into the background; a row is one line of fixed height; the result counter lives next to the filters.
 
-U nas (`product-model-list`): cztery natywne `select` z etykietami RODZAJ / STAN / ETAP / KONCEPT i licznik "36 / 36 pozycji". Aktywny filtr wygląda identycznie jak nieaktywny. Kolumny RODZAJ i STAN łamią "System zewnętrzny" na dwie linie, więc wiersze mają różną wysokość i ekran mieści ok. 20 pozycji. Stan to goły tekst.
+For us (`product-model-list`): four native `select` elements with the labels KIND / STATE / ETAP / KONCEPT and the counter "36 / 36 items". An active filter looks identical to an inactive one. The columns RODZAJ and STAN wrap "System zewnętrzny" onto two lines, so rows have different heights and the screen fits about 20 items. The state is bare text.
 
-Decyzja: **przenosimy** do koszyka C: (a) `select` z wartością inną niż "Wszystkie" dostaje klasę aktywną (tło `--m-accent-bg` albo pastel, pogrubiona wartość) i obok przycisk "Wyczyść filtry", gdy cokolwiek jest aktywne; (b) `white-space: nowrap` plus `text-overflow: ellipsis` z `title` dla kolumn krótkich (nazwa, rodzaj, stan, etap), opis może się zawijać do dwóch linii (`-webkit-line-clamp: 2`); (c) stan jako kropka plus etykieta (patrz 2.12); (d) wskaźnik sortowania w nagłówku, jeśli `sort-rows.ts` jest już podpięty pod kliknięcie nagłówka. **Nie przenosimy** pigułek zamiast `select` ani konstruktora warunków (Calendly): cztery stałe filtry z konfiguracji widoku wystarczą, a natywne `select` są dostępne z klawiatury za darmo.
+Decision: **we carry over** to bucket C: (a) a `select` with a value other than "All" gets an active class (background `--m-accent-bg` or a pastel, bold value) and next to it a "Clear filters" button when anything is active; (b) `white-space: nowrap` plus `text-overflow: ellipsis` with `title` for short columns (name, kind, state, stage), the description may wrap to two lines (`-webkit-line-clamp: 2`); (c) the state as a dot plus a label (see 2.12); (d) a sort indicator in the header, if `sort-rows.ts` is already wired to a header click. **We do not carry over** pills instead of `select` or a condition builder (Calendly): the four fixed filters from the view configuration are enough, and native `select` elements are keyboard accessible for free.
 
-### 2.6 Paleta poleceń (Ctrl+K)
+### 2.6 Command palette (Ctrl+K)
 
-- [Vapi, Search pages](https://mobbin.com/screens/593d7acd-2e16-4365-bcd6-02ce52f48f3b?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp) (ciemny): grupy "Actions", "Recent", "All Pages"; wynik = ikona, nazwa, szary dopisek z nazwą sekcji ("Build"); stopka "↑↓ to navigate, ↵ to select" i licznik "14 results".
-- [StackAI, Search](https://mobbin.com/screens/bbcc94bb-f535-4dca-8532-56b135fce5c3?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): wynik w dwóch liniach (nazwa i opis), rodzaj ("Tab") wyrównany do prawej, stopka z akcjami "Select / Open / Copy link".
-- [Juicebox, Search](https://mobbin.com/screens/84169c57-5cd6-4495-bb71-93d37266f4c4?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): aktywny wynik z paskiem akcentu po lewej, nagłówki grup wersalikami, "Tab to jump sections".
-- [Hex, Search](https://mobbin.com/screens/884a0de0-54eb-4fec-a6a1-6746a6fcc0ef?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): podświetlenie dopasowanego fragmentu w tytule, filtry rodzaju jako pigułki pod polem.
-- [Mintlify, Search](https://mobbin.com/screens/7c7ad31f-9dfe-4be7-83d7-6002fe31d4d0?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): "ESC" jako klawisz w polu, wynik z okruszkiem ścieżki pod nazwą.
+- [Vapi, Search pages](https://mobbin.com/screens/593d7acd-2e16-4365-bcd6-02ce52f48f3b?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp) (dark): the groups "Actions", "Recent", "All Pages"; a result = icon, name, a gray note with the section name ("Build"); the footer "↑↓ to navigate, ↵ to select" and the counter "14 results".
+- [StackAI, Search](https://mobbin.com/screens/bbcc94bb-f535-4dca-8532-56b135fce5c3?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a result in two lines (name and description), the kind ("Tab") right-aligned, a footer with the actions "Select / Open / Copy link".
+- [Juicebox, Search](https://mobbin.com/screens/84169c57-5cd6-4495-bb71-93d37266f4c4?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): the active result with an accent bar on the left, group headings in uppercase, "Tab to jump sections".
+- [Hex, Search](https://mobbin.com/screens/884a0de0-54eb-4fec-a6a1-6746a6fcc0ef?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): the matched fragment highlighted in the title, kind filters as pills under the field.
+- [Mintlify, Search](https://mobbin.com/screens/7c7ad31f-9dfe-4be7-83d7-6002fe31d4d0?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): "ESC" as a key in the field, a result with a path breadcrumb under the name.
 
-Zasada: jedno pole, wyniki w grupach po rodzaju, wynik ma nazwę, rodzaj i kontekst (okruszek), aktywny wiersz wyraźny, stopka uczy klawiszy; Escape zamyka i oddaje fokus.
+Principle: one field, results in groups by kind, a result has a name, a kind and a context (breadcrumb), the active row is distinct, the footer teaches the keys; Escape closes and returns focus.
 
-U nas: nie ma globalnego wyszukiwania. Narzędzie ma już indeks projektu w przeglądarce (`entities/project/model/load-actions.ts` buduje `buildProjectIndex`) i zapytanie `findEntities(index, text, kind)` w `core/index/queries/find-entities.ts` (używane przez CLI `find`) oraz `fold-text.ts` do porównań bez polskich znaków. Nawigację do bytu robi już `resolveGo` w `features/details/model/resolve-go.ts`.
+For us: there is no global search. The tool already has the project index in the browser (`entities/project/model/load-actions.ts` builds `buildProjectIndex`) and the query `findEntities(index, text, kind)` in `core/index/queries/find-entities.ts` (used by the CLI `find`) as well as `fold-text.ts` for comparisons without Polish diacritics. Navigation to an entity is already done by `resolveGo` in `features/details/model/resolve-go.ts`.
 
-Decyzja: **przenosimy** jako główny punkt koszyka B. Grupy: byty (po rodzaju z definicji rodzajów projektu), widoki (zakładki), projekty z rejestru, polecenia (motyw, "Pokaż znaleziska", "Nowy projekt", "Skróty klawiszowe"). Dopasowanie podświetlone, licznik wyników, stopka z klawiszami. Element montowany w `Workspace` obok `FindingsPanel`, poza `#bp-viewport` i pozostałymi kontenerami porównywanymi, renderowany tylko po Ctrl+K / Cmd+K albo `/`.
+Decision: **we carry over** as the main item of bucket B. Groups: entities (by kind from the project's kind definitions), views (tabs), projects from the registry, commands (theme, "Show findings", "New project", "Keyboard shortcuts"). The match highlighted, a result counter, a footer with keys. The element is mounted in `Workspace` next to `FindingsPanel`, outside `#bp-viewport` and the other compared containers, rendered only after Ctrl+K / Cmd+K or `/`.
 
-### 2.7 Przełącznik obszaru roboczego / projektu
+### 2.7 Workspace / project switcher
 
-- [Braintrust, Project menu](https://mobbin.com/screens/bfa1ccd9-b5d6-4159-a207-6db65cb7b350?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): pole "Find project" na górze listy, bieżący projekt z ptaszkiem, podmenu akcji (Edit, Pin, Copy project ID, Delete), "+ Create project" na dole za linią.
-- [Obvious, Workspace menu](https://mobbin.com/screens/8769cfea-eb2d-4a66-b3da-c7efaeb78ead?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): menu konta z sekcjami rozdzielonymi liniami, "Switch Workspace" jako podmenu, "Keyboard Shortcuts" jako pozycja menu.
-- [[untitled], Projects](https://mobbin.com/screens/8bcc95c5-66df-47bc-9891-ade7e7898672?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): okno z wyszukiwarką i "Create new project" jako pierwszą pozycją listy.
+- [Braintrust, Project menu](https://mobbin.com/screens/bfa1ccd9-b5d6-4159-a207-6db65cb7b350?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a "Find project" field at the top of the list, the current project with a check mark, a submenu of actions (Edit, Pin, Copy project ID, Delete), "+ Create project" at the bottom below a line.
+- [Obvious, Workspace menu](https://mobbin.com/screens/8769cfea-eb2d-4a66-b3da-c7efaeb78ead?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): an account menu with sections separated by lines, "Switch Workspace" as a submenu, "Keyboard Shortcuts" as a menu item.
+- [[untitled], Projects](https://mobbin.com/screens/8bcc95c5-66df-47bc-9891-ade7e7898672?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a window with a search field and "Create new project" as the first item of the list.
 
-Zasada: lista projektów ma filtr, gdy jest ich więcej niż kilka; bieżący oznaczony ptaszkiem; tworzenie na końcu za separatorem; skróty i ustawienia jako zwykłe pozycje tego samego menu.
+Principle: the project list has a filter when there are more than a few; the current one is marked with a check mark; creation goes at the end after a separator; shortcuts and settings are ordinary items of the same menu.
 
-U nas: menu projektu ma projekty, "Nowy projekt" i sekcję "Wygląd", obsługę klawiatury z `ui-theme.md`. Brak pola filtra i pozycji "Skróty klawiszowe".
+For us: the project menu has the projects, "New project" and the "Theme" section, with the keyboard handling from `ui-theme.md`. There is no filter field and no "Keyboard shortcuts" item.
 
-Decyzja: **przenosimy** do koszyka B pozycje "Szukaj... Ctrl+K" i "Skróty klawiszowe ?" w menu projektu (z podpowiedzią klawisza po prawej) oraz pole filtra pokazywane dopiero przy więcej niż 7 projektach. Menu leży w pasku zakładek: pozycje dopisujemy wewnątrz rozwijanego menu (`project-menu.tsx`), które nie jest czytane przez test, przycisk projektu bez zmian.
+Decision: **we carry over** to bucket B the items "Search... Ctrl+K" and "Keyboard shortcuts ?" in the project menu (with a key hint on the right) and a filter field shown only with more than 7 projects. The menu sits in the tab bar: we add the items inside the dropdown menu (`project-menu.tsx`), which the test does not read, and the project button stays unchanged.
 
-### 2.8 Modal tworzenia projektu z szablonem
+### 2.8 Project creation modal with a template
 
-- [Frame.io, Create New Project](https://mobbin.com/screens/bc873666-007d-4367-9bca-f9cba55064f2?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): lista kart szablonów (miniatura, nazwa, jedno zdanie opisu), zaznaczona karta z obrysem akcentu; "Blank, Start from scratch" jako pierwsza karta; po prawej podgląd i ustawienia.
-- [Motion, Create project](https://mobbin.com/screens/eea2e5b7-d3fa-40f6-8c43-858cb9e5f232?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): wyszukiwarka szablonów, przycisk "Create project from scratch" obok, szablony w grupach z nagłówkami.
-- [Maze, Create a new maze](https://mobbin.com/screens/583f1e14-e8df-40a3-bcca-9475b14246f4?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): "Start from scratch" jako szeroki wiersz nad siatką szablonów, kategorie z licznikami w lewej kolumnie.
-- [Wrike, Create project](https://mobbin.com/screens/ea5fc0aa-217d-4e26-82db-5aae7b0836a7?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): nazwa projektu jako pierwsze pole z fokusem, wybór widoku domyślnego jako karty z ikoną i jednym zdaniem.
+- [Frame.io, Create New Project](https://mobbin.com/screens/bc873666-007d-4367-9bca-f9cba55064f2?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a list of template cards (thumbnail, name, one sentence of description), the selected card with an accent outline; "Blank, Start from scratch" as the first card; a preview and settings on the right.
+- [Motion, Create project](https://mobbin.com/screens/eea2e5b7-d3fa-40f6-8c43-858cb9e5f232?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a template search field, a "Create project from scratch" button next to it, templates in groups with headings.
+- [Maze, Create a new maze](https://mobbin.com/screens/583f1e14-e8df-40a3-bcca-9475b14246f4?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): "Start from scratch" as a wide row above the template grid, categories with counters in the left column.
+- [Wrike, Create project](https://mobbin.com/screens/ea5fc0aa-217d-4e26-82db-5aae7b0836a7?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): the project name as the first field with focus, the choice of the default view as cards with an icon and one sentence.
 
-Zasada: każda opcja źródła mówi jednym zdaniem, co powstanie; wybór źródła i jego parametr (który szablon, który projekt) są blisko siebie; przycisk główny opisuje wynik.
+Principle: every source option says in one sentence what will be created; the choice of the source and its parameter (which template, which project) are close to each other; the primary button describes the result.
 
-U nas (`product-model-new-project`): pola Nazwa i Identyfikator katalogu (identyfikator wylicza się z nazwy, `use-new-project-form.ts`), grupa "Zawartość" z trzema radiami bez opisów, lista źródeł pojawia się po wyborze trybu, przyciski Anuluj / Utwórz.
+For us (`product-model-new-project`): the fields Name and Directory id (the identifier is derived from the name, `use-new-project-form.ts`), the group "Contents" with three radios without descriptions, the source list appears after a mode is chosen, the buttons Cancel / Create.
 
-Decyzja: **przenosimy** do koszyka B: radia jako karty (cały wiersz klikalny, tytuł plus jedno zdanie: "Pusty: same pliki startowe, bez rodzajów i widoków", "Z szablonu: rodzaje, widoki i przykładowe byty z wybranego szablonu", "Kopia: rodzaje i widoki innego projektu, bez bytów"), pole źródła wewnątrz zaznaczonej karty, identyfikator jako podgląd "katalog: `projects/<id>`" z przyciskiem "Zmień" zamiast drugiego pustego pola na starcie. **Nie przenosimy** galerii z miniaturami: szablonów jest kilka, a obrazki trzeba by utrzymywać.
+Decision: **we carry over** to bucket B: radios as cards (the whole row clickable, a title plus one sentence: "Empty: starter files only, no kinds or views", "From a template: kinds, views and sample entities from the chosen template", "Copy: kinds and views of another project, without entities"), the source field inside the selected card, the identifier as a preview "directory: `projects/<id>`" with a "Change" button instead of a second empty field at the start. **We do not carry over** a gallery with thumbnails: there are only a few templates, and the images would have to be maintained.
 
-### 2.9 Tryb ciemny w narzędziach na płótnie i panelach danych
+### 2.9 Dark mode in canvas tools and data panels
 
-- [Quo, Call flow](https://mobbin.com/screens/e444f1f6-e296-4b8f-a60b-f1618b0ee627?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): trzy poziomy powierzchni (tło, panel, karta), linie ledwo jaśniejsze od panelu, akcent tylko na etykietach przejść.
-- [Vapi, Chat Details](https://mobbin.com/screens/99887a60-dc99-45e3-bfca-ff6788010578?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): panel ze stosem kafli o obramowaniu 1 px, identyfikatory w mono, wyróżnienie statusu cienką ramką w kolorze ("Streaming").
-- [Neon, Tables](https://mobbin.com/screens/34783332-c355-4ce4-9047-69af04f9124f?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp) i [Supabase, Schema Visualizer](https://mobbin.com/screens/c85a4e1b-6afe-431f-843f-fa561d034234?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): typy kolumn w ciemnym motywie są przygaszone, nazwy jasne; zaznaczony element listy ma wyraźnie jaśniejsze tło, nie tylko ramkę.
-- [Toggl Track, Projects](https://mobbin.com/screens/f3a21e0d-2958-4cab-80cc-c80522e7c65a?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): tabela w ciemnym motywie bez pasków zebry, podziałki 1 px, nagłówek wersalikami mniejszym stopniem.
+- [Quo, Call flow](https://mobbin.com/screens/e444f1f6-e296-4b8f-a60b-f1618b0ee627?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): three surface levels (background, panel, card), lines barely lighter than the panel, the accent only on transition labels.
+- [Vapi, Chat Details](https://mobbin.com/screens/99887a60-dc99-45e3-bfca-ff6788010578?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a panel with a stack of tiles with a 1 px border, identifiers in mono, a status highlighted with a thin colored frame ("Streaming").
+- [Neon, Tables](https://mobbin.com/screens/34783332-c355-4ce4-9047-69af04f9124f?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp) and [Supabase, Schema Visualizer](https://mobbin.com/screens/c85a4e1b-6afe-431f-843f-fa561d034234?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): column types in the dark theme are dimmed, names are bright; the selected list item has a clearly lighter background, not only a frame.
+- [Toggl Track, Projects](https://mobbin.com/screens/f3a21e0d-2958-4cab-80cc-c80522e7c65a?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a table in the dark theme without zebra stripes, 1 px dividers, an uppercase header in a smaller size.
 
-Zasada: głębia z poziomów tła, nie z cieni; jeden akcent; zaznaczenie to jaśniejsza powierzchnia plus obrys, bo w ciemnym sam obrys ginie.
+Principle: depth comes from background levels, not from shadows; one accent; selection is a lighter surface plus an outline, because in dark an outline alone gets lost.
 
-U nas (`minimal-dark/*`): tokeny już idą tą drogą (tło `#121211`, panel `#1b1b19`, zaznaczenie `#2f2e2b`). Na zrzucie `flows-full-branch` przy 15% węzły zlewają się z tłem, bo obramowanie `#2e2d2a` jest prawie równe panelowi. Zaznaczony wiersz drzewa ("Logowanie") jest czytelny.
+For us (`minimal-dark/*`): the tokens already go this way (background `#121211`, panel `#1b1b19`, selection `#2f2e2b`). In the `flows-full-branch` screenshot at 15% the nodes blend into the background, because the border `#2e2d2a` is almost equal to the panel. The selected tree row ("Logowanie") is readable.
 
-Decyzja: **przenosimy** do koszyka A: obramowanie kart i węzłów w ciemnym o jeden stopień jaśniejsze (`--m-line` w stronę `#3a3935`) przy zachowaniu 1 px, zaznaczony węzeł dostaje dodatkowo tło `--m-surface-selected`. Wymaga sprawdzenia kontrastu (linia nie niesie tekstu, wymóg 3:1 dla elementów graficznych względem tła płótna).
+Decision: **we carry over** to bucket A: the border of cards and nodes in dark one step lighter (`--m-line` toward `#3a3935`) while keeping 1 px, and the selected node additionally gets the background `--m-surface-selected`. This requires a contrast check (the line carries no text, the requirement is 3:1 for graphical elements against the canvas background).
 
-### 2.10 Kontrolki płótna (zoom, dopasuj, minimapa, legenda)
+### 2.10 Canvas controls (zoom, fit, minimap, legend)
 
-- [WRITER, Blueprints](https://mobbin.com/screens/38c59932-46a7-49a6-a7a2-d9ae9759fb65?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): minimapa i pasek zoomu w jednym kafelku w lewym dolnym rogu: siatka, minus, "63%", plus, cofnij, dopasuj; ikony, nie słowa.
-- [Asana, Strategy map](https://mobbin.com/screens/964142d0-5d67-4ff1-a9dd-3dca5288099f?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): grupa ikon w prawym dolnym rogu w jednym obramowaniu z podziałkami.
-- [n8n, Editor](https://mobbin.com/screens/5b9c4929-8739-45e6-9e90-71a37264845f?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): kwadratowe przyciski ikon z osobnymi ramkami, główna akcja jako duży przycisk na środku.
-- [Luma, menu ustawień](https://mobbin.com/screens/0364836a-c410-4447-9cd2-450d4063fe31?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): "Show Minimap" i "Keyboard Shortcuts" jako przełączniki w menu.
+- [WRITER, Blueprints](https://mobbin.com/screens/38c59932-46a7-49a6-a7a2-d9ae9759fb65?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): the minimap and the zoom bar in one tile in the bottom left corner: grid, minus, "63%", plus, undo, fit; icons, not words.
+- [Asana, Strategy map](https://mobbin.com/screens/964142d0-5d67-4ff1-a9dd-3dca5288099f?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a group of icons in the bottom right corner in one border with dividers.
+- [n8n, Editor](https://mobbin.com/screens/5b9c4929-8739-45e6-9e90-71a37264845f?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): square icon buttons with separate frames, the main action as a large button in the center.
+- [Luma, settings menu](https://mobbin.com/screens/0364836a-c410-4447-9cd2-450d4063fe31?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): "Show Minimap" and "Keyboard Shortcuts" as toggles in the menu.
 
-Zasada: kontrolki płótna to jedna zwarta grupa z podziałkami; odczyt procentu ma stałą szerokość; minimapa jest opcjonalna i włączana z menu.
+Principle: canvas controls are one compact group with dividers; the percentage readout has a fixed width; the minimap is optional and enabled from the menu.
 
-U nas: pasek "- 100% + Reset Dopasuj Ułóż" w lewym dolnym rogu, przyciski tekstowe; w minimalnym jedna karta z cienką linią.
+For us: the bar "- 100% + Reset Fit Arrange" in the bottom left corner, text buttons; in minimal, one card with a thin line.
 
-Decyzja: **przenosimy** do koszyka A: `font-variant-numeric: tabular-nums` i minimalna szerokość dla procentu, cienkie podziałki między przyciskami (`border-left: 1px solid var(--m-line-soft)`), wyrównana wysokość przycisków. **Nie robimy** ikon zamiast słów (zmiana tekstów, a teksty są porównywane 1:1). Minimapa: patrz rozdział 4.
+Decision: **we carry over** to bucket A: `font-variant-numeric: tabular-nums` and a minimum width for the percentage, thin dividers between the buttons (`border-left: 1px solid var(--m-line-soft)`), an even button height. **We do not do** icons instead of words (a change of texts, and the texts are compared 1:1). Minimap: see section 4.
 
-### 2.11 Powiązania i odwołania wsteczne
+### 2.11 Relations and back-references
 
-- [Tana, dokument z panelem Backlinks](https://mobbin.com/screens/667840c0-0cf6-4ee7-92b7-af4f52f1c979?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): sekcja "Backlinks" zwijana, pozycja "Mentioned in" z nazwą dokumentu, datą i ikoną; pusty stan zmian jako ikona i jedno zdanie.
-- [Notion, ustawienia strony](https://mobbin.com/screens/5e7e723d-8a09-4a0b-ac77-58cd66bce4e5?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): "Backlinks: Show on hover", czyli odwołania wsteczne jako licznik przy tytule rozwijany na żądanie.
-- [Unify, Linked records](https://mobbin.com/screens/f7fd6d02-9f27-44eb-95d7-1bee6e223df0?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): powiązania jako mała tabela (rekord, typ, źródło), pusty stan "No linked records to show" z wyjaśnieniem skąd biorą się powiązania.
-- [Twenty, rekord z relacjami](https://mobbin.com/screens/ededb987-eca2-4c04-b352-545c2b874c02?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): pole "Relations" z chipem rekordu i ołówkiem.
+- [Tana, document with a Backlinks panel](https://mobbin.com/screens/667840c0-0cf6-4ee7-92b7-af4f52f1c979?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a collapsible "Backlinks" section, a "Mentioned in" item with the document name, a date and an icon; the empty state of changes as an icon and one sentence.
+- [Notion, page settings](https://mobbin.com/screens/5e7e723d-8a09-4a0b-ac77-58cd66bce4e5?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): "Backlinks: Show on hover", that is back-references as a counter next to the title, expanded on demand.
+- [Unify, Linked records](https://mobbin.com/screens/f7fd6d02-9f27-44eb-95d7-1bee6e223df0?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): relations as a small table (record, type, source), the empty state "No linked records to show" with an explanation of where relations come from.
+- [Twenty, record with relations](https://mobbin.com/screens/ededb987-eca2-4c04-b352-545c2b874c02?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a "Relations" field with a record chip and a pencil.
 
-Zasada: kierunek (wychodzące / przychodzące) jest nagłówkiem grupy, każda pozycja ma rodzaj, grupa ma licznik; przy wielu pozycjach pokazujemy kilka i "pokaż wszystkie"; pusty stan mówi, skąd biorą się powiązania.
+Principle: the direction (outgoing / incoming) is the group heading, every item has a kind, the group has a counter; with many items we show a few and "show all"; the empty state says where relations come from.
 
-U nas: panel listy ma "ODWOŁUJĄ SIĘ TUTAJ 2" z kaflami i rodzajem po prawej (`product-model-list`); panel płótna architektury ma "POWIĄZANIA: Wskazuje / Wskazywany przez" z grupami po rodzaju i licznikiem (`product-model-relations`). To już ten wzorzec. Słabsze miejsca: rodzaj "odwołanie" stoi obok nazwy grupy tym samym szarym, kafle w klasycznym motywie mają ramki jak pola formularza, przy dziesiątkach odwołań lista nie ma limitu.
+For us: the list panel has "REFERENCED BY 2" with tiles and the kind on the right (`product-model-list`); the architecture canvas panel has "RELATIONS: Points to / Referenced by" with groups by kind and a counter (`product-model-relations`). This is already the pattern. Weaker spots: the relation label "reference" stands next to the group name in the same gray, the tiles in the classic theme have frames like form fields, and with dozens of references the list has no limit.
 
-Decyzja: **przenosimy** do koszyka C (`features/details/components/relations-block.tsx`, `relations-group.tsx`, `features/list-view/hooks/use-list-relations.ts`): jedna nazwa sekcji dla obu paneli ("Powiązania" z podsekcjami "Wskazuje" i "Wskazywany przez"), limit 5 pozycji na grupę z przyciskiem "Pokaż wszystkie (n)", strzałka "→" przy najechaniu na pozycję, pusty stan "Nic tu nie wskazuje. Powiązania powstają z pól odwołań w plikach bytów.". W motywie klasycznym kafle bez ramek formularza (tło `#f6f6f6`, jak przyciski "dokąd" wzorca).
+Decision: **we carry over** to bucket C (`features/details/components/relations-block.tsx`, `relations-group.tsx`, `features/list-view/hooks/use-list-relations.ts`): one section name for both panels ("Relations" with the subsections "Points to" and "Referenced by"), a limit of 5 items per group with a "Show all (n)" button, an arrow "→" on hovering an item, the empty state "Nothing points here. Relations come from the reference fields in entity files.". In the classic theme, tiles without form frames (background `#f6f6f6`, like the "go to" buttons of the reference page).
 
-### 2.12 Strona dokumentu z tabelami i plakietkami statusu
+### 2.12 Document page with tables and status badges
 
-- [Slite, Knowledge Management](https://mobbin.com/screens/02f1e2bb-d14e-4568-9863-40a08a42c598?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): rząd kafli liczników nad tabelą ("0 My outdated docs"), status w tabeli jako obrysowana pigułka z ikoną ("Verified", "Not verified").
-- [Gusto, Documents](https://mobbin.com/screens/2a4319d4-c9f9-40df-84ee-3a9023c180bd?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): status jako kolorowa kropka plus słowo, data pod spodem szarym.
-- [Remote, Templates](https://mobbin.com/screens/40eba2e1-b5b9-411c-89e6-ee3907c646e4?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): rodzaj jako mała pigułka wersalikami w pastelu, stan jako kropka "Live".
-- [Workable, dokument z postępem](https://mobbin.com/screens/f75adf90-0afa-4ba5-bded-69b762d28fbd?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): cztery kafle liczników (postęp, oczekujące, zakończone, razem) nad listą.
+- [Slite, Knowledge Management](https://mobbin.com/screens/02f1e2bb-d14e-4568-9863-40a08a42c598?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a row of counter tiles above the table ("0 My outdated docs"), the status in the table as an outlined pill with an icon ("Verified", "Not verified").
+- [Gusto, Documents](https://mobbin.com/screens/2a4319d4-c9f9-40df-84ee-3a9023c180bd?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): the status as a colored dot plus a word, the date below in gray.
+- [Remote, Templates](https://mobbin.com/screens/40eba2e1-b5b9-411c-89e6-ee3907c646e4?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): the kind as a small uppercase pill in a pastel, the state as a dot "Live".
+- [Workable, document with progress](https://mobbin.com/screens/f75adf90-0afa-4ba5-bded-69b762d28fbd?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): four counter tiles (progress, pending, completed, total) above the list.
 
-Zasada: rodzaj = pigułka (kategoria), stan = kropka plus słowo (cykl życia); liczniki zbiorcze nad treścią; tekst ciągły ma ograniczoną szerokość wiersza.
+Principle: kind = pill (a category), state = dot plus a word (a life cycle); summary counters above the content; running text has a limited line width.
 
-U nas (`migration-top`): tytuł, opis, chipy źródeł, karta "Kolejność migracji" z numerowaną listą; każda pozycja ma tytuł, opis i wiersz "Sprawdzenie: ..." mniejszym stopniem. Wiersze ciągną się na całą szerokość 1100 px (ok. 180 znaków), "Sprawdzenie" jest tylko mniejsze, nie wyodrębnione.
+For us (`migration-top`): a title, a description, source chips, the card "Kolejność migracji" with a numbered list; every item has a title, a description and a row "Sprawdzenie: ..." in a smaller size. The rows stretch across the full 1100 px width (about 180 characters), and "Sprawdzenie" is only smaller, not set apart.
 
-Decyzja: **przenosimy** do koszyka A (pod `#bp-migration-layer`, sam CSS): `max-width: 72ch` dla akapitów i opisów kroków przy zostawieniu tabel na pełnej szerokości, wiersz "Sprawdzenie" jako cytat z lewą linią 2 px `--m-line-strong` i wcięciem, numery listy `tabular-nums` w kolorze `--m-text-3`, plakietki statusu w stylu kropka plus słowo tam, gdzie wzorzec ma już osobną klasę statusu. **Nie przenosimy** kafli liczników do dokumentu migracji (nowy DOM w porównywanym kontenerze). Kropka plus słowo trafia też do kolumny stanu listy (koszyk C).
+Decision: **we carry over** to bucket A (under `#bp-migration-layer`, CSS only): `max-width: 72ch` for paragraphs and step descriptions while leaving tables at full width, the "Sprawdzenie" row as a quote with a 2 px left line in `--m-line-strong` and an indent, list numbers in `tabular-nums` in the color `--m-text-3`, status badges in the dot plus word style where the reference page already has a separate status class. **We do not carry over** counter tiles into the migration document (new DOM in a compared container). Dot plus word also goes into the state column of the list (bucket C).
 
-### 2.13 Stany pustki i błędy walidacji
+### 2.13 Empty states and validation errors
 
-- [Supabase, Security Advisor](https://mobbin.com/screens/e3ac7f2c-bdd0-42a4-ac13-76fb893fd06d?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): zakładki "Errors 2 / Warnings 7 / Info 8" z kolorową flagą, tabela: rodzaj problemu, obiekt, opis; przycisk "Rerun linter" i link "How are these suggestions generated?".
-- [Semrush, Site Audit Issues](https://mobbin.com/screens/0f5eb2f2-aa33-4170-998c-0754c86f0b82?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): grupy Errors / Warnings / Notices z kolorową linią nad grupą i licznikiem, każda pozycja to link do miejsca i "How to fix".
-- [Copy.ai, Workflow z błędem](https://mobbin.com/screens/9b4cd410-9651-469d-8983-92019219bd75?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): węzeł z błędem ma czerwoną ramkę i kropkę, panel zaczyna od czerwonej karty z listą braków.
-- [Delphi, Audience pusty](https://mobbin.com/screens/14f1556c-eba4-427e-aa8d-8bb7c20008c8?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp), [OpenSea, No results](https://mobbin.com/screens/45a834a8-d95b-43fe-8420-7f0660bb528b?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp), [Grain, No data](https://mobbin.com/screens/2566e9b2-62bf-458b-b492-b925b45a6c23?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): ikona, jedno zdanie co się stało, jedno co zrobić, przycisk "Clear filters".
+- [Supabase, Security Advisor](https://mobbin.com/screens/e3ac7f2c-bdd0-42a4-ac13-76fb893fd06d?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): the tabs "Errors 2 / Warnings 7 / Info 8" with a colored flag, a table: issue kind, object, description; a "Rerun linter" button and the link "How are these suggestions generated?".
+- [Semrush, Site Audit Issues](https://mobbin.com/screens/0f5eb2f2-aa33-4170-998c-0754c86f0b82?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): the groups Errors / Warnings / Notices with a colored line above the group and a counter, every item is a link to the place and "How to fix".
+- [Copy.ai, Workflow with an error](https://mobbin.com/screens/9b4cd410-9651-469d-8983-92019219bd75?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a node with an error has a red frame and a dot, the panel starts with a red card listing what is missing.
+- [Delphi, empty Audience](https://mobbin.com/screens/14f1556c-eba4-427e-aa8d-8bb7c20008c8?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp), [OpenSea, No results](https://mobbin.com/screens/45a834a8-d95b-43fe-8420-7f0660bb528b?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp), [Grain, No data](https://mobbin.com/screens/2566e9b2-62bf-458b-b492-b925b45a6c23?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): an icon, one sentence on what happened, one on what to do, a "Clear filters" button.
 
-Zasada: problemy grupujemy poziomem z licznikiem, każdy prowadzi do miejsca (plik, ścieżka, byt); pusty wynik nazywa przyczynę i daje akcję cofającą ją.
+Principle: we group issues by level with a counter, each one leads to a place (file, path, entity); an empty result names the cause and gives an action that undoes it.
 
-U nas: `widgets/workspace/findings-panel.tsx` pokazuje płaską listę: poziom słowem, komunikat, plik i ścieżka; pusty stan "Brak błędów i ostrzeżeń.". Lista bytów przy zerze wyników: do sprawdzenia, czy jest komunikat z akcją.
+For us: `widgets/workspace/findings-panel.tsx` shows a flat list: the level as a word, the message, the file and the path; the empty state "No errors or warnings.". The entity list at zero results: to be checked whether there is a message with an action.
 
-Decyzja: **przenosimy** do koszyka B: znaleziska w dwóch grupach (Błędy n, Ostrzeżenia n) z kolorowym znacznikiem poziomu, plik i ścieżka w mono z przyciskiem kopiowania ścieżki (agent albo człowiek wkleja ją do edytora), pozycja z bytem jako link przez `resolveGo`, pusty stan z ikoną ptaszka i zdaniem "Projekt wczytał się bez uwag. Pełną walidację uruchomisz komendą `node bin/requil.mjs check <katalog>`.". Do koszyka C: pusty wynik filtrów listy "Żadna pozycja nie pasuje do filtrów." z przyciskiem "Wyczyść filtry". **Nie przenosimy** czerwonych ramek na węzłach płótna (zmiana DOM porównywanych widoków).
+Decision: **we carry over** to bucket B: findings in two groups (Errors n, Warnings n) with a colored level marker, the file and the path in mono with a button that copies the path (an agent or a person pastes it into an editor), an item with an entity as a link through `resolveGo`, an empty state with a check mark icon and the sentence "The project loaded with no findings. Run the full validation with `node bin/requil.mjs check <directory>`.". To bucket C: the empty result of the list filters "No items match the selected filters." with a "Clear filters" button. **We do not carry over** red frames on canvas nodes (a DOM change in compared views).
 
-### 2.14 Drzewo / outline z rozwijaniem i filtrem gałęzi
+### 2.14 Tree / outline with expanding and a branch filter
 
-- [hilos, Docs](https://mobbin.com/screens/1f2a4f64-13aa-46b5-8769-53a7159c18b5?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): chevron przy folderach, wcięcie 12 px na poziom, ikony rodzaju, licznik "Docs 6" przy tytule.
-- [Fibery, Workspace tree](https://mobbin.com/screens/e8c02f4c-3991-4a96-aaaf-38ed64b1a891?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): gęste drzewo z chevronami i kolorowymi ikonami typów, obok wyniki "Recent items" z okruszkiem "Product Design > Clients".
-- [Productboard, Initiatives](https://mobbin.com/screens/ad3122b5-8ffb-4926-95ba-8a08255c325b?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): grupy z licznikiem "(2)", chevron zwijania, "Create initiative" na końcu.
+- [hilos, Docs](https://mobbin.com/screens/1f2a4f64-13aa-46b5-8769-53a7159c18b5?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a chevron next to folders, an indent of 12 px per level, kind icons, the counter "Docs 6" next to the title.
+- [Fibery, Workspace tree](https://mobbin.com/screens/e8c02f4c-3991-4a96-aaaf-38ed64b1a891?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): a dense tree with chevrons and colored type icons, next to it the "Recent items" results with the breadcrumb "Product Design > Clients".
+- [Productboard, Initiatives](https://mobbin.com/screens/ad3122b5-8ffb-4926-95ba-8a08255c325b?utm_source=claude-code&utm_medium=ai-assistant&utm_source_platform=mcp): groups with the counter "(2)", a collapse chevron, "Create initiative" at the end.
 
-Zasada: hierarchię niesie chevron i stałe wcięcie, a nie tylko odstęp; wynik wyszukiwania pokazuje ścieżkę w drzewie jako okruszek.
+Principle: the hierarchy is carried by a chevron and a fixed indent, not only by spacing; a search result shows the path in the tree as a breadcrumb.
 
-U nas (`flows-compact-selected`, "Mapa ekranów"): drzewo z wcięciami 10 px na poziom, bez chevronów i linii; zaznaczona gałąź na szarym tle. To kontener `#bp-flow-index` (porównywany), więc DOM zostaje.
+For us (`flows-compact-selected`, "Mapa ekranów"): a tree with indents of 10 px per level, without chevrons and lines; the selected branch on a gray background. This is the container `#bp-flow-index` (compared), so the DOM stays.
 
-Decyzja: **przenosimy** do koszyka A delikatne linie wcięć, o ile poziom jest odczytywalny z klasy albo stylu inline (np. `background-image: linear-gradient` w kolorze `--m-line-soft` na szerokości wcięcia); jeśli nie, rezygnujemy. Filtr gałęzi realizuje paleta poleceń (koszyk B): wynik ekranu ma okruszek gałęzi i po wyborze zaznacza go na mapie. W widoku drzewa spoza wzorca (`product-model-tree`, koszyk C) chevron i licznik dzieci przy węźle.
+Decision: **we carry over** to bucket A subtle indent lines, provided the level can be read from a class or an inline style (for example `background-image: linear-gradient` in the color `--m-line-soft` across the indent width); if not, we drop it. The branch filter is covered by the command palette (bucket B): a screen result has a branch breadcrumb and after selection marks it on the map. In the tree view outside the reference page (`product-model-tree`, bucket C), a chevron and a child counter next to the node.
 
-## 3. Plan wdrożenia
+## 3. Implementation plan
 
-Szacunek: S do 30 min, M 30-90 min, L powyżej 90 min. Ryzyko dotyczy zgodności 1:1 z wzorcem (`npm run test:parity`) i sprawdzianu nakładań (`--only=overlaps --theme=minimal|minimal-dark`).
+Estimate: S up to 30 min, M 30-90 min, L over 90 min. The risk concerns 1:1 conformance with the reference page (`npm run test:parity`) and the overlap check (`--only=overlaps --theme=minimal|minimal-dark`).
 
-### Koszyk A: tylko motyw minimalny, czysty CSS w `TOOL/src/app/styles/theme-minimal.css`
+### Bucket A: minimal theme only, pure CSS in `requil/src/app/styles/theme-minimal.css`
 
-Wszystko pod `:root[data-bp-theme=minimal]`, motyw klasyczny nietknięty, więc ryzyko dla parytetu klasycznego: zero. Ryzyko dla sprawdzianu nakładań wymienione przy punktach.
+Everything under `:root[data-bp-theme=minimal]`, the classic theme untouched, so the risk for classic parity is zero. The risk for the overlap check is listed with each item.
 
-| # | Zmiana | Praca | Ryzyko | Miejsce |
+| # | Change | Work | Risk | Place |
 | --- | --- | --- | --- | --- |
-| A1 | Przełącznik zamiast pola wyboru w panelu funkcji (`appearance: none`, kciuk `::before`, stan `:checked`, `:focus-visible`, wariant ciemny) | S | niskie: panel funkcji to nakładka, nie mierzona przez układ; sprawdzić, że wiersz nie rośnie | `#bp-features input[type=checkbox]` |
-| A2 | Licznik grupy funkcji z włączonymi pozycjami mocniejszy, nagłówek otwartej grupy przyklejony | S | niskie | nagłówki grup w `#bp-features` |
-| A3 | Pasek zoomu: `tabular-nums`, stała szerokość procentu, podziałki między przyciskami, równe wysokości | S | brak | pasek kontrolek płótna |
-| A4 | Dokument migracji: `max-width: 72ch` dla tekstu, "Sprawdzenie" jako cytat z lewą linią, numery `tabular-nums` | S | niskie: dokument nie jest układem mierzonym; wysokość strony może wzrosnąć, zrzuty `migration-*` do odświeżenia | `#bp-migration-layer` |
-| A5 | Ciemny: jaśniejsze obramowanie kart i węzłów, zaznaczony węzeł z tłem `--m-surface-selected` | S | niskie: 1 px bez zmiany, tylko kolor | blok `[data-bp-scheme=dark]` |
-| A6 | Etykiety przejść na ścieżkach jako pigułki albo obwódka `paint-order` w SVG | M | średnie: pigułka z paddingiem może zwiększyć pole etykiety; sprawdzić `overlaps` | etykiety krawędzi drzewa przepływów |
-| A7 | Linie wcięć w "Mapie ekranów" | M | niskie, ale zależne od tego, czy poziom jest w DOM; bez tego punkt odpada | `#bp-flow-index` |
-| A8 | Plakietki statusu jako kropka plus słowo tam, gdzie wzorzec ma klasę statusu | S | niskie | klasy statusów we wzorcu |
+| A1 | A toggle instead of a checkbox in the features panel (`appearance: none`, thumb `::before`, state `:checked`, `:focus-visible`, dark variant) | S | low: the features panel is an overlay, not measured by the layout; check that the row does not grow | `#bp-features input[type=checkbox]` |
+| A2 | The counter of a feature group with enabled items stronger, the heading of an open group sticky | S | low | group headings in `#bp-features` |
+| A3 | Zoom bar: `tabular-nums`, fixed width of the percentage, dividers between the buttons, equal heights | S | none | canvas controls bar |
+| A4 | Migration document: `max-width: 72ch` for text, "Sprawdzenie" as a quote with a left line, numbers in `tabular-nums` | S | low: the document is not a measured layout; the page height may grow, the `migration-*` screenshots need a refresh | `#bp-migration-layer` |
+| A5 | Dark: a lighter border of cards and nodes, the selected node with the background `--m-surface-selected` | S | low: 1 px unchanged, only the color | the `[data-bp-scheme=dark]` block |
+| A6 | Transition labels on the paths as pills or a `paint-order` stroke in SVG | M | medium: a pill with padding may enlarge the label box; check `overlaps` | edge labels of the flow tree |
+| A7 | Indent lines in "Mapa ekranów" | M | low, but it depends on whether the level is in the DOM; without that the item is dropped | `#bp-flow-index` |
+| A8 | Status badges as a dot plus a word where the reference page has a status class | S | low | status classes in the reference page |
 
-### Koszyk B: elementy powłoki wspólne dla wszystkich motywów, bez zmian DOM porównywanych widoków
+### Bucket B: shell elements shared by all themes, without DOM changes in compared views
 
-Wszystko montowane w `widgets/workspace/workspace.tsx` obok `FindingsPanel` albo w rozwijanym menu projektu, poza `#bp-viewport`, `#bp-tabs [data-tab]`, `#bp-features`, `#bp-details`, `#bp-flow-index`, `#bp-node-detail`, `#bp-migration-layer`, `#bp-bar`, i renderowane dopiero po wywołaniu. Style w nowym pliku CSS funkcji, z wariantem tokenów minimalnych i palety wzorca dla klasycznego (jak `ui-theme.md`, "Części spoza wzorca").
+Everything is mounted in `widgets/workspace/workspace.tsx` next to `FindingsPanel` or in the project dropdown menu, outside `#bp-viewport`, `#bp-tabs [data-tab]`, `#bp-features`, `#bp-details`, `#bp-flow-index`, `#bp-node-detail`, `#bp-migration-layer`, `#bp-bar`, and rendered only after it is invoked. Styles go in a new CSS file of the feature, with a variant for the minimal tokens and for the palette of the reference page in classic (as in `ui-theme.md`, "Parts outside the reference page").
 
-| # | Zmiana | Praca | Ryzyko | Miejsce |
+| # | Change | Work | Risk | Place |
 | --- | --- | --- | --- | --- |
-| B1 | Paleta poleceń Ctrl+K / Cmd+K / `/`: grupy byty (po rodzaju), widoki, projekty, polecenia; podświetlenie dopasowania; strzałki, Enter, Escape, pułapka fokusu; nawigacja przez `resolveGo` i zmianę zakładki | L (rdzeń M: byty i widoki; projekty i polecenia S) | niskie: nic nie renderuje się, dopóki nie wywołana; skrót `/` nie może łapać się w polach tekstowych | nowy `features/command-palette/` (hook `use-command-palette.ts`, model wyników nad `findEntities` i `foldText`), montaż w `Workspace` |
-| B2 | Dialog skrótów klawiszowych pod `?` i z menu projektu: kolumny Ogólne / Płótno / Panele, klawisze w ramkach `kbd` | S | brak | nowy komponent w `widgets/workspace/`, dane skrótów jako stała |
-| B3 | Menu projektu: pozycje "Szukaj... Ctrl+K" i "Skróty klawiszowe ?" z podpowiedzią klawisza, pole filtra przy więcej niż 7 projektach | S | niskie: menu nie jest porównywane, przycisk projektu bez zmian | `features/project-switcher/components/project-menu.tsx` |
-| B4 | Dialog "Nowy projekt": tryby jako karty z jednym zdaniem opisu, źródło wewnątrz zaznaczonej karty, identyfikator jako podgląd z "Zmień" | M | brak (dialog spoza wzorca); zachować obsługę klawiatury i pułapkę fokusu z `ui-theme.md` | `new-project-dialog.tsx`, `project-source-field.tsx` |
-| B5 | Znaleziska: grupy Błędy / Ostrzeżenia z licznikami, plik i ścieżka mono z kopiowaniem, link do bytu, lepszy pusty stan | M | brak | `widgets/workspace/findings-panel.tsx` |
+| B1 | Command palette Ctrl+K / Cmd+K / `/`: the groups entities (by kind), views, projects, commands; match highlighting; arrows, Enter, Escape, focus trap; navigation through `resolveGo` and a tab change | L (core part M: entities and views; projects and commands S) | low: nothing renders until it is invoked; the `/` shortcut must not fire in text fields | new `features/command-palette/` (hook `use-command-palette.ts`, a result model on top of `findEntities` and `foldText`), mounted in `Workspace` |
+| B2 | Keyboard shortcuts dialog under `?` and from the project menu: the columns General / Canvas / Panels, keys in `kbd` frames | S | none | new component in `widgets/workspace/`, shortcut data as a constant |
+| B3 | Project menu: the items "Search... Ctrl+K" and "Keyboard shortcuts ?" with a key hint, a filter field with more than 7 projects | S | low: the menu is not compared, the project button unchanged | `features/project-switcher/components/project-menu.tsx` |
+| B4 | "New project" dialog: modes as cards with one sentence of description, the source inside the selected card, the identifier as a preview with "Change" | M | none (the dialog is outside the reference page); keep the keyboard handling and the focus trap from `ui-theme.md` | `new-project-dialog.tsx`, `project-source-field.tsx` |
+| B5 | Findings: the groups Errors / Warnings with counters, the file and the path in mono with copying, a link to the entity, a better empty state | M | none | `widgets/workspace/findings-panel.tsx` |
 
-### Koszyk C: części spoza wzorca (lista, edytor, powiązania), oba motywy
+### Bucket C: parts outside the reference page (list, editor, relations), both themes
 
-| # | Zmiana | Praca | Ryzyko | Miejsce |
+| # | Change | Work | Risk | Place |
 | --- | --- | --- | --- | --- |
-| C1 | Aktywny filtr listy wyróżniony, przycisk "Wyczyść filtry", pusty wynik filtrów z tą samą akcją | S | brak | `list-toolbar.tsx`, `list-select.tsx`, `list-table.tsx`, `list-view.css` |
-| C2 | Wiersze listy jednej linii dla krótkich kolumn (`nowrap`, wielokropek, `title`), opis do dwóch linii | S | niskie: zrzuty `product-model-list` do odświeżenia | `list-view.css` |
-| C3 | Stan jako kropka plus słowo w tabeli i w panelu | S | brak | `field-value.tsx` albo `display-value.ts` plus CSS |
-| C4 | Panel szczegółów listy: siatka etykieta / wartość dla krótkich pól, kopiowanie identyfikatora, przejście do poprzedniego / następnego wiersza | M | niskie: panel ma limit 48% szerokości przy 1000x700, siatka musi się zwinąć do jednej kolumny poniżej ok. 360 px | `details-fields.tsx`, `list-details.tsx`, `use-list-details.ts` |
-| C5 | Powiązania: wspólna nazwa sekcji, limit 5 z "Pokaż wszystkie (n)", strzałka przy najechaniu, pusty stan z wyjaśnieniem | M | średnie dla panelu płótna, jeśli `relations-block.tsx` renderuje się w `#bp-details` porównywanym z wzorcem; wtedy ograniczyć się do listy i widoków spoza wzorca | `features/details/components/relations-*.tsx`, `details-relations.css`, `use-list-relations.ts` |
-| C6 | Widok drzewa spoza wzorca: chevron i licznik dzieci przy węźle | S | brak | `features/tree-view/` |
-| C7 | Wskaźnik sortowania w nagłówku kolumny listy | S | brak, jeśli sortowanie już działa na kliknięcie | `list-table.tsx`, `sort-rows.ts` |
+| C1 | The active list filter highlighted, a "Clear filters" button, an empty filter result with the same action | S | none | `list-toolbar.tsx`, `list-select.tsx`, `list-table.tsx`, `list-view.css` |
+| C2 | Single-line list rows for short columns (`nowrap`, ellipsis, `title`), the description up to two lines | S | low: the `product-model-list` screenshots need a refresh | `list-view.css` |
+| C3 | The state as a dot plus a word in the table and in the panel | S | none | `field-value.tsx` or `display-value.ts` plus CSS |
+| C4 | List details panel: a label / value grid for short fields, copying the identifier, going to the previous / next row | M | low: the panel has a limit of 48% of the width at 1000x700, the grid must collapse to one column below about 360 px | `details-fields.tsx`, `list-details.tsx`, `use-list-details.ts` |
+| C5 | Relations: a shared section name, a limit of 5 with "Show all (n)", an arrow on hover, an empty state with an explanation | M | medium for the canvas panel, if `relations-block.tsx` renders in `#bp-details` that is compared with the reference page; then limit it to the list and the views outside the reference page | `features/details/components/relations-*.tsx`, `details-relations.css`, `use-list-relations.ts` |
+| C6 | Tree view outside the reference page: a chevron and a child counter next to the node | S | none | `features/tree-view/` |
+| C7 | A sort indicator in the list column header | S | none, if sorting already works on click | `list-table.tsx`, `sort-rows.ts` |
 
-## 4. Czego świadomie nie robimy
+## 4. What we deliberately do not do
 
-- **Zmian DOM w kontenerach porównywanych** (`#bp-viewport`, `#bp-features`, `#bp-details`, `#bp-flow-index`, `#bp-node-detail`, `#bp-migration-layer`, `#bp-bar`, zakładki): legenda odznak na płótnie, zwijanie pól kart, czerwone ramki błędów na węzłach, kafle liczników w dokumencie migracji, ikony zamiast słów w pasku zoomu. Każde z nich psuje 1:1 albo teksty porównywane z wzorcem.
-- **Minimapy**: wymaga drugiego renderu płótna albo canvasu, nowego elementu na płótnie i zarządzania wydajnością przy ponad 100 węzłach. Duży koszt (L), mały zysk przy działającym "Dopasuj". Wrócić, gdy pojawi się projekt ze 100+ kartami.
-- **Wyglądu marek**: gradientów, ilustracji pustych stanów, kolorowych ikon typów (Fibery, Expensify), fioletowych przycisków głównych. Motyw minimalny ma jeden akcent zarezerwowany dla elementów wniesionych przez przełącznik i tak zostaje.
-- **Zakładek w panelach szczegółów** (Twenty, Unify): nasze panele są krótkie, zakładki ukryłyby powiązania i "Do ustalenia".
-- **Konstruktora filtrów z warunkami** (Calendly, Hex) i pigułek zamiast `select`: cztery stałe filtry z konfiguracji widoku wystarczą, natywne `select` daje dostępność.
-- **Galerii szablonów z miniaturami** (Coda, Canva, Dovetail): szablonów jest kilka, miniatury trzeba by generować i utrzymywać.
-- **Paneli asystenta AI na płótnie** (Miro, Higgsfield, AirOps): agent pracuje na plikach projektu, nie w UI.
-- **Fontów z sieci**: zostają fonty systemowe (`ui-theme.md`).
+- **DOM changes in compared containers** (`#bp-viewport`, `#bp-features`, `#bp-details`, `#bp-flow-index`, `#bp-node-detail`, `#bp-migration-layer`, `#bp-bar`, tabs): a badge legend on the canvas, collapsing card fields, red error frames on nodes, counter tiles in the migration document, icons instead of words in the zoom bar. Each of them breaks 1:1 or the texts compared with the reference page.
+- **Minimaps**: it requires a second render of the canvas or a canvas element, a new element on the canvas and performance management with more than 100 nodes. A high cost (L), a small gain while "Fit" works. Come back when a project with 100+ cards appears.
+- **Brand looks**: gradients, empty state illustrations, colored type icons (Fibery, Expensify), purple primary buttons. The minimal theme has one accent reserved for elements brought in by a switch, and it stays that way.
+- **Tabs in details panels** (Twenty, Unify): our panels are short, tabs would hide the relations and "Do ustalenia".
+- **A filter builder with conditions** (Calendly, Hex) and pills instead of `select`: the four fixed filters from the view configuration are enough, native `select` gives accessibility.
+- **A template gallery with thumbnails** (Coda, Canva, Dovetail): there are only a few templates, the thumbnails would have to be generated and maintained.
+- **AI assistant panels on the canvas** (Miro, Higgsfield, AirOps): the agent works on the project files, not in the UI.
+- **Web fonts**: system fonts stay (`ui-theme.md`).
 
-## 5. Komunikaty dostępu Mobbin
+## 5. Mobbin access notices
 
-Każde z 15 wywołań `search_screens` w trybie `deep` zwróciło pole `ai_usage_notice` o tej samej treści (zmieniał się tylko licznik `credits_used`: od 860 do 935). Wywołanie w trybie `standard` (dialog skrótów) nie zwróciło komunikatu. Treść dosłownie:
+Each of the 15 `search_screens` calls in `deep` mode returned an `ai_usage_notice` field with the same content (only the `credits_used` counter changed: from 860 to 935). The call in `standard` mode (shortcuts dialog) returned no notice. The content verbatim:
 
 ---
 
@@ -268,27 +268,27 @@ Usage is unlimited during beta. If your usage stays at this level, you may need 
 
 ---
 
-Żadne wywołanie nie zostało odrzucone (brak błędów limitu, planu ani kredytów).
+No call was rejected (no limit, plan or credit errors).
 
-## 6. Co wdrożono (etap 2, 2026-12-03)
+## 6. What was implemented (stage 2, 2026-12-03)
 
-Zakres zatwierdzony przez koordynatora. Odłożone bez zmian: A6, A7, C5, C6, minimapa.
+The scope was approved by the coordinator. Deferred without changes: A6, A7, C5, C6, the minimap.
 
-| Punkt | Wzorzec z Mobbin | Wdrożenie |
+| Item | Pattern from Mobbin | Implementation |
 | --- | --- | --- |
-| A1, A2 | Braintrust, Retool (przełącznik po lewej, grupy z nagłówkiem) | pola wyboru panelu funkcji wyglądają jak przełącznik; nagłówek otwartej grupy przyklejony; licznik grupy z włączonym przełącznikiem pogrubiony (`theme-minimal.css`) |
-| A3 | WRITER, Asana (zwarta grupa kontrolek) | procent o stałej szerokości, podziałka przed "Reset" |
-| A4 | Slite, Gusto (czytelny dokument) | tekst kroków do 72 znaków, "Sprawdzenie" jako wcięcie z linią |
-| A5 | Quo, Neon (warstwy w ciemnym) | `--m-line` `#383733`, zaznaczony węzeł z tłem |
-| A8, C3 | Gusto, Remote (kropka plus słowo) | plakietki migracji, kolumna stanu i stan w szczegółach listy |
-| C1 | Twenty, Navattic, Delphi (widoczny filtr, czyszczenie) | wyróżniony aktywny filtr, "Wyczyść filtry" w pasku i w pustym wyniku |
-| C2 | Attio, Twenty (wiersz w jednej linii) | krótkie kolumny w jednej linii z `title`, szerokie do dwóch linii |
-| C7 | Attio (menu nagłówka) | "↕" przy najechaniu na nagłówek bez sortowania (strzałka kierunku była) |
-| C4 | Twenty, Origin, Unify | siatka etykieta / wartość dla krótkich pól, "Kopiuj adres" (`rodzaj/id`), strzałki i `J` / `K` do sąsiednich pozycji |
-| B1 | Vapi, StackAI, Juicebox, Hex | paleta `Ctrl+K` / `/`: byty z indeksu, widoki, projekty, polecenia; grupy z licznikami, podświetlenie dopasowania, stopka z klawiszami |
-| B2 | Subframe, Fabric, Mercury | okno skrótów pod `?` |
-| B3 | Braintrust, Obvious | "Szukaj…" i "Skróty klawiszowe" w menu projektu, filtr przy co najmniej 8 projektach |
-| B5 | Supabase Advisor, Semrush | znaleziska z licznikami błędów i ostrzeżeń, grupy, "Kopiuj ścieżkę", "Pokaż rodzaj/id" |
-| B4 | Frame.io, Maze | tryby nowego projektu jako karty z opisem, wybór źródła w karcie |
+| A1, A2 | Braintrust, Retool (toggle on the left, groups with a heading) | the checkboxes of the features panel look like a toggle; the heading of an open group is sticky; the counter of a group with an enabled switch is bold (`theme-minimal.css`) |
+| A3 | WRITER, Asana (compact group of controls) | a percentage of fixed width, a divider before "Reset" |
+| A4 | Slite, Gusto (readable document) | step text up to 72 characters, "Sprawdzenie" as an indent with a line |
+| A5 | Quo, Neon (layers in dark) | `--m-line` `#383733`, the selected node with a background |
+| A8, C3 | Gusto, Remote (dot plus word) | migration badges, the state column and the state in the list details |
+| C1 | Twenty, Navattic, Delphi (visible filter, clearing) | a highlighted active filter, "Clear filters" in the bar and in the empty result |
+| C2 | Attio, Twenty (single-line row) | short columns in one line with `title`, wide ones up to two lines |
+| C7 | Attio (header menu) | "↕" on hovering a header without sorting (the direction arrow was already there) |
+| C4 | Twenty, Origin, Unify | a label / value grid for short fields, "Copy address" (`kind/id`), arrows and `J` / `K` to neighboring items |
+| B1 | Vapi, StackAI, Juicebox, Hex | the palette `Ctrl+K` / `/`: entities from the index, views, projects, commands; groups with counters, match highlighting, a footer with keys |
+| B2 | Subframe, Fabric, Mercury | the shortcuts dialog under `?` |
+| B3 | Braintrust, Obvious | "Search…" and "Keyboard shortcuts" in the project menu, a filter with at least 8 projects |
+| B5 | Supabase Advisor, Semrush | findings with error and warning counters, groups, "Copy path", "Show kind/id" |
+| B4 | Frame.io, Maze | new project modes as cards with a description, the source choice inside the card |
 
-Opis zachowania: `docs/specs/ui-theme.md` (sekcje "Co zmienia się względem klasycznego", "Części spoza wzorca", "Powłoka"). Zrzuty: `docs/parity/{tool,minimal,minimal-dark}/product-model-{palette,shortcuts,findings,list-empty}.png`.
+Description of the behavior: `docs/specs/ui-theme.md` (the sections "What changes compared to classic", "Parts outside the reference page", "Shell: command palette and shortcuts"). Screenshots: `docs/parity/{tool,minimal,minimal-dark}/product-model-{palette,shortcuts,findings,list-empty}.png`.

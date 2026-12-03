@@ -1,80 +1,80 @@
-# Widok `doc`: strona z bloków
+# The `doc` view: a page made of blocks
 
-Widok `doc` to zwykła przewijana strona (bez płótna, pasek zoomu ukryty) złożona z bloków. Dane czyta z jednego bytu źródłowego i z bytów, na które ten byt wskazuje (pola `children` i listy `ref`). Wszystkie teksty, nazwy pól i klasy pochodzą z pliku widoku. Kod: `requil/src/features/doc-view/`, schemat: `requil/src/core/views/doc-view.schema.ts`.
+The `doc` view is a plain scrollable page (no canvas, the zoom bar hidden) made of blocks. It reads data from one source entity and from the entities that this entity points to (`children` fields and `ref` lists). All texts, field names and classes come from the view file. Code: `requil/src/features/doc-view/`, schema: `requil/src/core/views/doc-view.schema.ts`.
 
-## Klucze najwyższego poziomu
+## Top-level keys
 
-| Klucz | Wymagany | Znaczenie |
+| Key | Required | Meaning |
 | --- | --- | --- |
-| `id`, `name`, `type` | tak | `type: doc`. |
-| `source` | tak | `{ kind, id }`: byt, od którego liczone są ścieżki bloków. |
-| `blocks` | nie | Lista bloków strony, gdy byt źródłowy istnieje. |
-| `empty` | nie | Lista bloków, gdy bytu źródłowego nie ma. |
-| `layer` | tak | Id warstwy strony (w DOM z prefiksem `bp-`). Gotowy styl w `classic.css` ma `migration-layer`. |
-| `page` | tak | Klasa kontenera strony (w `classic.css`: `mig`). |
-| `link` | nie | Linki do bytów w innym widoku (niżej). |
+| `id`, `name`, `type` | yes | `type: doc`. |
+| `source` | yes | `{ kind, id }`: the entity from which the block paths are resolved. |
+| `blocks` | no | The list of page blocks when the source entity exists. |
+| `empty` | no | The list of blocks when there is no source entity. |
+| `layer` | yes | The id of the page layer (in the DOM with the `bp-` prefix). The ready-made style in `classic.css` has `migration-layer`. |
+| `page` | yes | The class of the page container (in `classic.css`: `mig`). |
+| `link` | no | Links to entities in another view (below). |
 
-DOM: `<section id="bp-<layer>"><div class="bp-<page>">bloki</div></section>` oraz ukryty `<div id="bp-bar" hidden>` (widok nie ma płótna, więc pasek zoomu jest ukryty).
+DOM: `<section id="bp-<layer>"><div class="bp-<page>">blocks</div></section>` and a hidden `<div id="bp-bar" hidden>` (the view has no canvas, so the zoom bar is hidden).
 
-## Ścieżki i szablony
+## Paths and templates
 
-- `items`, `field`, `when` to ścieżki względne do bieżącego zakresu (na górze byt źródłowy, w karcie byt karty, w wierszu tabeli element listy). Ścieżki działają jak w `@core/template` (`resolvePath`).
-- Lista elementów (`items`): pole typu `children` daje byty wskazanego rodzaju (w kolejności z pola), lista `ref` daje wskazane byty, każda inna lista daje swoje elementy. Elementy z warunkiem obecności (`when`/`unless` albo nazwy z `conditions`), który przy bieżącym stanie przełączników nie jest spełniony, są pomijane.
-- Teksty to szablony `@core/template` (string albo lista wariantów). W elemencie listy zmienna `{$item}` to sam element (przydatne dla list stringów). W etykietach filtrów zmienna `{$count}` to liczba pasujących elementów.
+- `items`, `field`, `when` are paths relative to the current scope (at the top the source entity, in a card the entity of the card, in a table row the list item). Paths work as in `@core/template` (`resolvePath`).
+- A list of items (`items`): a field of type `children` gives the entities of the given kind (in the order from the field), a `ref` list gives the entities pointed to, any other list gives its items. Items with a presence condition (`when`/`unless` or the names from `conditions`) that is not met in the current switch state are skipped.
+- Texts are `@core/template` templates (a string or a list of variants). In a list item the variable `{$item}` is the item itself (useful for lists of strings). In filter labels the variable `{$count}` is the number of matching items.
 
-## Części wiersza (`parts`, `cell`)
+## Row parts (`parts`, `cell`)
 
-| `type` | Klucze | DOM |
+| `type` | Keys | DOM |
 | --- | --- | --- |
-| `text` | `text` | tekst |
-| `code` | `text`, `before`, `maxLength`, `optional` | `before` jako tekst, potem `<code>` z tekstem uciętym do `maxLength` znaków. `optional: true` pomija całość, gdy tekst jest pusty. |
+| `text` | `text` | text |
+| `code` | `text`, `before`, `maxLength`, `optional` | `before` as text, then `<code>` with the text cut to `maxLength` characters. `optional: true` skips the whole part when the text is empty. |
 | `small` | `text`, `optional` | `<small>` |
-| `badge` | `field`, `label` (`enum` albo `value`), `className` (domyślnie `badge`), `prefix`, `map` | `<i class="bp-badge bp-<klasa>">`. Klasa to `map[wartość]` (gdy jest `map`, brak wpisu daje brak klasy) albo `prefix` + wartość. Tekst przy `label: enum` to etykieta wartości z definicji pola rodzaju (`values[].label`), przy braku etykiety sama wartość; przy `label: value` sama wartość. |
-| `link` | `field`, `separator` | Link do bytu (niżej). Gdy pole jest listą, linki są złączone `separator` (domyślnie spacja). |
+| `badge` | `field`, `label` (`enum` or `value`), `className` (default `badge`), `prefix`, `map` | `<i class="bp-badge bp-<class>">`. The class is `map[value]` (when there is a `map`, a missing entry gives no class) or `prefix` + value. The text with `label: enum` is the label of the value from the field definition of the kind (`values[].label`), with no label the value itself; with `label: value` the value itself. |
+| `link` | `field`, `separator` | A link to an entity (below). When the field is a list, the links are joined with `separator` (default: a space). |
 
-## Linki do bytów
+## Links to entities
 
 ```yaml
 link: { kind: table, view: model, attribute: go-table, className: go-inline, separator: ".", empty: "-" }
 ```
 
-Z wartości pola bierze się część przed pierwszym `separator`. Jeśli to `id` bytu rodzaju `kind`, który istnieje w projekcie przy jakimkolwiek stanie przełączników, powstaje `<button class="bp-<className>" data-<attribute>="<id>">wartość</button>`, a klik przenosi do bytu w widoku `view` (store: `navigate`, widok docelowy centruje i podświetla byt). W przeciwnym razie zostaje zwykły tekst (pusta wartość daje `empty`).
+The part before the first `separator` is taken from the field value. If it is the `id` of an entity of the kind `kind` that exists in the project in any switch state, the result is `<button class="bp-<className>" data-<attribute>="<id>">value</button>`, and a click leads to the entity in the view `view` (store: `navigate`, the target view centers and highlights the entity). Otherwise plain text stays (an empty value gives `empty`).
 
-"Istnieje przy jakimkolwiek stanie" liczy się czysto z danych: byty bazowe rodzaju `kind`, byty osadzone w przełącznikach przez nakładki `add` i `merge` tego rodzaju oraz klucze map nakładek `extend` tego rodzaju (`possibleEntityIds` w `model/possible-entity-ids.ts`; silnik nie ma takiej funkcji).
+"Exists in any state" is computed purely from the data: the base entities of the kind `kind`, the entities embedded in switches through `add` and `merge` overlays of that kind, and the map keys of `extend` overlays of that kind (`possibleEntityIds` in `model/possible-entity-ids.ts`; the engine has no such function).
 
-## Bloki
+## Blocks
 
-| `type` | Klucze | DOM |
+| `type` | Keys | DOM |
 | --- | --- | --- |
-| `heading` | `text`, `level` (1-6, domyślnie 1) | `<h1>` ... `<h6>` |
+| `heading` | `text`, `level` (1-6, default 1) | `<h1>` ... `<h6>` |
 | `paragraph` | `text`, `className` | `<p>` |
-| `chips` | `items`, `parts`, `className` | `<div>` z `<span>` na element, w środku części |
-| `steps` | `items`, `title`, `text`, `note`, `className` | `<ol>`, w punkcie `<b>` (title), `<span>` (text), `<em>` (note) |
-| `filters` | `id`, `items`, `field`, `attribute`, `options`, `className` | `<div>` z przyciskiem na opcję: `data-<attribute>="<value>"`, `aria-pressed`, etykieta z `{$count}`. Opcja `all: true` nie filtruje i liczy wszystkie elementy. Wybrana wartość jest w stanie widoku pod kluczem `id` (`ui/state.json`, `views.<id widoku>.<id filtra>`), domyślnie pierwsza opcja. |
-| `cards` | `items`, `filter`, `className`, `classFrom`, `tag`, `title`, `badge`, `text`, `links`, `table`, `list` | Karta na element (po filtrze `filter`, czyli `id` bloku `filters`), opis niżej. |
-| `table` | `items`, `columns`, `rowClass`, `className` | `<table>`; `<thead>` tylko gdy któraś kolumna ma `header`; wiersz na element, komórka z części `cell`. Pusta lista nie daje tabeli. |
-| `list` | `items`, `text` (domyślnie `{$item}`), `className` | `<ul>` z `<li>`. Pusta lista nie daje nic. |
-| `section` | `title`, `className`, `when`, `blocks` | `<section>` z `<h2>` i blokami w środku. Z `when` sekcja znika, gdy wskazana lista jest pusta albo pole puste. Sekcje nie zagnieżdżają się. |
+| `chips` | `items`, `parts`, `className` | `<div>` with a `<span>` per item, the parts inside |
+| `steps` | `items`, `title`, `text`, `note`, `className` | `<ol>`, in each point `<b>` (title), `<span>` (text), `<em>` (note) |
+| `filters` | `id`, `items`, `field`, `attribute`, `options`, `className` | `<div>` with a button per option: `data-<attribute>="<value>"`, `aria-pressed`, a label with `{$count}`. The option `all: true` does not filter and counts all items. The selected value is in the view state under the key `id` (`ui/state.json`, `views.<view id>.<filter id>`), by default the first option. |
+| `cards` | `items`, `filter`, `className`, `classFrom`, `tag`, `title`, `badge`, `text`, `links`, `table`, `list` | A card per item (after the filter `filter`, which is the `id` of a `filters` block), described below. |
+| `table` | `items`, `columns`, `rowClass`, `className` | `<table>`; `<thead>` only when some column has a `header`; a row per item, a cell from the `cell` parts. An empty list gives no table. |
+| `list` | `items`, `text` (default `{$item}`), `className` | `<ul>` with `<li>`. An empty list gives nothing. |
+| `section` | `title`, `className`, `when`, `blocks` | `<section>` with an `<h2>` and the blocks inside. With `when` the section disappears when the given list is empty or the field is empty. Sections do not nest. |
 
-`classFrom` i `rowClass`: `{ field, prefix, map }`, klasa to `map[wartość]` albo `prefix` + wartość.
+`classFrom` and `rowClass`: `{ field, prefix, map }`, the class is `map[value]` or `prefix` + value.
 
-Karta:
+Card:
 
 ```html
 <article class="bp-<className> bp-<classFrom>">
   <header><h2><span class="bp-<tag.className>">tag</span>title</h2><i class="bp-badge ...">badge</i></header>
   <p>text</p>
-  <div class="bp-<links.className>">links.prefix link link</div>   (gdy pole links niepuste)
-  <table>...</table>                                              (gdy tabela ma wiersze)
-  <ul class="bp-<list.className>">...</ul>                        (gdy lista niepusta)
+  <div class="bp-<links.className>">links.prefix link link</div>   (when the links field is not empty)
+  <table>...</table>                                              (when the table has rows)
+  <ul class="bp-<list.className>">...</ul>                        (when the list is not empty)
 </article>
 ```
 
-`tag`: `{ field, map, fallback, className }`, tekst to `map[wartość]` albo `fallback`.
+`tag`: `{ field, map, fallback, className }`, the text is `map[value]` or `fallback`.
 
-## Przykład
+## Example
 
-Pełny przykład: `projects/reference-project/views/migration.yaml` (zakładka "Migracja" wzorca).
+Full example: `projects/reference-project/views/migration.yaml` (the "Migracja" tab of the reference page).
 
 ```yaml
 id: plan

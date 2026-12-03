@@ -1,10 +1,10 @@
-# Format plików projektu i CLI
+# Project file format and CLI
 
-Uzupełnienie rozdziałów 3, 4, 5, 9 i 10 specu (`requil-spec.md`). Opisuje to, co robi kod w `src/core/format`, `src/core/bundle`, `src/core/lint`, `src/core/assemble`, `src/core/agent-docs`, `src/server/project-fs` i `src/cli`.
+A supplement to sections 3, 4, 5, 9 and 10 of the spec (`requil-spec.md`). It describes what the code in `src/core/format`, `src/core/bundle`, `src/core/lint`, `src/core/assemble`, `src/core/agent-docs`, `src/server/project-fs` and `src/cli` does.
 
-## Plik bytu
+## Entity file
 
-`entities/<rodzaj>/<id>.md`:
+`entities/<kind>/<id>.md`:
 
 ```markdown
 ---
@@ -34,36 +34,36 @@ Co robimy z powiązaniami klienta?
 Zakończyć z przyczyną.
 ```
 
-Zasady zapisu (to robi `serializeEntityFile`):
+Writing rules (this is what `serializeEntityFile` does):
 
-- Frontmatter zapisany bez zawijania linii. Kolejność kluczy jest kolejnością pól w danych i w eksporcie JSON.
-- Lista małych map samych skalarów jest zapisywana w stylu flow, jedna mapa w linii (`- { name: id, type: bigint, pk: true }`). Mapa jest mała, gdy jej zapis ma do około 120 znaków. Lista, w której choć jeden element jest za długi albo ma zagnieżdżenia, zostaje w stylu blokowym.
-- Pole z sekcją (`sections` w rodzaju) trafia do treści, jeśli da się je zapisać bez straty. W przeciwnym razie zostaje we frontmatterze. Bez straty znaczy: tekst bez nowej linii, bez spacji na brzegach i nie zaczyna się od `#`; lista niepustych takich tekstów. Pole zagnieżdżone (`details.today`) trafia do treści tylko razem z całym obiektem `details`, gdy każdy jego klucz ma sekcję i każdą wartość da się zapisać.
-- Pole przeniesione do treści zostawia we frontmatterze zaślepkę `klucz:` w swoim miejscu. Kolejność podkluczy (`today`, `value`, ...) wynika z kolejności sekcji w pliku.
-- Sekcja z nagłówkiem i bez treści to `[]` albo `''`. Brak nagłówka to brak pola. Zaślepka bez żadnej sekcji znika przy wczytaniu.
-- Wartość `null` w polu z sekcją nie przeżyje zapisu (zaślepka bez sekcji to brak pola).
+- The frontmatter is written without line wrapping. Key order is the order of the fields in the data and in the JSON export.
+- A list of small maps of scalars only is written in flow style, one map per line (`- { name: id, type: bigint, pk: true }`). A map is small when its written form has up to about 120 characters. A list in which at least one item is too long or has nesting stays in block style.
+- A field with a section (`sections` in the kind) goes to the body if it can be written without loss. Otherwise it stays in the frontmatter. Without loss means: a text without a newline, without spaces at the edges and not starting with `#`; a list of non-empty texts of that kind. A nested field (`details.today`) goes to the body only together with the whole `details` object, when every key of it has a section and every value can be written.
+- A field moved to the body leaves a placeholder `key:` in the frontmatter in its place. The order of the subkeys (`today`, `value`, ...) follows the order of the sections in the file.
+- A section with a heading and no content is `[]` or `''`. A missing heading means a missing field. A placeholder without any section disappears on load.
+- A `null` value in a field with a section does not survive a write (a placeholder without a section means a missing field).
 
-Zasady odczytu (`parseEntityFile`):
+Reading rules (`parseEntityFile`):
 
-- Nagłówek sekcji to linia `## Tekst`. Sekcja zadeklarowana w rodzaju jest czytana według typu: `list` (każda niepusta linia `- tekst` to jeden string; linia bez `- ` też jest brana, z ostrzeżeniem) albo `text` (niepuste linie złączone spacją).
-- Tekst przed pierwszym nagłówkiem i sekcje spoza definicji to wolne notatki (`notes`). Nie trafiają do danych ani eksportu, zapis je zachowuje.
+- A section heading is a line `## Text`. A section declared in the kind is read according to its type: `list` (every non-empty line `- text` is one string; a line without `- ` is taken too, with a warning) or `text` (non-empty lines joined with a space).
+- Text before the first heading and sections outside the definition are free notes (`notes`). They do not go into the data or the export, and a write preserves them.
 
-Edycja (`patchEntityFile`, `patchEntity`): `set` (ścieżka z kropkami, np. `screen.title` albo `fields.2.name`), `unset`, `sections` (`pole: wartość` albo `null`, żeby usunąć sekcję). Zmienia tylko wskazane klucze przez Document API biblioteki `yaml`: komentarze YAML, kolejność kluczy, wolne notatki i pozostałe sekcje zostają. Między blokami treści zostaje dokładnie jedna pusta linia.
+Editing (`patchEntityFile`, `patchEntity`): `set` (a dotted path, for example `screen.title` or `fields.2.name`), `unset`, `sections` (`field: value` or `null` to remove the section). It changes only the given keys through the Document API of the `yaml` library: YAML comments, key order, free notes and the other sections stay. Exactly one empty line stays between the blocks of the body.
 
-## Rodzaj bytu: rozszerzenia
+## Entity kind: extensions
 
-- `idFrom`: szablon id dla rodzaju z `idField: false`, używany przy imporcie JSON, np. `"{source}-{table}"`. Wynik przechodzi przez slugify (do 48 znaków), a powtórzenia dostają `-2`, `-3`.
-- `summary`: szablon opisu bytu w `index/entities.tsv` (silnik `core/template`): string albo lista wariantów (wygrywa pierwszy wariant z wypełnionymi polami). Podstawia `{pole}` i `{pole.podpole}`, przechodzi przez odwołania (`{lane.name}`), zna filtry `|join`, `|count`, `|label` i `|cut:N` (ucina tekst do N znaków na granicy słowa, dopisuje `...`; filtry można łączyć, np. `{areas|join|cut:130}`). Pusty wynik to ostrzeżenie `summary-empty`, opis krótszy niż 20 znaków `summary-short`, dłuższy niż 160 `summary-long`, ten sam opis w dwóch bytach jednego rodzaju `summary-duplicate`.
+- `idFrom`: an id template for a kind with `idField: false`, used by the JSON import, for example `"{source}-{table}"`. The result goes through slugify (up to 48 characters), and repeats get `-2`, `-3`.
+- `summary`: the template of the entity summary in `index/entities.tsv` (the `core/template` engine): a string or a list of variants (the first variant with filled fields wins). It substitutes `{field}` and `{field.subfield}`, walks through references (`{lane.name}`), and knows the filters `|join`, `|count`, `|label` and `|cut:N` (cuts the text to N characters at a word boundary and appends `...`; filters can be chained, for example `{areas|join|cut:130}`). An empty result is the warning `summary-empty`, a summary shorter than 20 characters `summary-short`, longer than 160 `summary-long`, the same summary in two entities of one kind `summary-duplicate`.
 
-## Hierarchia przez odwołanie do rodzica (`ref` z `parent: true`)
+## Hierarchy through a reference to the parent (`ref` with `parent: true`)
 
 ```yaml
 stage: { type: ref, kind: stage, parent: true }
 ```
 
-Pole najwyższego poziomu rodzaju typu `ref` z `parent: true` wskazuje rodzica bytu. Indeks dla agentów buduje z niego hierarchię tak samo jak z pola `children` rodzica: `index/tree.tsv`, `path`, `subtree`, warunki dziedziczone po przodkach (`^`) i linia "Hierarchie" w `INDEX.md` (`decision.stage -> stage (rodzic)`). Krawędź w `edges.tsv` zostaje relacją `ref` (dziecko -> rodzic). Rdzeń czyta tę opcję z definicji rodzaju, bez zależności od widoków; widok `tree` z kluczem `parent: <pole>` powinien wskazywać to samo pole. Ustawione w `projects/product-model` i szablonie `templates/product-model` (pole `stage`).
+A top-level field of a kind with the type `ref` and `parent: true` points to the parent of the entity. The agent index builds the hierarchy from it in the same way as from the `children` field of the parent: `index/tree.tsv`, `path`, `subtree`, conditions inherited from ancestors (`^`) and the "Hierarchies" line in `INDEX.md` (`decision.stage -> stage (parent)`). The edge in `edges.tsv` stays a `ref` relation (child -> parent). The core reads this option from the kind definition, with no dependency on views; a `tree` view with the key `parent: <field>` should point to the same field. Set in `projects/product-model` and in the template `templates/product-model` (the `stage` field).
 
-## Odwołanie do elementu listy (`ref` z `item`)
+## Reference to a list item (`ref` with `item`)
 
 ```yaml
 links:
@@ -75,39 +75,39 @@ links:
       field: { type: ref, kind: table, item: fields.name }
 ```
 
-`item: <lista>.<klucz>` znaczy: wartość to `klucz` jednego z elementów listy `<lista>` w bycie wskazanym przez sąsiednie pole `ref` tego samego rodzaju (tu `table`). Gdy lista to lista tekstów, `item` to sama nazwa listy. Lint:
+`item: <list>.<key>` means: the value is the `key` of one of the items of the list `<list>` in the entity pointed to by a neighboring `ref` field of the same kind (here `table`). When the list is a list of texts, `item` is just the name of the list. Lint:
 
-- brak sąsiedniego pola wskazującego byt: błąd,
-- brak elementu: ostrzeżenie, bo element może dopisywać nakładka innego bytu. Lint nie ostrzega, gdy ten sam byt sam dopisuje element w polu `map` z kluczami tego rodzaju (np. funkcja dopisuje pole do tabeli i jednocześnie się do niego odwołuje).
+- no neighboring field that points to an entity: an error,
+- no such item: a warning, because the item may be added by an overlay of another entity. Lint does not warn when the same entity adds the item itself in a `map` field with keys of that kind (for example a feature adds a field to a table and refers to it at the same time).
 
-## Odwołania typowane (`ref` z `by`, `also`, `separator`, `loose`)
+## Typed references (`ref` with `by`, `also`, `separator`, `loose`)
 
 ```yaml
 ref: { type: ref, kind: step, by: anchor, also: [landing] }
 target: { type: ref, kind: table, item: fields.name, separator: ".", loose: true }
 ```
 
-- `by: <pole>`: wartość wskazuje byt rodzaju docelowego, którego pole `<pole>` ma tę wartość (zamiast `id`). Lint zgłasza brak takiego bytu (`ref-missing`) i wartość, która powtarza się w polu `<pole>` kilku bytów rodzaju docelowego, gdy jakieś odwołanie jej używa (`ref-by-ambiguous`, błąd), indeks daje krawędź `ref` do znalezionego bytu, szablony (`{ref.title}`) i `findReferenced` idą po tym polu. Pole `by` musi istnieć w rodzaju docelowym (`kind-ref-option`).
-- `also: [wartość, ...]`: wartości dozwolone, które nie są bytem (np. kotwica rozwiązywana przez widok). Lint ich nie zgłasza, indeks nie tworzy krawędzi.
-- `separator: "<znak>"` (z `item: <lista>.<klucz>`): wartość to `id<znak>element` w jednym tekście, np. `account.email`. Byt to najdłuższy przedrostek przed separatorem, który jest id bytu (id może zawierać separator). Element jest sprawdzany w liście `<lista>` po kluczu `<klucz>`; brak elementu to ostrzeżenie `ref-item-missing`, chyba że element dopisuje dowolny byt w polu `map` z kluczami tego rodzaju (nakładka przełącznika). Krawędź w indeksie: `item` do `rodzaj/id#<lista>.<element>`, a gdy wartość to samo `id`, `ref` do `rodzaj/id` (każdy cel z `#` ma relację `item`).
-- `loose: true`: dopuszcza zwykły tekst. Wartość pusta albo taka, która nie zaczyna się od id istniejącego bytu, jest pomijana bez znaleziska i bez krawędzi. Element to wtedy początkowe znaki klucza (litery, cyfry, `_`, `-`), więc `workspace.started_at (fallback)` wskazuje element `started_at`. Wartość postaci `słowo<separator>słowo` bez spacji, której początek nie jest id żadnego bytu, daje ostrzeżenie `ref-loose-suspect` (prawdopodobna literówka, np. `acount.status`).
-- Pole `ref` z `separator` i `required` może być kluczem naturalnym elementu listy (jak pole `string`).
-- Edytor w UI: lista wartości dla pola z `by` to wartości tego pola w bytach docelowych plus `also` (`refOptionValues` z `@core/data`).
+- `by: <field>`: the value points to the entity of the target kind whose field `<field>` has that value (instead of the `id`). Lint reports that no such entity exists (`ref-missing`) and a value that repeats in the field `<field>` of several entities of the target kind when some reference uses it (`ref-by-ambiguous`, an error), the index gives a `ref` edge to the entity found, and templates (`{ref.title}`) and `findReferenced` follow this field. The `by` field must exist in the target kind (`kind-ref-option`).
+- `also: [value, ...]`: allowed values that are not an entity (for example an anchor resolved by the view). Lint does not report them and the index creates no edge.
+- `separator: "<character>"` (with `item: <list>.<key>`): the value is `id<character>item` in one text, for example `account.email`. The entity is the longest prefix before a separator that is an entity id (an id can contain the separator). The item is looked up in the list `<list>` by the key `<key>`; a missing item is the warning `ref-item-missing`, unless the item is added by any entity in a `map` field with keys of that kind (a switch overlay). The edge in the index: `item` to `kind/id#<list>.<item>`, and when the value is just the `id`, `ref` to `kind/id` (every target with `#` has the `item` relation).
+- `loose: true`: allows plain text. A value that is empty or does not start with the id of an existing entity is skipped, with no finding and no edge. The item is then the leading characters of the key (letters, digits, `_`, `-`), so `workspace.started_at (fallback)` points to the item `started_at`. A value of the form `word<separator>word` without spaces whose beginning is not the id of any entity gives the warning `ref-loose-suspect` (a likely typo, for example `acount.status`).
+- A `ref` field with `separator` and `required` can be the natural key of a list item (like a `string` field).
+- The editor in the UI: the list of values for a field with `by` is the values of that field in the target entities plus `also` (`refOptionValues` from `@core/data`).
 
 ## Lint (`checkProject`, `lintBundle`, `checkBundle`)
 
-`checkBundle` = znaleziska wczytywania (`bundle.findings`) i lintu. `checkProject` (`@core/views`) = `checkBundle` + walidacja `switches.yaml` (schemat i cykle w `requires`: błąd `requires-cycle`) + `details.yaml` + konfiguracja każdego widoku. Tej jednej funkcji używa CLI `check` i panel znalezisk w UI (liczona raz na wczytanie projektu). Lint sprawdza:
+`checkBundle` = the findings of loading (`bundle.findings`) and of lint. `checkProject` (`@core/views`) = `checkBundle` + validation of `switches.yaml` (the schema and cycles in `requires`: the error `requires-cycle`) + `details.yaml` + the configuration of every view. This one function is used by the CLI `check` and by the findings panel in the UI (computed once per project load). Lint checks:
 
-- składnię YAML, schemat `project.yaml`, rodzajów i widoków; id rodzaju i widoku zgodne z nazwą pliku,
-- id bytu: poprawna nazwa pliku (litery, cyfry, `-`, `_`, `.`, bez kropki na początku, do 96 znaków), pole `idField` równe nazwie pliku. Ten sam wzorzec obowiązuje przy zapisie: tworzenie bytu z UI i `import-json` odrzucają niepoprawne id błędem `id-invalid` i niczego nie zapisują,
-- `_order.yaml`: nieznane id, powtórzenia, byty spoza listy (ostrzeżenia),
-- typy pól, pola wymagane, wartości `enum`, nieznane klucze (ostrzeżenie, chyba że `open: true`),
-- każde `ref` (także z `by`, `also`, `separator`, `loose`), `children` i klucze `map` z `keys`; odwołania `alias:id` do projektów z `uses` (nieznany alias: błąd, niewczytany projekt: ostrzeżenie),
-- byty `embed` są rejestrowane jako byty swojego rodzaju, więc można się do nich odwoływać; powtórzone id ostrzega, chyba że `switches.yaml` ma nakładkę `merge` dla tego rodzaju,
-- dziecko wskazane przez kilku rodziców (ostrzeżenie),
-- pola wspólne na każdym poziomie: `state` z listy, `state: built` bez `evidence` (ostrzeżenie), kształt `evidence`, `aliases` jako lista tekstów, warunki (`conditions.when` i `conditions.unless`) wskazujące istniejący byt rodzaju `kind` z `switches.yaml`. Gdy projekt używa warunków obecności, a nie ma `switches.yaml` z polem `kind`, warunki nie są sprawdzane (ostrzeżenie `switches-missing`). Projekt bez warunków nie dostaje tego ostrzeżenia.
+- YAML syntax, the schema of `project.yaml`, of kinds and of views; the id of a kind and of a view matching the file name,
+- entity id: a valid file name (letters, digits, `-`, `_`, `.`, no leading dot, up to 96 characters), the `idField` field equal to the file name. The same pattern applies on write: creating an entity from the UI and `import-json` reject an invalid id with the error `id-invalid` and write nothing,
+- `_order.yaml`: unknown ids, repeats, entities outside the list (warnings),
+- field types, required fields, `enum` values, unknown keys (a warning, unless `open: true`),
+- every `ref` (also with `by`, `also`, `separator`, `loose`), `children` and `map` keys with `keys`; `alias:id` references to projects from `uses` (unknown alias: an error, project not loaded: a warning),
+- `embed` entities are registered as entities of their kind, so they can be referenced; a repeated id warns, unless `switches.yaml` has a `merge` overlay for that kind,
+- a child pointed to by several parents (a warning),
+- common fields at every level: `state` from the list, `state: built` without `evidence` (a warning), the shape of `evidence`, `aliases` as a list of texts, conditions (`conditions.when` and `conditions.unless`) pointing to an existing entity of the kind `kind` from `switches.yaml`. When a project uses presence conditions and has no `switches.yaml` with the `kind` field, the conditions are not checked (the warning `switches-missing`). A project without conditions does not get this warning.
 
-## Eksport JSON (`exports/<nazwa>.yaml`)
+## JSON export (`exports/<name>.yaml`)
 
 ```yaml
 indent: 1
@@ -119,31 +119,31 @@ root:
 ids: {}
 ```
 
-- `as: list` (domyślnie): tablica bytów w kolejności `_order.yaml`; `roots: true` bierze tylko byty, które nie są niczyim dzieckiem.
-- `as: map`: obiekt `id -> dane` (pole `idField` jest pomijane).
-- `as: single`: jeden byt (`id`) jako obiekt.
-- Pola `children` są rozwijane rekurencyjnie do pełnych obiektów w miejscu klucza.
-- `indent`: wcięcie `JSON.stringify`.
-- `ids`: opcjonalne szablony id per rodzaj, ważniejsze niż `idFrom` z rodzaju.
+- `as: list` (default): an array of entities in the order of `_order.yaml`; `roots: true` takes only the entities that are nobody's child.
+- `as: map`: an object `id -> data` (the `idField` field is skipped).
+- `as: single`: one entity (`id`) as an object.
+- `children` fields are expanded recursively into full objects in place of the key.
+- `indent`: the indentation of `JSON.stringify`.
+- `ids`: optional id templates per kind, taking precedence over `idFrom` from the kind.
 
-`assemble` składa dokument, `disassemble` rozkłada go z powrotem na byty i kolejności. Kolejność kluczy każdego obiektu przechodzi w obie strony bez zmian.
+`assemble` builds the document, `disassemble` splits it back into entities and orders. The key order of every object passes both ways unchanged.
 
 ## CLI
 
-`node bin/requil.mjs <komenda>` albo `npm run requil -- <komenda>`:
+`node bin/requil.mjs <command>` or `npm run requil -- <command>`:
 
-- `check <katalog> [--no-write]`: `checkProject` (wczytanie, walidacja, lint, `switches.yaml`, `details.yaml`, widoki) i reguły pluginów (wczytanie i każda reguła osobno: wyjątek reguły to błąd `plugin-rule-error` z id reguły, znaleziska spoza schematu `plugin-rule-invalid`), wikilinki i streszczenia (`link-missing`, `link-alias`, `link-ambiguous`, `summary-*`), wypisanie znalezisk, zapis indeksu dla agentów (`INDEX.md`, `FORMAT.md`, `index/`). `--no-write` nie pisze i zgłasza `index-stale`, gdy indeks jest nieaktualny. Kod 1, gdy są błędy.
-- `export <katalog> <nazwa> [--out plik]`: dokument JSON na wyjście albo do pliku.
-- `import-json <katalog> <nazwa> <plik.json | plik.html#idSkryptu>`: rozkłada dokument na pliki bytów. Usuwa i zapisuje na nowo pliki `.md` i `_order.yaml` tylko rodzajów objętych eksportem (rodzaje z `root` i ich `children`). Wolne notatki istniejących plików o tym samym id zostają.
-- `index <katalog> [--verify]`: tylko zapis indeksu; `--verify` niczego nie pisze i kończy się kodem 1, gdy indeks jest nieaktualny.
-- `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`: zapytania dla agentów, `new`: nowy projekt; opis w [agent-index.md](agent-index.md).
+- `check <directory> [--no-write]`: `checkProject` (loading, validation, lint, `switches.yaml`, `details.yaml`, views) and the plugin rules (loading and every rule separately: an exception in a rule is the error `plugin-rule-error` with the rule id, findings outside the schema are `plugin-rule-invalid`), wikilinks and summaries (`link-missing`, `link-alias`, `link-ambiguous`, `summary-*`), printing the findings, writing the agent index (`INDEX.md`, `FORMAT.md`, `index/`). `--no-write` does not write and reports `index-stale` when the index is out of date. Exit code 1 when there are errors.
+- `export <directory> <name> [--out file]`: the JSON document to the output or to a file.
+- `import-json <directory> <name> <file.json | file.html#scriptId>`: splits the document into entity files. It deletes and rewrites the `.md` files and `_order.yaml` only of the kinds covered by the export (the kinds from `root` and their `children`). Free notes of existing files with the same id stay.
+- `index <directory> [--verify]`: only writes the index; `--verify` writes nothing and ends with exit code 1 when the index is out of date.
+- `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`: queries for agents, `new`: a new project; described in [agent-index.md](agent-index.md).
 - `concept <project dir> [concept id] [--features a,b,c | --selected]`: the list of concepts or the brief of one concept; see [concepts.md](concepts.md).
-- Każda komenda ma listę dozwolonych flag (`src/cli/command-flags.ts`); nieznana flaga kończy się kodem 1 i podpowiada najbliższą.
+- Every command has a list of allowed flags (`src/cli/command-flags.ts`); an unknown flag ends with exit code 1 and suggests the closest one.
 
-Indeks dla agentów ([agent-index.md](agent-index.md)): `INDEX.md` (mapa projektu z przepisami i linią `Źródło: sha256:<12>`), `FORMAT.md` (zasady wspólne formatu), `index/format/<rodzaj>.md` (pola rodzaju po jednej linii i przycięty przykład), `index/entities.tsv`, `index/edges.tsv`, `index/tree.tsv`, `index/impact.tsv`. Wszystkie są deterministyczne (bez dat), więc diff pokazuje tylko realne zmiany. Wczytywanie projektu i obserwowanie zmian pomijają `index/`, `INDEX.md` i `FORMAT.md`.
+The agent index ([agent-index.md](agent-index.md)): `INDEX.md` (the project map with recipes and the line `Source: sha256:<12>`), `FORMAT.md` (the common format rules), `index/format/<kind>.md` (the fields of the kind one per line and a trimmed example), `index/entities.tsv`, `index/edges.tsv`, `index/tree.tsv`, `index/impact.tsv`. All of them are deterministic (no dates), so a diff shows only real changes. Project loading and change watching skip `index/`, `INDEX.md` and `FORMAT.md`.
 
-`project.yaml` może włączyć wzmianki (niepodlinkowane id w tekście, relacja `mention`): `index: { mentions: { kinds: [table], compoundOnly: true } }`. Wikilinki `[[rodzaj/id]]` i `[[rodzaj/id|tekst]]` w sekcjach, wolnych notatkach i polach `text` dają relację `link`.
+`project.yaml` can enable mentions (unlinked ids in text, the `mention` relation): `index: { mentions: { kinds: [table], compoundOnly: true } }`. Wikilinks `[[kind/id]]` and `[[kind/id|text]]` in sections, free notes and `text` fields give the `link` relation.
 
-## Test bezstratności
+## Round-trip test
 
-`npm run test:roundtrip`: składa `projects/reference-project` eksportem `schema` i porównuje co do bajta ze skryptem `schema` z `reference/reference-project/db-playground.html`; sprawdza, że `parse -> serialize` każdego pliku bytu daje identyczny plik, oraz że `patchEntityFile` zachowuje komentarze, kolejność kluczy i notatki.
+`npm run test:roundtrip`: assembles `projects/reference-project` with the `schema` export and compares it byte for byte with the `schema` script from `reference/reference-project/db-playground.html`; it checks that `parse -> serialize` of every entity file gives an identical file, and that `patchEntityFile` preserves comments, key order and notes.
