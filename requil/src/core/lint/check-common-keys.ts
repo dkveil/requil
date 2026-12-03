@@ -1,21 +1,31 @@
 import { COMMON_STATES, type CommonState } from '@core/model';
 import { isRecord } from '@core/data';
+import { checkPlannedBy, PLANNED_BY_KEY } from './check-planned-by';
 import { joinPath, report, type LintContext } from './lint-context';
 
 const STATE_KEY = 'state';
 const EVIDENCE_KEY = 'evidence';
 const ALIASES_KEY = 'aliases';
+const EVIDENCE_REPO_KEY = 'repo';
 const BUILT_STATE: CommonState = 'built';
-const EVIDENCE_KEYS = new Set(['file', 'commit', 'endpoint', 'note']);
+const EVIDENCE_KEYS = new Set([EVIDENCE_REPO_KEY, 'file', 'commit', 'endpoint', 'note']);
 const EVIDENCE_TARGET_KEYS = ['file', 'commit', 'endpoint'];
 
-export const commonKeys = (context: LintContext) => [STATE_KEY, EVIDENCE_KEY, ALIASES_KEY, context.conditions.when, context.conditions.unless];
+export const commonKeys = (context: LintContext) => [STATE_KEY, EVIDENCE_KEY, ALIASES_KEY, PLANNED_BY_KEY, context.conditions.when, context.conditions.unless];
 
 const isCommonState = (value: unknown): value is CommonState => COMMON_STATES.some((state) => state === value);
 
+const checkEvidenceRepo = (context: LintContext, value: unknown, path: string) => {
+  if (typeof value !== 'string') return;
+  const repos = context.bundle.project.repos ?? [];
+  if (repos.some((repo) => repo.id === value)) return;
+  const known = repos.map((repo) => repo.id).join(', ');
+  report(context, 'error', 'evidence-repo-unknown', path, `“${value}” is not a tracked repository of the project (${known ? `known: ${known}` : 'project.yaml has no repos'}).`);
+};
+
 const checkEvidence = (context: LintContext, value: unknown, path: string) => {
   if (!Array.isArray(value)) {
-    report(context, 'error', 'evidence-type', path, 'evidence must be a list of { file | commit | endpoint, note } entries.');
+    report(context, 'error', 'evidence-type', path, 'evidence must be a list of { repo, file | commit | endpoint, note } entries.');
     return;
   }
   value.forEach((item, index) => {
@@ -28,6 +38,7 @@ const checkEvidence = (context: LintContext, value: unknown, path: string) => {
       if (!EVIDENCE_KEYS.has(key)) report(context, 'warning', 'evidence-key', joinPath(itemPath, key), 'unknown key of an evidence entry.');
       else if (typeof entry !== 'string') report(context, 'error', 'evidence-type', joinPath(itemPath, key), 'expected text.');
     }
+    if (EVIDENCE_REPO_KEY in item) checkEvidenceRepo(context, item[EVIDENCE_REPO_KEY], joinPath(itemPath, EVIDENCE_REPO_KEY));
     if (!EVIDENCE_TARGET_KEYS.some((key) => key in item)) report(context, 'warning', 'evidence-empty', itemPath, 'evidence entry without file, commit or endpoint.');
   });
 };
@@ -55,6 +66,7 @@ export const checkCommonKeys = (context: LintContext, data: Record<string, unkno
   }
   if (ALIASES_KEY in data) checkAliases(context, data[ALIASES_KEY], joinPath(path, ALIASES_KEY));
   if (EVIDENCE_KEY in data) checkEvidence(context, data[EVIDENCE_KEY], joinPath(path, EVIDENCE_KEY));
+  if (PLANNED_BY_KEY in data) checkPlannedBy(context, data[PLANNED_BY_KEY], joinPath(path, PLANNED_BY_KEY));
   for (const key of [context.conditions.when, context.conditions.unless]) {
     if (key in data) checkCondition(context, data[key], joinPath(path, key));
   }

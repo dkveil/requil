@@ -17,13 +17,23 @@ const fileRules = () => [
   ].join('\n'),
 ];
 
+const evidenceLine = (bundle: Bundle) => {
+  const repos = bundle.project.repos ?? [];
+  if (!repos.length) return `- ${code('evidence')}: a list of ${code('{ file | commit | endpoint, note }')}.`;
+  return `- ${code('evidence')}: a list of ${code('{ repo, file | commit | endpoint, note }')}; ${code('repo')} is a tracked repository (${repos.map((repo) => code(repo.id)).join(', ')}), ${code('file')} a path from its root.`;
+};
+
+const plannedByLines = (bundle: Bundle) =>
+  bundle.concepts.length ? [`- ${code('plannedBy')}: ${code('<concept>/<stage or feature>')} that planned an element now built (kept after promotion from a feature).`] : [];
+
 const commonFields = (bundle: Bundle) => {
   const { when, unless } = bundle.conditions;
   return [
     '## Common fields (on an entity and on every object)',
     [
       `- ${code('state')}: built, planned or concept; ${code('state: built')} requires ${code('evidence')}.`,
-      `- ${code('evidence')}: a list of ${code('{ file | commit | endpoint, note }')}.`,
+      evidenceLine(bundle),
+      ...plannedByLines(bundle),
       `- ${code(when)}: switch id; the object exists only when the switch is on.`,
       `- ${code(unless)}: switch id; the object disappears when the switch is on.`,
       `- ${code('aliases')}: a list of extra names of the entity (search in ${code('find')}, mentions).`,

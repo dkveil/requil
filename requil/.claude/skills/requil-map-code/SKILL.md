@@ -1,66 +1,71 @@
 ---
 name: requil-map-code
-description: Maps existing code or a running production system onto the entities of a Requil project with state built and evidence (file, commit, endpoint), in batches with check after every batch, without guessing and with uncertainty marked explicitly; keeps a separate production map project that the concepts project references through uses. Use when the user wants to reproduce code, a database, routes or an API in a Requil project, for example "map the code", "map the codebase", "what is built", "document what is built", "move the database schema into the map", "production map", "import routes into Requil".
+description: Keeps a Requil project in step with the code of the application it maps. Covers tracked repositories (repos in project.yaml, repos.local.yaml), the sync after changes land on the main branch (map-brief, classify changes, state built only with evidence, promotion of planned elements with plannedBy, divergence from the plan, status roll-up, mapped commit, check), the requil-sync hook for application repositories, and first-time mapping of a codebase in batches. Use for "map the code", "sync the map", "update the map after the merge", "mark the scope as built", "what is built", "add the repository to the map", "generate the sync skill for the app repo", "move the database schema into the map".
 ---
 
-# requil-map-code: code and production as entities
+# requil-map-code: the map follows the code
 
-`requil` = `node <tool>/bin/requil.mjs`. Editing entities is covered by the skill `requil-edit`, reading by `requil-read`. This skill says where to take facts from and how to write them down.
+`requil` = `node <tool>/bin/requil.mjs`. Editing entities: skill `requil-edit`; reading: `requil-read`. This skill says when and how the map changes because the code changed.
 
-## Project layout
+The map can describe an application whose parts live in several repositories (for example a frontend and a backend). Mapping is an action of the person steering an agent, by default right after a merge to the main branch. It does not run in CI: CI has no access to the map.
 
-- The production map is a separate project (for example `production-map`): only what exists in the code, every entity `state: built` with `evidence`.
-- Concepts and plans are a second project with `uses: [{ as: prod, path: ../production-map }]` in `project.yaml`. A reference to a production entity: `prod:id` in a `ref` field (the kind comes from the field definition). A project with `uses` reads the other directory read-only.
-- The production map can live in the code repository (for example `docs/production-map/`) and go into the registry with a relative path.
-- Design the kinds of the production map according to the skill `requil-new-project`; the model for a table with columns and foreign keys: `projects/reference-project/kinds/table.yaml`.
+## Tracked repositories
 
-## Where to take facts from (most reliable first)
-
-| Thing | Source |
-| --- | --- |
-| Tables, columns, foreign keys | migrations and changelogs (Liquibase, Rails `db/schema.rb`, Prisma `schema.prisma`), not ORM models |
-| Screens and routes | route definitions (Next.js `app/**/page.tsx`, `routes.rb`, the router) |
-| Endpoints and contracts | controllers, the OpenAPI specification, contract tests |
-| Integrations | HTTP clients, queues, environment variables with addresses |
-| Permissions, flags | policies, flag configuration |
-
-Code comments, READMEs and file names are hints, not evidence.
-
-## Writing one entity
+`project.yaml` of the map project:
 
 ```yaml
-state: built
-evidence:
-  - { file: db/changelog/2024-03-account.xml, note: createTable account }
-  - { commit: 9f2c1ab }
-  - { endpoint: POST /api/v1/accounts }
+repos:
+  - { id: web, role: frontend, path: ../web-app, url: git@example.com:team/web.git, branch: main, mapped: 3f2c9e1d0a7b }
+  - { id: api, role: backend, url: git@example.com:team/api.git }
 ```
 
-- `evidence` is a list; every entry has `file`, `commit` or `endpoint`, optionally `note`. The `file` path is relative to the root of the code repository (say in the project `description` which repository it concerns).
-- `state: built` without `evidence` is a warning: do not leave it.
-- The shared fields also work on nested objects: a column added later can have its own `evidence`.
+| Key | Meaning |
+| --- | --- |
+| `id` | short name used in evidence (`repo: web`) and in the commands; unique (`repo-duplicate`) |
+| `role` | free text, for example `frontend` |
+| `path` | where the repository is checked out on this machine, relative to the project directory or absolute; optional |
+| `url` | the remote |
+| `branch` | the main branch, `main` by default |
+| `mapped` | the commit up to which the map is current |
 
-## Uncertainty
+Machines differ, so `repos.local.yaml` next to `project.yaml` (`{ api: { path: ../../api } }`) overrides `path`. Keep it out of git: add `repos.local.yaml` to the `.gitignore` of the repository that holds the map.
 
-- Do not guess types, relations, business names or purpose. What is not in the source, do not write down.
-- When a fact is uncertain: skip the field and add a point in a section such as "Open questions" (if the kind has one) or in a free note before the first section: `Uncertain: ... (source: file)`.
-- When an entity may no longer exist in the code: do not delete it yourself; report a list to the user with the evidence that it is gone.
-- `state: planned` / `concept` only in the concepts project, not in the production map.
+Evidence names the repository: `{ repo: web, file: src/cart/pay-button.tsx }`. With one tracked repository `repo` may be omitted. `check` reports an undeclared `repo` (`evidence-repo-unknown`, error) and, for repositories with a local checkout, a `file` that does not exist there (`evidence-file-missing`, warning); repositories without a checkout are summarized in one line.
 
-## Working in batches
+## Sync after changes land on the main branch
 
-1. Agree the scope (for example "the tables of module X") and the kinds with the user.
-2. A batch is one area, up to about 10 to 20 entities. First the entities that others reference (for example tables without foreign keys), then the ones that point to them.
-3. After every batch `requil check .`: exit code 0, zero `ref-missing`, zero `state-without-evidence`. Only then the next batch.
-4. A reference to an entity from a future batch: order the batches so that you do not need it, or add the target entity as a stub with `state: built` and `evidence` (never without evidence).
-5. After everything: `requil check .`, a review of `index/entities.tsv` (do the summaries tell the entities apart) and a report for the user: how many entities, what was skipped and why, the "Open questions" list.
+1. **Read what changed.** `requil map-brief <project> --repo <id>` prints the repositories, the commits and changed files from `mapped` to the tip of the main branch, the planned scope (concepts `accepted` or `in-progress`, their stages and what each feature brings, with marks for what is already built) and these rules. Pull the main branch first. Read the diffs you need with git yourself.
+2. **Classify every change** that matters for the map:
+   - a planned element that now exists (it is in the planned scope of the brief),
+   - a new element nobody planned,
+   - a changed element (a renamed field, a moved route, another table),
+   - a removed element.
+   Refactors, tests and styling with no visible effect need nothing.
+3. **Update entities.** `state: built` only together with `evidence` (`repo`, `file`, and `endpoint` or `commit` where useful). Never claim built without a file, endpoint or commit you have seen. An unplanned new element is added as built with evidence. A removed element: delete the entity or item and fix what `check` reports (`ref-missing`); when you are not sure it is gone, list it for the person with the evidence instead.
+4. **Promote** an element that exists only through a feature (an overlay of the switch, or an item with `when`/`unless`): it becomes a baseline entity or item, leaves the feature, and keeps `plannedBy: <concept>/<stage or feature>` as the link back. Exact steps per case: [reference/promotion.md](reference/promotion.md).
+5. **Divergence.** The map follows the code. A small difference (a name, an extra column, a route path): fix the entity and add a short free note such as `Built differently than planned in checkout/payment: ...`. A large difference that changes what later stages must do (a feature split, dropped, merged, a different data model): stop marking, list the affected features and stages, propose concrete edits to `stages` of the concept, and apply them only after the person agrees. See [reference/promotion.md](reference/promotion.md#divergence).
+6. **Roll up.** A feature whose planned elements are all built can be reported as built. A stage or a concept is done only when all its features are. Set `status: done` on a concept only when the person confirms. Never infer done from a branch name or a commit message alone.
+7. **Finish.** Set `mapped` of the repository in `project.yaml` to the tip commit the brief printed, run `requil check <project>` (0 errors required, no new `state-without-evidence` or `evidence-file-missing`), and report the map changes as a short list of addresses (`screen/cart`, `table/order#columns.paid_at`, `checkout/payment`).
 
-## Importers
+`map-brief --since <rev>` maps from another commit (for example when `mapped` is missing); without `mapped` and `--since` the brief shows the last 20 commits. The brief changes nothing.
 
-The importer interface exists (skill `requil-plugin`), but nothing runs it. You do the mapping by hand according to this procedure. When you repeat the same mapping many times, propose an importer in a plugin to the user.
+## Every application repository gets the hook
 
-## Concepts project versus production
+So that every agent working in the application keeps the map current, generate the instructions once per repository and commit them there:
 
-- A change in a concept that concerns an existing thing references it (`counterpart: prod:account`) instead of copying it.
-- Promoting a concept to production (copying the entity, changing `state`, replacing `prod:id` with a local id, an entry in `evidence`) is done only on explicit request, with a preview of the changes.
-- The production project does not know the concepts, and `requil refs`/`card` with an address `prod:...` ends with exit code 1 ("run the command on the directory of that project"). Who in the concepts points to a production entity: grep `\tprod:table/account$` in `index/edges.tsv` of the concepts project (a `ref` edge with the address `alias:kind/id`).
+```sh
+requil hook <project> --repo web --out <web-app>/.claude/skills/requil-sync/SKILL.md
+requil hook <project> --repo web --format agents        # a section to paste into AGENTS.md
+```
+
+The text carries the project, the repository id, the paths from the application repository to the map and the tool (placeholders when the repository has no local path), the commands and the procedure above. `--out` refuses to overwrite an existing file without `--force`. Regenerate it when paths or the procedure change.
+
+## Limits
+
+- No time tracking, no assignees, no ticket states: this is not a ticket tracker. Tickets can be created from stages elsewhere; reference their ids in a note.
+- Importers exist only as an interface (skill `requil-plugin`); nothing runs them. Map by hand with this procedure.
+- `plannedBy` is checked against the concepts of the same project. In a production map without concepts its value is not checked.
+
+## First-time mapping of a codebase
+
+Where to take facts from, how to write an entity, how to mark uncertainty, batches with `check` after each, and the layout with a separate production map: [reference/first-mapping.md](reference/first-mapping.md). After the first mapping add the repository to `repos` with `mapped` set to the commit you mapped, and generate the hook.

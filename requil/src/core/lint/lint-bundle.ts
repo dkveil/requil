@@ -1,6 +1,7 @@
 import type { Bundle, Entity, Finding } from '@core/model';
 import { isRecord } from '@core/data';
 import { checkKinds } from './check-kinds';
+import { checkRepos } from './check-repos';
 import { buildEntityRegistry } from './entity-registry';
 import type { LintContext } from './lint-context';
 import { report } from './lint-context';
@@ -51,7 +52,7 @@ const multiParentFindings = (parents: Map<string, string[]>): Finding[] =>
 export const lintBundle = (bundle: Bundle): Finding[] => {
   const { registry, duplicates } = buildEntityRegistry(bundle);
   const switchIds = readSwitchIds(bundle);
-  const findings: Finding[] = [...checkKinds(bundle)];
+  const findings: Finding[] = [...checkKinds(bundle), ...checkRepos(bundle)];
   if (!switchIds && usesConditions(bundle)) findings.push({ level: 'warning', code: 'switches-missing', message: 'No switches.yaml with a kind field: presence conditions were not checked.' });
   const merged = mergedKinds(bundle);
   for (const duplicate of duplicates.filter((item) => !merged.has(item.kind))) {

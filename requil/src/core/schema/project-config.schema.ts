@@ -1,6 +1,7 @@
 import { z } from '@shared/lib/zod-setup';
 
 import { ImporterRefSchema } from './importer-ref.schema';
+import { TrackedRepoSchema } from './tracked-repo.schema';
 
 export const ProjectConfigSchema = z.object({
   id: z.string().min(1),
@@ -12,6 +13,7 @@ export const ProjectConfigSchema = z.object({
   views: z.array(z.string()).optional(),
   index: z.object({ mentions: z.object({ kinds: z.array(z.string()), compoundOnly: z.boolean().optional() }).optional() }).optional(),
   importers: z.array(ImporterRefSchema).optional(),
+  repos: z.array(TrackedRepoSchema).optional(),
 });
 
 export const ViewDefSchema = z.looseObject({ id: z.string().min(1), name: z.string().min(1), type: z.string().min(1) });

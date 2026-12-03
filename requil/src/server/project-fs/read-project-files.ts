@@ -1,12 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { INDEX_DIR } from '@core/agent-docs';
-import { FORMAT_FILE, INDEX_FILE, PLUGINS_DIR, UI_DIR } from '@core/bundle';
+import { FORMAT_FILE, INDEX_FILE, PLUGINS_DIR, REPOS_LOCAL_FILE, UI_DIR } from '@core/bundle';
 import type { ProjectFiles } from '@core/model';
 
 const SKIPPED_DIRS = new Set([UI_DIR, PLUGINS_DIR, INDEX_DIR, 'node_modules']);
 const AGENT_INSTRUCTION_FILES = ['AGENTS.md', 'CLAUDE.md'];
-const SKIPPED_ROOT_FILES = new Set([INDEX_FILE, FORMAT_FILE, ...AGENT_INSTRUCTION_FILES]);
+const SKIPPED_ROOT_FILES = new Set([INDEX_FILE, FORMAT_FILE, REPOS_LOCAL_FILE, ...AGENT_INSTRUCTION_FILES]);
 const TEXT_FILE_PATTERN = /\.(ya?ml|md|html)$/;
 
 const walk = (root: string, relative: string, files: ProjectFiles) => {

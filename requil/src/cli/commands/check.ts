@@ -8,6 +8,7 @@ import type { ParsedArgs } from '../parse-args';
 import { countFindings, printFindings } from '../print-findings';
 import { registerFeatureViewChecks } from './config-findings';
 import { pluginFindings } from './plugin-findings';
+import { repoFindings } from './repo-findings';
 
 const staleFindings = (indexed: IndexedProject): Finding[] => {
   const stale = staleAgentDocs(indexed);
@@ -22,14 +23,17 @@ export const runCheck = async (parsed: ParsedArgs, runtime: CliRuntime | null) =
   const bundle = loadProject(dir);
   const indexed = indexProject(bundle);
   const shouldWrite = !parsed.flags['no-write'];
+  const repos = repoFindings(bundle);
   const findings = [
     ...checkProject(bundle),
     ...findingsOfIndex(indexed.index),
     ...(await pluginFindings(bundle, dir, runtime)),
+    ...repos.findings,
     ...(shouldWrite ? [] : staleFindings(indexed)),
   ];
   const counts = Object.entries(bundle.entities).map(([kind, list]) => `${kind}: ${list.length}`);
   console.log(`Project ${bundle.project.id}: ${counts.join(', ')}`);
+  if (repos.info) console.log(repos.info);
   printFindings(findings);
   if (shouldWrite) {
     const paths = writeIndexedDocs(indexed);

@@ -24,6 +24,9 @@ Line format: `ERROR <file>: <field path>: <message>. [code]` or `warning ...`. A
 | `state-value` | `state` outside `built`, `planned`, `concept` | fix the value |
 | `evidence-type` | `evidence` is not a list of objects with texts | `evidence: [{ file: src/a.ts, note: ... }]` |
 | `aliases-type` | `aliases` is not a list of texts | `aliases: [name, other]` |
+| `evidence-repo-unknown` | `repo` in an evidence entry is not an `id` from `repos` in `project.yaml` | fix the id, or add the repository to `repos` |
+| `repo-duplicate` | two entries of `repos` in `project.yaml` have the same `id` | give every tracked repository its own id |
+| `planned-by-type` | `plannedBy` is not a non-empty text | `plannedBy: <concept>/<stage or feature>` |
 | `link-missing` | a wikilink to an entity or list item that does not exist (`[[kind/id#list.key]]`) | fix `[[kind/id]]` or the item key |
 | `link-alias` | a wikilink `[[alias:kind/id]]` with an alias that is not in `uses` | fix the alias (the message lists the aliases from `uses`) |
 | `kind-unknown` | a directory `entities/<x>/` without `kinds/<x>.yaml` | add the kind or move the files |
@@ -51,6 +54,9 @@ Line format: `ERROR <file>: <field path>: <message>. [code]` or `warning ...`. A
 | `unknown-key` | a key outside the kind definition | a typo, or a field to add in `kinds/` (do not add it unless asked) |
 | `state-without-evidence` | `state: built` without `evidence` | add evidence or change the state to `planned` |
 | `evidence-key`, `evidence-empty` | a bad key or an entry without `file`/`commit`/`endpoint` | fix the entry |
+| `evidence-file-missing` | `file` of an evidence entry does not exist in the local checkout of its repository (only `check` on a machine with the checkout) | fix the path (relative to the repository root), or the entity is no longer built |
+| `repos-local-invalid`, `repos-local-unknown` | `repos.local.yaml` is not `{ <repo id>: { path } }`, or names a repository that is not in `repos` | fix the file (it is local to the machine and git-ignored) |
+| `planned-by-unknown` | `plannedBy` does not point to a concept of the project, or to a stage or feature of that concept | fix the address, or drop the key when the concept is gone |
 | `ref-item-missing` | `item` points to an item that does not exist | check the item name (a switch may be adding it) |
 | `ref-loose-suspect` | a `ref` field with `loose: true` has a value `word<separator>word` and its beginning is not the id of any entity | probably a typo in the id (for example `acount.status`); fix it, or leave it if it is plain text |
 | `ref-alias-unloaded` | the project from `uses` was not loaded | check the path |
