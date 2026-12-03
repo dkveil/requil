@@ -25,17 +25,19 @@ export const ProjectSwitcher = ({ onShowFindings }: ProjectSwitcherProps) => {
       </button>
       {switcher.isMenuOpen && (
         <ProjectMenu
-          ref={switcher.menuRef}
           projects={switcher.projects}
           activeId={switcher.activeId}
           findingsCount={findings.length}
           filter={switcher.isFilterShown ? switcher.filter : null}
+          triggerRef={switcher.buttonRef}
           onFilterChange={switcher.setFilter}
           onSelect={switcher.handleSelect}
           onCreate={switcher.handleCreate}
           onSearch={switcher.handleSearch}
           onShortcuts={switcher.handleShortcuts}
           onShowFindings={switcher.handleShowFindings}
+          onClose={switcher.closeMenu}
+          onReturnFocus={switcher.returnFromMenu}
         />
       )}
       {switcher.isDialogOpen && <NewProjectDialog onClose={switcher.closeDialog} />}

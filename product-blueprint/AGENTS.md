@@ -25,6 +25,7 @@ npm run test:parity                          # Playwright, wzorzec kontra narzę
 ## Twarde zasady
 
 - Zero komentarzy w kodzie. Pliki kebab-case, named exports, strzałki, `type`, bez `enum` i `any`, bez `=== undefined`. Dane z zewnątrz przez zod z `@shared/lib/zod-setup`. Importy przez aliasy warstw (`@core`, `@server`, `@cli`, `@widgets`, `@features`, `@entities`, `@shared`).
+- Komponenty wielokrotnego użytku żyją w `src/shared/components` i są reużywane, nie kopiowane: okna przez `Dialog`, `DialogActions`, `DialogError`, menu przez `PopoverMenu`, zachowanie nakładek przez hooki z `@shared/lib/overlay`. Zanim napiszesz nowy komponent powłoki, sprawdź, czy taki już jest; gdy drugi raz potrzebujesz tego samego układu, przenieś go do `shared` i użyj w obu miejscach.
 - `src/core` to czyste funkcje bez Reacta i DOM. W `src/` nie ma słów domeny projektów.
 - `src/app/styles/classic.css` i `../reference/` są nietykalne. `projects/accountant-panel` jest fixture testów 1:1: nie zmieniaj jego treści.
 - Bez nowych zależności i zmian `package.json` bez zgody usera. Git: commity prosto na `main` bez pytania (conventional commits po angielsku, bez stopek AI), bez PR-ów; push tylko na prośbę usera.

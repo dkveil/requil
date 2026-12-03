@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
-import { ShortcutKeys, useModalFocus } from '@features/shortcuts';
+import { ShortcutKeys } from '@features/shortcuts';
+import { useModalFocus } from '@shared/lib/overlay';
 import { useCommandPalette } from '../hooks/use-command-palette';
 import { paletteOptionId } from '../model/palette-option-id';
 import { PaletteOption } from './palette-option';

@@ -1,8 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useProjectActions, useProjectId, useRegistry } from '@entities/project';
 import { useIsOverlayOpen, useShellOverlays, type ShellOverlay } from '@features/shortcuts';
-import { useDismiss, type DismissReason } from './use-dismiss';
-import { useMenuKeyboard } from './use-menu-keyboard';
 
 type UseProjectSwitcherParams = { onShowFindings: () => void };
 
@@ -17,8 +15,6 @@ export const useProjectSwitcher = ({ onShowFindings }: UseProjectSwitcherParams)
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [filter, setFilter] = useState('');
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const dismissRefs = useMemo(() => [buttonRef, menuRef], []);
   const focusButton = useCallback(() => buttonRef.current?.focus(), []);
   const closeMenu = useCallback(() => {
     setIsMenuOpen(false);
@@ -28,9 +24,6 @@ export const useProjectSwitcher = ({ onShowFindings }: UseProjectSwitcherParams)
     closeMenu();
     focusButton();
   }, [closeMenu, focusButton]);
-  const handleDismiss = useCallback((reason: DismissReason) => (reason === 'escape' ? returnFromMenu() : closeMenu()), [closeMenu, returnFromMenu]);
-  useDismiss(isMenuOpen, dismissRefs, handleDismiss);
-  useMenuKeyboard(isMenuOpen, menuRef, returnFromMenu);
 
   const activeName = registry.projects.find((project) => project.id === activeId)?.name ?? activeId ?? 'Project';
   const isFilterShown = registry.projects.length >= PROJECT_FILTER_MIN_COUNT;
@@ -70,7 +63,8 @@ export const useProjectSwitcher = ({ onShowFindings }: UseProjectSwitcherParams)
     filter,
     setFilter,
     buttonRef,
-    menuRef,
+    closeMenu,
+    returnFromMenu,
     toggleMenu: () => (isMenuOpen ? closeMenu() : setIsMenuOpen(true)),
     closeDialog,
     handleSelect,

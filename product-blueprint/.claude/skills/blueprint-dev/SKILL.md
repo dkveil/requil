@@ -31,6 +31,7 @@ Importy w dół warstw, między folderami przez barrel `index.ts` (jawna lista e
 - Guard clauses, `catch (error)`, stałe `SCREAMING_SNAKE_CASE` z jednostką (`DEFAULT_BUDGET_CHARS`).
 - Plik do ok. 250 linii, komponent na plik, stan i efekty w hookach `use-*.ts`, propsy destrukturyzowane w sygnaturze.
 - Rdzeń nie zna domeny: w `src/` nie ma słów ani stałych domeny projektów (nazwy rodzajów, pól, etykiet). Wszystko przychodzi z YAML projektu. Teksty powłoki UI i domyślne etykiety widoków po angielsku; projekt nadpisuje etykiety w swoim YAML.
+- Reużywaj komponentów z `src/shared/components` (`Dialog`, `DialogActions`, `DialogError`, `PopoverMenu`, `Canvas`) i hooków z `@shared/lib/overlay` (`useModalFocus`, `useDismiss`, `useMenuKeyboard`). Nie twórz drugiej kopii okna, menu ani ich stylów w folderze feature'a; wspólne style menu i okien są w `src/app/styles/shell.css`.
 - Bez nowych zależności i bez zmian `package.json` bez zgody usera.
 - Dokumenty po polsku, bez em dash i en dash.
 

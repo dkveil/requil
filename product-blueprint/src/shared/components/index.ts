@@ -24,3 +24,5 @@ export {
   type DragHandlers,
   type FitOptions,
 } from './canvas';
+export { Dialog, DialogActions, DialogError } from './dialog';
+export { anchorBelow, PopoverMenu, type MenuAnchor } from './menu';
