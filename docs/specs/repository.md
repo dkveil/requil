@@ -4,7 +4,7 @@ A team can keep a project (the map) in a git repository. The tool clones such a 
 
 ## What is supported
 
-- Any project directory inside a git working tree: the project may be the repository root or a subdirectory (for example `projects/demo` inside the tool's own repository). The repository root is found with `git rev-parse --show-toplevel`.
+- Any project directory inside a git working tree: the project may be the repository root or a subdirectory (for example `examples/demo` inside the tool's own repository). The repository root is found with `git rev-parse --show-toplevel`.
 - A project directory that git ignores (for example a git-ignored fixture inside a repository) counts as "not in a repository".
 - A project outside any repository, or a machine without `git`, gets `{ isRepo: false }` and no repository UI at all.
 - Creating projects from a repository URL:
@@ -62,7 +62,7 @@ type RepoStatus =
 
 All POST requests need `Content-Type: application/json` (an empty `{}` body for fetch, pull and push), like the rest of the API. Actions on a project outside a repository are a 409, an unknown project a 404.
 
-Creating from a repository clones next to the registry file (the directory where new projects go), registers every project found through the registry helper (into `registry.local.yaml` when that file exists) and refreshes the watched directories. Id and name come from each `project.yaml`. A project whose id is already in the registry, or whose `project.yaml` has no valid id and name, is reported in `errors` and not registered. When nothing could be registered the clone is removed and the answer is a 409. The agent files (`AGENTS.md`, `INDEX.md`) of a cloned project are not rewritten, so a fresh clone stays clean.
+Creating from a repository clones into the directory where new projects go (`projects/` by default, next to the registry file with `REQUIL_REGISTRY`), registers every project found through the registry helper (into `projects/registry.local.yaml` by default; with `REQUIL_REGISTRY` into its `registry.local.yaml` sibling when that file exists) and refreshes the watched directories. Id and name come from each `project.yaml`. A project whose id is already in the registry, or whose `project.yaml` has no valid id and name, is reported in `errors` and not registered. When nothing could be registered the clone is removed and the answer is a 409. The agent files (`AGENTS.md`, `INDEX.md`) of a cloned project are not rewritten, so a fresh clone stays clean.
 
 ## UI
 

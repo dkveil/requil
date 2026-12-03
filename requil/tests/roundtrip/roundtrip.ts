@@ -6,10 +6,9 @@ import { parseEntityFile, serializeEntityFile } from '@core/format';
 import { loadProject } from '@server/project-fs';
 import { firstDifference } from './first-difference';
 import { checkPatchSample } from './patch-sample';
+import { localProjectDir, REFERENCE_HTML } from '../parity/paths.mjs';
 
-const BUNDLE_ROOT = resolve(import.meta.dirname, '../../..');
-const PROJECT_DIR = resolve(BUNDLE_ROOT, 'projects/reference-project');
-const REFERENCE_HTML = resolve(BUNDLE_ROOT, 'reference/reference-project/db-playground.html');
+const PROJECT_DIR = localProjectDir('reference-project');
 const SCHEMA_SCRIPT = /<script type="application\/json" id="schema">([\s\S]*?)<\/script>/;
 const EXPORT_NAME = 'schema';
 

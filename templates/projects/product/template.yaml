@@ -1,0 +1,16 @@
+schema: 1
+id: product
+type: project
+name: Product map
+description: Screens, endpoints and tables grouped into features and stages. A board from frontend to backend, a plan by stage and a catalog.
+version: 0.1.0
+requil: ">=0.1.0"
+tags: [product, screens, plan, board]
+license: MIT
+contents:
+  kinds: [screen, endpoint, table, feature, stage]
+  views: [board, plan, catalog]
+  switches: false
+  details: false
+  plugins: []
+  sample_entities: 0

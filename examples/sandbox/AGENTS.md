@@ -1,6 +1,6 @@
 # Requil project: agent instructions
 
-This directory holds the data of a Requil project. The tool is the `requil` directory that contains `bin/requil.mjs`; in the default layout (project next to the registry `projects/registry.yaml`) it is at `../../requil`. If it is not there, ask the user for the path. `requil` = `node <tool>/bin/requil.mjs`, run from this directory with `.` as the project.
+This directory holds the data of a Requil project. The tool is the `requil` directory that contains `bin/requil.mjs`; in the default layout (a project in `projects/` or `examples/` of the Requil repository) it is at `../../requil`. If it is not there, ask the user for the path. `requil` = `node <tool>/bin/requil.mjs`, run from this directory with `.` as the project.
 
 - This project was created from a template: adjust `project.yaml` (`id` equal to the directory name, `name`, `description`) and the kinds in `kinds/` to the product before you add entities (skill `requil-new-project`).
 - You may extend this file with rules specific to this project (for example what not to change, who decides).
@@ -15,4 +15,4 @@ This directory holds the data of a Requil project. The tool is the `requil` dire
 
 ## Skills
 
-`<tool>/.claude/skills/requil-*/SKILL.md`: `requil-read` (reading), `requil-edit` (changing entities), `requil-new-project` (kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`. An agent without skill support reads `SKILL.md` directly.
+`skills/requil-*/SKILL.md` in the Requil repository (`<tool>/../skills/`), or the copies the user installed in `.claude/skills/`: `requil-read` (reading), `requil-edit` (changing entities), `requil-new-project` (kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`. An agent without skill support reads `SKILL.md` directly.

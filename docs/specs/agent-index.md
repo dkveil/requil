@@ -103,10 +103,10 @@ The command that creates a project (without the UI, the same function as `POST /
 node bin/requil.mjs new <target directory> --id <id> --name <name> [--template <template id> | --copy <project directory>] [--registry <file>]
 ```
 
-- Without `--template` and `--copy`: the `empty` template. A template copies the whole directory `templates/<id>/` except entities, `ui/` and the index (so also `AGENTS.md` and `CLAUDE.md`).
-- `--copy`: `project.yaml`, `kinds/`, `views/`, `switches.yaml`, `details.yaml`, `exports/`, `plugins/` of the given project, without entities and without `ui/`, plus `AGENTS.md` and `CLAUDE.md` from the `empty` template.
+- Without `--template` and `--copy`: the `empty` template. A template copies the whole directory `templates/projects/<id>/` of the repository except entities, `ui/`, the index and the template-only files `template.yaml`, `README.md` and `preview.png` (so also `AGENTS.md`, `CLAUDE.md` and `.gitignore`).
+- `--copy`: `project.yaml`, `kinds/`, `views/`, `switches.yaml`, `details.yaml`, `exports/`, `plugins/` of the given project, without entities and without `ui/`, plus `AGENTS.md`, `CLAUDE.md` and `.gitignore` from the `empty` template.
 - `project.yaml` gets the new `id` and `name`, without `description`. The target directory must not exist, the `id` must not be in the registry (exit code 1).
-- Registry: `--registry <file>` (created when it does not exist) or the default one (`REQUIL_REGISTRY` or `../projects/registry.yaml` relative to the tool), when it exists. The entry is a path relative to the registry file. Without a registry the project is created but not registered.
+- Registry: `--registry <file>` (created when it does not exist; the entry goes to its `.local` sibling when that exists) or the default one when one of its files exists (`REQUIL_REGISTRY`, or `examples/registry.yaml` plus `projects/registry.local.yaml` of the repository, where the entry goes to `projects/registry.local.yaml`). The entry is a path relative to the registry file it is written to. Without a registry the project is created but not registered.
 - At the end the command writes the index (`INDEX.md`, `FORMAT.md`, `index/`).
 
 ## 8. Freshness

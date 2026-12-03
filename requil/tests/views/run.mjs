@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { launchBrowser, openPage } from '../parity/browser.mjs';
-import { PARITY_DOCS_DIR, TOOL_ROOT } from '../parity/paths.mjs';
+import { localProjectDir, PARITY_DOCS_DIR, skipWithoutLocalFixtures, TOOL_ROOT } from '../parity/paths.mjs';
 import { checkGraphPlacement, openGraphView, removeProjectUi } from './graph-placement.mjs';
 import { MINIMAL_NODE_COUNT, MINIMAL_PROJECT_ID, MINIMAL_VIEWS, RULES_ONLY_FINDING } from './minimal-project.mjs';
 import { checkPluginRulesInUi } from './plugin-rules-ui.mjs';
@@ -16,6 +16,7 @@ const PRODUCT_MODEL = { project: 'product-model', view: 'plan', nodes: 27 };
 const SCREENSHOT = join(PARITY_DOCS_DIR, 'tool', 'product-model-tree.png');
 const GRAPH_SCREENSHOT = join(PARITY_DOCS_DIR, 'tool', 'product-model-fundament.png');
 const LAYOUT_OUT = process.env.BLUEPRINT_LAYOUT_OUT ?? '';
+const LOCAL_FIXTURES = [localProjectDir(PRODUCT_MODEL.project)];
 
 const CASES = [
   { project: MINIMAL_PROJECT_ID, view: MINIMAL_VIEWS.children, nodes: MINIMAL_NODE_COUNT },
@@ -77,6 +78,7 @@ const checkRulesOnlyPlugin = async (projects) => {
 };
 
 const run = async () => {
+  if (skipWithoutLocalFixtures(LOCAL_FIXTURES)) return 0;
   const server = await startViewsServer();
   const { browser } = await launchBrowser();
   try {

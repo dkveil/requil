@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { handleApiRequest } from '@server/api/runtime';
+import { registryAt } from '@server/registry';
 
 const LOCALHOST = '127.0.0.1';
 const JSON_HEADERS = { 'content-type': 'application/json' };
@@ -19,7 +20,7 @@ export const withApi = async <T>(dir: string, run: (base: string) => Promise<T>)
   const registryDir = mkdtempSync(join(tmpdir(), 'blueprint-concepts-registry-'));
   const registryPath = join(registryDir, 'registry.yaml');
   writeFileSync(registryPath, `projects:\n  - path: ${dir.replaceAll('\\', '/')}\n`, 'utf8');
-  const host = { toolRoot: process.cwd(), registryPath, refreshWatchRoots: () => {} };
+  const host = { toolRoot: process.cwd(), registry: registryAt(registryPath), refreshWatchRoots: () => {} };
   const server = createServer((request, response) => void handleApiRequest(host, request, response));
   await new Promise<void>((resolve) => server.listen(0, LOCALHOST, resolve));
   const { port } = server.address() as AddressInfo;

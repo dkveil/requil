@@ -5,11 +5,11 @@ A local tool for mapping products. Project files are for agents, the UI is for p
 ## Start here
 
 - Contract: `../docs/specs/requil-spec.md` (and the documents next to it: `format.md`, `switches.md`, `details.md`, `agent-index.md`, `ui-theme.md`, `views/*.md`). A change in behavior means a change to the document in the same step.
-- Skills in `.claude/skills/` (Agent Skills format; any other agent reads `SKILL.md` directly):
-  - `requil-dev`: changes to the tool code, layers, conventions, recipes, test gate.
-  - `requil-read`, `requil-edit`: reading and changing project entities.
-  - `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code`: new projects, views and switches, plugins, mapping code.
-- Projects live outside this directory (`../projects/`, registry `../projects/registry.yaml` or the `REQUIL_REGISTRY` variable).
+- Skills (Agent Skills format; any other agent reads `SKILL.md` directly):
+  - `.claude/skills/requil-dev`: changes to the tool code, layers, conventions, recipes, test gate.
+  - `../skills/requil-read`, `../skills/requil-edit`: reading and changing project entities.
+  - `../skills/requil-new-project`, `../skills/requil-views`, `../skills/requil-plugin`, `../skills/requil-map-code`: new projects, views and switches, plugins, mapping code.
+- Projects live outside this directory: tracked examples in `../examples/` (registry `../examples/registry.yaml`), local projects in the git-ignored `../projects/` (registry `../projects/registry.local.yaml`), or the registry in the `REQUIL_REGISTRY` variable. Templates: `../templates/projects/<id>/` and `../templates/cards/<id>/`.
 
 ## Commands
 
@@ -19,6 +19,7 @@ node bin/requil.mjs check <project dir>      # validates a project, refreshes IN
 node bin/requil.mjs                          # list of CLI commands (same as: npm run requil)
 npm run typecheck && npm run build
 npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views && npm run test:concepts
+npm run test:templates                       # templates and examples: template.yaml, contents, check, card sanitizer
 npm run test:parity                          # Playwright, reference page against the tool (long)
 ```
 

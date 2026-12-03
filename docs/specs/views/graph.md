@@ -77,7 +77,7 @@ Sanitizing (templates are untrusted, a project can come from someone else's repo
 - `style` attributes with `javascript:`, `expression(`, `image-set(`, `behavior`, `-moz-binding`, `@import` or a remote `url(` are removed.
 - Template CSS: comments, backslash escapes, `@import`, `@charset`, `@namespace` and declarations with `expression(`, `javascript:`, `behavior`, `-moz-binding` or `image-set(` are removed, `url(...)` other than `data:` becomes `none`. CSS whose braces would close the wrapper is dropped as a whole.
 
-The starting point is `requil/templates/cards/standard.html` (a clean equivalent of the `list` card with a comment explaining the language); it is not a project template, project scaffolding only lists folders with a `project.yaml`. The `demo` project and the `product` template draw the `endpoint` kind with `cards/endpoint.html`.
+The starting point is the card template `templates/cards/standard/card.html` of the repository (a clean equivalent of the `list` card with a comment explaining the language), described by its `template.yaml`; card templates are not project templates, project scaffolding only lists `templates/projects/`. The `demo` project and the `product` template draw the `endpoint` kind with `cards/endpoint.html`.
 
 ## Edge (`edges[]`)
 

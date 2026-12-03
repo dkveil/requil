@@ -15,7 +15,7 @@ The app starts at `http://127.0.0.1:4310`. Change the port with the `REQUIL_PORT
 
 ## Project registry
 
-The registry is a YAML file with a list of paths. The default is `../projects/registry.yaml` (relative to this directory); the `REQUIL_REGISTRY` variable points to another one. Paths are resolved from the registry file; the project `id`, name and description come from its `project.yaml`.
+The registry is a YAML file with a list of paths. By default the tool reads two files of the repository, in this order: the tracked `../examples/registry.yaml` (the example projects) and the git-ignored `../projects/registry.local.yaml` (your local projects); either may be missing. The `REQUIL_REGISTRY` variable points to another registry file instead, read together with its `.local` sibling. Paths are resolved from the registry file; the project `id`, name and description come from its `project.yaml`.
 
 ```yaml
 projects:
@@ -23,7 +23,7 @@ projects:
   - path: ../../other-repo/docs/production-map
 ```
 
-Create a new project in the UI: the button with the project name in the top bar, then "New project…". The choices are: empty, from a template (`templates/<id>/`), or a copy of the kinds, views, `switches.yaml`, `details.yaml`, `exports/` and `plugins/` of another project, without entities and without UI state (with `AGENTS.md` and `CLAUDE.md` from the `empty` template). The directory is created next to the registry file and the entry is added to the registry. Without the UI the same is done by `node bin/requil.mjs new <dir> --id <id> --name <name> [--template <id> | --copy <project dir>] [--registry <file>]` (any directory; the entry goes to the given registry or to the default one when it exists).
+Create a new project in the UI: the button with the project name in the top bar, then "New project…". The choices are: empty, from a template (`../templates/projects/<id>/`, without its `template.yaml`), or a copy of the kinds, views, `switches.yaml`, `details.yaml`, `exports/` and `plugins/` of another project, without entities and without UI state (with `AGENTS.md`, `CLAUDE.md` and `.gitignore` from the `empty` template). By default the directory is created in `../projects/` and the entry is added to `../projects/registry.local.yaml` (created on demand); with `REQUIL_REGISTRY` the directory goes next to that registry file. Without the UI the same is done by `node bin/requil.mjs new <dir> --id <id> --name <name> [--template <id> | --copy <project dir>] [--registry <file>]` (any directory; the entry goes to the given registry or to the default one when it exists).
 
 ## Project structure
 
@@ -146,14 +146,16 @@ Code: `src/features/command-palette/`, `src/features/shortcuts/` (state of the s
 | `npm run test:editor` | editing an entity through the server and `patchEntity`: comments, key order and notes stay |
 | `npm run test:views` | Playwright: a tree from a children field and from a reference to the parent, the `product-model` tree, a plugin with only `rules.ts` in the CLI, plugin rules on the findings list in the app, `product-model` boards without `ui/` (placing nodes that have no position, 0 overlaps, saving the layout) |
 | `npm run test:concepts` | concepts: loading and checking `concepts/<id>.yaml`, masking the switch state, the concept brief, creating and updating concepts through the server |
+| `npm run test:templates` | the templates in `../templates/` and the examples in `../examples/`: `template.yaml` against `../docs/schemas/template.v1.json`, declared `contents` against the files, `check` on a temporary copy, the committed index of the examples, the HTML card sanitizer on every card template |
 | `npm run test:parity` | Playwright: the reference page and the tool side by side in 23 states (content, geometry, console errors, node overlaps); `--theme=minimal|minimal-dark` for the minimal theme. Description: `../docs/parity/README.md` |
 | `npm run test:screenshots` | screenshots to `../docs/parity/` and a pixel comparison of the reference page with the tool |
 | `npm test` | all the `test:*` scripts above except the screenshots, in sequence |
 
-Tests work on copies of the projects in a temporary directory: they do not change `../projects/` and do not create `ui/` there.
+Tests work on copies of the projects in a temporary directory: they do not change `../projects/` or `../examples/` and do not create `ui/` there. The public tests use `../examples/`. The suites that need the local-only fixtures (`../projects/reference-project`, `../projects/product-model`, `../reference/`) print `SKIPPED: local fixture <path> is not present` and exit with code 0 when one is missing; the `REQUIL_LOCAL_FIXTURES` variable replaces the repository root for that lookup (point it at a directory that does not exist to see the skips).
 
 ## Skills and `AGENTS.md`
 
 - `AGENTS.md` (and `CLAUDE.md` with the line `@AGENTS.md`): instructions for an agent developing the tool.
-- `.claude/skills/requil-*/SKILL.md`: `requil-read` (reading), `requil-edit` (changing entities), `requil-new-project` (new project and kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`, `requil-dev` (developing the tool). Installing them outside this directory: `../docs/agents/README.md`.
-- Every project (and every template in `templates/`) has its own short `AGENTS.md` and `CLAUDE.md` for an agent working on the data.
+- `../skills/requil-*/SKILL.md`: `requil-read` (reading), `requil-edit` (changing entities), `requil-new-project` (new project and kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`. Installing them: `../docs/agents/README.md`.
+- `.claude/skills/requil-dev/SKILL.md`: developing the tool.
+- Every project (and every template in `../templates/projects/`) has its own short `AGENTS.md` and `CLAUDE.md` for an agent working on the data.

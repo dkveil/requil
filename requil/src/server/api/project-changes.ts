@@ -20,7 +20,7 @@ const touchesDir = (dir: string, file: string) => {
 };
 
 export const projectsForChangedFiles = (host: ApiHost, files: string[]) => {
-  const projects = listWatchedProjects(host.registryPath);
+  const projects = listWatchedProjects(host.registry);
   const changed = new Set<string>();
   for (const file of files) {
     if (wasWrittenByServer(file)) continue;

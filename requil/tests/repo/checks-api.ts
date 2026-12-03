@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { join } from 'node:path';
 import { handleApiRequest } from '@server/api/runtime';
+import { registryAt } from '@server/registry';
 import {
   type Check,
   cloneWorkingCopy,
@@ -30,7 +31,7 @@ const call = async (url: string, method: string, body?: unknown): Promise<Reply>
 
 const withApi = async <T>(registryPath: string, run: (base: string) => Promise<T>): Promise<T> => {
   let refreshed = 0;
-  const host = { toolRoot: process.cwd(), registryPath, refreshWatchRoots: () => (refreshed += 1) };
+  const host = { toolRoot: process.cwd(), registry: registryAt(registryPath), refreshWatchRoots: () => (refreshed += 1) };
   const server = createServer((request, response) => void handleApiRequest(host, request, response));
   await new Promise<void>((resolve) => server.listen(0, LOCALHOST, resolve));
   const { port } = server.address() as AddressInfo;

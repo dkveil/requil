@@ -54,10 +54,13 @@ npm run test:index       # index budgets, determinism, freshness
 npm run test:editor      # editing through the server and patchEntity keeps comments and order
 npm run test:parity      # Playwright: reference page against the tool (long; narrow it: node tests/parity/run.mjs --only=model)
 npm run test:views       # views on a minimal project and on product-model, plugin rules in the UI, boards without positions
+npm run test:templates   # templates/ and examples/: template.yaml, declared contents, check on a copy, card sanitizer
 npm run check -- ../projects/reference-project   # 0 errors, 0 warnings
 ```
 
-Run the tests that concern your change while you work, and the whole gate before handing over. Report the result with numbers from the output, not with the word "works". A change to the index generator changes the `INDEX.md`/`index/` of the projects: refresh them with `npm run check -- ../projects/<id>` and describe it in the report.
+The suites that need local-only fixtures (`../projects/reference-project`, `../projects/product-model`, `../reference/`) print `SKIPPED: local fixture <path> is not present` and exit 0 when one is missing; `REQUIL_LOCAL_FIXTURES=<dir>` replaces the repository root for that lookup. Public fixtures are `../examples/demo` and `../examples/sandbox`; tests copy projects to a temporary directory.
+
+Run the tests that concern your change while you work, and the whole gate before handing over. Report the result with numbers from the output, not with the word "works". A change to the index generator changes the `INDEX.md`/`index/` of the projects: refresh them with `npm run check -- ../projects/<id>` (and `../examples/<id>` for the tracked examples) and describe it in the report.
 
 ## Recipes
 

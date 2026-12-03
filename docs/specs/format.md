@@ -61,7 +61,7 @@ Editing (`patchEntityFile`, `patchEntity`): `set` (a dotted path, for example `s
 stage: { type: ref, kind: stage, parent: true }
 ```
 
-A top-level field of a kind with the type `ref` and `parent: true` points to the parent of the entity. The agent index builds the hierarchy from it in the same way as from the `children` field of the parent: `index/tree.tsv`, `path`, `subtree`, conditions inherited from ancestors (`^`) and the "Hierarchies" line in `INDEX.md` (`decision.stage -> stage (parent)`). The edge in `edges.tsv` stays a `ref` relation (child -> parent). The core reads this option from the kind definition, with no dependency on views; a `tree` view with the key `parent: <field>` should point to the same field. Set in `projects/product-model` and in the template `templates/product-model` (the `stage` field).
+A top-level field of a kind with the type `ref` and `parent: true` points to the parent of the entity. The agent index builds the hierarchy from it in the same way as from the `children` field of the parent: `index/tree.tsv`, `path`, `subtree`, conditions inherited from ancestors (`^`) and the "Hierarchies" line in `INDEX.md` (`decision.stage -> stage (parent)`). The edge in `edges.tsv` stays a `ref` relation (child -> parent). The core reads this option from the kind definition, with no dependency on views; a `tree` view with the key `parent: <field>` should point to the same field. Set in `projects/product-model` and in the template `templates/projects/product-model` (the `stage` field).
 
 ## Reference to a list item (`ref` with `item`)
 

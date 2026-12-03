@@ -5,15 +5,15 @@ description: Sets up a new Requil project (from a template, as a copy of another
 
 # requil-new-project: new project and kinds
 
-`requil` = `node <tool>/bin/requil.mjs`; the tool is the directory with `bin/requil.mjs` and `templates/`, three levels above this skill.
+`requil` = `node <tool>/bin/requil.mjs`; the tool is the `requil` directory with `bin/requil.mjs`. Take its path from the "Recipes" heading of an existing project's `INDEX.md`, or ask the user. In the Requil repository the tool sits next to `templates/`, `examples/` and `projects/`.
 
 ## 1. Where and how
 
 - Project id: `^[a-z0-9][a-z0-9_-]{0,63}$` (lowercase letters, digits, `-`, `_`).
-- The project directory sits next to the registry file: `<registry dir>/<id>/`. Registry: the `REQUIL_REGISTRY` variable or by default `<tool>/../projects/registry.yaml`. A project can live in any repository; the registry accepts relative paths (`- path: ../../other-repo/docs/map`).
+- By default the app reads two registries of the Requil repository, `examples/registry.yaml` (tracked examples) and `projects/registry.local.yaml` (the git-ignored local workspace), and creates new projects in `projects/<id>/`, adding them to `projects/registry.local.yaml` (created on demand). With the `REQUIL_REGISTRY` variable the registry is that file plus its `.local` sibling, and new projects go next to it: `<registry dir>/<id>/`. A project can live in any repository; the registry accepts relative paths (`- path: ../../other-repo/docs/map`).
 - The simplest way is the command (the same logic as "New project…" in the app): `requil new <target dir> --id <id> --name "<name>" [--template <template> | --copy <project dir>] [--registry <file>]`. Without `--template` and `--copy` it takes the `empty` template. `--copy` copies the kinds, views and configuration (without entities and `ui/`) plus `AGENTS.md` and `CLAUDE.md` from the `empty` template. The project goes into the registry given in `--registry`, or into the default one when it exists; the command writes the index right away.
 - By hand (the result is the same; pick the first that fits):
-  1. Template: copy `<tool>/templates/<template>/` (today `empty`: one kind and a list; `product`: screens, endpoints, tables, features, stages and 3 views; `product-model`: modules, services, decisions, tables, stages, concepts and 6 views). A template has no entities.
+  1. Template: copy `<tool>/../templates/projects/<template>/` without its `template.yaml` (today `empty`: one kind and a list; `product`: screens, endpoints, tables, features, stages and 3 views; `product-model`: modules, services, decisions, tables, stages, concepts and 6 views). A template has no entities.
   2. Copy of another project's kinds: copy `project.yaml`, `kinds/`, `views/` and, if present, `switches.yaml`, `details.yaml`, `exports/`, `plugins/`. Never `entities/`, `ui/`, `INDEX.md`, `FORMAT.md`, `index/`.
   3. From scratch: `project.yaml`, `kinds/`, `views/` following the example `examples/starter/` (two kinds, a reference, a list view, three entities; it passes `check` with exit code 0).
 - In the copied `project.yaml` set `id` (equal to the directory name) and `name`, fix `description` and the `views` list.
@@ -74,4 +74,4 @@ requil card <dir> <kind>/<id>
 
 Read the generated `INDEX.md` and `index/entities.tsv`: do the kinds have descriptions, and does every entity have a sensible one-sentence summary. At the end show the user the list of kinds with their fields and references.
 
-Change the tool's templates (`templates/`) only when asked: do not run `check` on them (it would write the index into the template); check a copy in a temporary directory.
+Change the templates (`templates/projects/` in the Requil repository) only when asked: do not run `check` on them (it would write the index into the template); check a copy in a temporary directory, or run `npm run test:templates` in the tool, which also checks `template.yaml`.

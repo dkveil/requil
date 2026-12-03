@@ -3,7 +3,7 @@ import { cp, mkdtemp, rm } from 'node:fs/promises';
 import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PROJECTS_DIR, TOOL_ROOT } from './paths.mjs';
+import { EXAMPLES_DIR, PROJECTS_DIR, TOOL_ROOT } from './paths.mjs';
 
 const LOCALHOST = '127.0.0.1';
 const REGISTRY_FILE = 'registry.yaml';
@@ -18,12 +18,17 @@ const findFreePort = () =>
     });
   });
 
+export const copyWorkspace = async (target) => {
+  if (!existsSync(EXAMPLES_DIR)) throw new Error(`tool-server: examples directory is missing: ${EXAMPLES_DIR}`);
+  await cp(EXAMPLES_DIR, target, { recursive: true });
+  if (existsSync(PROJECTS_DIR)) await cp(PROJECTS_DIR, target, { recursive: true });
+  return join(target, REGISTRY_FILE);
+};
+
 const copyProjects = async () => {
-  if (!existsSync(PROJECTS_DIR)) throw new Error(`tool-server: projects directory is missing: ${PROJECTS_DIR}`);
   const root = await mkdtemp(join(tmpdir(), 'blueprint-parity-'));
-  const projects = join(root, 'projects');
-  await cp(PROJECTS_DIR, projects, { recursive: true });
-  return { root, registry: join(projects, REGISTRY_FILE) };
+  const registry = await copyWorkspace(join(root, 'projects'));
+  return { root, registry };
 };
 
 export const startToolServer = async () => {

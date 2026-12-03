@@ -7,7 +7,7 @@ description: Reads a Requil project cheaply (a directory with project.yaml, INDE
 
 ## Basics
 
-- A project is a directory with `project.yaml` and `INDEX.md`. The tool is the `requil` directory with `bin/requil.mjs`. `INDEX.md` gives the tool path relative to the project in its "Recipes" heading (`requil` = `node <path>/bin/requil.mjs`); when it does not know the path it writes `<tool>`, and this skill lives in `<tool>/.claude/skills/requil-read/`.
+- A project is a directory with `project.yaml` and `INDEX.md`. The tool is the `requil` directory with `bin/requil.mjs`. `INDEX.md` gives the tool path relative to the project in its "Recipes" heading (`requil` = `node <path>/bin/requil.mjs`); when it does not know the path it writes `<tool>`: then ask the user (in the Requil repository the tool is the `requil/` directory next to `skills/`).
 - `requil` in this text = `node <tool>/bin/requil.mjs`. Run it from the project directory and pass `.` (it works from any directory, without a build or a server).
 - Entity address: `kind/id` (the file `entities/<kind>/<id>.md`). List item: `kind/id#list.key` (for example `table/account#fields.email`). Entity of a project from `uses`: `alias:kind/id`. A bare `id` works when it is unambiguous.
 
@@ -85,6 +85,6 @@ If the answer takes more than about 6k characters, narrow it (`--kind`, `--rel`,
 
 ## The app (for people)
 
-In the tool directory run `npm run dev`, then open `http://127.0.0.1:4310/?project=<project id>` (the project must be in the registry `../projects/registry.yaml` or `REQUIL_REGISTRY`). The view is picked in the bar at the top; `INDEX.md` lists the project's views (the `UI views` line).
+In the tool directory run `npm run dev`, then open `http://127.0.0.1:4310/?project=<project id>` (the project must be in a registry: `examples/registry.yaml` or `projects/registry.local.yaml` of the Requil repository, or the file in `REQUIL_REGISTRY`). The view is picked in the bar at the top; `INDEX.md` lists the project's views (the `UI views` line).
 
 More: `reference/commands.md` (full description of the commands, TSV formats and relations). Specification: `docs/specs/agent-index.md` in the repository.

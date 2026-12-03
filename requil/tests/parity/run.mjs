@@ -4,11 +4,12 @@ import { parseArgs } from './args.mjs';
 import { launchBrowser } from './browser.mjs';
 import { diffSnapshots } from './diff.mjs';
 import { createPlan, exportPlan } from './extract/plan.mjs';
-import { REFERENCE_SNAPSHOT_DIR } from './paths.mjs';
+import { localProjectDir, REFERENCE_HTML, REFERENCE_SNAPSHOT_DIR, skipWithoutLocalFixtures } from './paths.mjs';
 import { isPassing, printSummary, writeReport } from './report.mjs';
 import { createReferenceSide, createToolSide } from './sides.mjs';
 import { collectErrors, countOverlaps, takeSnapshot } from './snapshot.mjs';
 import { buildStates } from './states.mjs';
+import { TOOL_PROJECT_ID } from './tool-driver.mjs';
 import { startToolServer } from './tool-server.mjs';
 
 const openComparedSide = async (browser, options) => {
@@ -56,8 +57,11 @@ const runStates = async ({ reference, compared, states, options, want }) => {
   return result;
 };
 
+const localFixtures = (options) => [REFERENCE_HTML, ...(options.mode === 'tool' && !options.toolUrl ? [localProjectDir(TOOL_PROJECT_ID)] : [])];
+
 const main = async () => {
   const options = parseArgs(process.argv.slice(2));
+  if (skipWithoutLocalFixtures(localFixtures(options))) return 0;
   const started = Date.now();
   const { browser, engine } = await launchBrowser({ headed: options.headed });
   const opened = [];

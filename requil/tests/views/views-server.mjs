@@ -1,8 +1,9 @@
-import { cp, mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PROJECTS_DIR, TOOL_ROOT } from '../parity/paths.mjs';
+import { TOOL_ROOT } from '../parity/paths.mjs';
+import { copyWorkspace } from '../parity/tool-server.mjs';
 import { writeMinimalProject } from './minimal-project.mjs';
 
 const LOCALHOST = '127.0.0.1';
@@ -20,8 +21,7 @@ export const findFreePort = () =>
 export const startViewsServer = async () => {
   const root = await mkdtemp(join(tmpdir(), 'requil-views-'));
   const projects = join(root, 'projects');
-  await cp(PROJECTS_DIR, projects, { recursive: true });
-  const registry = join(projects, 'registry.yaml');
+  const registry = await copyWorkspace(projects);
   await writeMinimalProject(projects, registry);
   process.env.REQUIL_REGISTRY = registry;
   const { createServer } = await import('vite');

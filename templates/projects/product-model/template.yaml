@@ -1,0 +1,16 @@
+schema: 1
+id: product-model
+type: project
+name: Product model
+description: Modules, services, external systems, decisions, tables, stages and concepts, with a catalog, a stage list and boards.
+version: 0.1.0
+requil: ">=0.1.0"
+tags: [product, architecture, decisions, plan]
+license: MIT
+contents:
+  kinds: [module, service, external, decision, table, stage, concept]
+  views: [catalog, stages, plan, architecture, foundation, db-schema]
+  switches: false
+  details: false
+  plugins: []
+  sample_entities: 0

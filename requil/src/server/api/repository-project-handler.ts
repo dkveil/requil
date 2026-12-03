@@ -12,7 +12,7 @@ export const isRepositoryInput = (body: Record<string, unknown>) => body.mode ==
 export const postRepositoryProject = async (host: ApiHost, body: Record<string, unknown>, response: ServerResponse) => {
   const parsed = CreateFromRepositoryInputSchema.safeParse(body);
   if (!parsed.success) return sendJson(response, 400, { error: parsed.error.message });
-  const result = await createFromRepository({ url: parsed.data.url, registryPath: host.registryPath });
+  const result = await createFromRepository({ url: parsed.data.url, registry: host.registry });
   if (result.error != null) return sendJson(response, result.status, { error: result.error });
   host.refreshWatchRoots();
   const payload: CreatedFromRepository = { projects: result.projects.map(toRegistryEntry), errors: result.errors };

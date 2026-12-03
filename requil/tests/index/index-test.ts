@@ -9,14 +9,14 @@ import { checkDeterminism, checkFreshnessAndLinks, checkLinkedProject } from './
 import { copyProjects } from './project-copy';
 import { checkReviewFindings, checkReviewHierarchy, checkReviewQueries } from './checks-review';
 import { checkTypedRefs } from './checks-typed-refs';
+import { PROJECTS_DIR } from '../parity/paths.mjs';
 
-const PROJECTS_ROOT = resolve(import.meta.dirname, '../../../projects');
 const PANEL = 'reference-project';
 const MODEL = 'product-model';
 
 export const main = async () => {
-  const copies = copyProjects(PROJECTS_ROOT, [PANEL, MODEL]);
-  const scratch = copyProjects(PROJECTS_ROOT, [PANEL]);
+  const copies = copyProjects(PROJECTS_DIR, [PANEL, MODEL]);
+  const scratch = copyProjects(PROJECTS_DIR, [PANEL]);
   try {
     const panel = copies.dirOf(PANEL);
     const problems = [
@@ -26,7 +26,7 @@ export const main = async () => {
       ...(await checkReviewQueries(panel)),
       ...(await checkReviewHierarchy(copies.dirOf(MODEL))),
       ...(await checkReviewFindings(scratch.dirOf(PANEL))),
-      ...checkConsistency(resolve(PROJECTS_ROOT, PANEL)),
+      ...checkConsistency(resolve(PROJECTS_DIR, PANEL)),
       ...(await checkLinkedProject(copies.dirOf(MODEL))),
       ...(await checkListCommand(panel)),
       ...(await checkNewCommand(dirname(panel), copies.dirOf(MODEL))),

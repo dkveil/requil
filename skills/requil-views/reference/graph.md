@@ -35,7 +35,7 @@ Node: `kind`, `card`, optionally `position` (the fields that hold the position, 
 
 ## HTML cards (`type: html`)
 
-The agent writes its own card as an HTML template. Start from `requil/templates/cards/standard.html` (an equivalent of the `list` card); a fuller example is `examples/cards/service.html` in this skill.
+The agent writes its own card as an HTML template. Start from the card template `templates/cards/standard/card.html` of the Requil repository (an equivalent of the `list` card); a fuller example is `examples/cards/service.html` in this skill.
 
 ```yaml
 nodes:

@@ -16,14 +16,19 @@ import {
   VIEWS_DIR,
 } from '../../core/bundle/bundle-paths';
 import { resolveTemplateDir } from './list-templates';
+import { registryWriteFile, type RegistryLocation } from './registry-location';
+import { TEMPLATE_MANIFEST_FILE } from './template-manifest';
 
 export const PROJECT_ID_PATTERN = /^[a-z0-9][a-z0-9_-]{0,63}$/;
 export const EMPTY_TEMPLATE_ID = 'empty';
 export const AGENT_INSTRUCTION_FILES = ['AGENTS.md', 'CLAUDE.md'];
+const PROJECT_GITIGNORE_FILE = '.gitignore';
 
 const COPIED_PROJECT_ENTRIES = [PROJECT_FILE, KINDS_DIR, VIEWS_DIR, CARDS_DIR, SWITCHES_FILE, DETAILS_FILE, EXPORTS_DIR, PLUGINS_DIR];
 const GENERATED_INDEX_DIR = 'index';
-const TEMPLATE_SKIPPED_ENTRIES = new Set([ENTITIES_DIR, UI_DIR, INDEX_FILE, FORMAT_FILE, GENERATED_INDEX_DIR]);
+const TEMPLATE_ONLY_ENTRIES = [TEMPLATE_MANIFEST_FILE, 'README.md', 'preview.png'];
+const TEMPLATE_SKIPPED_ENTRIES = new Set([ENTITIES_DIR, UI_DIR, INDEX_FILE, FORMAT_FILE, GENERATED_INDEX_DIR, ...TEMPLATE_ONLY_ENTRIES]);
+const PROJECT_SUPPORT_FILES = [...AGENT_INSTRUCTION_FILES, PROJECT_GITIGNORE_FILE];
 
 export type CopySource = { dir: string; entries: string[] };
 
@@ -39,7 +44,7 @@ export const resolveTemplateSource = (toolRoot: string, templateId: string): Cop
 const resolveProjectCopySources = (toolRoot: string, projectDir: string): CopySource[] | string => {
   if (!fs.existsSync(path.join(projectDir, PROJECT_FILE))) return `there is no project in ${projectDir}`;
   const instructions = resolveTemplateSource(toolRoot, EMPTY_TEMPLATE_ID);
-  const instructionSources = typeof instructions === 'string' ? [] : [{ dir: instructions.dir, entries: AGENT_INSTRUCTION_FILES }];
+  const instructionSources = typeof instructions === 'string' ? [] : [{ dir: instructions.dir, entries: PROJECT_SUPPORT_FILES }];
   return [{ dir: projectDir, entries: COPIED_PROJECT_ENTRIES }, ...instructionSources];
 };
 
@@ -87,5 +92,5 @@ export const validateProjectIdentity = (id: string, name: string): string | null
   return null;
 };
 
-export const registryEntryPath = (registryPath: string, targetDir: string) =>
-  path.relative(path.dirname(registryPath), targetDir).split(path.sep).join('/') || '.';
+export const registryEntryPath = (registry: RegistryLocation, targetDir: string) =>
+  path.relative(path.dirname(registryWriteFile(registry)), targetDir).split(path.sep).join('/') || '.';

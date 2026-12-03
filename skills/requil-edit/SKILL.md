@@ -5,7 +5,7 @@ description: Adds, changes, renames and deletes entities in a Requil project (fi
 
 # requil-edit: changing entities
 
-`requil` = `node <tool>/bin/requil.mjs` (the tool is three levels above this skill; in the repository it is `../../requil` from a project). Run it from the project directory with `.`.
+`requil` = `node <tool>/bin/requil.mjs` (the project's `INDEX.md` gives the tool path in its "Recipes" heading; in the Requil repository it is `../../requil` from a project). Run it from the project directory with `.`.
 
 ## Overriding rules
 

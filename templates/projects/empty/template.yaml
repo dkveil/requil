@@ -1,0 +1,16 @@
+schema: 1
+id: empty
+type: project
+name: Empty project
+description: One sample entity kind and a list view. A starting point for your own map.
+version: 0.1.0
+requil: ">=0.1.0"
+tags: [starter, minimal]
+license: MIT
+contents:
+  kinds: [element]
+  views: [elements]
+  switches: false
+  details: false
+  plugins: []
+  sample_entities: 0

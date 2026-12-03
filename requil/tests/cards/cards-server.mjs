@@ -1,7 +1,7 @@
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PROJECTS_DIR, TOOL_ROOT } from '../parity/paths.mjs';
+import { EXAMPLES_DIR, TOOL_ROOT } from '../parity/paths.mjs';
 import { findFreePort } from '../views/views-server.mjs';
 import { UNSAFE_PROJECT_ID, writeUnsafeProject } from './unsafe-project.mjs';
 
@@ -11,7 +11,7 @@ export const DEMO_PROJECT_ID = 'demo';
 export const startCardsServer = async () => {
   const root = await mkdtemp(join(tmpdir(), 'requil-cards-'));
   const projects = join(root, 'projects');
-  await cp(join(PROJECTS_DIR, DEMO_PROJECT_ID), join(projects, DEMO_PROJECT_ID), { recursive: true });
+  await cp(join(EXAMPLES_DIR, DEMO_PROJECT_ID), join(projects, DEMO_PROJECT_ID), { recursive: true });
   await writeUnsafeProject(projects);
   const registry = join(projects, 'registry.yaml');
   await writeFile(registry, `projects:\n  - path: ${DEMO_PROJECT_ID}\n  - path: ${UNSAFE_PROJECT_ID}\n`, 'utf8');

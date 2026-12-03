@@ -4,6 +4,7 @@ import { parse } from 'yaml';
 import { PROJECT_FILE } from '../../core/bundle/bundle-paths';
 import { z } from '../../shared/lib/zod-setup';
 import { listRegistryProjects } from './list-projects';
+import type { RegistryLocation } from './registry-location';
 
 export type WatchedProject = { id: string; dirs: string[] };
 
@@ -23,12 +24,12 @@ export const readUsedProjectDirs = (dir: string): string[] => {
   }
 };
 
-export const listWatchedProjects = (registryPath: string): WatchedProject[] =>
-  listRegistryProjects(registryPath).map((project) => ({ id: project.id, dirs: [project.dir, ...readUsedProjectDirs(project.dir)] }));
+export const listWatchedProjects = (registry: RegistryLocation): WatchedProject[] =>
+  listRegistryProjects(registry).map((project) => ({ id: project.id, dirs: [project.dir, ...readUsedProjectDirs(project.dir)] }));
 
-export const listWatchRoots = (registryPath: string): string[] => {
+export const listWatchRoots = (registry: RegistryLocation): string[] => {
   try {
-    return [...new Set(listWatchedProjects(registryPath).flatMap((project) => project.dirs))];
+    return [...new Set(listWatchedProjects(registry).flatMap((project) => project.dirs))];
   } catch (error) {
     return [];
   }

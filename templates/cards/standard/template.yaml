@@ -1,0 +1,9 @@
+schema: 1
+id: standard
+type: card
+name: Standard card
+description: Kind label, name, summary, a numbered list of items and a state footer for any kind on a board.
+version: 0.1.0
+requil: ">=0.1.0"
+tags: [card, board, list]
+license: MIT

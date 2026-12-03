@@ -4,7 +4,7 @@ Skills and instructions that let an agent (Claude Code, Codex and similar) read 
 
 ## What is there
 
-Skills in the Agent Skills format (`SKILL.md` with the frontmatter `name` and `description`, details in `reference/` and `examples/` read only when needed) in `requil/.claude/skills/`:
+Skills in the Agent Skills format (`SKILL.md` with the frontmatter `name` and `description`, details in `reference/` and `examples/` read only when needed). The user-facing skills are in the root `skills/` directory of the repository; the contributor skill `requil-dev` is in `requil/.claude/skills/`:
 
 | Skill | What for | `SKILL.md` lines |
 | --- | --- | --- |
@@ -19,18 +19,18 @@ Skills in the Agent Skills format (`SKILL.md` with the frontmatter `name` and `d
 Standing instructions:
 
 - `requil/AGENTS.md` (and `CLAUDE.md` with the line `@AGENTS.md`): an agent developing the tool.
-- `projects/reference-project/AGENTS.md`, `projects/product-model/AGENTS.md`, `requil/templates/{empty,product-model}/AGENTS.md` (and `CLAUDE.md` next to each): an agent working on project data. They are short, because the map and the recipes are carried by the generated `INDEX.md`. A project created from a template gets them automatically (a copy of the template). A project created as a copy of another project (the UI or `requil new --copy`) gets them from the `empty` template.
+- `examples/{demo,sandbox}/AGENTS.md`, `templates/projects/{empty,product,product-model}/AGENTS.md` and the `AGENTS.md` of every local project in `projects/` (and `CLAUDE.md` next to each): an agent working on project data. They are short, because the map and the recipes are carried by the generated `INDEX.md`. A project created from a template gets them automatically (a copy of the template). A project created as a copy of another project (the UI or `requil new --copy`) gets them from the `empty` template.
 
 ## Installation
 
-The skills work right away when the agent works in the `requil/` directory (Claude Code reads the project's `.claude/skills/`). For work in another repo, for example one with project data:
+The contributor skill `requil-dev` works right away when the agent works in the `requil/` directory (Claude Code reads the project's `.claude/skills/`). The user-facing skills in `skills/` are installed by copying or linking them (there is no install command):
 
-- Globally for Claude Code: copy or link the directories `requil/.claude/skills/requil-*` into `~/.claude/skills/`.
-- In the repo with the data: copy or link them into `<repo>/.claude/skills/`.
-- A link: `ln -s <tool>/.claude/skills/requil-read ~/.claude/skills/requil-read` (Linux, macOS, Git Bash with permission for symlinks). On Windows without administrator rights: `mklink /J %USERPROFILE%\.claude\skills\requil-read <tool>\.claude\skills\requil-read` (a junction).
+- Globally for Claude Code: copy or link the directories `skills/requil-*` into `~/.claude/skills/`.
+- In a repository with project data (or this repository): copy or link them into `<repo>/.claude/skills/`.
+- A link: `ln -s <repo>/skills/requil-read ~/.claude/skills/requil-read` (Linux, macOS, Git Bash with permission for symlinks). On Windows without administrator rights: `mklink /J %USERPROFILE%\.claude\skills\requil-read <repo>\skills\requil-read` (a junction).
 - Other agents (for example Codex): copy the directories into their skills directory, if they support one. Every `AGENTS.md` of a project and of the tool lists the `SKILL.md` paths, so an agent without skill support reads them directly.
 
-The skills contain no absolute paths. They point to the tool relatively (three levels above `SKILL.md`, and from a project in the bundle `../../requil`); after a global installation the agent takes the tool path from the project's `AGENTS.md` or asks the user.
+The skills contain no absolute paths and do not depend on their own location. The agent takes the tool path from the "Recipes" heading of the project's `INDEX.md` (from a project in `projects/` or `examples/` it is `../../requil`), or from the project's `AGENTS.md`, or asks the user.
 
 ## `AGENTS.md` files in a project and the index
 
@@ -59,7 +59,7 @@ Added the table `table/invoice_export` with the foreign key `fk: workspace` and 
 
 ### Trial 3: a new project (`requil-new-project`)
 
-A copy of `templates/empty` into a temporary directory, `project.yaml` with a new `id`, the kinds `author` and `book` (`book.author: ref`, `genre: enum`, sections), a `list` view with filters, one entity of each. Result: `check` exit code 0, 0 findings, the index written (6 files), the summaries in `entities.tsv` with the author through a reference. The view opens in the app without errors. A gap: the `summary` template gives the raw `enum` value (`novel`, not `Powieść`); the skill describes it.
+A copy of the `empty` project template into a temporary directory, `project.yaml` with a new `id`, the kinds `author` and `book` (`book.author: ref`, `genre: enum`, sections), a `list` view with filters, one entity of each. Result: `check` exit code 0, 0 findings, the index written (6 files), the summaries in `entities.tsv` with the author through a reference. The view opens in the app without errors. A gap: the `summary` template gives the raw `enum` value (`novel`, not `Powieść`); the skill describes it.
 
 ## Known gaps of the tool (as of 2026-12-03, after the index fixes)
 

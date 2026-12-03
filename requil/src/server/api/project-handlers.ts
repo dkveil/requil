@@ -10,7 +10,7 @@ import { resolvePluginRefs } from './plugin-refs';
 import { isRepositoryInput, postRepositoryProject } from './repository-project-handler';
 
 export const findRegistryProject = (host: ApiHost, projectId: string): RegistryProject | null =>
-  listRegistryProjects(host.registryPath).find((project) => project.id === projectId) ?? null;
+  listRegistryProjects(host.registry).find((project) => project.id === projectId) ?? null;
 
 export const sendProjectNotFound = (response: ServerResponse, projectId: string) =>
   sendJson(response, 404, { error: `there is no project "${projectId}" in the registry` });
@@ -23,7 +23,7 @@ export const resolveProjectDir = (host: ApiHost, projectId: string, response: Se
 
 export const getRegistry = (host: ApiHost, response: ServerResponse) => {
   const payload: RegistryPayload = {
-    projects: listRegistryProjects(host.registryPath).map(toRegistryEntry),
+    projects: listRegistryProjects(host.registry).map(toRegistryEntry),
     templates: listTemplates(host.toolRoot),
   };
   sendJson(response, 200, payload);
@@ -43,7 +43,7 @@ export const postProject = async (host: ApiHost, request: IncomingMessage, respo
   if (isRepositoryInput(body)) return postRepositoryProject(host, body, response);
   const parsed = CreateProjectInputSchema.safeParse(body);
   if (!parsed.success) return sendJson(response, 400, { error: parsed.error.message });
-  const result = createProject({ input: parsed.data, registryPath: host.registryPath, toolRoot: host.toolRoot });
+  const result = createProject({ input: parsed.data, registry: host.registry, toolRoot: host.toolRoot });
   if (result.error != null) return sendJson(response, result.status, { error: result.error });
   host.refreshWatchRoots();
   refreshAgentDocs(result.project.dir);

@@ -1,5 +1,7 @@
+import type { RegistryLocation } from '@server/registry';
+
 export type ApiHost = {
   toolRoot: string;
-  registryPath: string;
+  registry: RegistryLocation;
   refreshWatchRoots: () => void;
 };

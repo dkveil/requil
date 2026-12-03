@@ -21,6 +21,7 @@ import {
   stableJson,
 } from './normalize';
 import { buildPatternBundle } from './pattern-bundle';
+import { localProjectDir, REFERENCE_HTML } from '../parity/paths.mjs';
 
 type Json = Record<string, unknown>;
 
@@ -204,10 +205,8 @@ const loadRealBundle = async (projectDir: string): Promise<Bundle | null> => {
 };
 
 export const main = async (): Promise<number> => {
-  const toolRoot = process.cwd();
-  const bundleRoot = resolve(toolRoot, '..');
-  const projectDir = resolve(bundleRoot, 'projects/reference-project');
-  const { factory, schema } = createOracleFactory(resolve(bundleRoot, 'reference/reference-project/db-playground.html'));
+  const projectDir = localProjectDir('reference-project');
+  const { factory, schema } = createOracleFactory(REFERENCE_HTML);
   const patternSchema = schema as Json;
   const systems = factory(patternSchema, {}).SYSTEMS as Record<string, Json>;
   const switchesConfig: unknown = parse(readFileSync(resolve(projectDir, 'switches.yaml'), 'utf8'));

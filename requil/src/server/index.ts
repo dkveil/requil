@@ -3,14 +3,14 @@ import { normalizePath, type Plugin, type ViteDevServer } from 'vite';
 import { PROJECT_CHANGED_EVENT } from '../core/model/api.types';
 import { isPathInside } from './api/path-inside';
 import { sendJson } from './http';
-import { resolveRegistryPath } from './registry/registry-location';
+import { resolveRegistry, type RegistryLocation } from './registry/registry-location';
 import { listWatchRoots } from './registry/watch-roots';
 
 type ApiRuntime = typeof import('./api/runtime');
 
 type BlueprintPluginOptions = { toolRoot: string };
 
-type ServerPaths = { toolRoot: string; registryPath: string };
+type ServerPaths = { toolRoot: string; registry: RegistryLocation };
 
 const API_RUNTIME_MODULE = '/src/server/api/runtime.ts';
 const API_PREFIX = '/api/';
@@ -31,7 +31,7 @@ const attachApi = (server: ViteDevServer, paths: ServerPaths) => {
     allowFileServing(server, dir);
     server.watcher.add(dir);
   };
-  const refreshWatchRoots = () => listWatchRoots(paths.registryPath).forEach(watchDirectory);
+  const refreshWatchRoots = () => listWatchRoots(paths.registry).forEach(watchDirectory);
   const host = { ...paths, refreshWatchRoots };
   const pendingFiles = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -47,8 +47,9 @@ const attachApi = (server: ViteDevServer, paths: ServerPaths) => {
     }
   };
 
+  const registryFiles = paths.registry.files.map((file) => path.resolve(file));
   const isWatchedFile = (file: string) =>
-    path.resolve(file) === path.resolve(paths.registryPath) || [...watchedRoots].some((root) => isPathInside(root, file));
+    registryFiles.includes(path.resolve(file)) || [...watchedRoots].some((root) => isPathInside(root, file));
 
   const handleFileEvent = (file: string) => {
     if (!isWatchedFile(file)) return;
@@ -60,7 +61,7 @@ const attachApi = (server: ViteDevServer, paths: ServerPaths) => {
   };
 
   refreshWatchRoots();
-  server.watcher.add(paths.registryPath);
+  server.watcher.add(registryFiles);
   server.watcher.on('all', (_event, file) => handleFileEvent(file));
   server.middlewares.use((request, response, next) => {
     if (!request.url?.startsWith(API_PREFIX)) return next();
@@ -71,12 +72,13 @@ const attachApi = (server: ViteDevServer, paths: ServerPaths) => {
 };
 
 export const blueprintPlugin = ({ toolRoot }: BlueprintPluginOptions): Plugin => {
-  const registryPath = resolveRegistryPath(toolRoot);
+  const registry = resolveRegistry(toolRoot);
+  const registryDirs = [...new Set(registry.files.map((file) => path.dirname(file)))];
   return {
     name: 'requil',
     config: () => ({
-      server: { fs: { allow: [toolRoot, path.dirname(registryPath), ...listWatchRoots(registryPath)] } },
+      server: { fs: { allow: [toolRoot, ...registryDirs, ...listWatchRoots(registry)] } },
     }),
-    configureServer: (server) => attachApi(server, { toolRoot, registryPath }),
+    configureServer: (server) => attachApi(server, { toolRoot, registry }),
   };
 };

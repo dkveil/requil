@@ -11,6 +11,8 @@ const PROJECT_PLACEHOLDER = '<path to the map project>';
 const BLOCK_SEPARATOR = '\n\n';
 const CLI_ENTRY = 'bin/requil.mjs';
 
+const skillFile = (toolPath: string, skill: string) => `${toolPath === '.' ? '..' : `${toolPath}/..`}/skills/${skill}/SKILL.md`;
+
 const shellPath = (path: string) => (/\s/.test(path) ? `"${path}"` : path);
 
 export const mappingCommands = (toolPath: string, projectPath: string, repoId: string | null): MappingCommands => {
@@ -58,8 +60,8 @@ const sections = (input: SyncHookInput, level: string) => {
     bulleted(mappingLimits()),
     `${level} More`,
     bulleted([
-      `${code(`${tool}/.claude/skills/requil-map-code/SKILL.md`)}: promotion of planned elements, divergence from the plan, first-time mapping.`,
-      `${code(`${tool}/.claude/skills/requil-edit/SKILL.md`)}: how to change entities without breaking the files.`,
+      `${code(skillFile(tool, 'requil-map-code'))}: promotion of planned elements, divergence from the plan, first-time mapping.`,
+      `${code(skillFile(tool, 'requil-edit'))}: how to change entities without breaking the files.`,
       `${code(`${project}/INDEX.md`)}: the map of the project.`,
     ]),
   ];

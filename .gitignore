@@ -7,10 +7,7 @@ dist/
 /reference/
 /legacy/
 /conventions/
-/projects/registry.local.yaml
-/projects/reference-project/
-/projects/reference-concepts/
-/projects/product-model/
+/projects/
 /docs/parity/reference/
 /docs/parity/tool/
 /docs/parity/minimal/
@@ -20,4 +17,4 @@ dist/
 /GOAL.adapted.md
 /01-spec-and-core.md
 
-projects/*/ui/state.json
+examples/*/ui/state.json
