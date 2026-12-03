@@ -17,8 +17,10 @@ export const COMMAND_FLAGS: Record<string, string[]> = {
   path: QUERY_FLAGS,
   subtree: ['depth', ...QUERY_FLAGS],
   impact: QUERY_FLAGS,
-  concept: ['features', 'selected'],
+  concept: ['features', 'selected', 'stage', 'stages'],
   new: ['id', 'name', 'template', 'copy', 'registry'],
+  'map-brief': ['repo', 'since'],
+  hook: ['repo', 'format', 'out', 'force'],
 };
 
 const flagList = (flags: string[]) => (flags.length ? flags.map((flag) => `--${flag}`).join(', ') : 'none');

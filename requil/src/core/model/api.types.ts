@@ -15,13 +15,14 @@ export type UiState = {
   panelOpen: boolean;
   openGroups: string[];
   conceptsOff: string[];
+  conceptStages: Record<string, string>;
   views: Record<string, Record<string, unknown>>;
   panels: Record<string, Position>;
 };
 
 export type CreateConceptInput = { name: string; features: string[]; color?: string; group?: string; summary?: string };
 
-export type ConceptPatch = Partial<Pick<ConceptDef, 'name' | 'status' | 'color' | 'group' | 'summary' | 'features'>>;
+export type ConceptPatch = Partial<Pick<ConceptDef, 'name' | 'status' | 'color' | 'group' | 'summary' | 'features' | 'stages'>>;
 
 export type CreatedConcept = { id: string };
 
@@ -42,6 +43,8 @@ export type CreateProjectInput = {
   mode: 'empty' | 'template' | 'copy';
   source?: string;
 };
+
+export type CreateFromRepositoryInput = { mode: 'repository'; url: string };
 
 export const STARTER_VIEW_TYPES = ['graph', 'tree', 'list', 'doc', 'html'] as const;
 

@@ -1,7 +1,7 @@
 import { maskSwitchState } from '@core/concepts';
 import type { SwitchState } from '@core/switches';
 import { clearCanvasMemory } from '@shared/components';
-import type { ProjectActions } from './project-store.types';
+import type { ProjectActions, ShellUi } from './project-store.types';
 import { resolveNavigateView, sameDetails } from './resolve-navigate-view';
 import { EMPTY_SWITCH_STATE, normalizeShellUi, resolveSavedLayout, toUiState } from './shell-ui';
 import type { StoreGet, StoreSet } from './store-api.types';
@@ -23,6 +23,12 @@ type UiActions = Omit<ProjectActions,   | 'loadRegistry'
   | 'updateConcept'
   | 'deleteConcept'
   | 'fetchConceptBrief'
+  | 'loadRepoStatus'
+  | 'checkRepo'
+  | 'commitRepo'
+  | 'pullRepo'
+  | 'pushRepo'
+  | 'createFromRepository'
 >;
 
 export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
@@ -43,9 +49,9 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
     persistUi();
   };
 
-  const shownState = (selection: SwitchState, conceptsOff: string[]) => {
+  const shownState = (selection: SwitchState, { conceptsOff, conceptStages }: Pick<ShellUi, 'conceptsOff' | 'conceptStages'>) => {
     const { engine, bundle } = get();
-    return engine && bundle ? maskSwitchState(engine, selection, bundle.concepts, conceptsOff) : selection;
+    return engine && bundle ? maskSwitchState(engine, selection, bundle.concepts, conceptsOff, conceptStages) : selection;
   };
 
   return {
@@ -55,14 +61,22 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
       const { engine, selection, ui } = get();
       if (!engine) return;
       const next = engine.set(selection, id, on);
-      set({ selection: next, switchState: shownState(next, ui.conceptsOff) });
+      set({ selection: next, switchState: shownState(next, ui) });
       persistUi();
     },
 
     setConceptOn: (conceptId, on) => {
       const { selection, ui } = get();
       const conceptsOff = on ? ui.conceptsOff.filter((id) => id !== conceptId) : [...new Set([...ui.conceptsOff, conceptId])];
-      set({ ui: { ...ui, conceptsOff }, switchState: shownState(selection, conceptsOff) });
+      set({ ui: { ...ui, conceptsOff }, switchState: shownState(selection, { ...ui, conceptsOff }) });
+      persistUi();
+    },
+
+    setConceptStage: (conceptId, stageId) => {
+      const { selection, ui } = get();
+      const others = Object.fromEntries(Object.entries(ui.conceptStages).filter(([id]) => id !== conceptId));
+      const conceptStages = stageId ? { ...others, [conceptId]: stageId } : others;
+      set({ ui: { ...ui, conceptStages }, switchState: shownState(selection, { ...ui, conceptStages }) });
       persistUi();
     },
 
@@ -111,7 +125,7 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
       const ui = normalizeShellUi(saved, bundle.views);
       set({
         selection,
-        switchState: shownState(selection, ui.conceptsOff),
+        switchState: shownState(selection, ui),
         ui,
         layout: resolveSavedLayout(saved, bundle.views),
         details: null,

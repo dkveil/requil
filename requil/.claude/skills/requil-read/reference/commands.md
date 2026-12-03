@@ -27,8 +27,9 @@
 | `path . <address>` | `depth<TAB>address<TAB>summary` from the root to the entity |
 | `subtree . <address> [--depth N]` | an indented list of descendants (3 levels by default); `[+N]` = the number of children hidden deeper |
 | `impact . <switch id>` | the name, `cost:`, then the non-empty groups `## Group (N)` and lines `text<TAB>target address` |
-| `concept .` | concepts (`concepts/<id>.yaml`, named sets of switches): `id<TAB>status<TAB>switch count<TAB>name`; the shared query flags do not apply |
-| `concept . <concept id> [--features a,b,c \| --selected]` | brief of the concept (Markdown, printed whole, no `--budget`): scope, then per switch its cost, requirements, open questions, impact and its whole file, then the list of files to read; `--features` narrows it to the given switches, `--selected` to the ones the user has switched on in the app (`ui/state.json`); unknown concept or an id outside it: exit code 1 |
+| `concept .` | concepts (`concepts/<id>.yaml`, named sets of switches): `id<TAB>status<TAB>switch count<TAB>stage count<TAB>name`; the shared query flags do not apply |
+| `concept . <concept id> [--features a,b,c \| --selected] [--stage <stage id>]` | brief of the concept (Markdown, printed whole, no `--budget`): scope, then per switch its cost, requirements, open questions, impact and its whole file, then the list of files to read; a concept with stages also gets the plan (all stages in order); `--features` narrows it to the given switches, `--selected` to the ones the user has switched on in the app (`ui/state.json`), `--stage` to one stage (address `<concept id>/<stage id>` in the heading, combines with the other two); unknown concept, unknown stage or an id outside it: exit code 1 |
+| `concept . <concept id> --stages` | the stages of the concept in order of work: `address<TAB>switch count<TAB>name` |
 | `show . <address>` | the whole entity file; an entity with several embeddings or overlays: the content of each with the header `embedded in ...` |
 | `show . <address> --brief` | simple fields, lists as `list (N)`, sections with sizes |
 | `show . <address> --sections "Question,Context"` | only the chosen sections (by heading) |
@@ -36,6 +37,8 @@
 | `index . --verify` | `Index is up to date (...)`, exit code 0, or `ERROR the index is stale ...`, exit code 1 |
 | `check . [--no-write]` | validation and findings; without the flag it refreshes `INDEX.md`, `FORMAT.md` and `index/` |
 | `new <dir> --id <id> --name <name> [--template t \| --copy <project>] [--registry file]` | creates a project (skill `requil-new-project`) |
+| `map-brief . [--repo <id>] [--since <rev>]` | read-only Markdown brief for updating the map after changes landed on the main branch: tracked repositories (`repos` in `project.yaml`), commits and changed files since `mapped` (or `--since`, or the last 20), planned scope of `accepted`/`in-progress` concepts with built marks, the mapping rules (skill `requil-map-code`); unknown repository or revision: exit code 1 |
+| `hook . --repo <id> [--format skill\|agents] [--out <file>] [--force]` | instructions for the application repository that keep the map current: a `requil-sync` `SKILL.md` (default) or an `AGENTS.md` section; `--out` writes the file and refuses to overwrite it without `--force` (exit code 1) |
 
 ## Index files (generated, do not edit)
 

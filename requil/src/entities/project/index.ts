@@ -15,6 +15,7 @@ export {
   useSwitchState,
 } from './hooks/use-project-data';
 export { useProjectActions } from './hooks/use-project-actions';
+export { useRepoInfo } from './hooks/use-repo-info';
 export {
   useActiveView,
   useActiveViewId,

@@ -78,7 +78,8 @@ Rules:
 Every entity and every nested object can have:
 
 - `state`: `built`, `planned` or `concept`.
-- `evidence`: a list of entries `{ file }`, `{ commit }` or `{ endpoint }`, optionally with a `note`. The claim `state: built` without `evidence` is a lint warning.
+- `evidence`: a list of entries `{ file }`, `{ commit }` or `{ endpoint }`, optionally with a `note` and a `repo` (a tracked repository, see docs/specs/mapping.md). The claim `state: built` without `evidence` is a lint warning.
+- `plannedBy: <concept>/<stage or feature>`: the plan an element came from, kept after it is built (docs/specs/mapping.md).
 - `when: <switch id>`: exists only when the switch is on.
 - `unless: <switch id>`: disappears when the switch is on.
 
@@ -88,7 +89,8 @@ A project can rename the condition keys: `conditions: { when: feature, unless: h
 
 ```
 projects/<id>/
-  project.yaml          name, description, conditions, references to other projects, plugins, view order
+  project.yaml          name, description, conditions, references to other projects, plugins, view order, tracked repositories
+  repos.local.yaml      local checkout paths of the tracked repositories on this machine (optional, git-ignored, see docs/specs/mapping.md)
   switches.yaml         configuration of switches, overlays, cost and impact (optional)
   details.yaml          layout of the details panels (optional)
   kinds/<kind>.yaml     entity kind definitions
@@ -108,7 +110,7 @@ Content (`entities`, `kinds`, `views`) and UI state (`ui/`) are separate: moving
 
 The registry is a file with a list of paths: the `REQUIL_REGISTRY` variable or by default `../projects/registry.yaml` relative to the tool. Relative paths are resolved from the registry file. Templates live in `requil/templates/<name>/` (kinds, views, `project.yaml`, no entities).
 
-Creating a project in the UI: empty, from a template, or as a copy of the kinds and views of another project (without entities and without UI state). Switching projects: a list in the top bar.
+Creating a project in the UI: empty, from a template, as a copy of the kinds and views of another project (without entities and without UI state), or from a git repository URL (a clone next to the registry, every project found in it is registered). Switching projects: a list in the top bar. A project inside a git repository gets a status line, check, pull, commit and push in the project menu and a notice when the remote changed: [repository.md](repository.md).
 
 ### 4.2 References between projects
 

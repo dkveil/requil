@@ -1,7 +1,7 @@
 import type { Bundle } from '@core/model';
 import { z } from '@shared/lib/zod-setup';
 
-const RegistryEntrySchema = z.object({
+export const RegistryEntrySchema = z.object({
   id: z.string(),
   name: z.string(),
   description: z.string().optional(),
@@ -29,6 +29,7 @@ export const ProjectPayloadSchema = z.object({
     panelOpen: z.boolean().optional(),
     openGroups: z.array(z.string()).optional(),
     conceptsOff: z.array(z.string()).optional(),
+    conceptStages: z.record(z.string(), z.string()).optional(),
     views: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
     panels: z.record(z.string(), PositionSchema).optional(),
   }),

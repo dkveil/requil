@@ -3,6 +3,7 @@ import { createConceptActions } from './concept-actions';
 import { createEntityActions } from './entity-actions';
 import { createLoadActions } from './load-actions';
 import type { ProjectState, ProjectStore } from './project-store.types';
+import { createRepoActions } from './repo-actions';
 import { EMPTY_SHELL_UI, EMPTY_SWITCH_STATE } from './shell-ui';
 import { createUiActions } from './ui-actions';
 import { createViewActions } from './view-actions';
@@ -31,6 +32,7 @@ const INITIAL_STATE: ProjectState = {
   pendingFocus: null,
   viewEpoch: 0,
   saveError: null,
+  repo: null,
 };
 
 export const useProjectStore = create<ProjectStore>()((set, get) => ({
@@ -40,6 +42,7 @@ export const useProjectStore = create<ProjectStore>()((set, get) => ({
   ...createEntityActions(get),
   ...createViewActions(get),
   ...createConceptActions(get),
+  ...createRepoActions(set, get),
 }));
 
 onUiSaveError((message) => useProjectStore.setState({ saveError: message }));

@@ -1,5 +1,6 @@
 import type { RefObject } from 'react';
 import type { RegistryEntry } from '@core/model';
+import { RepoMenuSection } from '@features/repository';
 import { ShortcutKeys, MOD_KEY } from '@features/shortcuts';
 import { PopoverMenu } from '@shared/components';
 import { ThemeMenuItems } from './theme-menu-items';
@@ -63,6 +64,7 @@ export const ProjectMenu = ({
       </button>
     ))}
     {!projects.length && <p className="bp-project-menu-empty">{filter ? 'No project matches.' : 'The registry is empty.'}</p>}
+    <RepoMenuSection onDone={onReturnFocus} />
     <hr />
     <button type="button" role="menuitem" data-bp-action="search" className="bp-project-menu-shortcut" onClick={onSearch}>
       Search… <ShortcutKeys keys={[[MOD_KEY, 'K']]} />

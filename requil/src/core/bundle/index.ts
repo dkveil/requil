@@ -1,6 +1,7 @@
 export { buildBundle } from './build-bundle';
 export {
   PROJECT_FILE,
+  REPOS_LOCAL_FILE,
   SWITCHES_FILE,
   DETAILS_FILE,
   ORDER_FILE,

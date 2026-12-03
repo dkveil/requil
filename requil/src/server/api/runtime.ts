@@ -5,6 +5,7 @@ import { parseApiRoute, type ApiRoute } from './api-route';
 import { deleteConceptRoute, getConceptBriefRoute, patchConceptRoute, postConceptRoute } from './concept-handlers';
 import { createEntityRoute, deleteEntityRoute, patchEntityRoute } from './entity-handlers';
 import { getProject, getRegistry, postProject, putUiFile } from './project-handlers';
+import { getRepoRoute, postRepoActionRoute } from './repo-handlers';
 import { guardApiRequest } from './request-guard';
 import { deleteViewRoute, duplicateViewRoute, patchViewRoute, postViewRoute, putViewOrderRoute } from './view-handlers';
 
@@ -53,6 +54,10 @@ const dispatch = async (host: ApiHost, route: ApiRoute, request: IncomingMessage
   if (route.name === 'concept-brief') {
     const params = { host, projectId: route.projectId, conceptId: route.conceptId };
     return method === 'GET' ? getConceptBriefRoute(params, request, response) : sendMethodNotAllowed(response);
+  }
+  if (route.name === 'repo') return method === 'GET' ? getRepoRoute({ host, projectId: route.projectId }, response) : sendMethodNotAllowed(response);
+  if (route.name === 'repo-action') {
+    return method === 'POST' ? postRepoActionRoute({ host, projectId: route.projectId }, route.action, request, response) : sendMethodNotAllowed(response);
   }
   return sendJson(response, 404, { error: 'unknown API address' });
 };

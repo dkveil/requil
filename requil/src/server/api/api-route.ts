@@ -1,4 +1,5 @@
 import { isUiFileKind, type UiFileKind } from '@server/ui-state';
+import { isRepoAction, type RepoAction } from './repo-handlers';
 
 export type ApiRoute =
   | { name: 'registry' }
@@ -11,6 +12,8 @@ export type ApiRoute =
   | { name: 'concepts'; projectId: string }
   | { name: 'concept'; projectId: string; conceptId: string }
   | { name: 'concept-brief'; projectId: string; conceptId: string }
+  | { name: 'repo'; projectId: string }
+  | { name: 'repo-action'; projectId: string; action: RepoAction }
   | { name: 'unknown' };
 
 const CONCEPT_BRIEF_SEGMENT = 'brief';
@@ -35,5 +38,7 @@ export const parseApiRoute = (pathname: string): ApiRoute => {
   if (section === 'concepts' && !first) return { name: 'concepts', projectId };
   if (section === 'concepts' && first && !second) return { name: 'concept', projectId, conceptId: first };
   if (section === 'concepts' && first && second === CONCEPT_BRIEF_SEGMENT) return { name: 'concept-brief', projectId, conceptId: first };
+  if (section === 'repo' && !first) return { name: 'repo', projectId };
+  if (section === 'repo' && first && !second && isRepoAction(first)) return { name: 'repo-action', projectId, action: first };
   return { name: 'unknown' };
 };

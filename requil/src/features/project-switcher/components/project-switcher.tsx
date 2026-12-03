@@ -1,4 +1,5 @@
 import { useFindings } from '@entities/project';
+import { RepoOverlays, RepoSwitchBadge } from '@features/repository';
 import { useProjectSwitcher } from '../hooks/use-project-switcher';
 import { NewProjectDialog } from './new-project-dialog';
 import { ProjectMenu } from './project-menu';
@@ -22,6 +23,7 @@ export const ProjectSwitcher = ({ onShowFindings }: ProjectSwitcherProps) => {
       >
         {switcher.activeName}
         {errorCount > 0 && <i className="bp-project-switch-errors">{errorCount}</i>}
+        <RepoSwitchBadge />
       </button>
       {switcher.isMenuOpen && (
         <ProjectMenu
@@ -41,6 +43,7 @@ export const ProjectSwitcher = ({ onShowFindings }: ProjectSwitcherProps) => {
         />
       )}
       {switcher.isDialogOpen && <NewProjectDialog onClose={switcher.closeDialog} />}
+      <RepoOverlays />
     </>
   );
 };

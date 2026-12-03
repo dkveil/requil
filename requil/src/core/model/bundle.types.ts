@@ -71,6 +71,10 @@ export type IndexMentionsConfig = { kinds: string[]; compoundOnly?: boolean };
 
 export type ProjectIndexConfig = { mentions?: IndexMentionsConfig };
 
+export type TrackedRepo = { id: string; role?: string; path?: string; url?: string; branch?: string; mapped?: string };
+
+export const DEFAULT_REPO_BRANCH = 'main';
+
 export type ProjectConfig = {
   id: string;
   name: string;
@@ -81,6 +85,7 @@ export type ProjectConfig = {
   views?: string[];
   index?: ProjectIndexConfig;
   importers?: ImporterRef[];
+  repos?: TrackedRepo[];
 };
 
 export type ViewDef = { id: string; name: string; type: string } & Record<string, unknown>;
@@ -88,6 +93,8 @@ export type ViewDef = { id: string; name: string; type: string } & Record<string
 export const CONCEPT_STATUSES = ['draft', 'accepted', 'in-progress', 'done'] as const;
 
 export type ConceptStatus = (typeof CONCEPT_STATUSES)[number];
+
+export type ConceptStage = { id: string; name: string; features: string[]; summary?: string };
 
 export type ConceptDef = {
   id: string;
@@ -98,6 +105,7 @@ export type ConceptDef = {
   summary?: string;
   order?: number;
   features: string[];
+  stages?: ConceptStage[];
 };
 
 export type LinkedProject = {
@@ -135,6 +143,6 @@ export const COMMON_STATES = ['built', 'planned', 'concept'] as const;
 
 export type CommonState = (typeof COMMON_STATES)[number];
 
-export type Evidence = { file?: string; commit?: string; endpoint?: string; note?: string };
+export type Evidence = { repo?: string; file?: string; commit?: string; endpoint?: string; note?: string };
 
 export const DEFAULT_CONDITION_KEYS: ConditionKeys = { when: 'when', unless: 'unless' };

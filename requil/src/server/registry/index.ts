@@ -1,4 +1,5 @@
 export { createProject, createProjectAt, type CreateProjectAtParams, type CreateProjectResult } from './create-project';
+export { createFromRepository, type CreateFromRepositoryResult } from './create-from-repository';
 export { AGENT_INSTRUCTION_FILES, EMPTY_TEMPLATE_ID, PROJECT_ID_PATTERN, type ScaffoldSource } from './scaffold-project';
 export { listRegistryProjects, toRegistryEntry, type RegistryProject } from './list-projects';
 export { listTemplates } from './list-templates';

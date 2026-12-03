@@ -1,4 +1,5 @@
 export const PROJECT_FILE = 'project.yaml';
+export const REPOS_LOCAL_FILE = 'repos.local.yaml';
 export const SWITCHES_FILE = 'switches.yaml';
 export const DETAILS_FILE = 'details.yaml';
 export const ORDER_FILE = '_order.yaml';
@@ -9,6 +10,7 @@ export const VIEWS_DIR = 'views';
 export const CONCEPTS_DIR = 'concepts';
 export const EXPORTS_DIR = 'exports';
 export const PLUGINS_DIR = 'plugins';
+export const CARDS_DIR = 'cards';
 export const UI_DIR = 'ui';
 export const INDEX_FILE = 'INDEX.md';
 export const FORMAT_FILE = 'FORMAT.md';

@@ -8,6 +8,10 @@ export const CreateProjectInputSchema = z.object({
   source: z.string().optional(),
 });
 
+export const CreateFromRepositoryInputSchema = z.object({ mode: z.literal('repository'), url: z.string() });
+
+export const RepoCommitInputSchema = z.object({ message: z.string() });
+
 export const EntityPatchSchema = z.object({
   set: z.record(z.string(), z.unknown()).optional(),
   unset: z.array(z.string()).optional(),
@@ -35,6 +39,13 @@ export const CreateConceptInputSchema = z.object({
   summary: z.string().optional(),
 });
 
+const ConceptStageInputSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  features: z.array(z.string()),
+  summary: z.string().optional(),
+});
+
 export const ConceptPatchSchema = z.object({
   name: z.string().optional(),
   status: z.enum(CONCEPT_STATUSES).optional(),
@@ -42,4 +53,5 @@ export const ConceptPatchSchema = z.object({
   group: z.string().optional(),
   summary: z.string().optional(),
   features: z.array(z.string()).optional(),
+  stages: z.array(ConceptStageInputSchema).optional(),
 });

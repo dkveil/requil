@@ -1,19 +1,21 @@
 import { useState, type FormEvent } from 'react';
-import type { CreateProjectInput } from '@core/model';
-import { useProjectActions, useRegistry } from '@entities/project';
+import type { CreateFromRepositoryInput, CreateProjectInput } from '@core/model';
+import { reportSaveError, useProjectActions, useRegistry } from '@entities/project';
 import { uniqueSlug } from '@shared/lib/slugify';
 
-type ProjectMode = CreateProjectInput['mode'];
+type ProjectMode = CreateProjectInput['mode'] | CreateFromRepositoryInput['mode'];
 
-export type NewProjectFormValues = { name: string; id: string; mode: ProjectMode; source: string };
+export type NewProjectFormValues = { name: string; id: string; mode: ProjectMode; source: string; url: string };
 
 type UseNewProjectFormParams = { onDone: () => void };
 
-const INITIAL_VALUES: NewProjectFormValues = { name: '', id: '', mode: 'empty', source: '' };
+const INITIAL_VALUES: NewProjectFormValues = { name: '', id: '', mode: 'empty', source: '', url: '' };
+
+const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export const useNewProjectForm = ({ onDone }: UseNewProjectFormParams) => {
   const registry = useRegistry();
-  const { createProject, openProject } = useProjectActions();
+  const { createProject, createFromRepository, openProject } = useProjectActions();
   const [values, setValues] = useState<NewProjectFormValues>(INITIAL_VALUES);
   const [isIdEdited, setIsIdEdited] = useState(false);
   const [isPending, setIsPending] = useState(false);
@@ -34,29 +36,45 @@ export const useNewProjectForm = ({ onDone }: UseNewProjectFormParams) => {
 
   const setSource = (source: string) => setValues((current) => ({ ...current, source }));
 
+  const setUrl = (url: string) => setValues((current) => ({ ...current, url }));
+
+  const validationError = () => {
+    if (values.mode === 'repository') return values.url.trim() ? null : 'Enter the repository URL.';
+    if (values.mode !== 'empty' && !values.source) return 'Choose a source for the new project.';
+    if (takenIds.has(values.id.trim())) return `Project "${values.id.trim()}" is already in the registry.`;
+    return null;
+  };
+
+  const createFromInput = async () => {
+    if (values.mode === 'repository') {
+      const created = await createFromRepository(values.url.trim());
+      return { id: created.projects[0]?.id ?? null, errors: created.errors };
+    }
+    const input: CreateProjectInput = { id: values.id.trim(), name: values.name.trim(), mode: values.mode };
+    const created = await createProject(values.mode === 'empty' ? input : { ...input, source: values.source });
+    return { id: created.id, errors: [] };
+  };
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (values.mode !== 'empty' && !values.source) {
-      setError('Choose a source for the new project.');
-      return;
-    }
-    if (takenIds.has(values.id.trim())) {
-      setError(`Project "${values.id.trim()}" is already in the registry.`);
+    const invalid = validationError();
+    if (invalid) {
+      setError(invalid);
       return;
     }
     setIsPending(true);
     setError(null);
     try {
-      const input: CreateProjectInput = { id: values.id.trim(), name: values.name.trim(), mode: values.mode };
-      const created = await createProject(values.mode === 'empty' ? input : { ...input, source: values.source });
-      await openProject(created.id);
+      const { id, errors } = await createFromInput();
+      if (id) await openProject(id);
       onDone();
+      if (errors.length) reportSaveError(new Error(`Not registered: ${errors.join('; ')}`));
     } catch (error) {
-      setError(error instanceof Error ? error.message : String(error));
+      setError(messageOf(error));
     } finally {
       setIsPending(false);
     }
   };
 
-  return { values, sources, isPending, error, setName, setId, setMode, setSource, handleSubmit };
+  return { values, sources, isPending, error, setName, setId, setMode, setSource, setUrl, handleSubmit };
 };

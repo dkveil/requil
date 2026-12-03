@@ -7,6 +7,7 @@ import { readLayout, readUiState, UI_FILE_SCHEMAS, writeUiFile, type UiFileKind 
 import type { ApiHost } from './api-host.types';
 import { CreateProjectInputSchema } from './api-schemas';
 import { resolvePluginRefs } from './plugin-refs';
+import { isRepositoryInput, postRepositoryProject } from './repository-project-handler';
 
 export const findRegistryProject = (host: ApiHost, projectId: string): RegistryProject | null =>
   listRegistryProjects(host.registryPath).find((project) => project.id === projectId) ?? null;
@@ -38,7 +39,9 @@ const refreshAgentDocs = (dir: string) => {
 };
 
 export const postProject = async (host: ApiHost, request: IncomingMessage, response: ServerResponse) => {
-  const parsed = CreateProjectInputSchema.safeParse(await readJsonBody(request));
+  const body = await readJsonBody(request);
+  if (isRepositoryInput(body)) return postRepositoryProject(host, body, response);
+  const parsed = CreateProjectInputSchema.safeParse(body);
   if (!parsed.success) return sendJson(response, 400, { error: parsed.error.message });
   const result = createProject({ input: parsed.data, registryPath: host.registryPath, toolRoot: host.toolRoot });
   if (result.error != null) return sendJson(response, result.status, { error: result.error });

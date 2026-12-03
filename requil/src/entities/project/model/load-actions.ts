@@ -69,7 +69,7 @@ export const createLoadActions = (set: StoreSet, get: StoreGet): LoadActions => 
           ...loadedFields(payload, plugins),
           engine,
           selection,
-          switchState: maskSwitchState(engine, selection, payload.bundle.concepts, ui.conceptsOff),
+          switchState: maskSwitchState(engine, selection, payload.bundle.concepts, ui.conceptsOff, ui.conceptStages),
           ui,
           layout: payload.layout,
           viewEpoch: get().viewEpoch + 1,
@@ -100,7 +100,7 @@ export const createLoadActions = (set: StoreSet, get: StoreGet): LoadActions => 
           ...loadedFields(payload, plugins),
           engine,
           selection,
-          switchState: maskSwitchState(engine, selection, payload.bundle.concepts, ui.conceptsOff),
+          switchState: maskSwitchState(engine, selection, payload.bundle.concepts, ui.conceptsOff, ui.conceptStages),
           ui: { ...ui, activeView: normalizeShellUi(ui, payload.bundle.views).activeView },
         });
       } catch (error) {

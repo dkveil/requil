@@ -27,7 +27,7 @@ import {
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
 
-const projectUrl = (projectId: string) => `/api/projects/${encodeURIComponent(projectId)}`;
+export const projectUrl = (projectId: string) => `/api/projects/${encodeURIComponent(projectId)}`;
 
 const entityUrl = (projectId: string, kind: string, id: string) =>
   `${projectUrl(projectId)}/entities/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`;
@@ -40,7 +40,7 @@ const readBody = async (response: Response): Promise<unknown> => {
   }
 };
 
-const requestJson = async <T>(url: string, schema: ZodType<T>, init?: RequestInit): Promise<T> => {
+export const requestJson = async <T>(url: string, schema: ZodType<T>, init?: RequestInit): Promise<T> => {
   const response = await fetch(url, init);
   const body = await readBody(response);
   if (!response.ok) {
@@ -110,7 +110,10 @@ const conceptsUrl = (projectId: string) => `${projectUrl(projectId)}/concepts`;
 
 const conceptUrl = (projectId: string, conceptId: string) => `${conceptsUrl(projectId)}/${encodeURIComponent(conceptId)}`;
 
-const briefQuery = (features: string[]) => (features.length ? `?features=${features.map(encodeURIComponent).join(',')}` : '');
+const briefQuery = (features: string[], stageId?: string) => {
+  const parts = [...(features.length ? [`features=${features.map(encodeURIComponent).join(',')}`] : []), ...(stageId ? [`stage=${encodeURIComponent(stageId)}`] : [])];
+  return parts.length ? `?${parts.join('&')}` : '';
+};
 
 const sendConcept = (url: string, method: string, body?: unknown): Promise<CreatedConcept> => sendFor(CreatedConceptSchema, url, method, body);
 
@@ -121,5 +124,5 @@ export const patchConceptRequest = (projectId: string, conceptId: string, patch:
 
 export const deleteConceptRequest = (projectId: string, conceptId: string) => sendConcept(conceptUrl(projectId, conceptId), 'DELETE');
 
-export const fetchConceptBriefRequest = (projectId: string, conceptId: string, features: string[]): Promise<ConceptBrief> =>
-  requestJson(`${conceptUrl(projectId, conceptId)}/brief${briefQuery(features)}`, ConceptBriefSchema);
+export const fetchConceptBriefRequest = (projectId: string, conceptId: string, features: string[], stageId?: string): Promise<ConceptBrief> =>
+  requestJson(`${conceptUrl(projectId, conceptId)}/brief${briefQuery(features, stageId)}`, ConceptBriefSchema);

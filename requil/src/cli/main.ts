@@ -3,10 +3,12 @@ import { runCheck } from './commands/check';
 import { runConcept } from './commands/concept';
 import { runExport } from './commands/export';
 import { runFind } from './commands/find';
+import { runHook } from './commands/hook';
 import { runImpact } from './commands/impact';
 import { runImportJson } from './commands/import-json';
 import { runIndex } from './commands/index-command';
 import { runList } from './commands/list';
+import { runMapBrief } from './commands/map-brief';
 import { runNewProject } from './commands/new-project';
 import { runPath } from './commands/path';
 import { runRefs } from './commands/refs';
@@ -31,6 +33,8 @@ const COMMANDS: Record<string, (parsed: ParsedArgs, runtime: CliRuntime | null) 
   impact: runImpact,
   concept: runConcept,
   new: runNewProject,
+  'map-brief': runMapBrief,
+  hook: runHook,
 };
 
 const USAGE = [
@@ -47,11 +51,17 @@ const USAGE = [
   '  path <dir> <address>                      ancestors from the root',
   '  subtree <dir> <address> [--depth N]       descendants (3 levels by default)',
   '  impact <dir> <switch id>                  impact of a switch with its cost',
-  '  concept <project dir> [concept id] [--features a,b,c | --selected]',
-  '                                            without an id: concepts as id, status, feature count, name; with an id: a Markdown brief of its features',
-  '                                            for a coding agent (--features: only these; --selected: only the ones ticked in the app, from ui/state.json)',
+  '  concept <project dir> [concept id] [--features a,b,c | --selected] [--stage <stage id>] [--stages]',
+  '                                            without an id: concepts as id, status, feature count, stage count, name; with an id: a Markdown brief of its features',
+  '                                            for a coding agent (--features: only these; --selected: only the ones ticked in the app, from ui/state.json;',
+  '                                            --stage: only that stage; --stages: one line per stage: address, feature count, name)',
   '  new <target dir> --id <id> --name <name> [--template <id> | --copy <project dir>] [--registry <file>]',
   '                                            new project (the empty template by default); adds it to the given registry, or to the default one when it exists',
+  '  map-brief <project dir> [--repo <id>] [--since <rev>]',
+  '                                            read-only brief for updating the map: tracked repositories, commits and files since the mapped commit,',
+  '                                            planned scope with built marks and the mapping rules',
+  '  hook <project dir> --repo <id> [--format skill|agents] [--out <file>] [--force]',
+  '                                            instructions for the application repository (a requil-sync SKILL.md or an AGENTS.md section) that keep the map current',
   'Address: kind/id, kind/id#list.key. Common query flags: --limit N (40; 0 = count only), --offset N, --budget CHARS (6000), --json (compact JSON). Unknown flag: exit code 1.',
 ].join('\n');
 
