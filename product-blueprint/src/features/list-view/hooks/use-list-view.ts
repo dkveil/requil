@@ -65,7 +65,7 @@ export const useListView = (view: ViewDef) => {
     revealRow(focus.kind, focus.id);
   }, [focus, consumeFocus, rows, setViewState, view.id, state.sort]);
 
-  const isPanelShifted = !!engine?.enabled && ui.panelOpen;
+  const isPanelShifted = !!engine?.enabled && ui.panelOpen && !bundle?.concepts.length;
 
   return { bundle, parsed, state, rows, visibleRows, selectedRow, sort, update, selectSibling, siblings, isPanelShifted };
 };

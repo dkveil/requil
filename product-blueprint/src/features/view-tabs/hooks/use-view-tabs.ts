@@ -1,7 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
 import type { StarterViewType } from '@core/model';
-import { useProjectActions, useProjectStore } from '@entities/project';
+import { reportSaveError, useProjectActions } from '@entities/project';
 import { anchorBelow, type MenuAnchor } from '@shared/components';
+import { focusIfConnected } from '@shared/lib/overlay';
 
 export type TabsOverlay =
   | { name: 'add'; anchor: MenuAnchor }
@@ -9,12 +10,6 @@ export type TabsOverlay =
   | { name: 'new'; type: StarterViewType }
   | { name: 'rename'; viewId: string }
   | null;
-
-const reportError = (error: unknown) => useProjectStore.setState({ saveError: error instanceof Error ? error.message : String(error) });
-
-const focusIfConnected = (element: HTMLElement | null) => {
-  if (element?.isConnected) element.focus();
-};
 
 export const useViewTabs = () => {
   const { duplicateView, deleteView, moveView } = useProjectActions();
@@ -44,7 +39,7 @@ export const useViewTabs = () => {
 
   const run = (action: Promise<unknown>) => {
     close();
-    action.catch(reportError);
+    action.catch(reportSaveError);
   };
 
   return {

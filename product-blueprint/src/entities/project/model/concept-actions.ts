@@ -1,0 +1,29 @@
+import { createConceptRequest, deleteConceptRequest, fetchConceptBriefRequest, patchConceptRequest } from '../api/project-api';
+import type { ProjectActions } from './project-store.types';
+import { requireProjectId } from './require-project-id';
+import type { StoreGet } from './store-api.types';
+
+type ConceptActions = Pick<ProjectActions, 'createConcept' | 'updateConcept' | 'deleteConcept' | 'fetchConceptBrief'>;
+
+export const createConceptActions = (get: StoreGet): ConceptActions => ({
+  createConcept: async (input) => {
+    const { id } = await createConceptRequest(requireProjectId(get), input);
+    await get().reloadProject();
+    return id;
+  },
+
+  updateConcept: async (conceptId, patch) => {
+    await patchConceptRequest(requireProjectId(get), conceptId, patch);
+    await get().reloadProject();
+  },
+
+  deleteConcept: async (conceptId) => {
+    await deleteConceptRequest(requireProjectId(get), conceptId);
+    await get().reloadProject();
+  },
+
+  fetchConceptBrief: async (conceptId, features) => {
+    const { text } = await fetchConceptBriefRequest(requireProjectId(get), conceptId, features);
+    return text;
+  },
+});

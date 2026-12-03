@@ -27,6 +27,7 @@ export {
   useViewState,
 } from './hooks/use-shell-state';
 export { useProjectStore } from './model/project-store';
+export { reportSaveError } from './model/report-save-error';
 export type {
   DetailsTarget,
   LoadStatus,

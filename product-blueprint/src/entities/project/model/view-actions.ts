@@ -1,14 +1,9 @@
 import { createViewRequest, deleteViewRequest, duplicateViewRequest, renameViewRequest, reorderViewsRequest } from '../api/project-api';
 import type { ProjectActions } from './project-store.types';
+import { requireProjectId } from './require-project-id';
 import type { StoreGet } from './store-api.types';
 
 type ViewActions = Pick<ProjectActions, 'createView' | 'renameView' | 'duplicateView' | 'deleteView' | 'moveView'>;
-
-const requireProjectId = (get: StoreGet) => {
-  const { projectId } = get();
-  if (!projectId) throw new Error('No project is open');
-  return projectId;
-};
 
 const reloadAndOpen = async (get: StoreGet, viewId: string) => {
   await get().reloadProject();

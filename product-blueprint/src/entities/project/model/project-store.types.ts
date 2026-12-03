@@ -2,6 +2,8 @@ import type { ProjectIndex } from '@core/index';
 import type { SwitchEngine, SwitchState } from '@core/switches';
 import type {
   Bundle,
+  ConceptPatch,
+  CreateConceptInput,
   CreateProjectInput,
   CreateViewInput,
   EntityData,
@@ -72,6 +74,10 @@ export type ProjectActions = {
   duplicateView: (viewId: string) => Promise<string>;
   deleteView: (viewId: string) => Promise<void>;
   moveView: (viewId: string, offset: number) => Promise<void>;
+  createConcept: (input: CreateConceptInput) => Promise<string>;
+  updateConcept: (conceptId: string, patch: ConceptPatch) => Promise<void>;
+  deleteConcept: (conceptId: string) => Promise<void>;
+  fetchConceptBrief: (conceptId: string, features: string[]) => Promise<string>;
   setDetails: (target: DetailsTarget) => void;
   openDetails: (target: DetailsTarget) => void;
   setHoveredSwitch: (id: string | null) => void;

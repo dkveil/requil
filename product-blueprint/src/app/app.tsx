@@ -1,14 +1,14 @@
 import type { ComponentType } from 'react';
 import { Workspace } from '@widgets/workspace';
+import { ScopePanel } from '@features/concepts';
 import { DetailsPanel } from '@features/details';
-import { SwitchesPanel } from '@features/switches';
 import { useProjectBootstrap } from './hooks/use-project-bootstrap';
 import { useTestBridge } from './test-bridge/use-test-bridge';
 
 type ShellPanel = { id: string; component: ComponentType };
 
 const SHELL_PANELS: ShellPanel[] = [
-  { id: 'switches', component: SwitchesPanel },
+  { id: 'switches', component: ScopePanel },
   { id: 'details', component: DetailsPanel },
 ];
 

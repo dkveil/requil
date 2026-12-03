@@ -5,7 +5,7 @@ import type { TreeCardMode, TreeViewConfig } from '@core/views/tree-view.schema'
 import type { TreeNode } from '../model/build-tree-nodes';
 import type { TreeModel } from '../model/tree-model';
 import type { VisibleEntry } from '../model/tree-structure';
-import { useBodyClass } from './use-body-class';
+import { useBodyClass } from '@shared/lib/use-body-class';
 import { useFullLayout } from './use-full-layout';
 import { useRememberedSelection } from './use-remembered-selection';
 import { useTreeModel } from './use-tree-model';

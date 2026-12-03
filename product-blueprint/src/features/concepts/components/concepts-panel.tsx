@@ -1,0 +1,54 @@
+import { Fragment } from 'react';
+import { FeatureList, SwitchesSummary } from '@features/switches';
+import { useConceptOverlay } from '../hooks/use-concept-overlay';
+import type { ConceptsPanelModel } from '../hooks/use-concepts-panel';
+import { LOOSE_SCOPE } from '../model/concept-keys';
+import { BaselineRow } from './baseline-row';
+import { ConceptOverlays } from './concept-overlays';
+import { ConceptSection } from './concept-section';
+import { LooseSection } from './loose-section';
+
+type ConceptsPanelProps = { title: string; panel: ConceptsPanelModel };
+
+const COLLAPSE_LABEL = 'Collapse the map panel';
+
+export const ConceptsPanel = ({ title, panel }: ConceptsPanelProps) => {
+  const overlays = useConceptOverlay();
+  const { view, texts, handlers } = panel;
+  const openMenuId = overlays.overlay?.name === 'menu' ? overlays.overlay.conceptId : null;
+  return (
+    <section id="bp-concepts" aria-labelledby="bp-concepts-title">
+      <header>
+        <h1 id="bp-concepts-title">{title}</h1>
+        <button id="bp-sidebar-close" title={COLLAPSE_LABEL} aria-label={COLLAPSE_LABEL} onClick={() => handlers.handleSetOpen(false)}>
+          ×
+        </button>
+      </header>
+      <BaselineRow isBaselineOnly={view.isBaselineOnly} onToggle={panel.handleToggleBaseline} />
+      <FeatureList onHover={handlers.handleHover}>
+        {view.blocks.map((block) => (
+          <Fragment key={block.heading}>
+            {block.heading ? <h3 className="bp-concept-heading">{block.heading}</h3> : null}
+            {block.concepts.map((concept) => (
+              <ConceptSection
+                key={concept.id}
+                concept={concept}
+                detailsText={texts.details}
+                handlers={panel.scopedHandlers(concept.id)}
+                isMenuOpen={openMenuId === concept.id}
+                onSetExpanded={(isExpanded) => panel.handleSetExpanded(concept.id, isExpanded)}
+                onSetOn={(isOn) => panel.handleSetConceptOn(concept.id, isOn)}
+                onToggleMenu={(trigger) => overlays.toggleMenu(concept.id, trigger)}
+              />
+            ))}
+          </Fragment>
+        ))}
+        {view.loose ? (
+          <LooseSection loose={view.loose} detailsText={texts.details} handlers={panel.scopedHandlers(LOOSE_SCOPE)} onCreate={overlays.startCreate} />
+        ) : null}
+      </FeatureList>
+      <SwitchesSummary view={panel.summary} texts={texts} handlers={handlers} />
+      <ConceptOverlays view={view} overlays={overlays} onCreated={(conceptId) => panel.handleSetExpanded(conceptId, true)} />
+    </section>
+  );
+};

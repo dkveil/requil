@@ -19,6 +19,10 @@ type UiActions = Omit<ProjectActions,   | 'loadRegistry'
   | 'duplicateView'
   | 'deleteView'
   | 'moveView'
+  | 'createConcept'
+  | 'updateConcept'
+  | 'deleteConcept'
+  | 'fetchConceptBrief'
 >;
 
 export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {

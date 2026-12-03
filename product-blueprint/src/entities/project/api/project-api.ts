@@ -1,4 +1,8 @@
 import type {
+  ConceptBrief,
+  ConceptPatch,
+  CreateConceptInput,
+  CreatedConcept,
   CreatedView,
   CreateProjectInput,
   CreateViewInput,
@@ -11,7 +15,15 @@ import type {
   UiState,
 } from '@core/model';
 import { z, type ZodType } from '@shared/lib/zod-setup';
-import { ApiErrorSchema, CreatedProjectSchema, CreatedViewSchema, ProjectPayloadSchema, RegistryPayloadSchema } from './project-api.schema';
+import {
+  ApiErrorSchema,
+  ConceptBriefSchema,
+  CreatedConceptSchema,
+  CreatedProjectSchema,
+  CreatedViewSchema,
+  ProjectPayloadSchema,
+  RegistryPayloadSchema,
+} from './project-api.schema';
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
 
@@ -79,8 +91,10 @@ const viewsUrl = (projectId: string) => `${projectUrl(projectId)}/views`;
 
 const viewUrl = (projectId: string, viewId: string) => `${viewsUrl(projectId)}/${encodeURIComponent(viewId)}`;
 
-const sendView = (url: string, method: string, body?: unknown): Promise<CreatedView> =>
-  requestJson(url, CreatedViewSchema, body == null ? { method } : { method, headers: JSON_HEADERS, body: JSON.stringify(body) });
+const sendFor = <T>(schema: ZodType<T>, url: string, method: string, body?: unknown): Promise<T> =>
+  requestJson(url, schema, body == null ? { method } : { method, headers: JSON_HEADERS, body: JSON.stringify(body) });
+
+const sendView = (url: string, method: string, body?: unknown): Promise<CreatedView> => sendFor(CreatedViewSchema, url, method, body);
 
 export const createViewRequest = (projectId: string, input: CreateViewInput) => sendView(viewsUrl(projectId), 'POST', input);
 
@@ -91,3 +105,21 @@ export const renameViewRequest = (projectId: string, viewId: string, name: strin
 export const duplicateViewRequest = (projectId: string, viewId: string) => sendView(viewUrl(projectId, viewId), 'POST', {});
 
 export const deleteViewRequest = (projectId: string, viewId: string) => sendView(viewUrl(projectId, viewId), 'DELETE');
+
+const conceptsUrl = (projectId: string) => `${projectUrl(projectId)}/concepts`;
+
+const conceptUrl = (projectId: string, conceptId: string) => `${conceptsUrl(projectId)}/${encodeURIComponent(conceptId)}`;
+
+const briefQuery = (features: string[]) => (features.length ? `?features=${features.map(encodeURIComponent).join(',')}` : '');
+
+const sendConcept = (url: string, method: string, body?: unknown): Promise<CreatedConcept> => sendFor(CreatedConceptSchema, url, method, body);
+
+export const createConceptRequest = (projectId: string, input: CreateConceptInput) => sendConcept(conceptsUrl(projectId), 'POST', input);
+
+export const patchConceptRequest = (projectId: string, conceptId: string, patch: ConceptPatch) =>
+  sendConcept(conceptUrl(projectId, conceptId), 'PATCH', patch);
+
+export const deleteConceptRequest = (projectId: string, conceptId: string) => sendConcept(conceptUrl(projectId, conceptId), 'DELETE');
+
+export const fetchConceptBriefRequest = (projectId: string, conceptId: string, features: string[]): Promise<ConceptBrief> =>
+  requestJson(`${conceptUrl(projectId, conceptId)}/brief${briefQuery(features)}`, ConceptBriefSchema);

@@ -19,6 +19,7 @@
 .bp-menu button[aria-checked=true][data-bp-theme-option]::before{top:10px}
 .bp-menu button b{display:block;font-weight:600}
 .bp-menu button small{display:block;margin-top:1px;color:#71717a;font-size:11.5px;line-height:1.35}
+.bp-menu button small.bp-menu-error{color:#b91c1c}
 .bp-menu hr{border:0;border-top:1px solid #f4f4f5;margin:4px 0}
 .bp-project-menu-count{float:right;margin-left:12px;padding:0 6px;border-radius:3px;background:#f4f4f5;color:#52525b;font-size:11px;font-variant-numeric:tabular-nums}
 .bp-project-menu-empty{margin:4px 12px;color:#71717a}
@@ -44,6 +45,7 @@
 .bp-dialog .bp-dialog-radio{flex-direction:row;align-items:center;gap:8px;padding:3px 0;color:#27272a;font-size:13px;font-weight:400;cursor:pointer}
 .bp-dialog .bp-dialog-radio input{margin:0;accent-color:#18181b}
 .bp-dialog-error{margin:0;padding:6px 10px;border-radius:5px;background:#fef2f2;color:#b91c1c}
+.bp-dialog .bp-dialog-lead{margin:-4px 0 0;font-size:12.5px;line-height:1.45;color:#71717a}
 .bp-dialog fieldset:has(.bp-dialog-mode){display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px}
 .bp-dialog-mode{padding:6px 10px;border:1px solid #e4e4e7;border-radius:6px;transition:border-color .1s,background-color .1s}
 .bp-dialog-mode:hover{border-color:#d4d4d8}

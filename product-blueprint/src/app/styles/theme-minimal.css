@@ -421,6 +421,7 @@
   .bp-menu hr{border-top-color:var(--m-line-soft)}
   .bp-menu button[aria-disabled=true]{color:var(--m-text-3)}
   .bp-menu button.bp-menu-danger{color:var(--m-red-text)}
+  .bp-menu button small.bp-menu-error{color:var(--m-red-text)}
   .bp-project-menu-count{background:var(--m-surface-selected);color:var(--m-text-2)}
   .bp-project-menu-empty{color:var(--m-text-3)}
   .bp-project-menu-filter{border-color:var(--m-line);border-radius:var(--m-radius);background:var(--m-bg);color:var(--m-text)}
@@ -442,6 +443,7 @@
   .bp-dialog .bp-dialog-radio{color:var(--m-text)}
   .bp-dialog .bp-dialog-radio input{accent-color:var(--m-text)}
   .bp-dialog-error{background:var(--m-red-bg);color:var(--m-red-text);border-radius:var(--m-radius)}
+  .bp-dialog .bp-dialog-lead{color:var(--m-text-3)}
   .bp-dialog-mode{border-color:var(--m-line);border-radius:var(--m-radius)}
   .bp-dialog-mode:hover{border-color:var(--m-line-strong)}
   .bp-dialog-mode[data-checked=true]{border-color:var(--m-text);background:var(--m-surface-hover)}
@@ -513,6 +515,14 @@
 :root[data-bp-theme=minimal][data-bp-scheme=dark] .bp-node.bp-sel:not(.bp-k-menu,.bp-k-decision,.bp-outside){background:var(--m-surface-selected)}
 
 [data-bp-theme=minimal]{
-  :is(#bp-tabs,#bp-bar,#bp-features-toggle,#bp-flow-index,#bp-node-detail,#bp-features,#bp-details,#bp-findings,.bp-menu,.bp-dialog,.bp-palette,.bp-load-status,.bp-list-main,.bp-list-details){border-color:transparent}
-  :is(#bp-tabs,#bp-bar,#bp-features-toggle,#bp-flow-index,#bp-node-detail,#bp-features,#bp-details){box-shadow:var(--m-panel-shadow)}
+  @supports not selector(::-webkit-scrollbar){
+    &,*{scrollbar-width:thin;scrollbar-color:var(--m-line-strong) transparent}
+  }
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+  ::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:4px;background-color:var(--m-line-strong);background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background-color:var(--m-text-3)}
+
+  :is(#bp-tabs,#bp-bar,#bp-features-toggle,#bp-flow-index,#bp-node-detail,#bp-features,#bp-details,#bp-findings,.bp-menu,.bp-dialog,.bp-palette,.bp-load-status,.bp-list-main,.bp-list-details,#bp-concepts,#bp-sidebar-toggle){border-color:transparent}
+  :is(#bp-tabs,#bp-bar,#bp-features-toggle,#bp-flow-index,#bp-node-detail,#bp-features,#bp-details,#bp-concepts,#bp-sidebar-toggle){box-shadow:var(--m-panel-shadow)}
 }

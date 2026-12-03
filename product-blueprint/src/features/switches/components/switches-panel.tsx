@@ -1,16 +1,10 @@
-import type { MouseEvent } from 'react';
-
-import { useBodyClass } from '../hooks/use-body-class';
+import { useBodyClass } from '@shared/lib/use-body-class';
 import { useSwitchesPanel } from '../hooks/use-switches-panel';
+import { FeatureList } from './feature-list';
 import { SwitchGroup } from './switch-group';
 import { SwitchesSummary } from './switches-summary';
 
 const PANEL_OPEN_CLASS = 'bp-features-open';
-
-const hoveredId = (event: MouseEvent<HTMLElement>): string | null => {
-  const target = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-feature]') : null;
-  return target?.dataset.feature ?? null;
-};
 
 export const SwitchesPanel = () => {
   const panel = useSwitchesPanel();
@@ -30,11 +24,11 @@ export const SwitchesPanel = () => {
             ×
           </button>
         </header>
-        <div id="bp-feature-list" onMouseOver={(event) => handlers.handleHover(hoveredId(event))} onMouseLeave={() => handlers.handleHover(null)}>
+        <FeatureList onHover={handlers.handleHover}>
           {view.groups.map((group) => (
             <SwitchGroup key={group.name} group={group} detailsText={texts.details} handlers={handlers} />
           ))}
-        </div>
+        </FeatureList>
         <SwitchesSummary view={view} texts={texts} handlers={handlers} />
       </aside>
     </>

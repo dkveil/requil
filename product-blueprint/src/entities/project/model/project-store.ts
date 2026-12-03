@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { createConceptActions } from './concept-actions';
 import { createEntityActions } from './entity-actions';
 import { createLoadActions } from './load-actions';
 import type { ProjectState, ProjectStore } from './project-store.types';
@@ -38,6 +39,7 @@ export const useProjectStore = create<ProjectStore>()((set, get) => ({
   ...createUiActions(set, get),
   ...createEntityActions(get),
   ...createViewActions(get),
+  ...createConceptActions(get),
 }));
 
 onUiSaveError((message) => useProjectStore.setState({ saveError: message }));
