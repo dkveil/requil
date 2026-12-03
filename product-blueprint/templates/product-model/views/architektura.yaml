@@ -1,0 +1,22 @@
+id: architektura
+name: Architektura całości
+type: graph
+onCardClick: details
+home: { x: 20, y: 80, z: 1 }
+autoLayout: { title: Ułóż elementy kolumnami według powiązań }
+nodes:
+  - kind: service
+    card:
+      type: list
+      title: "{name}"
+      subtitle: "{summary}"
+      items: links
+      itemText: ["{label}: {to.name}", "{to.name}"]
+  - kind: external
+    card:
+      type: list
+      title: "{name}"
+      subtitle: "{summary}"
+      items: notes
+edges:
+  - { kind: service, list: links, target: to, layout: true }

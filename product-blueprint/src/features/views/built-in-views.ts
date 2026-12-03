@@ -1,0 +1,19 @@
+import type { ViewComponent } from '@core/model';
+import { DocView } from '@features/doc-view';
+import { GraphView } from '@features/graph-view';
+import { ListView } from '@features/list-view';
+import { TreeView } from '@features/tree-view';
+import { registerViewType } from './model/view-registry';
+
+type BuiltInView = { type: string; component: ViewComponent };
+
+export const BUILT_IN_VIEWS: BuiltInView[] = [
+  { type: 'graph', component: GraphView },
+  { type: 'doc', component: DocView },
+  { type: 'list', component: ListView },
+  { type: 'tree', component: TreeView },
+];
+
+export const registerBuiltInViews = () => {
+  for (const { type, component } of BUILT_IN_VIEWS) registerViewType(type, component);
+};

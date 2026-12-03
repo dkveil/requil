@@ -1,0 +1,23 @@
+id: decision
+name: Decyzja
+plural: Decyzje
+description: Decyzja architektoniczna z uzasadnieniem w notatkach.
+idField: id
+summary: ["{name}: {summary}", "{name}"]
+fields:
+  name: { type: string, required: true }
+  summary: { type: text }
+  stage: { type: ref, kind: stage, parent: true, description: "Etap, w którym element powstaje." }
+  concept: { type: ref, kind: concept, description: "Koncept, do którego należy element." }
+  module: { type: ref, kind: module, description: "Obszar produktu, do którego należy element." }
+  links:
+    type: list
+    description: Dokąd prowadzi ten element.
+    of:
+      type: object
+      fields:
+        to: { type: ref, kinds: [module, service, external, decision, table], required: true }
+        label: { type: string }
+  notes: { type: list, of: { type: string } }
+sections:
+  - { field: notes, heading: Notatki, type: list }

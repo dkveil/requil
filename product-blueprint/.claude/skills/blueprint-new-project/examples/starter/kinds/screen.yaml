@@ -1,0 +1,20 @@
+id: screen
+name: Ekran
+plural: Ekrany
+description: Ekran aplikacji w jednym obszarze produktu.
+idField: id
+summary: ["{name} ({area.name}): {purpose|cut:100}", "{name} ({area.name})", "{name}"]
+fields:
+  name: { type: string, required: true }
+  area: { type: ref, kind: area, required: true, parent: true }
+  purpose: { type: text }
+  status:
+    type: enum
+    values:
+      - { value: draft, label: Szkic }
+      - { value: ready, label: Gotowy }
+  leadsTo: { type: list, of: { type: ref, kind: screen }, description: Ekrany, do których prowadzi ten ekran. }
+  questions: { type: list, of: { type: string } }
+sections:
+  - { field: purpose, heading: Po co, type: text }
+  - { field: questions, heading: Do ustalenia, type: list }

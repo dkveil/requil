@@ -1,0 +1,4 @@
+id: empty
+name: Empty project
+description: One sample entity kind and a list view. A starting point for your own map.
+views: [elements]

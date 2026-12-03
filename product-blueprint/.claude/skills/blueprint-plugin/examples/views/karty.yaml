@@ -1,0 +1,6 @@
+id: karty
+name: Karty ekranów
+type: graph
+nodes:
+  - kind: screen
+    card: { type: plugin, renderer: screen-badge, options: { suffix: "(ekran)" } }

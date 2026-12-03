@@ -1,0 +1,46 @@
+import { useMemo } from 'react';
+import { useActiveViewId, useBundle, useFindings, useProjectActions, useProjectId, useProjectIndex, useRegistry } from '@entities/project';
+import { showDetails } from '@features/details';
+import { useShellOverlays } from '@features/shortcuts';
+import { useTheme } from '@shared/lib/theme';
+import { buildEntityGroups } from '../model/build-entity-groups';
+import { buildShellGroups } from '../model/build-shell-groups';
+import type { PaletteGroup } from '../model/palette-item.types';
+
+export const usePaletteGroups = (query: string): PaletteGroup[] => {
+  const bundle = useBundle();
+  const index = useProjectIndex();
+  const registry = useRegistry();
+  const projectId = useProjectId();
+  const activeView = useActiveViewId();
+  const findings = useFindings();
+  const { theme, setTheme } = useTheme();
+  const { navigate, setActiveView, openProject } = useProjectActions();
+  const openOverlay = useShellOverlays((store) => store.openOverlay);
+
+  return useMemo(() => {
+    const openEntity = ({ kind, id }: { kind: string; id: string }) => {
+      navigate({ kind, id });
+      if (index?.switchKind === kind) showDetails({ kind, id });
+    };
+    const entityGroups = index && bundle && query.trim() ? buildEntityGroups({ index, bundle, query, onOpen: openEntity }) : [];
+    const shellGroups = buildShellGroups({
+      query,
+      views: bundle?.views ?? [],
+      activeView,
+      projects: registry.projects,
+      activeProject: projectId,
+      theme,
+      findingsCount: findings.length,
+      actions: {
+        showView: setActiveView,
+        openProject: (id) => {
+          if (id !== projectId) openProject(id);
+        },
+        setTheme,
+        openOverlay,
+      },
+    });
+    return [...entityGroups, ...shellGroups];
+  }, [query, bundle, index, registry.projects, projectId, activeView, theme, findings.length, navigate, setActiveView, openProject, setTheme, openOverlay]);
+};

@@ -1,0 +1,8 @@
+kinds:
+  screen:
+    title: "{name}"
+    subtitle: "Ekran · {area.name}"
+    blocks:
+      - { type: text, text: "{purpose}", hideEmpty: true }
+      - { type: list, field: questions, title: Do ustalenia, hideEmpty: true }
+      - { type: sections }

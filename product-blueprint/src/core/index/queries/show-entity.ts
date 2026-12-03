@@ -1,0 +1,68 @@
+import { isRecord, readPath } from '@core/data';
+import { serializeEntityFile, stringifyYaml } from '@core/format';
+import type { Bundle, SectionDef } from '@core/model';
+
+import type { IndexNode } from '../index.types';
+import { itemValue } from '../item-value';
+import { foldText } from './fold-text';
+
+const BRIEF_VALUE_CHARS = 120;
+const ELLIPSIS = '…';
+
+export type ShowOptions = { brief?: boolean; sections?: string[]; item?: string | null };
+
+export type ShowResult = { text: string } | { error: string };
+
+const short = (text: string) => (text.length > BRIEF_VALUE_CHARS ? `${text.slice(0, BRIEF_VALUE_CHARS)}${ELLIPSIS}` : text);
+
+const describeValue = (value: unknown): string => {
+  if (Array.isArray(value)) return `lista (${value.length})`;
+  if (isRecord(value)) return `obiekt (${Object.keys(value).length} kluczy)`;
+  if (value == null) return '';
+  return short(String(value).replace(/\s+/g, ' '));
+};
+
+const sectionSize = (value: unknown) => (Array.isArray(value) ? `${value.length} punktów` : `${typeof value === 'string' ? value.length : 0} znaków`);
+
+const briefText = (bundle: Bundle, node: IndexNode) => {
+  const sections = bundle.kinds[node.kind]?.sections ?? [];
+  const sectionRoots = new Set(sections.map((section) => section.field.split('.')[0]));
+  const fields = Object.entries(node.data)
+    .filter(([key]) => !sectionRoots.has(key))
+    .map(([key, value]) => `${key}: ${describeValue(value)}`);
+  const present = sections.filter((section) => readPath(node.data, section.field) != null);
+  const sectionLines = present.map((section) => `## ${section.heading} (${section.field}): ${sectionSize(readPath(node.data, section.field))}`);
+  const notes = node.notes?.trim() ? [`(notatki): ${node.notes.trim().length} znaków`] : [];
+  return [...fields, ...sectionLines, ...notes].join('\n');
+};
+
+const renderSection = (section: SectionDef, value: unknown) => {
+  const body = Array.isArray(value) ? value.map((item) => `- ${String(item)}`).join('\n') : String(value ?? '');
+  return `## ${section.heading}\n\n${body}`;
+};
+
+const sectionsText = (bundle: Bundle, node: IndexNode, wanted: string[]): ShowResult => {
+  const sections = bundle.kinds[node.kind]?.sections ?? [];
+  const folded = wanted.map(foldText);
+  const chosen = sections.filter((section) => folded.includes(foldText(section.field)) || folded.includes(foldText(section.heading)));
+  if (!chosen.length) {
+    const known = sections.map((section) => `${section.field} (${section.heading})`).join(', ');
+    return { error: `Brak takich sekcji. Sekcje rodzaju ${node.kind}: ${known || 'brak'}.` };
+  }
+  return { text: chosen.map((section) => renderSection(section, readPath(node.data, section.field))).join('\n\n') };
+};
+
+const itemText = (bundle: Bundle, node: IndexNode, item: string): ShowResult => {
+  const value = itemValue(bundle, node, item);
+  if (value == null) return { error: `${node.address} nie ma elementu „${item}”.` };
+  return { text: typeof value === 'string' ? value : stringifyYaml(value).trimEnd() };
+};
+
+export const showEntity = (bundle: Bundle, node: IndexNode, { brief, sections, item }: ShowOptions = {}): ShowResult => {
+  if (item) return itemText(bundle, node, item);
+  if (sections?.length) return sectionsText(bundle, node, sections);
+  if (brief) return { text: briefText(bundle, node) };
+  const kind = bundle.kinds[node.kind];
+  if (node.owner || !kind) return { text: `osadzony w ${node.owner ?? '?'} (${node.ownerPath ?? ''}), plik ${node.file}\n${stringifyYaml(node.data).trimEnd()}` };
+  return { text: serializeEntityFile(node.data, kind, node.notes).trimEnd() };
+};

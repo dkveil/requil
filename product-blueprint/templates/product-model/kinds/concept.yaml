@@ -1,0 +1,18 @@
+id: concept
+name: Koncept
+plural: Koncepty
+description: Nazwana paczka zmian. Należą do niej elementy i pola tabel z polem concept wskazującym ten koncept.
+idField: id
+summary: ["{name}: {summary}", "{name}"]
+fields:
+  name: { type: string, required: true }
+  summary: { type: text }
+  status:
+    type: enum
+    values:
+      - { value: open, label: Otwarty }
+      - { value: accepted, label: Przyjęty }
+      - { value: rejected, label: Odrzucony }
+  notes: { type: list, of: { type: string } }
+sections:
+  - { field: notes, heading: Notatki, type: list }

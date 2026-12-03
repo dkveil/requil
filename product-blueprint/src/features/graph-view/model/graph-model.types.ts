@@ -1,0 +1,34 @@
+import type { Bundle, Entity, EntityData, Position } from '@core/model';
+import type { SwitchEngine, SwitchState } from '@core/switches';
+import type { GraphNodeConfig } from '@core/views';
+
+export type GraphItem = { value: unknown; by?: string; removedBy?: string };
+
+export type GraphNode = {
+  domId: string;
+  kind: string;
+  id: string;
+  config: GraphNodeConfig;
+  data: EntityData;
+  entity?: Entity;
+  addedBy?: string;
+  lists: Record<string, GraphItem[]>;
+  home: Position;
+  position: Position;
+  isPlaced: boolean;
+};
+
+export type EdgeSpec = {
+  sourceId: string;
+  sourceRow: string;
+  rowAttribute: string;
+  targetId: string;
+  className?: string;
+  by?: string;
+  removedBy?: string;
+  isLayout: boolean;
+};
+
+export type GraphEnv = { bundle: Bundle; engine: SwitchEngine; switchState: SwitchState; litSwitch: string | null };
+
+export type EdgeShape ={ d: string; cx: number; cy: number; className?: string; by?: string };

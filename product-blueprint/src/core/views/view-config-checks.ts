@@ -1,0 +1,25 @@
+import type { ViewDef } from '@core/model';
+
+import { describeIssues } from './describe-issues';
+import { DocViewConfigSchema } from './doc-view.schema';
+import { parseListViewConfig } from './list-view.schema';
+import { parseGraphConfig } from './parse-graph-config';
+
+export type ViewConfigCheck = (view: ViewDef) => string | null;
+
+const checkDocView: ViewConfigCheck = (view) => {
+  const parsed = DocViewConfigSchema.safeParse(view);
+  return parsed.success ? null : describeIssues(parsed.error.issues);
+};
+
+const viewConfigChecks = new Map<string, ViewConfigCheck>([
+  ['graph', (view) => parseGraphConfig(view).error],
+  ['list', (view) => parseListViewConfig(view).error],
+  ['doc', checkDocView],
+]);
+
+export const registerViewConfigCheck = (type: string, check: ViewConfigCheck) => {
+  viewConfigChecks.set(type, check);
+};
+
+export const getViewConfigCheck = (type: string): ViewConfigCheck | null => viewConfigChecks.get(type) ?? null;

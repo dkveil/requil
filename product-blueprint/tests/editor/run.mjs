@@ -1,0 +1,22 @@
+import { fileURLToPath } from 'node:url';
+import { runTypeScript } from '../../bin/run-ts.mjs';
+import { startToolServer } from '../parity/tool-server.mjs';
+
+const suite = fileURLToPath(new URL('./editor-test.ts', import.meta.url));
+
+const run = async () => {
+  const server = await startToolServer();
+  try {
+    return await runTypeScript(suite, [server.registry, server.url]);
+  } finally {
+    await server.close();
+  }
+};
+
+run().then(
+  (code) => process.exit(code),
+  (error) => {
+    console.error(error);
+    process.exit(1);
+  },
+);

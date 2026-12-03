@@ -1,0 +1,16 @@
+export const MIN_ZOOM = 0.15;
+export const MAX_ZOOM = 3;
+export const ZOOM_STEP_FACTOR = 1.2;
+export const CLICK_THRESHOLD_PX = 5;
+export const WHEEL_DELTA_LIMIT_PX = 30;
+export const WHEEL_ZOOM_SENSITIVITY = 0.012;
+export const LOW_ZOOM_THRESHOLD = 0.5;
+export const LOW_ZOOM_GRID_MULTIPLIER = 5;
+export const FIT_DEFAULT_PAD_PX = 40;
+export const FIT_VERTICAL_RESERVE_PX = 140;
+export const FIT_MIN_TOP_PX = 70;
+export const CENTER_DEFAULT_SCREEN_Y_PX = 140;
+export const DEFAULT_FIT_SELECTOR = '[data-bp-canvas-item]';
+export const PANNING_CLASS = 'bp-panning';
+export const LIT_CLASS = 'bp-lit';
+export const LIT_DURATION_MS = 1600;

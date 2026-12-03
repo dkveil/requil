@@ -1,0 +1,23 @@
+id: schemat-bazy
+name: Schemat bazy
+type: graph
+onCardClick: details
+home: { x: 20, y: 80, z: 1 }
+autoLayout: { title: Ułóż tabele kolumnami według powiązań }
+nodes:
+  - kind: table
+    card:
+      type: record
+      title: "{name}"
+      subtitle: "{summary}"
+      rows:
+        list: fields
+        key: name
+        columns:
+          - { tag: b, text: "{name}" }
+          - { tag: span, text: "{type}" }
+        badges:
+          - { field: pk, text: PK }
+          - { field: fk, text: FK }
+edges:
+  - { kind: table, list: fields, target: fk, sourceRow: name, layout: true }

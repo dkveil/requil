@@ -1,0 +1,4 @@
+id: product-model
+name: Model produktu
+description: Moduły, serwisy, systemy zewnętrzne, decyzje, tabele, etapy i koncepty z katalogiem, etapami i planszami.
+views: [katalog, etapy, plan, architektura, fundament, schemat-bazy]

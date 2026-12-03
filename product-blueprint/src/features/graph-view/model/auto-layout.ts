@@ -1,0 +1,83 @@
+import type { Position } from '@core/model';
+import type { AutoLayoutConfig } from '@core/views';
+
+export type Satellite = { id: string; anchors: string[] };
+
+type AutoLayoutParams = {
+  ids: string[];
+  heights: Record<string, number>;
+  links: [string, string][];
+  satellites: Satellite[];
+  config: AutoLayoutConfig;
+  snap: (value: number) => number;
+};
+
+type Block = { bottom: number; width: number };
+
+const HALF = 2;
+
+const createTree = (treeIds: string[], links: [string, string][]) => {
+  const parentsOf = (id: string) => links.filter(([, child]) => child === id).map(([parent]) => parent);
+  const primaryParent = Object.fromEntries(treeIds.map((id) => [id, parentsOf(id)[0] ?? '']));
+  const childrenOf = (id: string) =>
+    treeIds.filter((child) => primaryParent[child] === id).sort((left, right) => parentsOf(left).length - parentsOf(right).length);
+  const linked = new Set(links.flat());
+  return {
+    childrenOf,
+    roots: treeIds.filter((id) => !primaryParent[id] && linked.has(id)),
+    isolated: treeIds.filter((id) => !linked.has(id)),
+  };
+};
+
+export const autoLayout = ({ ids, heights, links, satellites, config, snap }: AutoLayoutParams): Record<string, Position> => {
+  const satelliteIds = new Set(satellites.map((satellite) => satellite.id));
+  const treeIds = ids.filter((id) => !satelliteIds.has(id));
+  const { childrenOf, roots, isolated } = createTree(treeIds, links);
+  const heightOf = (id: string) => heights[id] ?? 0;
+  const placed: Record<string, Position> = {};
+  const columnX = (column: number) => config.left + column * config.columnWidth;
+
+  const place = (id: string, column: number, top: number, trail: Set<string>): Block => {
+    placed[id] = { x: columnX(column), y: snap(top) };
+    let y = snap(top);
+    let width = 1;
+    for (const child of childrenOf(id)) {
+      if (trail.has(child)) continue;
+      const block = place(child, column + 1, y, new Set([...trail, child]));
+      y = block.bottom + config.gap;
+      width = Math.max(width, 1 + block.width);
+    }
+    return { bottom: Math.max(snap(top) + heightOf(id), y - config.gap), width };
+  };
+
+  let column = 0;
+  let isolatedTop = config.top;
+  roots.forEach((root, index) => {
+    const block = place(root, column, config.top, new Set([root]));
+    if (index === 0) isolatedTop = snap(config.top + heightOf(root) + config.gap);
+    column += block.width;
+  });
+  for (const id of isolated) {
+    placed[id] = { x: columnX(0), y: isolatedTop };
+    isolatedTop = snap(isolatedTop + heightOf(id) + config.gap);
+  }
+  if (!roots.length) column = 1;
+
+  const wanted = satellites
+    .map(({ id, anchors }) => {
+      const centers = anchors.flatMap((anchor) => {
+        const position = placed[anchor];
+        return position ? [position.y + heightOf(anchor) / HALF] : [];
+      });
+      const center = centers.length ? centers.reduce((sum, value) => sum + value, 0) / centers.length : config.top;
+      return { id, top: center - heightOf(id) / HALF };
+    })
+    .sort((left, right) => left.top - right.top);
+  let nextTop = config.top;
+  for (const satellite of wanted) {
+    const top = snap(Math.max(nextTop, satellite.top));
+    placed[satellite.id] = { x: columnX(column), y: top };
+    nextTop = top + heightOf(satellite.id) + config.gap;
+  }
+  return placed;
+};

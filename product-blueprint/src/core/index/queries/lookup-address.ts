@@ -1,0 +1,44 @@
+import { formatAddress, parseAddress } from '../address';
+import type { IndexEntity, ProjectIndex } from '../index.types';
+import { compareText } from '../compare-text';
+import { editDistance } from './edit-distance';
+import { foldText } from './fold-text';
+
+const SUGGESTION_LIMIT = 3;
+
+export type AddressLookup = { entity: IndexEntity; item: string | null } | { error: string; suggestions: string[] };
+
+export const suggestAddresses = (index: ProjectIndex, text: string, limit = SUGGESTION_LIMIT): string[] => {
+  const { id } = parseAddress(text);
+  const wanted = foldText(id);
+  const sameId = index.entities.filter((entity) => entity.id === id).map((entity) => entity.address);
+  const scored = index.entities
+    .filter((entity) => entity.id !== id)
+    .map((entity) => {
+      const candidate = foldText(entity.id);
+      const contains = candidate.includes(wanted) || wanted.includes(candidate);
+      return { address: entity.address, score: contains ? 0 : editDistance(wanted, candidate) };
+    })
+    .sort((left, right) => left.score - right.score || compareText(left.address, right.address));
+  return [...sameId, ...scored.map((item) => item.address)].slice(0, limit);
+};
+
+const notFound = (index: ProjectIndex, text: string, reason: string): AddressLookup => {
+  const suggestions = suggestAddresses(index, text);
+  const hint = suggestions.length ? ` Może: ${suggestions.join(', ')}.` : '';
+  return { error: `${reason} Adres ma postać rodzaj/id.${hint}`, suggestions };
+};
+
+export const lookupAddress = (index: ProjectIndex, text: string): AddressLookup => {
+  const { alias, kind, id, item } = parseAddress(text.trim());
+  if (alias) return { error: `„${text}” to byt projektu „${alias}”: uruchom komendę na katalogu tego projektu.`, suggestions: [] };
+  if (kind) {
+    const entity = index.byAddress.get(formatAddress(kind, id));
+    return entity ? { entity, item } : notFound(index, text, `Nie ma bytu „${formatAddress(kind, id)}”.`);
+  }
+  const matches = index.entities.filter((entity) => entity.id === id);
+  const [only] = matches;
+  if (matches.length === 1 && only) return { entity: only, item };
+  if (matches.length > 1) return { error: `Id „${id}” jest w kilku rodzajach: ${matches.map((entity) => entity.address).join(', ')}.`, suggestions: matches.map((entity) => entity.address) };
+  return notFound(index, text, `Nie ma bytu „${id}”.`);
+};

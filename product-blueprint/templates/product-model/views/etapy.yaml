@@ -1,0 +1,11 @@
+id: etapy
+name: Etapy
+type: list
+kinds: [stage]
+title: "{name}"
+subtitle: "{goal}"
+columns:
+  - { label: Id, source: id, mono: true }
+  - { label: Nazwa, field: name }
+  - { label: Cel, field: goal, wide: true }
+  - { label: Kryteria, field: done }

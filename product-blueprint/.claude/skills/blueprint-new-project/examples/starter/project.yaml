@@ -1,0 +1,4 @@
+id: starter
+name: Mapa startowa
+description: Obszary produktu i ich ekrany. Punkt startowy do rozbudowy.
+views: [katalog]

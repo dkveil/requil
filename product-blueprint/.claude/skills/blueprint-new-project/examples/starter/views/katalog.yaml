@@ -1,0 +1,15 @@
+id: katalog
+name: Katalog
+type: list
+kinds: [area, screen]
+title: ["{name}", "{id}"]
+subtitle: ["{summary}", "{purpose}"]
+columns:
+  - { label: Nazwa, field: name }
+  - { label: Rodzaj, source: kind }
+  - { label: Obszar, field: area }
+  - { label: Status, field: status }
+  - { label: Stan, field: state }
+filters:
+  - { field: area, label: Obszar }
+  - { field: status, label: Status }

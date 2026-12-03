@@ -1,0 +1,39 @@
+import { useEffect, type RefObject } from 'react';
+
+const MENU_ITEM_SELECTOR = '[role^="menuitem"]';
+const INITIAL_ITEM_SELECTOR = '[role="menuitemradio"][aria-checked="true"][data-bp-project]';
+
+const STEP_BY_KEY: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+
+const menuItems = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR)];
+
+const targetIndex = (key: string, current: number, count: number) => {
+  if (key === 'Home') return 0;
+  if (key === 'End') return count - 1;
+  const step = STEP_BY_KEY[key];
+  if (!step) return null;
+  return current < 0 ? (step > 0 ? 0 : count - 1) : (current + step + count) % count;
+};
+
+export const useMenuKeyboard = (isOpen: boolean, menuRef: RefObject<HTMLElement | null>, onTabOut: () => void) => {
+  useEffect(() => {
+    const menu = menuRef.current;
+    if (!isOpen || !menu) return;
+    const initial = menu.querySelector<HTMLElement>(INITIAL_ITEM_SELECTOR) ?? menuItems(menu)[0];
+    initial?.focus();
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Tab') {
+        onTabOut();
+        return;
+      }
+      const items = menuItems(menu);
+      const active = document.activeElement;
+      const index = targetIndex(event.key, items.findIndex((item) => item === active), items.length);
+      if (index == null) return;
+      event.preventDefault();
+      items[index]?.focus();
+    };
+    menu.addEventListener('keydown', handleKeyDown);
+    return () => menu.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, menuRef, onTabOut]);
+};

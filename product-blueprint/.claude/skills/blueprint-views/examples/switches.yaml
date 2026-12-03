@@ -1,0 +1,15 @@
+kind: option
+overlays:
+  - { id: new-screens, op: add, source: screens, kind: screen, impact: { group: screens, text: "Nowy ekran {$entity}" } }
+cost:
+  counters:
+    - { overlay: new-screens, sign: "+", forms: [ekran, ekrany, ekranów] }
+  empty: bez nowych ekranów
+  nothingEnabled: nic
+impact:
+  groups:
+    - { id: screens, title: Co zmienia w ekranach, empty: Bez zmian w ekranach }
+  scans:
+    - kind: screen
+      rules:
+        - { group: screens, when: "Dochodzi ekran {name}", unless: "Znika ekran {name}" }

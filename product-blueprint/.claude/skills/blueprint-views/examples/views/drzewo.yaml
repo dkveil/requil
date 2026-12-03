@@ -1,0 +1,7 @@
+id: drzewo
+name: Drzewo
+type: tree
+kinds: [area, screen]
+parent: area
+title: "{name}"
+text: ["{purpose}", "{summary}"]

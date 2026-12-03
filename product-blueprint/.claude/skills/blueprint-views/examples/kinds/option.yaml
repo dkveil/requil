@@ -1,0 +1,13 @@
+id: option
+name: Opcja
+plural: Opcje
+description: Przełączalna zmiana produktu.
+idField: id
+summary: "{name}: {summary}"
+fields:
+  group: { type: string, required: true }
+  name: { type: string, required: true }
+  default: { type: boolean }
+  requires: { type: list, of: { type: ref, kind: option } }
+  summary: { type: text, required: true }
+  screens: { type: list, of: { type: embed, kind: screen }, description: Ekrany, które istnieją tylko z tą opcją. }

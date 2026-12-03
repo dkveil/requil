@@ -1,0 +1,75 @@
+import type { ProjectIndex } from '@core/index';
+import type { SwitchEngine, SwitchState } from '@core/switches';
+import type {
+  Bundle,
+  CreateProjectInput,
+  EntityData,
+  EntityPatch,
+  Finding,
+  LayoutState,
+  Position,
+  RegistryEntry,
+  RegistryPayload,
+  UiState,
+} from '@core/model';
+import type { LoadedPlugin, PluginRef } from '@shared/plugins';
+
+export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
+
+export type ShellUi = Omit<UiState, 'switches' | 'defaultsRev'>;
+
+export type DetailsTarget = { kind: string; id: string } | { special: string } | null;
+
+export type NavigateTarget = { view?: string; kind: string; id: string };
+
+export type PendingFocus = { view: string; kind: string; id: string; seq: number };
+
+export type SavedUiInput = Partial<UiState> & { positions?: Record<string, Position>; layout?: LayoutState };
+
+export type ProjectState = {
+  registry: RegistryPayload;
+  registryStatus: LoadStatus;
+  registryError: string | null;
+  projectId: string | null;
+  status: LoadStatus;
+  error: string | null;
+  bundle: Bundle | null;
+  projectFindings: Finding[];
+  projectIndex: ProjectIndex | null;
+  pluginRefs: PluginRef[];
+  plugins: LoadedPlugin[];
+  pluginFindings: Finding[];
+  engine: SwitchEngine | null;
+  switchState: SwitchState;
+  ui: ShellUi;
+  layout: LayoutState;
+  details: DetailsTarget;
+  hoveredSwitch: string | null;
+  pendingFocus: PendingFocus | null;
+  viewEpoch: number;
+  saveError: string | null;
+};
+
+export type ProjectActions = {
+  loadRegistry: () => Promise<void>;
+  openProject: (projectId: string) => Promise<void>;
+  createProject: (input: CreateProjectInput) => Promise<RegistryEntry>;
+  reloadProject: () => Promise<void>;
+  setSwitch: (id: string, on: boolean) => void;
+  setActiveView: (viewId: string) => void;
+  setUi: (patch: Partial<ShellUi>) => void;
+  setViewState: (viewId: string, patch: Record<string, unknown>) => void;
+  setPositions: (viewId: string, positions: Record<string, Position>) => void;
+  replacePositions: (viewId: string, positions: Record<string, Position>) => void;
+  patchEntity: (kind: string, id: string, patch: EntityPatch) => Promise<void>;
+  createEntity: (kind: string, id: string, data: EntityData) => Promise<void>;
+  deleteEntity: (kind: string, id: string) => Promise<void>;
+  setDetails: (target: DetailsTarget) => void;
+  openDetails: (target: DetailsTarget) => void;
+  setHoveredSwitch: (id: string | null) => void;
+  navigate: (target: NavigateTarget) => void;
+  consumeFocus: (seq: number) => void;
+  applySavedState: (saved: SavedUiInput) => void;
+};
+
+export type ProjectStore = ProjectState & ProjectActions;

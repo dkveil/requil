@@ -1,0 +1,12 @@
+id: element
+name: Element
+plural: Elements
+description: A sample entity kind. Rename it and its fields, or add your own kinds in the kinds/ directory.
+idField: id
+summary: "{summary}"
+fields:
+  name: { type: string, required: true }
+  summary: { type: text }
+  notes: { type: list, of: { type: string } }
+sections:
+  - { field: notes, heading: Notes, type: list }

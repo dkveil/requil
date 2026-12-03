@@ -1,0 +1,4 @@
+projects:
+  - path: accountant-panel
+  - path: product-model
+  - path: sandbox

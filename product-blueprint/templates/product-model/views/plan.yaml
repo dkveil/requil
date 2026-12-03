@@ -1,0 +1,19 @@
+id: plan
+name: Plan
+type: tree
+kinds:
+  - { kind: stage, title: "{name}", text: "{goal}", index: "{id}: {name}" }
+  - module
+  - service
+  - decision
+  - table
+parent: stage
+title: ["{name}", "{id}"]
+text: "{summary}"
+caption: "{$kindName}"
+heading: "{id}: {name}"
+anchors: { field: id }
+labels:
+  index: Etapy
+  all: Wszystkie etapy
+  focusHeading: ["{id}: {name}"]

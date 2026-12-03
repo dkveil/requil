@@ -1,0 +1,9 @@
+id: mapa
+name: Mapa ekranów
+type: graph
+autoLayout: { label: Ułóż }
+nodes:
+  - kind: area
+    card: { type: list, title: "{name}", subtitle: "{summary}", items: notes }
+  - kind: screen
+    card: { type: list, title: "{name}", subtitle: "{area.name}", items: leadsTo }

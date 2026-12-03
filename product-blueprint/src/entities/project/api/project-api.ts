@@ -1,0 +1,74 @@
+import type {
+  CreateProjectInput,
+  EntityData,
+  EntityPatch,
+  LayoutState,
+  ProjectPayload,
+  RegistryEntry,
+  RegistryPayload,
+  UiState,
+} from '@core/model';
+import { z, type ZodType } from '@shared/lib/zod-setup';
+import { ApiErrorSchema, CreatedProjectSchema, ProjectPayloadSchema, RegistryPayloadSchema } from './project-api.schema';
+
+const JSON_HEADERS = { 'content-type': 'application/json' };
+
+const projectUrl = (projectId: string) => `/api/projects/${encodeURIComponent(projectId)}`;
+
+const entityUrl = (projectId: string, kind: string, id: string) =>
+  `${projectUrl(projectId)}/entities/${encodeURIComponent(kind)}/${encodeURIComponent(id)}`;
+
+const readBody = async (response: Response): Promise<unknown> => {
+  try {
+    return await response.json();
+  } catch (error) {
+    return null;
+  }
+};
+
+const requestJson = async <T>(url: string, schema: ZodType<T>, init?: RequestInit): Promise<T> => {
+  const response = await fetch(url, init);
+  const body = await readBody(response);
+  if (!response.ok) {
+    const apiError = ApiErrorSchema.safeParse(body);
+    throw new Error(apiError.success ? apiError.data.error : `${init?.method ?? 'GET'} ${url}: HTTP ${response.status}`);
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) throw new Error(`${url}: response does not match the contract (${parsed.error.message})`);
+  return parsed.data;
+};
+
+const OkSchema = z.unknown();
+
+type SendOptions = { keepalive?: boolean };
+
+const sendJson = (url: string, method: string, body: unknown, { keepalive = false }: SendOptions = {}) =>
+  requestJson(url, OkSchema, { method, headers: JSON_HEADERS, body: JSON.stringify(body), keepalive });
+
+export const fetchRegistry = (): Promise<RegistryPayload> => requestJson('/api/registry', RegistryPayloadSchema);
+
+export const fetchProject = (projectId: string): Promise<ProjectPayload> => requestJson(projectUrl(projectId), ProjectPayloadSchema);
+
+export const postProject = async (input: CreateProjectInput): Promise<RegistryEntry> => {
+  const created = await requestJson('/api/projects', CreatedProjectSchema, {
+    method: 'POST',
+    headers: JSON_HEADERS,
+    body: JSON.stringify(input),
+  });
+  return created.project;
+};
+
+export const putUiState = (projectId: string, state: UiState, options?: SendOptions) =>
+  sendJson(`${projectUrl(projectId)}/ui/state`, 'PUT', state, options);
+
+export const putLayout = (projectId: string, layout: LayoutState, options?: SendOptions) =>
+  sendJson(`${projectUrl(projectId)}/ui/layout`, 'PUT', layout, options);
+
+export const patchEntityRequest = (projectId: string, kind: string, id: string, patch: EntityPatch) =>
+  sendJson(entityUrl(projectId, kind, id), 'PATCH', patch);
+
+export const createEntityRequest = (projectId: string, kind: string, id: string, data: EntityData) =>
+  sendJson(entityUrl(projectId, kind, id), 'POST', data);
+
+export const deleteEntityRequest = (projectId: string, kind: string, id: string) =>
+  requestJson(entityUrl(projectId, kind, id), OkSchema, { method: 'DELETE' });

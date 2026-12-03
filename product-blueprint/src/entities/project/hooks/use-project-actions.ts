@@ -1,0 +1,28 @@
+import { useShallow } from 'zustand/react/shallow';
+import { useProjectStore } from '../model/project-store';
+import type { ProjectActions } from '../model/project-store.types';
+
+export const useProjectActions = (): ProjectActions =>
+  useProjectStore(
+    useShallow((state) => ({
+      loadRegistry: state.loadRegistry,
+      openProject: state.openProject,
+      createProject: state.createProject,
+      reloadProject: state.reloadProject,
+      setSwitch: state.setSwitch,
+      setActiveView: state.setActiveView,
+      setUi: state.setUi,
+      setViewState: state.setViewState,
+      setPositions: state.setPositions,
+      replacePositions: state.replacePositions,
+      patchEntity: state.patchEntity,
+      createEntity: state.createEntity,
+      deleteEntity: state.deleteEntity,
+      setDetails: state.setDetails,
+      openDetails: state.openDetails,
+      setHoveredSwitch: state.setHoveredSwitch,
+      navigate: state.navigate,
+      consumeFocus: state.consumeFocus,
+      applySavedState: state.applySavedState,
+    })),
+  );

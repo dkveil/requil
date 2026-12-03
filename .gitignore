@@ -1,0 +1,21 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# Local-only fixtures and source material with company data: never commit.
+/reference/
+/legacy/
+/conventions/
+/projects/accountant-panel/
+/projects/product-model/
+/docs/parity/reference/
+/docs/parity/tool/
+/docs/parity/minimal/
+/docs/parity/minimal-dark/
+/docs/parity/pixel-diff.json
+/GOAL.md
+/GOAL.adapted.md
+/01-spec-and-core.md
+
+projects/*/ui/state.json

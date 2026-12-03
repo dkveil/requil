@@ -1,0 +1,63 @@
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import type { TreeNode } from '../model/build-tree-nodes';
+import type { VisibleEntry } from '../model/tree-structure';
+import { WHO_SEPARATOR } from '../model/tree-who';
+import { HopButton } from './hop-button';
+import { StepContent } from './step-content';
+import { useTreeViewContext } from './tree-view-context';
+
+type NodeDetailProps = { entry: VisibleEntry | null };
+
+const withLabel = (text: string, label: string) => (label ? `${text} (${label})` : text);
+
+const joinParts = (parts: ReactNode[]) =>
+  parts.map((part, index) => (
+    <Fragment key={index}>
+      {index > 0 && WHO_SEPARATOR}
+      {part}
+    </Fragment>
+  ));
+
+export const NodeDetail = ({ entry }: NodeDetailProps) => {
+  const { model, actions } = useTreeViewContext();
+  if (!entry) return <aside id="bp-node-detail" hidden />;
+  const { node, parent } = entry;
+  const { labels } = model.config;
+  const children = model.visibleChildren(node);
+  const childText = (child: TreeNode) => (model.isRef(child) ? model.anchorName(model.gotoOf(child)) : model.title(child));
+  const kindParts: ReactNode[] = [
+    ...(model.config.variant ? [model.variantLabel(model.variantOf(node))] : []),
+    ...(model.config.group ? [<b>{model.nodeGroup(node).name}</b>] : []),
+    ...(model.hasCaption(node) ? [model.caption(node)] : []),
+  ];
+  return (
+    <aside id="bp-node-detail">
+      <header style={{ '--app': model.nodeColor(node) } as CSSProperties}>
+        <div>
+          <span className="bp-kind">{joinParts(kindParts)}</span>
+          <h2>{model.title(node)}</h2>
+        </div>
+        <button id="bp-node-detail-close" title={labels.close} aria-label={labels.closeAria} onClick={() => actions.selectNode(node.id)}>
+          &times;
+        </button>
+      </header>
+      <div className="bp-body bp-step-detail">
+        <StepContent node={node} trigger="click" />
+        {parent && (
+          <>
+            <h4>{labels.from}</h4>
+            <HopButton node={parent} text={withLabel(model.title(parent), model.edgeLabel(node))} />
+          </>
+        )}
+        {children.length > 0 && (
+          <>
+            <h4>{labels.to}</h4>
+            {children.map((child) => (
+              <HopButton key={child.id} node={child} text={withLabel(childText(child), model.edgeLabel(child))} />
+            ))}
+          </>
+        )}
+      </div>
+    </aside>
+  );
+};

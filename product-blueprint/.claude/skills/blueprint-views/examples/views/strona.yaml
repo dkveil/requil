@@ -1,0 +1,16 @@
+id: strona
+name: Rozliczenia
+type: doc
+layer: migration-layer
+page: mig
+source: { kind: area, id: billing }
+blocks:
+  - { type: heading, text: "{name}" }
+  - { type: paragraph, text: "{summary}" }
+  - type: section
+    title: Notatki
+    when: notes
+    blocks:
+      - { type: list, items: notes }
+empty:
+  - { type: paragraph, text: Brak bytu źródłowego. }
