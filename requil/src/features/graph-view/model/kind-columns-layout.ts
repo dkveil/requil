@@ -1,9 +1,11 @@
 import type { Position } from '@core/model';
 import type { AutoLayoutConfig } from '@core/views';
+import { columnLefts } from './column-lefts';
 
 type KindColumnsParams = {
   columns: string[][];
   heights: Record<string, number>;
+  widths?: Record<string, number>;
   links: [string, string][];
   config: AutoLayoutConfig;
   snap: (value: number) => number;
@@ -11,13 +13,14 @@ type KindColumnsParams = {
 
 const HALF = 2;
 
-export const kindColumnsLayout = ({ columns, heights, links, config, snap }: KindColumnsParams): Record<string, Position> => {
-  const placed: Record<string, Position> = {};
+export const kindColumnsLayout = ({ columns, heights, widths = {}, links, config, snap }: KindColumnsParams): Record<string, Position> => {
+  const tops: Record<string, number> = {};
+  const columnOf: Record<string, number> = {};
   const heightOf = (id: string) => heights[id] ?? 0;
   const neighborsOf = (id: string) => links.flatMap(([source, target]) => (source === id ? [target] : target === id ? [source] : []));
   const centerOf = (id: string) => {
-    const position = placed[id];
-    return position ? [position.y + heightOf(id) / HALF] : [];
+    const top = tops[id];
+    return top == null ? [] : [top + heightOf(id) / HALF];
   };
   const pullOf = (id: string) => {
     const centers = neighborsOf(id).flatMap(centerOf);
@@ -34,9 +37,11 @@ export const kindColumnsLayout = ({ columns, heights, links, config, snap }: Kin
     .forEach((column, index) => {
       let top = config.top;
       for (const id of index ? orderByPull(column) : column) {
-        placed[id] = { x: config.left + index * config.columnWidth, y: snap(top) };
+        columnOf[id] = index;
+        tops[id] = snap(top);
         top = snap(top) + heightOf(id) + config.gap;
       }
     });
-  return placed;
+  const leftOf = columnLefts({ columnOf, widths, left: config.left, columnWidth: config.columnWidth, gap: config.gap });
+  return Object.fromEntries(Object.entries(columnOf).map(([id, index]) => [id, { x: leftOf(index), y: tops[id] ?? config.top }]));
 };

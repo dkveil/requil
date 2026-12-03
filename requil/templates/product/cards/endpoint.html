@@ -1,0 +1,14 @@
+<!-- Endpoint card: the method and the path first, the summary, then the tables the endpoint reads or writes. -->
+<style>
+  .route { display: flex; align-items: baseline; gap: 8px; }
+  .method { flex: none; padding: 1px 5px; border-radius: 3px; font: 700 10px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; color: var(--bp-accent, currentColor); background: color-mix(in srgb, var(--bp-accent, currentColor) 14%, transparent); }
+  .route h2 { overflow-wrap: anywhere; }
+  .tables li b { font-weight: 500; }
+</style>
+<header>
+  <div class="route"><span class="method">{method}</span><h2>{path}</h2></div>
+  <p data-if="summary">{summary}</p>
+</header>
+<ul class="tables" data-if="tables">
+  <li data-each="tables" title="{access} {table}"><b>{table.name}</b><em data-if="access">{access}</em></li>
+</ul>

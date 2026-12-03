@@ -1,0 +1,20 @@
+<!--
+  Example HTML card for a "service" kind with the fields name, status (enum), summary, owner (ref) and links (a list of { to, label }).
+  Node config: card: { type: html, template: cards/service.html, width: 320 }
+-->
+<style>
+  & { min-height: 96px; }
+  .route { display: flex; align-items: baseline; gap: 8px; }
+  .badge { flex: none; padding: 1px 5px; border-radius: 3px; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--bp-accent, currentColor); background: color-mix(in srgb, var(--bp-accent, currentColor) 14%, transparent); }
+  .owner { opacity: .7; }
+  .links li b { font-weight: 500; }
+</style>
+<header>
+  <div class="route"><span class="badge" data-if="status">{status|label}</span><h2>{name}</h2></div>
+  <p data-if="summary">{summary}</p>
+  <p class="owner" data-if="owner">Owner: {owner.name}</p>
+</header>
+<ul class="links" data-if="links">
+  <li data-each="links" title="{^name} to {to}"><b>{to.name}</b><em data-if="label">{label}</em></li>
+</ul>
+<footer data-if="state">State: {state}</footer>

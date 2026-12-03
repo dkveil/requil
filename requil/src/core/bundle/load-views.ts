@@ -1,6 +1,7 @@
 import type { Finding, ProjectFiles, ViewDef } from '@core/model';
 import { ViewDefSchema } from '@core/schema';
 import { baseName, viewHtmlPath, VIEWS_DIR, yamlFilesIn } from './bundle-paths';
+import { attachCardTemplates } from './load-card-templates';
 import { readYaml, zodFindings } from './read-yaml';
 
 export type LoadedViews = { views: ViewDef[]; findings: Finding[] };
@@ -21,7 +22,9 @@ export const loadViews = (files: ProjectFiles, order: string[]): LoadedViews => 
       findings.push({ level: 'warning', code: 'view-id-mismatch', message: `view id “${parsed.data.id}” does not match the file name.`, file });
     }
     const html = files[typeof parsed.data.file === 'string' ? parsed.data.file : viewHtmlPath(parsed.data.id)];
-    views.push(html == null ? parsed.data : { ...parsed.data, html });
+    const withCards = attachCardTemplates(parsed.data, files, file);
+    findings.push(...withCards.findings);
+    views.push(html == null ? withCards.view : { ...withCards.view, html });
   }
   for (const id of order) {
     if (!views.some((view) => view.id === id)) findings.push({ level: 'warning', code: 'view-missing', message: `project.yaml lists view “${id}”, which is not in views/.` });

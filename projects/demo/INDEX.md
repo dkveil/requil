@@ -1,6 +1,6 @@
 # Demo product (`demo`)
 
-Source: sha256:ce41d9a91bc8. Entities: 17, edges: 31. Generated file, do not edit.
+Source: sha256:5b0d19437cd9. Entities: 17, edges: 31. Generated file, do not edit.
 
 ## Kinds
 

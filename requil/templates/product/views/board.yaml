@@ -15,12 +15,7 @@ nodes:
       itemText: ["{endpoint.method} {endpoint.path}", "{endpoint}"]
   - kind: endpoint
     accent: "#0d9488"
-    card:
-      type: list
-      title: "{method} {path}"
-      subtitle: "{summary}"
-      items: tables
-      itemText: ["{access}: {table.name}", "{table.name}", "{table}"]
+    card: { type: html, template: cards/endpoint.html, width: 300 }
   - kind: table
     accent: "#d97706"
     card:

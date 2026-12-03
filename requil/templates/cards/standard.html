@@ -1,0 +1,28 @@
+<!--
+  Standard HTML card for Requil boards. Copy it to cards/<name>.html in a project and point a node of a graph view at it:
+    card: { type: html, template: cards/<name>.html, width: 280 }
+  Placeholders: {path} reads the entity like other view templates ({name}, {feature.name}, {tables|count}, {$id}, {$kind}, {$kindName}).
+    Values are escaped. Placeholders work in text and in attribute values.
+  data-each="<list>": repeats the element for every item of the list. Inside it {path} reads the item and {^path} the entity.
+    Items added or removed by switches get the classes bp-feature or bp-removed and the attribute data-feature.
+  data-if="<path>": keeps the element only when the value is present (not missing, empty text, an empty list or false).
+  <style>: CSS for the cards of this template only. It is nested under the card: "&" is the card itself, ".title" matches inside it.
+  Sanitizing: only text, structure, list and table elements stay (plus links and inline data:image pictures). Scripts, iframes,
+    forms, event attributes (on...), javascript: links, @import and remote url() are removed.
+-->
+<style>
+  .kind { padding: 8px 12px 0; font-size: 10px; line-height: 1.3; letter-spacing: .07em; text-transform: uppercase; color: var(--bp-accent, currentColor); }
+  .kind + header { padding-top: 4px; }
+  ol { margin: 0; padding: 4px 12px 6px 30px; }
+  ol li { display: list-item; padding: 1px 0; }
+  .state { font-family: inherit; }
+</style>
+<div class="kind">{$kindName}</div>
+<header>
+  <h2>{name}</h2>
+  <p data-if="summary">{summary}</p>
+</header>
+<ol data-if="items">
+  <li data-each="items">{name}</li>
+</ol>
+<footer class="state" data-if="state">State: {state}</footer>

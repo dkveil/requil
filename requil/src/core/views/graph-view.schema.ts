@@ -56,7 +56,16 @@ const PluginCardSchema = z.object({
   options: z.record(z.string(), z.unknown()).optional(),
 });
 
-const CardSchema = z.discriminatedUnion('type', [RecordCardSchema, ListCardSchema, PluginCardSchema]);
+const HTML_FILE_PATTERN = /\.html$/;
+
+const HtmlCardSchema = z.object({
+  type: z.literal('html'),
+  template: z.string().regex(HTML_FILE_PATTERN, 'a card template is an .html file of the project'),
+  width: z.number().positive().optional(),
+  html: z.string().optional(),
+});
+
+const CardSchema = z.discriminatedUnion('type', [RecordCardSchema, ListCardSchema, PluginCardSchema, HtmlCardSchema]);
 
 const ColorSchema = z.object({
   kind: z.string(),
@@ -147,6 +156,7 @@ export type GraphCardConfig = z.infer<typeof CardSchema>;
 export type RecordCardConfig = z.infer<typeof RecordCardSchema>;
 export type ListCardConfig = z.infer<typeof ListCardSchema>;
 export type PluginCardConfig = z.infer<typeof PluginCardSchema>;
+export type HtmlCardConfig = z.infer<typeof HtmlCardSchema>;
 export type RowsConfig = z.infer<typeof RowsSchema>;
 export type FooterConfig = z.infer<typeof FooterSchema>;
 export type ColorConfig = z.infer<typeof ColorSchema>;

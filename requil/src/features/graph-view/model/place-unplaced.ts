@@ -2,6 +2,7 @@ import type { Position } from '@core/model';
 import type { AutoLayoutConfig } from '@core/views';
 
 import { autoLayout, type Satellite } from './auto-layout';
+import { columnLefts, columnStep } from './column-lefts';
 import type { GraphNode } from './graph-model.types';
 import { kindColumnsLayout } from './kind-columns-layout';
 
@@ -10,6 +11,7 @@ export type CardSize = { width: number; height: number };
 type PlaceUnplacedParams = {
   nodes: GraphNode[];
   sizes: Record<string, CardSize>;
+  widths?: Record<string, number>;
   links: [string, string][];
   neighbors: [string, string][];
   satellites: Satellite[];
@@ -38,10 +40,19 @@ export const groupByKind = (nodes: GraphNode[], ids: Set<string>) => {
   return [...groups.values()];
 };
 
-type PackParams = { groups: string[][]; heightOf: (id: string) => number; area: Area; maxHeight: number; config: AutoLayoutConfig; snap: (value: number) => number };
+type PackParams = {
+  groups: string[][];
+  heightOf: (id: string) => number;
+  widths: Record<string, number>;
+  area: Area;
+  maxHeight: number;
+  config: AutoLayoutConfig;
+  snap: (value: number) => number;
+};
 
-const packColumns = ({ groups, heightOf, area, maxHeight, config, snap }: PackParams): Record<string, Position> => {
-  const placed: Record<string, Position> = {};
+const packColumns = ({ groups, heightOf, widths, area, maxHeight, config, snap }: PackParams): Record<string, Position> => {
+  const columnOf: Record<string, number> = {};
+  const tops: Record<string, number> = {};
   let column = 0;
   for (const group of groups) {
     let y = area.top;
@@ -50,15 +61,17 @@ const packColumns = ({ groups, heightOf, area, maxHeight, config, snap }: PackPa
         column += 1;
         y = area.top;
       }
-      placed[id] = { x: area.left + column * config.columnWidth, y: snap(y) };
+      columnOf[id] = column;
+      tops[id] = snap(y);
       y = snap(y + heightOf(id) + config.gap);
     }
     column += 1;
   }
-  return placed;
+  const leftOf = columnLefts({ columnOf, widths, left: area.left, columnWidth: config.columnWidth, gap: config.gap });
+  return Object.fromEntries(Object.entries(columnOf).map(([id, index]) => [id, { x: leftOf(index), y: tops[id] ?? area.top }]));
 };
 
-export const placeUnplaced = ({ nodes, sizes, links, neighbors, satellites, config, snap, snapUp }: PlaceUnplacedParams): Record<string, Position> => {
+export const placeUnplaced = ({ nodes, sizes, widths = {}, links, neighbors, satellites, config, snap, snapUp }: PlaceUnplacedParams): Record<string, Position> => {
   const unplaced = new Set(nodes.filter((node) => !node.isPlaced).map((node) => node.domId));
   if (!unplaced.size) return {};
   const start = startOf(
@@ -72,6 +85,7 @@ export const placeUnplaced = ({ nodes, sizes, links, neighbors, satellites, conf
     return kindColumnsLayout({
       columns: groupByKind(nodes, unplaced),
       heights: Object.fromEntries([...unplaced].map((id) => [id, heightOf(id)])),
+      widths,
       links: neighbors.filter(([source, target]) => unplaced.has(source) && unplaced.has(target)),
       config: { ...config, ...area },
       snap,
@@ -83,15 +97,24 @@ export const placeUnplaced = ({ nodes, sizes, links, neighbors, satellites, conf
     .map((satellite) => ({ id: satellite.id, anchors: satellite.anchors.filter((anchor) => unplaced.has(anchor)) }));
   const treeIds = new Set([...treeLinks.flat(), ...treeSatellites.map((satellite) => satellite.id)]);
   const tree = treeIds.size
-    ? autoLayout({ ids: [...treeIds], heights: Object.fromEntries([...treeIds].map((id) => [id, heightOf(id)])), links: treeLinks, satellites: treeSatellites, config: { ...config, ...area }, snap })
+    ? autoLayout({
+        ids: [...treeIds],
+        heights: Object.fromEntries([...treeIds].map((id) => [id, heightOf(id)])),
+        widths,
+        links: treeLinks,
+        satellites: treeSatellites,
+        config: { ...config, ...area },
+        snap,
+      })
     : {};
   const treePositions = Object.entries(tree);
-  const treeRight = treePositions.length ? Math.max(...treePositions.map(([, position]) => position.x)) + config.columnWidth : area.left;
+  const treeRight = treePositions.length ? Math.max(...treePositions.map(([id, position]) => position.x + columnStep(widths[id] ?? 0, config))) : area.left;
   const treeHeight = treePositions.length ? Math.max(...treePositions.map(([id, position]) => position.y + heightOf(id))) - area.top : 0;
   const rest = new Set([...unplaced].filter((id) => !treeIds.has(id)));
   const packed = packColumns({
     groups: groupByKind(nodes, rest),
     heightOf,
+    widths,
     area: { left: treeRight, top: area.top },
     maxHeight: Math.max(treeHeight, MIN_COLUMN_HEIGHT_PX),
     config,

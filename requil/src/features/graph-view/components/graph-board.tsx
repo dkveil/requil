@@ -3,6 +3,7 @@ import { Canvas } from '@shared/components';
 import type { GraphViewConfig } from '@core/views';
 import { useGraphBoard } from '../hooks/use-graph-board';
 import { AutoLayoutButton } from './auto-layout-button';
+import { CardTemplateStyles } from './card-template-styles';
 import { GraphCard } from './graph-card';
 import { GraphEdges } from './graph-edges';
 
@@ -13,6 +14,7 @@ export const GraphBoard = ({ view, config }: GraphBoardProps) => {
   const toolbar = config.autoLayout ? <AutoLayoutButton settings={config.autoLayout} onArrange={arrange} /> : null;
   return (
     <Canvas ref={canvas} viewKey={view.id} home={config.home} toolbar={toolbar}>
+      <CardTemplateStyles config={config} />
       <div id="bp-model-layer">
         <GraphEdges edges={edges} radius={config.edge.dotRadius} />
         <div id="bp-tables" ref={layer}>

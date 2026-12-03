@@ -13,6 +13,7 @@ export type {
   GraphEdgeConfig,
   GraphNodeConfig,
   GraphViewConfig,
+  HtmlCardConfig,
   ListCardConfig,
   PluginCardConfig,
   RecordCardConfig,

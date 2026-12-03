@@ -2,7 +2,7 @@ import { useEffect, type RefObject } from 'react';
 import { usePendingFocus, useProjectActions } from '@entities/project';
 import { flashElement, type CanvasApi } from '@shared/components';
 import type { GraphViewConfig } from '@core/views';
-import { cardElements } from '../dom/card-elements';
+import { cardElements, cardWidth } from '../dom/card-elements';
 import { nodeConfigOf, nodeDomId } from '../model/build-graph-nodes';
 import type { GraphNode } from '../model/graph-model.types';
 
@@ -27,7 +27,7 @@ export const useGraphFocus = ({ viewId, config, canvas, layer, nodes }: UseGraph
     canvas.current?.centerOn({
       x: element.offsetLeft,
       y: element.offsetTop,
-      width: config.card.width,
+      width: cardWidth(element, config.card.width),
       zoom: config.focus.zoom,
       screenY: config.focus.screenY,
     });

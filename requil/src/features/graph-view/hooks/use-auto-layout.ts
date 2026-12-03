@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { useProjectActions, usePositions } from '@entities/project';
 import type { CanvasApi } from '@shared/components';
 import type { GraphViewConfig } from '@core/views';
-import { cardElements } from '../dom/card-elements';
+import { cardElements, templateCardWidths } from '../dom/card-elements';
 import { autoLayout } from '../model/auto-layout';
 import type { EdgeSpec, GraphNode } from '../model/graph-model.types';
 import { kindColumnsLayout } from '../model/kind-columns-layout';
@@ -35,12 +35,13 @@ export const useAutoLayout = ({ viewId, config, canvas, layer, nodes, specs }: U
     const cards = cardElements(layer.current);
     const ids = nodes.map((node) => node.domId).filter((id) => cards.has(id));
     const heights = Object.fromEntries(ids.map((id) => [id, cards.get(id)?.offsetHeight ?? 0]));
+    const widths = templateCardWidths(cards);
     const { grid } = config.card;
     const snap = (value: number) => Math.round(value / grid) * grid;
     const placed =
       settings.mode === 'kinds'
-        ? kindColumnsLayout({ columns: groupByKind(nodes, new Set(ids)), heights, links: neighborLinks(specs), config: settings, snap })
-        : autoLayout({ ids, heights, links: treeLinks(specs), satellites: satellitesOf(nodes, specs), config: settings, snap });
+        ? kindColumnsLayout({ columns: groupByKind(nodes, new Set(ids)), heights, widths, links: neighborLinks(specs), config: settings, snap })
+        : autoLayout({ ids, heights, widths, links: treeLinks(specs), satellites: satellitesOf(nodes, specs), config: settings, snap });
     isFitPending.current = true;
     replacePositions(viewId, placed);
   };

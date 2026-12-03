@@ -1,4 +1,5 @@
 const DOM_ID_ATTRIBUTE = 'data-id';
+const CARD_TEMPLATE_ATTRIBUTE = 'data-bp-card-template';
 
 export const cardElements = (layer: HTMLElement): Map<string, HTMLElement> => {
   const cards = new Map<string, HTMLElement>();
@@ -17,3 +18,10 @@ export const findRow = (card: HTMLElement, attribute: string, key: string): HTML
   }
   return null;
 };
+
+const isTemplateCard = (card: HTMLElement) => card.hasAttribute(CARD_TEMPLATE_ATTRIBUTE);
+
+export const cardWidth = (card: HTMLElement, defaultWidth: number) => (isTemplateCard(card) ? card.offsetWidth : defaultWidth);
+
+export const templateCardWidths = (cards: Map<string, HTMLElement>): Record<string, number> =>
+  Object.fromEntries([...cards].filter(([, card]) => isTemplateCard(card)).map(([id, card]) => [id, card.offsetWidth]));

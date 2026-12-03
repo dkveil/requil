@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { useProjectActions } from '@entities/project';
 import type { GraphViewConfig } from '@core/views';
-import { cardElements } from '../dom/card-elements';
+import { cardElements, templateCardWidths } from '../dom/card-elements';
 import type { EdgeSpec, GraphNode } from '../model/graph-model.types';
 import { neighborLinks, satellitesOf, treeLinks } from '../model/layout-links';
 import { placeUnplaced, type CardSize } from '../model/place-unplaced';
@@ -31,6 +31,7 @@ export const usePlaceUnplaced = ({ viewId, config, layer, nodes, specs }: UsePla
     const placed = placeUnplaced({
       nodes: nodes.filter((node) => cards.has(node.domId)),
       sizes,
+      widths: templateCardWidths(cards),
       links: treeLinks(specs),
       neighbors: neighborLinks(specs),
       satellites: satellitesOf(nodes, specs),

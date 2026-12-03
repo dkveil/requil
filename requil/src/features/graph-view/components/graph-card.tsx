@@ -3,6 +3,7 @@ import type { Position } from '@core/model';
 import { LIT_CLASS } from '@shared/components';
 import { CARD_CLASS, DRAGGING_CLASS, FEATURE_CLASS, joinClasses, prefixClasses } from '../model/graph-classes';
 import type { GraphEnv, GraphNode } from '../model/graph-model.types';
+import { cardTemplateKey, htmlCardOf } from '../model/card-templates';
 import { nodeColor } from '../model/node-relations';
 import { CardBody } from './card-body';
 import { CardKindStrip } from './card-kind-strip';
@@ -23,12 +24,18 @@ const cardStyle = (env: GraphEnv, node: GraphNode, position: Position): CSSPrope
   const color = node.config.color ? nodeColor(env, node.config.color, node.id) : '';
   const variable = color && node.config.color ? { [node.config.color.cssVar]: color } : {};
   const accent = node.config.accent ? { [ACCENT_VAR]: node.config.accent } : {};
-  return { ...variable, ...accent, left: position.x, top: position.y } as CSSProperties;
+  const width = htmlCardOf(node.config)?.width;
+  return { ...variable, ...accent, left: position.x, top: position.y, ...(width ? { width } : {}) } as CSSProperties;
 };
 
 const stateOf = (node: GraphNode) => {
   const state = node.data[STATE_KEY];
   return typeof state === 'string' && state ? state : undefined;
+};
+
+const templateKeyOf = (node: GraphNode) => {
+  const card = htmlCardOf(node.config);
+  return card ? cardTemplateKey(card.template) : undefined;
 };
 
 export const GraphCard = ({ env, node, position, isDragging, onDragStart }: GraphCardProps) => (
@@ -45,6 +52,7 @@ export const GraphCard = ({ env, node, position, isDragging, onDragStart }: Grap
     data-feature={node.addedBy || undefined}
     data-bp-canvas-item=""
     data-bp-state={stateOf(node)}
+    data-bp-card-template={templateKeyOf(node)}
     style={cardStyle(env, node, position)}
     onPointerDown={(event) => onDragStart(node, event)}
   >

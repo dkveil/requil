@@ -1,7 +1,7 @@
 import type { CardGeometry, EdgeGeometry } from '@core/views';
 import type { EdgeShape, EdgeSpec } from '../model/graph-model.types';
 import { edgePath } from '../model/edge-path';
-import { cardElements, findRow } from './card-elements';
+import { cardElements, cardWidth, findRow } from './card-elements';
 
 type MeasureEdgesParams = {
   layer: HTMLElement;
@@ -21,8 +21,8 @@ export const measureEdges = ({ layer, specs, card, edge }: MeasureEdgesParams): 
     const row = findRow(source, spec.rowAttribute, spec.sourceRow);
     const fromY = source.offsetTop + (row ? row.offsetTop + row.offsetHeight / HALF : card.anchorY);
     const shape = edgePath({
-      source: { left: source.offsetLeft, top: source.offsetTop },
-      target: { left: target.offsetLeft, top: target.offsetTop },
+      source: { left: source.offsetLeft, top: source.offsetTop, width: cardWidth(source, card.width) },
+      target: { left: target.offsetLeft, top: target.offsetTop, width: cardWidth(target, card.width) },
       fromY,
       card,
       edge,

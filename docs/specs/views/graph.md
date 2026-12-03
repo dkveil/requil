@@ -10,7 +10,7 @@ The component knows no domain: kinds, fields, labels, colors and layout constant
 | --- | --- | --- |
 | `id`, `name`, `type: graph` | required | As in every view. |
 | `home` | `{ x: 20, y: 20, z: 1 }` | The start of the view and the target of the "Reset" button. |
-| `card` | `{ width: 280, anchorY: 18, grid: 20 }` | The card width used in edge geometry and when centering, the height of the edge attachment point below the top edge of the card, the grid step for dragging and auto layout. |
+| `card` | `{ width: 280, anchorY: 18, grid: 20 }` | The card width used in edge geometry and when centering (HTML cards use their measured width instead, see below), the height of the edge attachment point below the top edge of the card, the grid step for dragging and auto layout. |
 | `edge` | `{ sameColumnBend: 70, minBend: 40, dotRadius: 3 }` | The bend of the curve when both cards are in the same column, the minimal bend in the other cases, the radius of the dot at the end of an edge. |
 | `focus` | `{ zoom: 1, screenY: 140 }` | Jump to a card: the zoom and the position of the top edge of the card on the screen. The card is centered horizontally. |
 | `autoLayout` | none | When present, the button `#bp-auto-layout` appears in the canvas bar. Fields: `mode` (`tree` or `kinds`: columns in the order of `nodes`, the cards in a column placed by their neighbors from earlier columns), `label` ("Arrange"), `title`, `left` (60), `top` (100), `columnWidth` (360), `gap` (40). It also enables the placement of nodes without a position on the first render (below). |
@@ -45,6 +45,39 @@ An entity brought in by an `add` overlay gets the class `bp-feature` and `data-f
 - `type: list`: a card with a bullet list: `title`, an optional `subtitle`, `items` (a list of the entity), an optional `itemText` (a template for object items).
 - `type: note`: a note card, like `list`, without a subtitle.
 - `type: plugin`: `renderer` (the name of a renderer from the project's plugin, `useRenderer`), optional `options`. The renderer gets `value` (the entity data), `entity`, `bundle`, `isOn`, `options`.
+- `type: html`: a card drawn from an HTML template of the project: `template` (a project path to an `.html` file, by convention `cards/<name>.html`), optional `width` (the card width in pixels). See "HTML cards" below.
+
+### HTML cards
+
+```yaml
+nodes:
+  - kind: endpoint
+    accent: "#0d9488"
+    card: { type: html, template: cards/endpoint.html, width: 300 }
+```
+
+Loading: `load-views.ts` attaches the text of the template file to the card as `card.html` when the bundle is built (the server reads every `.html` file of the project). A missing file gives the error finding `card-template-missing` (file: the view YAML) and the card shows a placeholder with the entity id and the missing path. A `template` that is not an `.html` file is a `view-config` error. Copying a project copies its `cards/` folder.
+
+The card is the usual `article.bp-table` with `data-id`, the kind strip (`label`, `meta`), the accent, the state and switch classes; dragging, selection, `onCardClick: details` and the jump to a card work as for the other cards. The expanded template goes into `div.bp-html-card` inside it. The article gets `data-bp-card-template="<key>"`, where the key is the template path without `.html`, slugified (`cards/endpoint.html` is `cards-endpoint`). `width` goes into the inline style of the article.
+
+Template language (`src/shared/lib/html-card/`, the scopes in `src/features/graph-view/model/html-card-scope.ts`):
+
+- `{path}` placeholders are `@core/template` expressions (reference hops, `^` for the parent scope, filters such as `|label`, `|count`, `|cut:40`) evaluated in the scope of the entity. They work in text and in attribute values, and the result is HTML-escaped. Variables: `{$id}` (the entity id), `{$kind}`, `{$kindName}` (the kind name); inside a repeated element `{$item}` is the item itself (useful for lists of strings).
+- `data-each="<list path>"` repeats the element for every item of the list; the scope becomes the item and `{^path}` reads the entity. Items of the entity lists come from the switch engine like in `list` cards: hidden items are skipped, items added or removed by a switch get `bp-feature` or `bp-removed` (and `bp-lit` for the switch pointed at in the panel) and `data-feature`. Nested `data-each` reads lists of the item.
+- `data-if="<path>"` keeps the element only when the value is present: not missing, not empty text, not an empty list and not `false`. On an element with `data-each` it is evaluated for every item.
+- `<style>` elements of the template are collected (wherever they are) into one stylesheet per template. The CSS is wrapped with native CSS nesting in `[data-bp-card-template="<key>"]{ ... }`, so it applies only to the cards of that template (`&` is the article itself, which lets a template change the card size or background). The board renders one `style[data-bp-card-style="<key>"]` element per template, not one per card.
+- Classes in a template are used as written, with no `bp-` prefix. The elements of the built-in cards (`header`, `h2`, `p`, `ul`, `li`, `b`, `span`, `em`, `small`, `footer`) get the theme styles of `.bp-table`, so a template built from them matches the other cards in every theme. Use `currentColor` and `var(--bp-accent)` instead of fixed colors.
+
+Sanitizing (templates are untrusted, a project can come from someone else's repository). The template is parsed with `DOMParser` (no script runs and nothing loads while parsing) and rebuilt from an allowlist; the expander applies the same allowlist again and escapes every text and attribute value.
+
+- Elements kept: `div`, `span`, `section`, `header`, `footer`, `article`, `aside`, `nav`, `figure`, `figcaption`, `h1` to `h6`, `p`, `br`, `hr`, `blockquote`, `pre`, `address`, `b`, `strong`, `i`, `em`, `u`, `s`, `small`, `mark`, `code`, `kbd`, `samp`, `var`, `sub`, `sup`, `abbr`, `cite`, `q`, `time`, `del`, `ins`, `ul`, `ol`, `li`, `dl`, `dt`, `dd`, `table`, `caption`, `colgroup`, `col`, `thead`, `tbody`, `tfoot`, `tr`, `th`, `td`, `a`, `img`. Every other element is removed together with its content (among them `script`, `iframe`, `object`, `embed`, `link`, `meta`, `base`, `template`, `form`, `input`, `button`, `select`, `textarea`, `svg`, `math`, `video`, `audio`).
+- Attributes kept: `class`, `title`, `style`, `role`, `lang`, `dir`, `data-*` (except `data-bp-*`, reserved for the tool), `aria-*`; `colspan`, `rowspan`, `headers` on cells, `scope`, `abbr` on `th`, `span` on `col`/`colgroup`, `start`, `reversed`, `type` on `ol`, `value` on `li`, `datetime` on `time`/`del`/`ins`, `href` on `a`, `src`, `alt`, `width`, `height` on `img`. `id` and every `on*` attribute are removed.
+- `href`: only relative links and `http:`, `https:`, `mailto:`; links open in a new tab (`target="_blank" rel="noopener noreferrer"`). A value with `javascript:`, `vbscript:` or `expression(` (also after a placeholder is filled, with whitespace and control characters ignored) is removed.
+- `img`: kept only with an inline `data:image/...` source; a remote picture is removed with its element, so opening a project makes no network requests.
+- `style` attributes with `javascript:`, `expression(`, `image-set(`, `behavior`, `-moz-binding`, `@import` or a remote `url(` are removed.
+- Template CSS: comments, backslash escapes, `@import`, `@charset`, `@namespace` and declarations with `expression(`, `javascript:`, `behavior`, `-moz-binding` or `image-set(` are removed, `url(...)` other than `data:` becomes `none`. CSS whose braces would close the wrapper is dropped as a whole.
+
+The starting point is `requil/templates/cards/standard.html` (a clean equivalent of the `list` card with a comment explaining the language); it is not a project template, project scaffolding only lists folders with a `project.yaml`. The `demo` project and the `product` template draw the `endpoint` kind with `cards/endpoint.html`.
 
 ## Edge (`edges[]`)
 
@@ -57,11 +90,11 @@ For every node of the kind `kind` and every item of the list `list`:
 - `className`: classes of the `<g>` group (without the prefix). An item from an overlay adds `bp-feature`.
 - `layout: true`: the edge builds the auto layout tree (the parent is the target, the child is the source; removed items and loops are skipped).
 
-An edge is drawn only when both cards are on the board. The geometry is computed after render from the `offsetLeft`/`offsetTop` of the cards and the row, as in the reference page.
+An edge is drawn only when both cards are on the board. The geometry is computed after render from the `offsetLeft`/`offsetTop` of the cards and the row, as in the reference page. The width of a card is `card.width`, except for HTML cards (`data-bp-card-template`), whose measured `offsetWidth` is used, so edges attach to their real edge whatever `width` or template CSS sets. Two cards are in the same column when they overlap horizontally.
 
 ## Auto layout
 
-`tree` nodes connected by `layout` edges are arranged from the roots (nodes without a parent) in columns `left + n * columnWidth`, children one below another with the spacing `gap`, sorted by the number of parents. Nodes without links go to the first column below the first root. `satellite` nodes go to the column after the tree. The result is saved to `ui/layout.json` (nodes that were not arranged get their starting position), then the view fits itself to the cards.
+`tree` nodes connected by `layout` edges are arranged from the roots (nodes without a parent) in columns `left + n * columnWidth`, children one below another with the spacing `gap`, sorted by the number of parents. A column that holds an HTML card wider than `columnWidth - gap` moves the next columns right, so the step after it is the measured width of its widest HTML card plus `gap` (the same in the `kinds` mode and when placing nodes without a position; boards without HTML cards are unchanged). Nodes without links go to the first column below the first root. `satellite` nodes go to the column after the tree. The result is saved to `ui/layout.json` (nodes that were not arranged get their starting position), then the view fits itself to the cards.
 
 ### Nodes without a position
 

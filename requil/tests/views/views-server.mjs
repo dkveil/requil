@@ -7,7 +7,7 @@ import { writeMinimalProject } from './minimal-project.mjs';
 
 const LOCALHOST = '127.0.0.1';
 
-const findFreePort = () =>
+export const findFreePort = () =>
   new Promise((resolve, reject) => {
     const server = createNetServer();
     server.once('error', reject);
