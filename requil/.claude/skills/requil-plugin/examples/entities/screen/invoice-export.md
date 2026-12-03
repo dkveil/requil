@@ -1,6 +1,6 @@
 ---
 id: invoice-export
-name: Eksport faktur
+name: Invoice export
 area: billing
 status: draft
 ---

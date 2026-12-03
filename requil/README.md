@@ -1,158 +1,159 @@
 # Requil
 
-Lokalne narzędzie do mapowania produktów. Pliki projektu są dla agentów (czytelne bez uruchamiania aplikacji), UI jest dla ludzi (plansze, drzewa, listy, przełączniki, szczegóły). Narzędzie nie zna żadnej domeny: rodzaje bytów, widoki i teksty pochodzą z danych projektu. Pełny opis formatu: `../docs/specs/requil-spec.md`.
+A local tool for mapping products. Project files are for agents (readable without running the app), the UI is for people (boards, trees, lists, switches, details). The tool knows no domain: entity kinds, views and texts come from the project data. Full description of the format: `../docs/specs/requil-spec.md`.
 
-## Uruchomienie
+## Running
 
 ```
 npm ci
 npm run dev
 ```
 
-Aplikacja wstaje pod `http://127.0.0.1:4310`. Port zmienia zmienna `REQUIL_PORT` albo flaga `npx vite --port 4311`. Konkretny projekt otwiera adres `?project=<id>`; bez parametru otwiera się pierwszy projekt z rejestru.
+The app starts at `http://127.0.0.1:4310`. Change the port with the `REQUIL_PORT` variable or the flag `npx vite --port 4311`. The address `?project=<id>` opens a specific project; without the parameter the first project from the registry opens.
 
-`npm run build` sprawdza typy i buduje aplikację. Pluginy projektów nie wchodzą do builda: przeglądarka ładuje je w czasie działania z serwera deweloperskiego.
+`npm run build` checks types and builds the app. Project plugins are not part of the build: the browser loads them at runtime from the dev server.
 
-## Rejestr projektów
+## Project registry
 
-Rejestr to plik YAML z listą ścieżek. Domyślnie `../projects/registry.yaml` (względem tego katalogu), inny wskazuje zmienna `REQUIL_REGISTRY`. Ścieżki są liczone od pliku rejestru, `id`, nazwa i opis projektu pochodzą z jego `project.yaml`.
+The registry is a YAML file with a list of paths. The default is `../projects/registry.yaml` (relative to this directory); the `REQUIL_REGISTRY` variable points to another one. Paths are resolved from the registry file; the project `id`, name and description come from its `project.yaml`.
 
 ```yaml
 projects:
   - path: reference-project
-  - path: ../../inne-repo/docs/mapa-produkcji
+  - path: ../../other-repo/docs/production-map
 ```
 
-Nowy projekt tworzy się w UI: przycisk z nazwą projektu w górnym pasku, potem "Nowy projekt…". Do wyboru: pusty, z szablonu (`templates/<id>/`) albo kopia rodzajów, widoków, `switches.yaml`, `details.yaml`, `exports/` i `plugins/` innego projektu, bez bytów i bez stanu UI (z `AGENTS.md` i `CLAUDE.md` z szablonu `empty`). Katalog powstaje obok pliku rejestru, a wpis trafia do rejestru. Bez UI to samo robi `node bin/requil.mjs new <katalog> --id <id> --name <nazwa> [--template <id> | --copy <katalog projektu>] [--registry <plik>]` (katalog dowolny, wpis do rejestru podanego albo domyślnego, gdy istnieje).
+Create a new project in the UI: the button with the project name in the top bar, then "New project…". The choices are: empty, from a template (`templates/<id>/`), or a copy of the kinds, views, `switches.yaml`, `details.yaml`, `exports/` and `plugins/` of another project, without entities and without UI state (with `AGENTS.md` and `CLAUDE.md` from the `empty` template). The directory is created next to the registry file and the entry is added to the registry. Without the UI the same is done by `node bin/requil.mjs new <dir> --id <id> --name <name> [--template <id> | --copy <project dir>] [--registry <file>]` (any directory; the entry goes to the given registry or to the default one when it exists).
 
-## Struktura projektu
+## Project structure
 
 ```
-<projekt>/
-  project.yaml          id, nazwa, opis, warunki, uses, pluginy, kolejność widoków
-  switches.yaml         przełączniki i nakładki (opcjonalnie)
-  details.yaml          układ paneli szczegółów (opcjonalnie)
-  kinds/<rodzaj>.yaml   definicje rodzajów bytów
-  entities/<rodzaj>/    byty (<id>.md: frontmatter YAML i sekcje Markdown) oraz _order.yaml
-  views/<id>.yaml       widoki: graph, tree, doc, list albo typ z pluginu
+<project>/
+  project.yaml          id, name, description, conditions, uses, plugins, view order
+  switches.yaml         switches and overlays (optional)
+  details.yaml          layout of the details panels (optional)
+  kinds/<kind>.yaml     definitions of entity kinds
+  entities/<kind>/      entities (<id>.md: YAML front matter and Markdown sections) and _order.yaml
+  views/<id>.yaml       views: graph, tree, doc, list or a type from a plugin
   concepts/<id>.yaml    concepts: named sets of switches (optional)
-  exports/<nazwa>.yaml  składanie bytów w jeden JSON (opcjonalnie)
-  plugins/<nazwa>/      kod własny projektu
-  ui/state.json         stan UI (zapisuje aplikacja)
-  ui/layout.json        pozycje węzłów na planszach (zapisuje aplikacja)
-  INDEX.md, FORMAT.md   generowane dla agentów
+  exports/<name>.yaml   assembling entities into one JSON (optional)
+  plugins/<name>/       the project's own code
+  ui/state.json         UI state (written by the app)
+  ui/layout.json        node positions on boards (written by the app)
+  INDEX.md, FORMAT.md   generated for agents
 ```
 
-Zmiana pliku treści na dysku (np. przez agenta) odświeża otwartą aplikację. Zapisy do `ui/` nie odświeżają widoku.
+A change to a content file on disk (for example by an agent) refreshes the open app. Writes to `ui/` do not refresh the view.
 
-## Pluginy
+## Plugins
 
-`project.yaml`: `plugins: [plugins/<nazwa>]`. Wskazany katalog musi mieć `index.tsx` (albo `index.ts`, `index.jsx`, `index.js`), wskazany plik jest ładowany wprost. Moduł eksportuje nazwany obiekt `plugin` typu `BlueprintPlugin` (`src/core/model/plugin.types.ts`), czyli część UI (`renderers`, `views`) i opcjonalnie część logiczną (`rules`, `importers`):
+`project.yaml`: `plugins: [plugins/<name>]`. The directory must contain `index.tsx` (or `index.ts`, `index.jsx`, `index.js`); when the entry points to a file, that file is loaded directly. The module exports a named `plugin` object of type `BlueprintPlugin` (`src/core/model/plugin.types.ts`): a UI part (`renderers`, `views`) and an optional logic part (`rules`, `importers`):
 
 ```tsx
 import { useState } from 'react';
 import type { BlueprintPlugin, RendererProps, ViewProps } from '@core/model';
-import './moj-plugin.css';
+import './my-plugin.css';
 
-const Makieta = ({ value, isOn }: RendererProps) => <div className="moja-makieta">{String(value)}</div>;
+const Mockup = ({ value, isOn }: RendererProps) => <div className="my-mockup">{String(value)}</div>;
 
-const MojWidok = ({ view, context }: ViewProps) => {
-  const [licznik, setLicznik] = useState(0);
-  const pierwszy = context.bundle.entities.screen?.[0];
+const MyView = ({ view, context }: ViewProps) => {
+  const [count, setCount] = useState(0);
+  const first = context.bundle.entities.screen?.[0];
   return (
-    <button onClick={() => (pierwszy ? context.showDetails({ kind: 'screen', id: pierwszy.id }) : setLicznik(licznik + 1))}>
-      {view.name}: {licznik}
+    <button onClick={() => (first ? context.showDetails({ kind: 'screen', id: first.id }) : setCount(count + 1))}>
+      {view.name}: {count}
     </button>
   );
 };
 
-export const plugin = { id: 'moj-plugin', renderers: { makieta: Makieta }, views: { 'moj-typ': MojWidok } } satisfies BlueprintPlugin;
+export const plugin = { id: 'my-plugin', renderers: { mockup: Mockup }, views: { 'my-type': MyView } } satisfies BlueprintPlugin;
 ```
 
-Plugin może importować `react` (ta sama instancja co aplikacja), typy z `@core/model` i własne pliki CSS (`import './plik.css'`). Reguły (`rules`) z `plugin` aplikacja uruchamia raz na wczytanie projektu, a ich znaleziska pokazuje na liście znalezisk wczytania. Widok z pluginu działa, gdy plik w `views/` ma `type` równy kluczowi w `views` pluginu. Dostaje `view` (konfigurację z YAML) i `context`: `bundle`, `engine`, `switchState`, `isOn`, `viewState` i `setViewState` (stan widoku w `ui/state.json`), `navigate` (skok do bytu w innym widoku), `showDetails` (panel szczegółów bytu), `renderers` i `findRenderer`. Błąd ładowania pluginu trafia na listę znalezisk wczytania (menu projektu).
+A plugin may import `react` (the same instance as the app), types from `@core/model` and its own CSS files (`import './file.css'`). The app runs the `rules` of `plugin` once per project load and shows their findings on the load findings list. A plugin view works when a file in `views/` has `type` equal to a key in the plugin's `views`. It receives `view` (the configuration from YAML) and `context`: `bundle`, `engine`, `switchState`, `isOn`, `viewState` and `setViewState` (view state in `ui/state.json`), `navigate` (jump to an entity in another view), `showDetails` (the entity's details panel), `renderers` and `findRenderer`. A plugin load error goes to the load findings list (project menu).
 
-Reguły i importery można trzymać w osobnym `rules.ts` obok `index.tsx`, bez Reacta:
+Rules and importers can live in a separate `rules.ts` next to `index.tsx`, without React:
 
 ```ts
 import type { Importer, Rule } from '@core/model';
 
-export const rules: Rule[] = [{ id: 'bez-opisu', check: ({ bundle }) => [] }];
+export const rules: Rule[] = [{ id: 'no-summary', check: ({ bundle }) => [] }];
 export const importers: Importer[] = [];
 ```
 
-CLI (`check`) ładuje najpierw `rules.ts`, a gdy go nie ma, `index.*`. Przeglądarka ładuje tylko `index.*`, więc reguły widoczne w aplikacji muszą być w `plugin`. Importery są na razie tylko interfejsem: wpis `importers: [{ plugin, id, sourceRoot, options }]` w `project.yaml` (schemat `ImporterRefSchema`, `src/core/schema/importer-ref.schema.ts`; `check` ostrzega `importer-plugin-missing`, gdy `plugin` nie jest `id` ani nazwą katalogu pluginu z `plugins`, i `importer-missing`, gdy plugin nie ma importera o tym `id`), wynik `{ entities, missing, findings }` sprawdzany schematem `ImportResultSchema` (`src/shared/plugins/import-result.schema.ts`); opis w rozdziale 8 specu.
+The CLI (`check`) loads `rules.ts` first and `index.*` only when it is missing. The browser loads only `index.*`, so rules that should be visible in the app must be in `plugin`. Importers are only an interface for now: an entry `importers: [{ plugin, id, sourceRoot, options }]` in `project.yaml` (schema `ImporterRefSchema`, `src/core/schema/importer-ref.schema.ts`; `check` warns with `importer-plugin-missing` when `plugin` is neither the `id` nor the directory name of a plugin from `plugins`, and with `importer-missing` when the plugin has no importer with that `id`), and a result `{ entities, missing, findings }` checked by the schema `ImportResultSchema` (`src/shared/plugins/import-result.schema.ts`); described in chapter 8 of the spec.
 
 ## CLI
 
 ```
 npm run check -- ../projects/reference-project
-node bin/requil.mjs            # lista komend
+node bin/requil.mjs            # list of commands (same as: npm run requil)
 ```
 
-Każda komenda ma listę dozwolonych flag; nieznana flaga kończy się kodem 1 z podpowiedzią najbliższej. Komendy:
+Every command has a list of allowed flags; an unknown flag ends with exit code 1 and a hint with the closest match. Commands:
 
-| Komenda | Co robi |
+| Command | What it does |
 | --- | --- |
-| `check <katalog> [--no-write]` | wczytuje projekt, sprawdza rodzaje, odwołania (także `ref-by-ambiguous`, `ref-loose-suspect`), wikilinki, streszczenia, konfigurację widoków i `switches.yaml`, reguły pluginów (`plugin-rule-error` przy wyjątku reguły) i wpisy `importers`; bez `--no-write` odświeża `INDEX.md`, `FORMAT.md` i cały `index/`, z `--no-write` zgłasza `index-stale`. Kod 1 przy błędach |
-| `index <katalog> [--verify]` | tylko zapis indeksu; `--verify` nic nie pisze, kod 1 gdy indeks nieaktualny |
-| `export <katalog> <nazwa> [--out plik]` | dokument JSON według `exports/<nazwa>.yaml` |
-| `import-json <katalog> <nazwa> <plik.json \| plik.html#id>` | rozkłada dokument na pliki bytów |
-| `new <katalog> --id <id> --name <nazwa> [--template <id> \| --copy <katalog>] [--registry <plik>]` | nowy projekt (wyżej) |
-| `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact` | zapytania dla agentów (niżej) |
+| `check <dir> [--no-write]` | loads the project, checks kinds, references (also `ref-by-ambiguous`, `ref-loose-suspect`), wikilinks, summaries, view configuration and `switches.yaml`, plugin rules (`plugin-rule-error` when a rule throws) and `importers` entries; without `--no-write` it refreshes `INDEX.md`, `FORMAT.md` and the whole `index/`, with `--no-write` it reports `index-stale`. Exit code 1 on errors |
+| `index <dir> [--verify]` | only writes the index; `--verify` writes nothing, exit code 1 when the index is stale |
+| `export <dir> <name> [--out file]` | a JSON document according to `exports/<name>.yaml` |
+| `import-json <dir> <name> <file.json \| file.html#id>` | splits a document into entity files |
+| `new <dir> --id <id> --name <name> [--template <id> \| --copy <dir>] [--registry <file>]` | a new project (see above) |
+| `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact` | queries for agents (see below) |
 | `concept <project dir> [concept id] [--features a,b,c \| --selected]` | the list of concepts or the brief of one concept for a coding agent (`../docs/specs/concepts.md`) |
 
-## Komendy zapytań dla agentów
+## Query commands for agents
 
-Agent czyta projekt tanio: najpierw `INDEX.md` (podaje skrót `bp` ze ścieżką narzędzia), potem jedna komenda albo grep w `index/*.tsv`, plik bytu na końcu. Komendy (`node bin/requil.mjs <komenda> <katalog> ...`, flagi `--limit` (`0` = tylko liczba), `--offset`, `--budget`, `--json` (zwarty JSON, też z limitem i budżetem)):
+An agent reads a project cheaply: `INDEX.md` first (it gives the `requil` shorthand with the tool path), then one command or a grep in `index/*.tsv`, and the entity file last. Commands (`node bin/requil.mjs <command> <dir> ...`, flags `--limit` (`0` = count only), `--offset`, `--budget`, `--json` (compact JSON, also subject to the limit and budget)):
 
-- `find <tekst> [--kind rodzaj]`: byty po id, aliasie, opisie albo treści pól (miejsce trafienia z kluczem elementu listy).
-- `list <rodzaj>`: wszystkie byty rodzaju (adres i opis).
-- `card <adres>`: opis, warunek, osadzenia, hierarchia, odwołania pogrupowane (ucięta grupa podpowiada `refs`).
-- `refs <adres> [--in|--out] [--rel r] [--kind rodzaj]`: krawędzie z warunkiem; adres `rodzaj/id#lista.klucz` zawęża do elementu.
-- `path <adres>`, `subtree <adres> [--depth N]`: hierarchia z pól `children` i `ref` z `parent: true`.
-- `impact <id przełącznika>`, `show <adres> [--brief] [--sections a,b]`.
+- `find <text> [--kind kind]`: entities by id, alias, summary or field content (the place of the hit with the key of the list item).
+- `list <kind>`: all entities of a kind (address and summary).
+- `card <address>`: summary, condition, embeddings, hierarchy, references grouped (a cut group suggests `refs`).
+- `refs <address> [--in|--out] [--rel r] [--kind kind]`: edges with their condition; the address `kind/id#list.key` narrows to one list item.
+- `path <address>`, `subtree <address> [--depth N]`: the hierarchy from `children` fields and `ref` fields with `parent: true`.
+- `impact <switch id>`, `show <address> [--brief] [--sections a,b]`.
 
-Adresy, pliki indeksu (`edges.tsv` z kolumną `warunek`), notacja warunków, relacje, budżety tokenów i świeżość: `../docs/specs/agent-index.md`.
+Addresses, index files (`edges.tsv` with the `condition` column), condition notation, relations, token budgets and freshness: `../docs/specs/agent-index.md`.
 
-## Motywy
+## Themes
 
-Dwa motywy z tym samym DOM: klasyczny (domyślny, styl wzorca 1:1, `src/app/styles/classic.css`) i minimalny (nakładka `src/app/styles/theme-minimal.css`) w wariancie jasnym i ciemnym. Wybór w menu projektu (sekcja "Wygląd"), pamiętany w `localStorage` przeglądarki (`blueprint.theme`); parametr `?theme=minimal|minimal-dark|minimal-system|classic` ma pierwszeństwo. Opis: `../docs/specs/ui-theme.md`.
+Two themes with the same DOM: classic (the default, the 1:1 style of the reference page, `src/app/styles/classic.css`) and minimal (the overlay `src/app/styles/theme-minimal.css`) in a light and a dark variant. Pick one in the project menu (section "Theme"); the choice is remembered in the browser's `localStorage` (`blueprint.theme`); the parameter `?theme=minimal|minimal-dark|minimal-system|classic` takes precedence. Description: `../docs/specs/ui-theme.md`.
 
-## Paleta poleceń i skróty
+## Command palette and shortcuts
 
-`Ctrl+K` (`⌘K` na macOS) albo `/` poza polem tekstowym otwiera paletę: szuka bytów w indeksie projektu (identyfikator, aliasy, opis, wartości pól; jak `blueprint find`), widoków, projektów z rejestru i poleceń (motywy, "Znaleziska wczytania", "Nowy projekt", "Skróty klawiszowe"). Wyniki są w grupach z licznikiem; strzałki wybierają, Enter otwiera (byt: przejście do widoku, który go pokazuje), Escape zamyka i oddaje fokus. `?` pokazuje listę wszystkich skrótów, ta sama lista jest w menu projektu.
+`Ctrl+K` (`⌘K` on macOS) or `/` outside a text field opens the palette: it searches entities in the project index (identifier, aliases, summary, field values; like the `find` command), views, projects from the registry and commands (themes, "Load findings", "New project…", "Keyboard shortcuts"). Results come in groups with a counter; the arrow keys select, Enter opens (for an entity: goes to a view that shows it), Escape closes and returns focus. `?` shows the list of all shortcuts; the same list is in the project menu.
 
-| Skrót | Gdzie | Działanie |
+| Shortcut | Where | Action |
 | --- | --- | --- |
-| `Ctrl+K`, `/` | wszędzie (`/` poza polem tekstowym) | paleta poleceń |
-| `?` | poza polem tekstowym | lista skrótów |
-| `Esc` | okno, menu, panel | zamyka, fokus wraca na miejsce |
-| `+` `=` `-` `0` | płótno | powiększ, pomniejsz, 100% |
-| `J`, `K` | lista | następna, poprzednia pozycja |
-| `↑`, `↓` | wiersz listy z fokusem | sąsiedni wiersz |
-| `Enter`, `Spacja` | wiersz listy | zaznacz albo odznacz |
+| `Ctrl+K`, `/` | everywhere (`/` outside a text field) | command palette |
+| `?` | outside a text field | list of shortcuts |
+| `Esc` | dialog, menu, panel | closes, focus returns to where it was |
+| `+` `=` `-` `0` | canvas | zoom in, zoom out, 100% |
+| `J`, `K` | list | next, previous item |
+| `↑`, `↓` | focused list row | neighboring row |
+| `Enter`, `Space` | list row | select or deselect |
 
-Kod: `src/features/command-palette/`, `src/features/shortcuts/` (stan okien powłoki, skróty globalne, lista skrótów). Opis: `../docs/specs/ui-theme.md`, sekcja "Powłoka".
+Code: `src/features/command-palette/`, `src/features/shortcuts/` (state of the shell dialogs, global shortcuts, list of shortcuts). Description: `../docs/specs/ui-theme.md`, the section about the shell.
 
-## Testy
+## Tests
 
-| Skrypt | Co sprawdza |
+| Script | What it checks |
 | --- | --- |
-| `npm run typecheck`, `npm run build` | typy (`tsc --noEmit`) i build aplikacji |
-| `npm run test:roundtrip` | JSON złożony z `projects/reference-project/` kontra JSON wzorca co do bajta; `parse -> serialize` każdego pliku bytu; zachowanie komentarzy przy edycji |
-| `npm run test:engine` | silnik przełączników, nakładek, kosztu i wpływu kontra kod wzorca w 51 stanach plus celowe mutacje |
-| `npm run test:core` | cykl `requires`, zepsuty `switches.yaml`, walidacja id, `unset`, odwołania typowane, filtr szablonu `|label`, wpisy `importers`, ochrona API (Content-Type, Origin), `fs.allow`, odświeżanie indeksu przez serwer |
-| `npm run test:index` | budżety tokenów, odwołania typowane, determinizm indeksu, wykrywanie nieaktualnego indeksu, zgodność krawędzi, komendy na `product-model`, `list` i `new`, wikilinki i wzmianki |
-| `npm run test:editor` | edycja bytu przez serwer i `patchEntity`: komentarze, kolejność kluczy i notatki zostają |
-| `npm run test:views` | Playwright: drzewo z pola dzieci i z odwołania do rodzica, drzewo `product-model`, plugin z samym `rules.ts` w CLI, reguły pluginu na liście znalezisk w aplikacji, plansze `product-model` bez `ui/` (rozmieszczenie węzłów bez pozycji, 0 nakładań, zapis układu) |
-| `npm run test:parity` | Playwright: wzorzec i narzędzie obok siebie w 23 stanach (treść, geometria, błędy konsoli, nakładanie węzłów); `--theme=minimal|minimal-dark` dla motywu minimalnego. Opis: `../docs/parity/README.md` |
-| `npm run test:screenshots` | zrzuty do `../docs/parity/` i porównanie pikseli wzorca z narzędziem |
-| `npm test` | wszystkie powyższe skrypty `test:*` poza zrzutami, po kolei |
+| `npm run typecheck`, `npm run build` | types (`tsc --noEmit`) and the app build |
+| `npm run test:roundtrip` | the JSON assembled from `projects/reference-project/` against the JSON of the reference page, byte for byte; `parse -> serialize` of every entity file; comments kept on edit |
+| `npm run test:engine` | the engine of switches, overlays, cost and impact against the reference code in 51 states plus deliberate mutations |
+| `npm run test:core` | a `requires` cycle, a broken `switches.yaml`, id validation, `unset`, typed references, the `|label` template filter, `importers` entries, API protection (Content-Type, Origin), `fs.allow`, index refresh by the server |
+| `npm run test:index` | token budgets, typed references, index determinism, detection of a stale index, edge consistency, commands on `product-model`, `list` and `new`, wikilinks and mentions |
+| `npm run test:editor` | editing an entity through the server and `patchEntity`: comments, key order and notes stay |
+| `npm run test:views` | Playwright: a tree from a children field and from a reference to the parent, the `product-model` tree, a plugin with only `rules.ts` in the CLI, plugin rules on the findings list in the app, `product-model` boards without `ui/` (placing nodes that have no position, 0 overlaps, saving the layout) |
+| `npm run test:concepts` | concepts: loading and checking `concepts/<id>.yaml`, masking the switch state, the concept brief, creating and updating concepts through the server |
+| `npm run test:parity` | Playwright: the reference page and the tool side by side in 23 states (content, geometry, console errors, node overlaps); `--theme=minimal|minimal-dark` for the minimal theme. Description: `../docs/parity/README.md` |
+| `npm run test:screenshots` | screenshots to `../docs/parity/` and a pixel comparison of the reference page with the tool |
+| `npm test` | all the `test:*` scripts above except the screenshots, in sequence |
 
-Testy pracują na kopiach projektów w katalogu tymczasowym: nie zmieniają `../projects/` i nie tworzą tam `ui/`.
+Tests work on copies of the projects in a temporary directory: they do not change `../projects/` and do not create `ui/` there.
 
-## Skille i `AGENTS.md`
+## Skills and `AGENTS.md`
 
-- `AGENTS.md` (i `CLAUDE.md` z linią `@AGENTS.md`): instrukcja dla agenta rozwijającego narzędzie.
-- `.claude/skills/blueprint-*/SKILL.md`: `requil-read` (czytanie), `requil-edit` (zmiany bytów), `requil-new-project` (nowy projekt i rodzaje), `requil-views` (widoki, szczegóły, przełączniki), `requil-plugin`, `requil-map-code`, `requil-dev` (rozwój narzędzia). Instalacja poza tym katalogiem: `../docs/agents/README.md`.
-- Każdy projekt (i szablon w `templates/`) ma własny krótki `AGENTS.md` i `CLAUDE.md` dla agenta pracującego na danych.
+- `AGENTS.md` (and `CLAUDE.md` with the line `@AGENTS.md`): instructions for an agent developing the tool.
+- `.claude/skills/requil-*/SKILL.md`: `requil-read` (reading), `requil-edit` (changing entities), `requil-new-project` (new project and kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`, `requil-dev` (developing the tool). Installing them outside this directory: `../docs/agents/README.md`.
+- Every project (and every template in `templates/`) has its own short `AGENTS.md` and `CLAUDE.md` for an agent working on the data.

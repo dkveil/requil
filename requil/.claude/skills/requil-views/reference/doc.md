@@ -1,12 +1,12 @@
-# Widok `doc` w skrócie
+# The `doc` view in short
 
-Pełny opis: `docs/specs/views/doc.md`. Schemat: `src/core/views/doc-view.schema.ts`. Duży przykład: `projects/reference-project/views/migration.yaml`.
+Full description: `docs/specs/views/doc.md`. Schema: `src/core/views/doc-view.schema.ts`. A large example: `projects/reference-project/views/migration.yaml`.
 
-## Szkielet
+## Skeleton
 
 ```yaml
-id: strona
-name: Rozliczenia
+id: page
+name: Billing
 type: doc
 layer: migration-layer
 page: mig
@@ -15,30 +15,30 @@ blocks:
   - { type: heading, text: "{name}" }
   - { type: paragraph, text: "{summary}" }
   - type: section
-    title: Notatki
+    title: Notes
     when: notes
     blocks:
       - { type: list, items: notes }
 empty:
-  - { type: paragraph, text: Brak bytu źródłowego. }
+  - { type: paragraph, text: No source entity. }
 ```
 
-- `source`: jeden byt; ścieżki bloków są względne do niego (w karcie: do bytu karty, w wierszu: do elementu).
-- `items`: pole `children` daje byty dzieci, lista `ref` daje wskazane byty, inna lista swoje elementy. Elementy z niespełnionym warunkiem `when`/`unless` są pomijane.
-- `{$item}` to sam element (dla list tekstów), `{$count}` w etykietach filtrów.
+- `source`: one entity; block paths are relative to it (in a card: to the card's entity, in a row: to the item).
+- `items`: a `children` field gives the child entities, a list of `ref` gives the referenced entities, any other list gives its items. Items whose `when`/`unless` condition is not met are skipped.
+- `{$item}` is the item itself (for lists of texts), `{$count}` is available in filter labels.
 
-## Bloki
+## Blocks
 
-| `type` | Klucze |
+| `type` | Keys |
 | --- | --- |
-| `heading` | `text`, `level` 1-6 |
+| `heading` | `text`, `level` 1 to 6 |
 | `paragraph` | `text`, `className` |
-| `list` | `items`, `text` (domyślnie `{$item}`), `className` |
+| `list` | `items`, `text` (default `{$item}`), `className` |
 | `steps` | `items`, `title`, `text`, `note` |
 | `chips` | `items`, `parts` |
-| `table` | `items`, `columns: [{ header, cell: [<części>] }]`, `rowClass` |
+| `table` | `items`, `columns: [{ header, cell: [<parts>] }]`, `rowClass` |
 | `filters` | `id`, `items`, `field`, `attribute`, `options: [{ value, label, all }]` |
-| `cards` | `items`, `filter` (id bloku `filters`), `title`, `tag`, `badge`, `text`, `links`, `table`, `list` |
-| `section` | `title`, `when`, `blocks` (bez zagnieżdżania sekcji) |
+| `cards` | `items`, `filter` (the id of a `filters` block), `title`, `tag`, `badge`, `text`, `links`, `table`, `list` |
+| `section` | `title`, `when`, `blocks` (sections do not nest) |
 
-Części (`parts`, `cell`): `text`, `code`, `small`, `badge` (`field`, `label: enum | value`), `link` (`field`, `separator`; wymaga klucza `link` widoku: `{ kind, view, attribute, className }`).
+Parts (`parts`, `cell`): `text`, `code`, `small`, `badge` (`field`, `label: enum | value`), `link` (`field`, `separator`; requires the view key `link`: `{ kind, view, attribute, className }`).

@@ -1,48 +1,48 @@
-# `switches.yaml` w skrócie
+# `switches.yaml` in short
 
-Pełny opis: `docs/specs/switches.md`. Schemat: `src/core/switches/switches-config.schema.ts`. Pełny przykład: `projects/reference-project/switches.yaml`. Minimalny działający: `../examples/switches.yaml`.
+Full description: `docs/specs/switches.md`. Schema: `src/core/switches/switches-config.schema.ts`. A full example: `projects/reference-project/switches.yaml`. A minimal working one: `../examples/switches.yaml`.
 
-## Klucze
+## Keys
 
-| Klucz | Znaczenie |
+| Key | Meaning |
 | --- | --- |
-| `kind` (wymagany) | rodzaj bytów-przełączników; kolejność kolekcji = kolejność w panelu |
-| `fields` | nazwy pól przełącznika: `name`, `short`, `group`, `choice`, `default`, `requires` (domyślnie te same) |
-| `choices` | `{ kind, name }`: rodzaj wyborów; przełącznik z polem `choice` jest opcją, zawsze dokładnie jedna włączona |
-| `defaultChanges` | rewizje wartości domyślnych dla zapisanych stanów |
-| `overlays` | nakładki (niżej), kolejność ma znaczenie |
+| `kind` (required) | the kind of the switch entities; collection order = order in the panel |
+| `fields` | names of the switch fields: `name`, `short`, `group`, `choice`, `default`, `requires` (by default the same names) |
+| `choices` | `{ kind, name }`: the kind of the choices; a switch with a `choice` field is an option, and exactly one is always on |
+| `defaultChanges` | revisions of the default values for saved states |
+| `overlays` | overlays (below); the order matters |
 | `cost` | `counters: [{ overlay, sign, forms: [1, 2-4, 5+] }]`, `separator`, `empty`, `nothingEnabled` |
-| `open` | sprawy otwarte: `field` (lista w przełączniku), `decisions`, `labels` |
+| `open` | open questions: `field` (a list in the switch), `decisions`, `labels` |
 | `impact` | `groups: [{ id, title, empty }]`, `scans: [{ kind, skipIf, scopes, rules }]` |
 | `panel` | `groupCounter: auto | enabled` |
 
-## Nakładki
+## Overlays
 
-| `op` | `source` w przełączniku | Klucze | Działanie |
+| `op` | `source` in the switch | Keys | Effect |
 | --- | --- | --- | --- |
-| `add` | lista osadzonych bytów (`embed`) | `lists`, `stamp` | nowe byty rodzaju `kind` |
-| `merge` | lista osadzonych bytów | `lists` (wymagane) | scala byt o tym samym id, dokleja listy |
-| `extend` | mapa `id bytu -> elementy` (`map` z `keys`) | `list` | dopisuje elementy do listy bytu |
-| `remove` | mapa `id bytu -> wartości` | `list`, `match` | oznacza elementy jako usunięte |
+| `add` | a list of embedded entities (`embed`) | `lists`, `stamp` | new entities of kind `kind` |
+| `merge` | a list of embedded entities | `lists` (required) | merges into the entity with the same id, appends the lists |
+| `extend` | a map `entity id -> items` (`map` with `keys`) | `list` | appends items to a list of the entity |
+| `remove` | a map `entity id -> values` | `list`, `match` | marks items as removed |
 
-Każda nakładka może mieć `impact: { group, text, per: item | entity }`; w tekście `{$entity}` i `{$item}`.
+Every overlay can have `impact: { group, text, per: item | entity }`; in the text `{$entity}` and `{$item}`.
 
-## Rodzaj przełączników
+## The kind of the switches
 
-Pola, które silnik czyta: `name` (wymagane), `group`, `default` (boolean), `requires` (lista `ref` do tego samego rodzaju), `choice` (`ref` do rodzaju wyborów), `short`. Pola `source` nakładek (np. `screens: { type: list, of: { type: embed, kind: screen } }` albo `fields: { type: map, keys: { kind: table }, of: ... }`) dodajesz do rodzaju sam. Wzór: `../examples/kinds/option.yaml`, `projects/reference-project/kinds/feature.yaml`.
+Fields that the engine reads: `name` (required), `group`, `default` (boolean), `requires` (a list of `ref` to the same kind), `choice` (a `ref` to the kind of the choices), `short`. You add the `source` fields of the overlays (for example `screens: { type: list, of: { type: embed, kind: screen } }` or `fields: { type: map, keys: { kind: table }, of: ... }`) to the kind yourself. Models: `../examples/kinds/option.yaml`, `projects/reference-project/kinds/feature.yaml`.
 
-## Warunki na bytach
+## Conditions on entities
 
-`when: <id>` (istnieje tylko z włączonym przełącznikiem), `unless: <id>` (znika z nim), także na zagnieżdżonych obiektach. Nazwy kluczy zmienia `conditions` w `project.yaml`. Skan `impact.scans` zamienia warunki na linie wpływu:
+`when: <id>` (exists only with the switch on), `unless: <id>` (disappears with it), also on nested objects. The key names are changed by `conditions` in `project.yaml`. The scan `impact.scans` turns conditions into impact lines:
 
 ```yaml
 impact:
   groups:
-    - { id: screens, title: Co zmienia w ekranach, empty: Bez zmian w ekranach }
+    - { id: screens, title: What changes in screens, empty: No changes in screens }
   scans:
     - kind: screen
       rules:
-        - { group: screens, when: "Dochodzi ekran {name}", unless: "Znika ekran {name}" }
+        - { group: screens, when: "Adds screen {name}", unless: "Removes screen {name}" }
 ```
 
-Sprawdzenie: `bp check .`, potem `bp impact . <id przełącznika>`.
+Checking: `requil check .`, then `requil impact . <switch id>`.

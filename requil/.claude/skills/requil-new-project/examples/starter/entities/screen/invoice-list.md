@@ -1,13 +1,13 @@
 ---
 id: invoice-list
-name: Lista faktur
+name: Invoice list
 area: billing
 status: ready
 leadsTo: [invoice-form]
-state: planowane
+state: planned
 purpose:
 ---
 
-## Po co
+## Purpose
 
-Przegląd faktur klienta z filtrami po statusie.
+Review of a customer's invoices with filters by status.

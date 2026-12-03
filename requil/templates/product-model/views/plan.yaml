@@ -14,6 +14,6 @@ caption: "{$kindName}"
 heading: "{id}: {name}"
 anchors: { field: id }
 labels:
-  index: Etapy
-  all: Wszystkie etapy
+  index: Stages
+  all: All stages
   focusHeading: ["{id}: {name}"]

@@ -1,7 +1,7 @@
 id: option
-name: Opcja
-plural: Opcje
-description: Przełączalna zmiana produktu.
+name: Option
+plural: Options
+description: A switchable change to the product.
 idField: id
 summary: "{name}: {summary}"
 fields:
@@ -10,4 +10,4 @@ fields:
   default: { type: boolean }
   requires: { type: list, of: { type: ref, kind: option } }
   summary: { type: text, required: true }
-  screens: { type: list, of: { type: embed, kind: screen }, description: Ekrany, które istnieją tylko z tą opcją. }
+  screens: { type: list, of: { type: embed, kind: screen }, description: Screens that exist only with this option. }

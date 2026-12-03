@@ -1,15 +1,15 @@
-# Widok `graph` w skrócie
+# The `graph` view in short
 
-Pełny opis: `docs/specs/views/graph.md`. Schemat: `src/core/views/graph-view.schema.ts`.
+Full description: `docs/specs/views/graph.md`. Schema: `src/core/views/graph-view.schema.ts`.
 
-## Szkielet
+## Skeleton
 
 ```yaml
-id: architektura
-name: Architektura
+id: architecture
+name: Architecture
 type: graph
 home: { x: 20, y: 80, z: 1 }
-autoLayout: { label: Ułóż, title: Ułóż kolumnami według powiązań }
+autoLayout: { label: Arrange, title: Arrange in columns by links }
 nodes:
   - kind: service
     card: { type: list, title: "{name}", subtitle: "{summary}", items: links, itemText: ["{label}: {to.name}", "{to.name}"] }
@@ -19,28 +19,28 @@ edges:
   - { kind: service, list: links, target: to, layout: true }
 ```
 
-Działa w `projects/product-model/views/architektura.yaml`.
+It works in `projects/product-model/views/architektura.yaml`.
 
-## Karty (`nodes[].card.type`)
+## Cards (`nodes[].card.type`)
 
-| Typ | Klucze |
+| Type | Keys |
 | --- | --- |
-| `list` | `title`, `subtitle`, `items` (lista bytu), `itemText` (szablon dla elementów-obiektów) |
-| `note` | jak `list`, bez podtytułu |
+| `list` | `title`, `subtitle`, `items` (a list of the entity), `itemText` (a template for items that are objects) |
+| `note` | like `list`, without the subtitle |
 | `record` | `title`, `subtitle`, `rows: { list, key, columns: [{ tag: b|span, text }], badges: [{ field, text }], values }`, `footer: { lines, backrefs, notes }` |
-| `plugin` | `renderer` (nazwa z pluginu projektu), `options` |
+| `plugin` | `renderer` (a name from the project plugin), `options` |
 
-Węzeł: `kind`, `card`, opcjonalnie `position` (pola z pozycją, domyślnie `x`, `y`), `layout: tree | satellite`, `color`, `className`, `domPrefix`.
+Node: `kind`, `card`, optionally `position` (the fields that hold the position, by default `x`, `y`), `layout: tree | satellite`, `color`, `className`, `domPrefix`.
 
-## Krawędzie (`edges[]`)
+## Edges (`edges[]`)
 
-- Zawsze iterują listę `list` bytu rodzaju `kind`. Element listy musi być obiektem.
-- `target`: pole elementu z id węzła docelowego (bez niego celem jest sam węzeł). `source`: analogicznie dla źródła.
-- `targetKind`/`sourceKind`: gdy rodzaj nie wynika z definicji pola `ref`.
-- `sourceRow`: pole z kluczem wiersza karty `record` (krawędź wychodzi z wiersza, np. kolumny z kluczem obcym).
-- `layout: true`: krawędź buduje drzewo dla przycisku auto layoutu.
-- Krawędź rysuje się tylko, gdy obie karty są na planszy.
+- They always iterate the list `list` of an entity of kind `kind`. A list item must be an object.
+- `target`: the item field with the id of the target node (without it the target is the node itself). `source`: the same for the source.
+- `targetKind`/`sourceKind`: when the kind does not follow from the definition of the `ref` field.
+- `sourceRow`: the field with the key of a `record` card row (the edge leaves from the row, for example from a column with a foreign key).
+- `layout: true`: the edge builds the tree for the auto layout button.
+- An edge is drawn only when both cards are on the board.
 
-Ograniczenie: pojedyncze pole `ref` (np. `area: billing`) i lista samych id (`leadsTo: [a, b]`) nie dają krawędzi. Zamiast tego lista obiektów `links: [{ to: a }]`.
+Limitation: a single `ref` field (for example `area: billing`) and a list of bare ids (`leadsTo: [a, b]`) do not give edges. Use a list of objects `links: [{ to: a }]` instead.
 
-Pozycje kart: pola bytu albo `ui/layout.json` (zapisuje aplikacja, nie edytuj ręcznie).
+Card positions: entity fields or `ui/layout.json` (written by the app, do not edit by hand).

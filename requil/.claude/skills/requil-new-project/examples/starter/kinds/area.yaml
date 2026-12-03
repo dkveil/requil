@@ -1,12 +1,12 @@
 id: area
-name: Obszar
-plural: Obszary
-description: Obszar produktu, do którego należą ekrany.
+name: Area
+plural: Areas
+description: A product area that screens belong to.
 idField: id
-summary: ["Obszar {name}: {summary}", "Obszar {name}"]
+summary: ["Area {name}: {summary}", "Area {name}"]
 fields:
   name: { type: string, required: true }
   summary: { type: text }
   notes: { type: list, of: { type: string } }
 sections:
-  - { field: notes, heading: Notatki, type: list }
+  - { field: notes, heading: Notes, type: list }

@@ -1,10 +1,10 @@
 ---
 id: billing
-name: Rozliczenia
-summary: Faktury i płatności klienta.
+name: Billing
+summary: Customer invoices and payments.
 notes:
 ---
 
-## Notatki
+## Notes
 
-- Obszar startowy, do rozbudowy.
+- Starting area, to be extended.

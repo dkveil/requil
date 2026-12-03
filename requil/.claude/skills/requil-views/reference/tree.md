@@ -1,35 +1,35 @@
-# Widok `tree` w skrócie
+# The `tree` view in short
 
-Pełny opis: `docs/specs/views/tree.md`. Schemat: `src/core/views/tree-view.schema.ts`.
+Full description: `docs/specs/views/tree.md`. Schema: `src/core/views/tree-view.schema.ts`.
 
 ## Minimum
 
 ```yaml
-id: drzewo
-name: Drzewo
+id: tree
+name: Tree
 type: tree
-kind: node            # albo kinds: [area, screen]
-children: children    # albo parent: area (pole ref w dziecku)
+kind: node            # or kinds: [area, screen]
+children: children    # or parent: area (a ref field in the child)
 title: "{name}"
 ```
 
-Wymagane: rodzaj (`kind` albo `kinds`), źródło hierarchii (`children` albo `parent`, dokładnie jedno) i `title`.
+Required: the kind (`kind` or `kinds`), the hierarchy source (`children` or `parent`, exactly one) and `title`.
 
-## Najczęstsze klucze
+## Most common keys
 
-| Klucz | Znaczenie |
+| Key | Meaning |
 | --- | --- |
-| `kinds` | lista rodzajów; wpis to nazwa albo `{ kind, title, text, caption, index }` |
-| `text`, `caption`, `heading`, `edgeLabel` | szablony karty, podpisu, nagłówka korzenia, etykiety krawędzi |
-| `variant` | `{ field, diamond }`: kształt węzła według pola `enum` |
-| `anchors` | `{ field, goto, aliases }`: kotwice, przejścia i ich warianty z przełącznika |
-| `group` | grupa (np. tor) z kolorem i nazwą |
-| `screen` | makieta: `field`, `renderer` z pluginu, `title` |
-| `notes`, `chips`, `effects`, `touches` | listy pod węzłem |
-| `labels`, `home`, `compact`, `full`, `index`, `viewport`, `defaults` | teksty, płótno, stałe układu, indeks, stan początkowy |
+| `kinds` | a list of kinds; an entry is a name or `{ kind, title, text, caption, index }` |
+| `text`, `caption`, `heading`, `edgeLabel` | templates of the card, the caption, the root heading, the edge label |
+| `variant` | `{ field, diamond }`: the node shape according to an `enum` field |
+| `anchors` | `{ field, goto, aliases }`: anchors, jumps and their variants from a switch |
+| `group` | a group (for example a lane) with a color and a name |
+| `screen` | a mockup: `field`, `renderer` from a plugin, `title` |
+| `notes`, `chips`, `effects`, `touches` | lists under the node |
+| `labels`, `home`, `compact`, `full`, `index`, `viewport`, `defaults` | texts, canvas, layout constants, index, initial state |
 
-## Hierarchia a indeks dla agentów
+## The hierarchy and the index for agents
 
-Widok i indeks (`index/tree.tsv`, `bp path`, `bp subtree`) liczą hierarchię niezależnie. Indeks widzi pola `children` i pola `ref` z `parent: true` w definicji rodzaju. Gdy widok używa `parent: <pole>`, ustaw też `parent: true` na tym polu w `kinds/<rodzaj>.yaml`, żeby agent widział to samo drzewo.
+The view and the index (`index/tree.tsv`, `requil path`, `requil subtree`) compute the hierarchy independently. The index sees `children` fields and `ref` fields with `parent: true` in the kind definition. When the view uses `parent: <field>`, also set `parent: true` on that field in `kinds/<kind>.yaml`, so that an agent sees the same tree.
 
-Działające przykłady: `projects/reference-project/views/flows.yaml` (pełna konfiguracja), `projects/product-model/views/plan.yaml` (kilka rodzajów, rodzic przez `ref`), `examples/views/drzewo.yaml`.
+Working examples: `projects/reference-project/views/flows.yaml` (full configuration), `projects/product-model/views/plan.yaml` (several kinds, the parent through a `ref`), `examples/views/tree.yaml`.

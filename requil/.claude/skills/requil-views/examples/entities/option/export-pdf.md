@@ -1,12 +1,12 @@
 ---
 id: export-pdf
-group: Eksport
-name: Eksport faktur do PDF
+group: Export
+name: Export invoices to PDF
 default: false
-summary: Faktury można pobrać jako PDF.
+summary: Invoices can be downloaded as PDF.
 screens:
   - id: invoice-pdf
-    name: Podgląd PDF
+    name: PDF preview
     area: billing
-    purpose: Podgląd i pobranie pliku.
+    purpose: Preview and download the file.
 ---

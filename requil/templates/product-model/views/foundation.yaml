@@ -1,9 +1,9 @@
-id: fundament
-name: Fundament (E0)
+id: foundation
+name: Foundation (stage 0)
 type: graph
 onCardClick: details
 home: { x: 20, y: 80, z: 1 }
-autoLayout: { title: Ułóż elementy kolumnami według powiązań }
+autoLayout: { title: Arrange elements in columns by their links }
 nodes:
   - kind: decision
     card:

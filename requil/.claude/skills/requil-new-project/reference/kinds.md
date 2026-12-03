@@ -1,70 +1,70 @@
-# Definicja rodzaju (`kinds/<rodzaj>.yaml`)
+# Kind definition (`kinds/<kind>.yaml`)
 
-Schemat w kodzie: `src/core/schema/kind-def.schema.ts`, `field-def.schema.ts`. Pełny opis: `docs/specs/requil-spec.md` rozdział 5 i `docs/specs/format.md`.
+Schema in the code: `src/core/schema/kind-def.schema.ts`, `field-def.schema.ts`. Full description: `docs/specs/requil-spec.md` chapter 5 and `docs/specs/format.md`.
 
-## Klucze rodzaju
+## Kind keys
 
-| Klucz | Domyślnie | Znaczenie |
+| Key | Default | Meaning |
 | --- | --- | --- |
-| `id` | wymagane | równe nazwie pliku |
-| `name` | wymagane | nazwa w liczbie pojedynczej |
-| `plural` | brak | nazwa mnoga (w `INDEX.md`) |
-| `description` | brak | pierwsze zdanie trafia do `INDEX.md` |
-| `idField` | `id` | klucz z id w danych; `false` = id tylko w nazwie pliku |
-| `idFrom` | brak | szablon id przy `import-json` dla `idField: false` |
-| `summary` | brak | szablon opisu w `index/entities.tsv` (string albo lista wariantów) |
-| `fields` | `{}` | mapa `nazwa -> pole` |
-| `sections` | brak | lista `{ field, heading, type: list | text }`: pola zapisywane jako `## heading` |
-| `open` | brak | `true` = nieznane klucze bez ostrzeżeń |
+| `id` | required | equal to the file name |
+| `name` | required | singular name |
+| `plural` | none | plural name (in `INDEX.md`) |
+| `description` | none | the first sentence goes into `INDEX.md` |
+| `idField` | `id` | the key that holds the id in the data; `false` = the id is only in the file name |
+| `idFrom` | none | id template for `import-json` when `idField: false` |
+| `summary` | none | summary template for `index/entities.tsv` (a string or a list of variants) |
+| `fields` | `{}` | a map `name -> field` |
+| `sections` | none | a list `{ field, heading, type: list | text }`: fields written as `## heading` |
+| `open` | none | `true` = unknown keys without warnings |
 
-## Typy pól
+## Field types
 
-Każde pole może mieć `required: true` i `description`.
+Every field can have `required: true` and `description`.
 
-| `type` | Dodatkowe klucze | Wartość w bycie |
+| `type` | Additional keys | Value in the entity |
 | --- | --- | --- |
-| `string` | | tekst w jednej linii |
-| `text` | | dłuższy tekst; wikilinki działają |
-| `number`, `boolean` | | liczba, `true`/`false` |
-| `enum` | `values: [{ value, label }]` | jedna z `value` |
-| `ref` | `kind` albo `kinds: [..]`, opcje niżej | `id`, `alias:id` |
-| `list` | `of: <pole>` | lista YAML |
-| `object` | `fields`, opcjonalnie `open: true` | mapa |
-| `map` | `of: <pole>`, opcjonalnie `keys: { kind }` | mapa `klucz -> wartość`; z `keys` klucze to id bytów |
-| `children` | `kind` | lista id bytów podrzędnych (hierarchia, `index/tree.tsv`) |
-| `embed` | `kind` | cały byt innego rodzaju w środku |
-| `any` | | bez walidacji (unikaj) |
+| `string` | | text on one line |
+| `text` | | longer text; wikilinks work |
+| `number`, `boolean` | | a number, `true`/`false` |
+| `enum` | `values: [{ value, label }]` | one of the `value`s |
+| `ref` | `kind` or `kinds: [..]`, options below | `id`, `alias:id` |
+| `list` | `of: <field>` | a YAML list |
+| `object` | `fields`, optionally `open: true` | a map |
+| `map` | `of: <field>`, optionally `keys: { kind }` | a map `key -> value`; with `keys` the keys are entity ids |
+| `children` | `kind` | a list of ids of child entities (hierarchy, `index/tree.tsv`) |
+| `embed` | `kind` | a whole entity of another kind inside |
+| `any` | | no validation (avoid) |
 
-## Opcje pola `ref`
+## `ref` field options
 
-- `item: lista.klucz`: wartość to klucz elementu listy w bycie z sąsiedniego pola `ref` tego samego rodzaju; krawędź `item` do `rodzaj/id#lista.klucz`.
-- `by: pole`: wartość wskazuje byt po wartości jego pola zamiast `id` (np. kotwica); wartość powtórzona w kilku bytach to błąd `ref-by-ambiguous`.
-- `also: [a, b]`: wartości dozwolone, które nie są bytem; bez znaleziska i bez krawędzi.
-- `separator: "."` (z `item`): wartość `id.element` w jednym tekście; krawędź `item` do elementu, sam `id` daje `ref`.
-- `loose: true`: dopuszcza zwykły tekst; wartość `słowo.słowo`, której początek nie jest id bytu, daje ostrzeżenie `ref-loose-suspect`.
-- `parent: true`: pole wskazuje rodzica; indeks buduje z niego hierarchię (`index/tree.tsv`, `bp path`, `bp subtree`), tak jak z pola `children`. Ustaw je na polu, którego widok `tree` używa jako `parent`.
+- `item: list.key`: the value is the key of a list item in the entity from the neighboring `ref` field of the same kind; an `item` edge to `kind/id#list.key`.
+- `by: field`: the value points to an entity by the value of its field instead of the `id` (for example an anchor); a value repeated in several entities is the `ref-by-ambiguous` error.
+- `also: [a, b]`: allowed values that are not entities; no finding and no edge.
+- `separator: "."` (with `item`): a value `id.item` in one text; an `item` edge to the item, a bare `id` gives `ref`.
+- `loose: true`: allows plain text; a value `word.word` whose beginning is not an entity id gives the `ref-loose-suspect` warning.
+- `parent: true`: the field points to the parent; the index builds the hierarchy from it (`index/tree.tsv`, `requil path`, `requil subtree`), the same as from a `children` field. Set it on the field that the `tree` view uses as `parent`.
 
-Pola wspólne `state`, `evidence`, `aliases` i warunki `when`/`unless` działają bez deklaracji (nie dodawaj ich do `fields`).
+The shared fields `state`, `evidence`, `aliases` and the `when`/`unless` conditions work without a declaration (do not add them to `fields`).
 
-## Szablony (`summary`, tytuły widoków)
+## Templates (`summary`, view titles)
 
-- `{pole}`, `{pole.podpole}`; pole `ref` przeskakuje do wskazanego bytu: `{area.name}`, `{lane.id}`.
-- `{lista|join}` łączy przecinkiem, `{lista|count}` daje długość, `{pole|cut:120}` ucina tekst do 120 znaków na granicy słowa i dopisuje `...` (filtry można łączyć: `{areas|join|cut:130}`).
-- `^` to zakres nadrzędny (`{^title}`) w szablonach liczonych na elemencie listy.
-- Lista szablonów to warianty: wygrywa pierwszy, w którym każda ścieżka ma wartość; gdy żaden, ostatni.
-- Bez warunków, pętli i funkcji.
-- Pole `enum` w szablonie: `{pole}` daje surową wartość (`novel`), `{pole|label}` etykietę (`Powieść`); kolumny `list` z `field:` pokazują etykietę. `{odwołanie|label}` daje streszczenie bytu docelowego (szablon `summary` jego rodzaju) albo jego `id`. Wikilink w polu użytym w szablonie zostaje w opisie jako `[[rodzaj/id]]`.
+- `{field}`, `{field.subfield}`; a `ref` field jumps to the referenced entity: `{area.name}`, `{lane.id}`.
+- `{list|join}` joins with a comma, `{list|count}` gives the length, `{field|cut:120}` cuts the text to 120 characters at a word boundary and appends `...` (filters can be chained: `{areas|join|cut:130}`).
+- `^` is the parent scope (`{^title}`) in templates evaluated on a list item.
+- A list of templates is variants: the first one in which every path has a value wins; when none does, the last one.
+- No conditions, loops or functions.
+- An `enum` field in a template: `{field}` gives the raw value (`novel`), `{field|label}` the label (`Novel`); `list` columns with `field:` show the label. `{reference|label}` gives the summary of the target entity (the `summary` template of its kind) or its `id`. A wikilink in a field used in a template stays in the summary as `[[kind/id]]`.
 
-## Dobre `summary`
+## A good `summary`
 
-- Jedno zdanie, 40-140 znaków, z kontekstem odróżniającym byt od sąsiadów: `"{name} ({area.name}): {purpose|cut:100}"`, nie samo `"{name}"`. `check` ostrzega: `summary-short` (poniżej 20 znaków), `summary-long` (powyżej 160), `summary-duplicate` (ten sam opis w dwóch bytach rodzaju).
-- Ostatni wariant bez pól opcjonalnych, żeby każdy byt miał opis (inaczej `summary-empty`).
-- Nie wstawiaj długich sekcji: opis ma się mieścić w linii `entities.tsv`.
+- One sentence, 40 to 140 characters, with context that tells the entity apart from its neighbors: `"{name} ({area.name}): {purpose|cut:100}"`, not just `"{name}"`. `check` warns: `summary-short` (below 20 characters), `summary-long` (above 160), `summary-duplicate` (the same summary in two entities of a kind).
+- The last variant without optional fields, so that every entity has a summary (otherwise `summary-empty`).
+- Do not put long sections in: the summary must fit in a line of `entities.tsv`.
 
-## Wzory z działających projektów
+## Models from working projects
 
-- Kolumny z kluczem obcym: `projects/reference-project/kinds/table.yaml` (lista obiektów, `fk: { type: ref, kind: table }`).
-- Decyzja z sekcjami: `projects/reference-project/kinds/decision.yaml`.
-- Hierarchia przez `children`: `projects/reference-project/kinds/step.yaml` (`kids`).
-- Hierarchia przez odwołanie do rodzica (`stage: { type: ref, kind: stage, parent: true }`) i odwołania do wielu rodzajów (`kinds`): `projects/product-model/kinds/*.yaml`.
-- Przełączniki z nakładkami (`embed`, `map` z `keys`): `projects/reference-project/kinds/feature.yaml`.
+- Columns with a foreign key: `projects/reference-project/kinds/table.yaml` (a list of objects, `fk: { type: ref, kind: table }`).
+- A decision with sections: `projects/reference-project/kinds/decision.yaml`.
+- Hierarchy through `children`: `projects/reference-project/kinds/step.yaml` (`kids`).
+- Hierarchy through a reference to the parent (`stage: { type: ref, kind: stage, parent: true }`) and references to several kinds (`kinds`): `projects/product-model/kinds/*.yaml`.
+- Switches with overlays (`embed`, `map` with `keys`): `projects/reference-project/kinds/feature.yaml`.

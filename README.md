@@ -8,7 +8,7 @@ Status: early, private, not yet ready for outside use.
 
 - `requil/` is the tool (Vite, React, TypeScript). See `requil/README.md` and `requil/AGENTS.md`.
 - `projects/` holds the projects and `registry.yaml`, the list the tool opens.
-- `docs/` holds the specification, research notes and agent instructions (mostly Polish for now).
+- `docs/` holds the specification, research notes and agent instructions.
 
 ## Run
 
@@ -22,4 +22,4 @@ Then open http://127.0.0.1:4310.
 
 ## Local-only material
 
-The reference page, the two original projects and the comparison screenshots contain company data and are ignored by git. The byte-for-byte and 1:1 comparison tests need them, so those tests only run on a machine that has them.
+The reference page, the local projects (`reference-project`, `reference-concepts`, `product-model`) and the comparison screenshots contain company data and are ignored by git. The byte-for-byte and 1:1 comparison tests need them, so those tests only run on a machine that has them.

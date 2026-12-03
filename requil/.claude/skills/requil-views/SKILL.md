@@ -1,84 +1,84 @@
 ---
 name: requil-views
-description: Konfiguruje widoki projektu Requil (views/<id>.yaml typu graph, tree, doc, list), panel szczegółów details.yaml i przełączniki switches.yaml (nakładki add/merge/extend/remove, koszt, wpływ, szablony tekstu) na minimalnych działających przykładach z odsyłaczami do schematów. Używaj, gdy user chce nową planszę, drzewo, stronę, tabelę, układ szczegółów albo przełączniki, np. "dodaj widok", "zrób planszę", "drzewo kroków", "skonfiguruj szczegóły", "dodaj przełącznik", "add a view", "configure switches", "details panel".
+description: Configures the views of a Requil project (views/<id>.yaml of type graph, tree, doc, list), the details panel details.yaml and the switches switches.yaml (overlays add/merge/extend/remove, cost, impact, text templates) from minimal working examples with pointers to the schemas. Use when the user wants a new board, tree, page, table, details layout or switches, for example "add a view", "make a board", "a tree of steps", "configure the details panel", "add a switch", "configure switches".
 ---
 
-# requil-views: widoki, szczegóły, przełączniki
+# requil-views: views, details, switches
 
-`bp` = `node <narzędzie>/bin/requil.mjs` (narzędzie trzy poziomy nad skillem). Dokumenty schematu leżą w paczce: `docs/specs/views/<typ>.md`, `docs/specs/details.md`, `docs/specs/switches.md`. Schematy zod (prawda ostateczna): `<narzędzie>/src/core/views/*.schema.ts`, `src/core/switches/switches-config.schema.ts`.
+`requil` = `node <tool>/bin/requil.mjs` (the tool is three levels above the skill). The schema documents are in the repository: `docs/specs/views/<type>.md`, `docs/specs/details.md`, `docs/specs/switches.md`. The zod schemas (the final truth): `<tool>/src/core/views/*.schema.ts`, `src/core/switches/switches-config.schema.ts`.
 
-## Zasady
+## Rules
 
-- Plik `views/<id>.yaml`: `id` (równe nazwie pliku), `name`, `type` i klucze typu. Widok pojawia się w aplikacji, gdy jego `id` jest w `views:` w `project.yaml` (kolejność zakładek).
-- Wszystkie teksty, nazwy pól i rodzajów pochodzą z YAML. Szablony: `{pole}`, `{ref.pole}`, `{lista|join}`, `{lista|count}`, `{pole|label}` (etykieta `enum`; dla odwołania streszczenie bytu docelowego z jego szablonu `summary` albo `id`), `^` = zakres nadrzędny, lista = warianty (pierwszy z wypełnionymi polami).
-- Zaczynaj od minimum, dokładaj klucze po jednym. Po każdej zmianie `bp check .`: zły klucz daje `view-config` z adresem klucza (np. `edges.1.list: ... expected string`).
-- `check` sprawdza schemat, nie wygląd. Wygląd sprawdź w aplikacji (`npm run dev` w narzędziu, `http://127.0.0.1:4310/?project=<id>`); błąd widoku pokazuje się w miejscu widoku.
+- The file `views/<id>.yaml`: `id` (equal to the file name), `name`, `type` and the keys of the type. A view shows up in the app when its `id` is in `views:` in `project.yaml` (the order of the tabs).
+- All texts, field names and kind names come from YAML. Templates: `{field}`, `{ref.field}`, `{list|join}`, `{list|count}`, `{field|label}` (the label of an `enum`; for a reference the summary of the target entity from its `summary` template, or its `id`), `^` = parent scope, a list = variants (the first one with all fields filled).
+- Start from the minimum and add keys one at a time. After every change run `requil check .`: a bad key gives `view-config` with the key address (for example `edges.1.list: ... expected string`).
+- `check` checks the schema, not the look. Check the look in the app (`npm run dev` in the tool, `http://127.0.0.1:4310/?project=<id>`); a view error shows up in place of the view.
 
-## Który typ
+## Which type
 
-| Potrzeba | Typ | Minimum |
+| Need | Type | Minimum |
 | --- | --- | --- |
-| Tabela bytów z filtrami i edycją | `list` | `kinds` |
-| Karty bytów z krawędziami na planszy | `graph` | `nodes: [{ kind, card }]` |
-| Hierarchia (drzewo, ścieżki) | `tree` | `kind`/`kinds`, `children`/`parent`, `title` |
-| Strona z jednego bytu i jego list | `doc` | `source`, `layer`, `page`, `blocks` |
+| A table of entities with filters and editing | `list` | `kinds` |
+| Entity cards with edges on a board | `graph` | `nodes: [{ kind, card }]` |
+| A hierarchy (tree, paths) | `tree` | `kind`/`kinds`, `children`/`parent`, `title` |
+| A page from one entity and its lists | `doc` | `source`, `layer`, `page`, `blocks` |
 
-## Minimalne przykłady (sprawdzone `check`, kod 0)
+## Minimal examples (verified with `check`, exit code 0)
 
-Pliki w `examples/` działają na projekcie z `requil-new-project/examples/starter/` (rodzaje `area`, `screen`).
+The files in `examples/` work on the project from `requil-new-project/examples/starter/` (kinds `area`, `screen`).
 
 ```yaml
-id: katalog          # list
-name: Katalog
+id: catalog          # list
+name: Catalog
 type: list
 kinds: [area, screen]
 title: ["{name}", "{id}"]
 columns:
-  - { label: Nazwa, field: name }
-  - { label: Rodzaj, source: kind }
+  - { label: Name, field: name }
+  - { label: Kind, source: kind }
 filters:
-  - { field: area, label: Obszar }
+  - { field: area, label: Area }
 ```
 
 ```yaml
-id: drzewo           # tree: hierarchia z odwołania do rodzica
-name: Drzewo
+id: tree             # tree: hierarchy from a reference to the parent
+name: Tree
 type: tree
 kinds: [area, screen]
 parent: area
 title: "{name}"
 ```
 
-- `graph`: `examples/views/mapa.yaml` (karty `list`). Krawędzie (`edges`) wymagają pola `list` z listą obiektów: `{ kind: service, list: links, target: to, layout: true }`, gdzie `links: [{ to: id }]`. Pojedyncze pole `ref` ani lista samych id nie daje krawędzi. Karta rekordu z wierszami i kluczami obcymi: `projects/product-model/views/schemat-bazy.yaml`. Opis: `reference/graph.md`.
-- `doc`: `examples/views/strona.yaml`. `layer: migration-layer` i `page: mig` to gotowe style z `classic.css`. Opis: `reference/doc.md`.
-- `tree` z polem dzieci: `children: kids` zamiast `parent`. Grupy, warianty, kotwice, makiety, chipy: `docs/specs/views/tree.md` (schemat się zmienia, czytaj dokument, nie kopiuj starych plików). Widok z `parent: <pole>`: ustaw też `parent: true` na tym polu w `kinds/<rodzaj>.yaml`, żeby indeks (`bp path`, `bp subtree`, `index/tree.tsv`) widział to samo drzewo. Skrót: `reference/tree.md`, `reference/list.md`.
+- `graph`: `examples/views/map.yaml` (`list` cards). Edges (`edges`) require a `list` field with a list of objects: `{ kind: service, list: links, target: to, layout: true }`, where `links: [{ to: id }]`. A single `ref` field or a list of bare ids does not give an edge. A record card with rows and foreign keys: `projects/product-model/views/schemat-bazy.yaml`. Description: `reference/graph.md`.
+- `doc`: `examples/views/page.yaml`. `layer: migration-layer` and `page: mig` are ready-made styles from `classic.css`. Description: `reference/doc.md`.
+- `tree` with a children field: `children: kids` instead of `parent`. Groups, variants, anchors, mockups, chips: `docs/specs/views/tree.md` (the schema changes; read the document, do not copy old files). A view with `parent: <field>`: also set `parent: true` on that field in `kinds/<kind>.yaml`, so that the index (`requil path`, `requil subtree`, `index/tree.tsv`) sees the same tree. Short version: `reference/tree.md`, `reference/list.md`.
 
-## Szczegóły (`details.yaml`, opcjonalny)
+## Details (`details.yaml`, optional)
 
-Bez pliku panel ma układ domyślny (tytuł z `name`/`title`/`id`, opis z `summary`, pola proste, sekcje). Własny układ rodzaju:
+Without the file the panel has a default layout (title from `name`/`title`/`id`, summary from `summary`, simple fields, sections). A custom layout for a kind:
 
 ```yaml
 kinds:
   screen:
     title: "{name}"
-    subtitle: "Ekran · {area.name}"
+    subtitle: "Screen · {area.name}"
     blocks:
       - { type: text, text: "{purpose}", hideEmpty: true }
-      - { type: list, field: questions, title: Do ustalenia, hideEmpty: true }
+      - { type: list, field: questions, title: Open questions, hideEmpty: true }
       - { type: sections }
 ```
 
-Bloki: `text`, `list`, `impact`, `sections`, `scalars`, `backrefs`, `links` (i nowsze, np. `relations`): `reference/details.md` i `docs/specs/details.md`. Linki ze szczegółów do bytu w widoku: klucz `links` (`rodzaj -> { view, attribute, label }`).
+Blocks: `text`, `list`, `impact`, `sections`, `scalars`, `backrefs`, `links` (and newer ones, for example `relations`): `reference/details.md` and `docs/specs/details.md`. Links from the details panel to an entity in a view: the key `links` (`kind -> { view, attribute, label }`).
 
-## Przełączniki (`switches.yaml`, opcjonalny)
+## Switches (`switches.yaml`, optional)
 
-Dodawaj tylko, gdy produkt ma warianty do włączania (skill `requil-new-project`, punkt 4). Minimum: `kind: <rodzaj przełączników>`. Byty tego rodzaju stają się przełącznikami (pola `name`, `group`, `default`, `requires`, `choice`). Warunki `when`/`unless` na bytach wskazują ich id. Pełny działający przykład (rodzaj `option`, nakładka `add` z osadzonym ekranem, koszt, wpływ ze skanem): `examples/switches.yaml`, `examples/kinds/option.yaml`, `examples/entities/option/export-pdf.md`. Opis kluczy: `reference/switches.md`.
+Add them only when the product has variants to turn on (skill `requil-new-project`, point 4). Minimum: `kind: <the kind of the switches>`. Entities of that kind become switches (fields `name`, `group`, `default`, `requires`, `choice`). The `when`/`unless` conditions on entities point to their ids. A full working example (kind `option`, an `add` overlay with an embedded screen, cost, impact with a scan): `examples/switches.yaml`, `examples/kinds/option.yaml`, `examples/entities/option/export-pdf.md`. Description of the keys: `reference/switches.md`.
 
-Sprawdzenie przełącznika: `bp impact . <id>` (koszt i lista zmian) i `bp card . <rodzaj>/<id>`.
+Checking a switch: `requil impact . <id>` (cost and the list of changes) and `requil card . <kind>/<id>`.
 
-## Gdy coś nie działa
+## When something does not work
 
-- `view-config`: komunikat zod z adresem klucza; porównaj z `reference/<typ>.md`.
-- `view-type-unknown`: literówka w `type` (albo typ z pluginu w projekcie bez `plugins`).
-- `view-missing`: `project.yaml` wymienia widok bez pliku.
-- Pusty widok: rodzaj bez bytów, warunek `when` wyłączony w panelu przełączników albo zła nazwa pola listy.
+- `view-config`: a zod message with the key address; compare with `reference/<type>.md`.
+- `view-type-unknown`: a typo in `type` (or a plugin type in a project without `plugins`).
+- `view-missing`: `project.yaml` lists a view without a file.
+- An empty view: a kind without entities, a `when` condition turned off in the switches panel, or a wrong name of the list field.

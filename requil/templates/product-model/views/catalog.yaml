@@ -1,16 +1,16 @@
-id: katalog
-name: Katalog
+id: catalog
+name: Catalog
 type: list
 kinds: [module, service, external, decision, table, concept, stage]
 title: ["{name}", "{id}"]
 subtitle: ["{summary}", "{goal}"]
 columns:
-  - { label: Nazwa, template: ["{name}", "{id}"] }
-  - { label: Rodzaj, source: kind }
-  - { label: Stan, field: state }
-  - { label: Etap, field: stage }
-  - { label: Koncept, field: concept }
-  - { label: Opis, template: ["{summary}", "{goal}"], wide: true }
+  - { label: Name, template: ["{name}", "{id}"] }
+  - { label: Kind, source: kind }
+  - { label: State, field: state }
+  - { label: Stage, field: stage }
+  - { label: Concept, field: concept }
+  - { label: Summary, template: ["{summary}", "{goal}"], wide: true }
 filters:
-  - { field: stage, label: Etap }
-  - { field: concept, label: Koncept }
+  - { field: stage, label: Stage }
+  - { field: concept, label: Concept }

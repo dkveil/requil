@@ -1,68 +1,68 @@
-# Kody `check` i jak je naprawić
+# `check` codes and how to fix them
 
-Format linii: `BŁĄD <plik>: <ścieżka pola>: <opis>. [kod]` albo `uwaga ...`. Błąd daje kod wyjścia 1.
+Line format: `ERROR <file>: <field path>: <message>. [code]` or `warning ...`. An error gives exit code 1.
 
-## Błędy
+## Errors
 
-| Kod | Przyczyna | Naprawa |
+| Code | Cause | Fix |
 | --- | --- | --- |
-| `project-missing` | katalog nie ma `project.yaml` | zły katalog albo dodaj `project.yaml` (`id`, `name`) |
-| `yaml-syntax` | zły YAML (wcięcie, dwukropek w tekście bez cudzysłowu) | tekst z `: `, `#`, `{`, `[` na początku ujmij w `"..."` |
-| `front-matter-missing`, `front-matter-shape` | plik nie zaczyna się od `---` albo frontmatter nie jest mapą | dodaj `---` na początku i po frontmatterze |
-| `id-mismatch` | pole `id` inne niż nazwa pliku | ujednolić (nazwa pliku wygrywa) |
-| `id-invalid` | niedozwolone znaki w id (zapis z UI i `import-json`) | litery, cyfry, `-`, `_`, `.` |
-| `required` | brak pola wymaganego | dopisz pole (wymagane: `index/format/<rodzaj>.md`) |
-| `type` | zły typ wartości (`oczekiwano: ...`) | popraw wartość, np. lista zamiast tekstu |
-| `enum-value` | wartość spoza listy | jedna z wartości podanych w komunikacie |
-| `ref-missing` | brak bytu `id` (albo z polem `by` równym wartości) wskazanego rodzaju | literówka w id, zły rodzaj albo brakujący byt do dodania |
-| `ref-by-ambiguous` | odwołanie z `by` używa wartości, która powtarza się w polu `by` kilku bytów | zmień wartość pola `by` w jednym z bytów (np. kotwicę), żeby była unikalna |
-| `ref-type` | puste albo nietekstowe odwołanie | wpisz `id` |
-| `ref-item-owner` | `ref` z `item` bez sąsiedniego pola `ref` | dodaj pole wskazujące byt właściciela listy |
-| `ref-alias` | `alias:id` z aliasem spoza `uses` | popraw alias albo dodaj `uses` w `project.yaml` |
-| `uses-missing` | ścieżka z `uses` nie istnieje | popraw `path` (względem katalogu projektu) |
-| `condition-unknown`, `condition-type` | warunek wskazuje nieistniejący przełącznik | id bytu rodzaju `kind` z `switches.yaml` |
-| `state-value` | `state` spoza `built`, `planned`, `concept` | popraw wartość |
-| `evidence-type` | `evidence` nie jest listą obiektów z tekstami | `evidence: [{ file: src/a.ts, note: ... }]` |
-| `aliases-type` | `aliases` nie jest listą tekstów | `aliases: [nazwa, inna]` |
-| `link-missing` | wikilink do nieistniejącego bytu albo elementu listy (`[[rodzaj/id#lista.klucz]]`) | popraw `[[rodzaj/id]]` albo klucz elementu |
-| `link-alias` | wikilink `[[alias:rodzaj/id]]` z aliasem spoza `uses` | popraw alias (komunikat wymienia aliasy z `uses`) |
-| `kind-unknown` | katalog `entities/<x>/` bez `kinds/<x>.yaml` | dodaj rodzaj albo przenieś pliki |
-| `kind-duplicate` | ten sam rodzaj zdefiniowany w dwóch plikach `kinds/` | zostaw jeden plik |
-| `kind-id-mismatch` | `id` w `kinds/<x>.yaml` różne od nazwy pliku | ujednolić |
-| `kind-ref-unknown` | pole rodzaju wskazuje nieistniejący rodzaj | popraw `kind`/`kinds` |
-| `kind-ref-option` | opcja `ref` wskazuje pole, którego nie ma w rodzaju docelowym (`by`, lista z `item` przy `separator`) | popraw nazwę pola w definicji |
-| `view-config` | konfiguracja widoku nie przechodzi schematu | komunikat podaje ścieżkę klucza; skill `requil-views` |
-| `view-type-unknown` | nieznany `type` widoku w projekcie bez pluginów | `graph`, `tree`, `doc`, `list` albo dodaj plugin |
-| `switches-config`, `requires-cycle` | zły `switches.yaml` albo cykl w `requires` | `docs/specs/switches.md` |
-| `details-config` | zły `details.yaml` | `docs/specs/details.md` |
-| `plugin-not-found`, `plugin-load`, `plugin-invalid` | ścieżka z `plugins`, błąd wczytania albo zły eksport modułu pluginu | skill `requil-plugin` |
-| `plugin-rule-error` | reguła pluginu rzuciła wyjątek (komunikat ma id reguły) | popraw regułę |
-| `plugin-rule-invalid` | reguła zwróciła znaleziska spoza schematu (`level`, `code`, `message`) | popraw regułę |
-| `import-duplicate` | `import-json`: dokument ma dwa obiekty o tym samym id | popraw dokument |
-| `index-stale` | tylko przy `--no-write`: indeks nieaktualny | `bp check .` bez flagi |
+| `project-missing` | the directory has no `project.yaml` | wrong directory, or add `project.yaml` (`id`, `name`) |
+| `yaml-syntax` | bad YAML (indentation, a colon in unquoted text) | wrap text that contains `: ` or starts with `#`, `{`, `[` in `"..."` |
+| `front-matter-missing`, `front-matter-shape` | the file does not start with `---` or the front matter is not a map | add `---` at the start and after the front matter |
+| `id-mismatch` | the `id` field differs from the file name | make them the same (the file name wins) |
+| `id-invalid` | characters not allowed in an id (on save from the UI and `import-json`) | letters, digits, `-`, `_`, `.` |
+| `required` | a required field is missing | add the field (required fields: `index/format/<kind>.md`) |
+| `type` | wrong value type (`expected: ...`) | fix the value, for example a list instead of text |
+| `enum-value` | a value outside the list | one of the values given in the message |
+| `ref-missing` | no entity with that `id` (or with the `by` field equal to the value) in the given kind | a typo in the id, the wrong kind, or a missing entity to add |
+| `ref-by-ambiguous` | a reference with `by` uses a value that repeats in the `by` field of several entities | change the value of the `by` field in one of the entities (for example the anchor) so that it is unique |
+| `ref-type` | an empty or non-text reference | write the `id` |
+| `ref-item-owner` | `ref` with `item` without a neighboring `ref` field | add the field that points to the entity owning the list |
+| `ref-alias` | `alias:id` with an alias that is not in `uses` | fix the alias or add `uses` in `project.yaml` |
+| `uses-missing` | a path from `uses` does not exist | fix `path` (relative to the project directory) |
+| `condition-unknown`, `condition-type` | a condition points to a switch that does not exist | the id of an entity of the kind named by `kind` in `switches.yaml` |
+| `state-value` | `state` outside `built`, `planned`, `concept` | fix the value |
+| `evidence-type` | `evidence` is not a list of objects with texts | `evidence: [{ file: src/a.ts, note: ... }]` |
+| `aliases-type` | `aliases` is not a list of texts | `aliases: [name, other]` |
+| `link-missing` | a wikilink to an entity or list item that does not exist (`[[kind/id#list.key]]`) | fix `[[kind/id]]` or the item key |
+| `link-alias` | a wikilink `[[alias:kind/id]]` with an alias that is not in `uses` | fix the alias (the message lists the aliases from `uses`) |
+| `kind-unknown` | a directory `entities/<x>/` without `kinds/<x>.yaml` | add the kind or move the files |
+| `kind-duplicate` | the same kind defined in two files in `kinds/` | keep one file |
+| `kind-id-mismatch` | the `id` in `kinds/<x>.yaml` differs from the file name | make them the same |
+| `kind-ref-unknown` | a kind field points to a kind that does not exist | fix `kind`/`kinds` |
+| `kind-ref-option` | a `ref` option names a field that the target kind does not have (`by`, the list from `item` when `separator` is set) | fix the field name in the definition |
+| `view-config` | the view configuration does not pass the schema | the message gives the key path; skill `requil-views` |
+| `view-type-unknown` | an unknown view `type` in a project without plugins | `graph`, `tree`, `doc`, `list`, or add a plugin |
+| `switches-config`, `requires-cycle` | a bad `switches.yaml` or a cycle in `requires` | `docs/specs/switches.md` |
+| `details-config` | a bad `details.yaml` | `docs/specs/details.md` |
+| `plugin-not-found`, `plugin-load`, `plugin-invalid` | a path from `plugins`, a load error or a bad export of the plugin module | skill `requil-plugin` |
+| `plugin-rule-error` | a plugin rule threw an exception (the message has the rule id) | fix the rule |
+| `plugin-rule-invalid` | a rule returned findings that do not match the schema (`level`, `code`, `message`) | fix the rule |
+| `import-duplicate` | `import-json`: the document has two objects with the same id | fix the document |
+| `index-stale` | only with `--no-write`: the index is stale | `requil check .` without the flag |
 
-## Ostrzeżenia
+## Warnings
 
-| Kod | Przyczyna | Naprawa |
+| Code | Cause | Fix |
 | --- | --- | --- |
-| `id-missing` | rodzaj z `idField`, a plik nie ma tego pola | dopisz `id: <nazwa pliku>` |
-| `order-missing` | byt spoza `_order.yaml` | dopisz id do `_order.yaml` |
-| `order-unknown`, `order-duplicate` | `_order.yaml` wymienia brakujący byt albo dwa razy ten sam | usuń wpis |
-| `unknown-key` | klucz spoza definicji rodzaju | literówka albo pole do dodania w `kinds/` (nie dodawaj bez prośby) |
-| `state-without-evidence` | `state: built` bez `evidence` | dodaj dowód albo zmień stan na `planned` |
-| `evidence-key`, `evidence-empty` | zły klucz albo wpis bez `file`/`commit`/`endpoint` | popraw wpis |
-| `ref-item-missing` | `item` wskazuje element, którego nie ma | sprawdź nazwę elementu (może go dopisywać przełącznik) |
-| `ref-loose-suspect` | pole `ref` z `loose: true` ma wartość `słowo<separator>słowo`, a początek nie jest id żadnego bytu | prawdopodobna literówka w id (np. `acount.status`); popraw albo zostaw, jeśli to zwykły tekst |
-| `ref-alias-unloaded` | projekt z `uses` nie wczytany | sprawdź ścieżkę |
-| `children-multi-parent` | to samo dziecko u kilku rodziców | zostaw jednego rodzica |
-| `duplicate-id` | ten sam byt zdefiniowany w kilku miejscach (np. dwa `embed`) | zmień id albo dodaj nakładkę `merge` |
-| `section-line`, `section-duplicate` | linia sekcji listy bez `- ` albo powtórzony nagłówek | popraw treść |
-| `link-ambiguous` | wikilink bez rodzaju pasuje do kilku bytów | pisz `[[rodzaj/id]]` |
-| `summary-empty` | szablon `summary` rodzaju daje pusty opis | uzupełnij pole albo dodaj wariant szablonu |
-| `summary-short` | opis krótszy niż 20 znaków | dodaj kontekst w szablonie (rodzic, tor, rodzaj) |
-| `summary-long` | opis dłuższy niż 160 znaków | przytnij pole filtrem `cut` w szablonie (np. `{summary\|cut:120}`) |
-| `summary-duplicate` | dwa byty jednego rodzaju mają ten sam opis | dodaj do szablonu pole, które je odróżnia |
-| `switches-missing` | warunki są, ale brak `switches.yaml` z `kind` | dodaj `switches.yaml` albo usuń warunki |
-| `view-missing`, `view-id-mismatch` | `project.yaml` wymienia brakujący widok, id inne niż plik | popraw |
-| `importer-plugin-missing`, `importer-missing` | wpis `importers` wskazuje brakujący plugin albo importer | popraw `project.yaml` |
-| `import-key-missing`, `import-key-unknown` | `import-json`: dokument bez klucza z eksportu albo z kluczem spoza eksportu | sprawdź dokument i `exports/<nazwa>.yaml` |
+| `id-missing` | the kind has `idField`, but the file does not have that field | add `id: <file name>` |
+| `order-missing` | an entity that is not in `_order.yaml` | add the id to `_order.yaml` |
+| `order-unknown`, `order-duplicate` | `_order.yaml` lists a missing entity or the same one twice | remove the entry |
+| `unknown-key` | a key outside the kind definition | a typo, or a field to add in `kinds/` (do not add it unless asked) |
+| `state-without-evidence` | `state: built` without `evidence` | add evidence or change the state to `planned` |
+| `evidence-key`, `evidence-empty` | a bad key or an entry without `file`/`commit`/`endpoint` | fix the entry |
+| `ref-item-missing` | `item` points to an item that does not exist | check the item name (a switch may be adding it) |
+| `ref-loose-suspect` | a `ref` field with `loose: true` has a value `word<separator>word` and its beginning is not the id of any entity | probably a typo in the id (for example `acount.status`); fix it, or leave it if it is plain text |
+| `ref-alias-unloaded` | the project from `uses` was not loaded | check the path |
+| `children-multi-parent` | the same child under several parents | keep one parent |
+| `duplicate-id` | the same entity defined in several places (for example two `embed`s) | change the id or add a `merge` overlay |
+| `section-line`, `section-duplicate` | a line of a list section without `- ` or a repeated heading | fix the content |
+| `link-ambiguous` | a wikilink without a kind matches several entities | write `[[kind/id]]` |
+| `summary-empty` | the kind's `summary` template gives an empty summary | fill in the field or add a template variant |
+| `summary-short` | a summary shorter than 20 characters | add context in the template (parent, lane, kind) |
+| `summary-long` | a summary longer than 160 characters | trim the field with the `cut` filter in the template (for example `{summary\|cut:120}`) |
+| `summary-duplicate` | two entities of one kind have the same summary | add to the template a field that tells them apart |
+| `switches-missing` | there are conditions but no `switches.yaml` with `kind` | add `switches.yaml` or remove the conditions |
+| `view-missing`, `view-id-mismatch` | `project.yaml` lists a missing view, or the id differs from the file name | fix it |
+| `importer-plugin-missing`, `importer-missing` | an `importers` entry points to a missing plugin or importer | fix `project.yaml` |
+| `import-key-missing`, `import-key-unknown` | `import-json`: the document lacks a key from the export or has a key outside the export | check the document and `exports/<name>.yaml` |

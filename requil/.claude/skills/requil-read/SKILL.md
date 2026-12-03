@@ -1,90 +1,90 @@
 ---
 name: requil-read
-description: Tanio czyta projekt Requil (katalog z project.yaml, INDEX.md, entities/, index/*.tsv) przez ujawnianie progresywne. Kolejność INDEX.md, potem grep w index/*.tsv, potem komendy find/card/refs/path/subtree/impact/show --brief, a plik bytu dopiero na końcu. Używaj przy każdym pytaniu o byty, odwołania, hierarchię albo wpływ przełącznika, np. "kto wskazuje na tabelę", "co zmienia przełącznik", "gdzie w drzewie jest krok", "znajdź w blueprincie", "who references this entity", "what does this switch change", "read the blueprint project".
+description: Reads a Requil project cheaply (a directory with project.yaml, INDEX.md, entities/, index/*.tsv) through progressive disclosure. The order is INDEX.md, then a grep in index/*.tsv, then the commands find/card/refs/path/subtree/impact/show --brief, and the entity file only at the end. Use for every question about entities, references, hierarchy or the impact of a switch, for example "who references this table", "who references this entity", "what does this switch change", "where in the tree is this step", "find it in the Requil project", "read the Requil project".
 ---
 
-# requil-read: tanie czytanie projektu
+# requil-read: reading a project cheaply
 
-## Ustalenia
+## Basics
 
-- Projekt to katalog z `project.yaml` i `INDEX.md`. Narzędzie to katalog `requil` z `bin/requil.mjs`. `INDEX.md` podaje ścieżkę narzędzia względem projektu w nagłówku "Przepisy" (`bp` = `node <ścieżka>/bin/requil.mjs`); gdy jej nie zna, pisze `<narzędzie>`, a ten skill leży w `<narzędzie>/.claude/skills/requil-read/`.
-- `bp` w tym tekście = `node <narzędzie>/bin/requil.mjs`. Uruchamiaj z katalogu projektu i podawaj `.` (działa z każdego katalogu, bez builda i serwera).
-- Adres bytu: `rodzaj/id` (plik `entities/<rodzaj>/<id>.md`). Element listy: `rodzaj/id#lista.klucz` (np. `table/account#fields.email`). Byt projektu z `uses`: `alias:rodzaj/id`. Samo `id` działa, gdy jest jednoznaczne.
+- A project is a directory with `project.yaml` and `INDEX.md`. The tool is the `requil` directory with `bin/requil.mjs`. `INDEX.md` gives the tool path relative to the project in its "Recipes" heading (`requil` = `node <path>/bin/requil.mjs`); when it does not know the path it writes `<tool>`, and this skill lives in `<tool>/.claude/skills/requil-read/`.
+- `requil` in this text = `node <tool>/bin/requil.mjs`. Run it from the project directory and pass `.` (it works from any directory, without a build or a server).
+- Entity address: `kind/id` (the file `entities/<kind>/<id>.md`). List item: `kind/id#list.key` (for example `table/account#fields.email`). Entity of a project from `uses`: `alias:kind/id`. A bare `id` works when it is unambiguous.
 
-## Kolejność (zatrzymaj się, gdy masz odpowiedź)
+## Order (stop when you have the answer)
 
-1. `INDEX.md` w całości (ok. 3,7 tys. znaków): rodzaje z liczbą bytów, hierarchie, przełączniki, widoki, projekty z `uses`, przepisy, rozmiary plików indeksu.
-2. Jedna komenda `bp` albo jeden grep w `index/*.tsv` (tabela niżej). Nigdy nie czytaj pliku TSV w całości.
-3. `bp show . <adres> --brief` (pola proste i lista sekcji z rozmiarami), potem `--sections "Nagłówek"` dla wybranej sekcji.
-4. Plik bytu w całości tylko wtedy, gdy potrzebujesz całej treści albo zaraz go edytujesz.
+1. `INDEX.md` in full (about 3.7k characters): kinds with entity counts, hierarchies, switches, views, projects from `uses`, recipes, sizes of the index files.
+2. One `requil` command or one grep in `index/*.tsv` (table below). Never read a TSV file whole.
+3. `requil show . <address> --brief` (simple fields and the list of sections with sizes), then `--sections "Heading"` for the chosen section.
+4. The whole entity file only when you need the full content or are about to edit it.
 
-## Pytanie -> narzędzie
+## Question -> tool
 
-| Pytanie | Komenda | Grep (bash, bez Node) |
+| Question | Command | Grep (bash, no Node) |
 | --- | --- | --- |
-| Co to za byt | `bp card . table/account` | `grep $'^table/account\t' index/entities.tsv` |
-| Szukanie po słowie | `bp find . słowo [--kind table]` | `grep -i 'słowo' index/entities.tsv` |
-| Wszystkie byty rodzaju | `bp list . table` (adres i opis, stronami) | `grep '^table/' index/entities.tsv` |
-| Kto wskazuje na byt | `bp card . table/account` (byty pogrupowane), `bp refs . table/account --in` (każda krawędź z polem i warunkiem) | `grep -E $'\ttable/account(#[^\t]*)?\t' index/edges.tsv` |
-| Kto wskazuje na element listy | `bp refs . table/account#fields.email --in`, `bp card . table/account#fields.email` | `grep $'\ttable/account#fields\\.email\t' index/edges.tsv` |
-| Na co wskazuje byt | `bp refs . decision/retention --out` | `grep $'^decision/retention\t' index/edges.tsv` |
-| Tylko jedna relacja albo rodzaj | `bp refs . table/account --in --rel ref --kind step` | `awk -F'\t' '$3=="ref" && $4=="table/account"' index/edges.tsv` |
-| Ścieżka od korzenia | `bp path . step/bulk-summary` | `grep $'^step/bulk-summary\t' index/tree.tsv` |
-| Poddrzewo | `bp subtree . step/clients-list --depth 1` | brak |
-| Co zmienia przełącznik | `bp impact . self-signup` | `grep $'^feature/self-signup\t' index/impact.tsv` |
-| Element listy | `bp show . table/account#fields.email` | brak |
-| Concepts and what the user ticked | `bp concept .` (list), `bp concept . <id> --selected` (brief of the concept's switches that are on) | `ls concepts/` |
+| What is this entity | `requil card . table/account` | `grep $'^table/account\t' index/entities.tsv` |
+| Search by word | `requil find . word [--kind table]` | `grep -i 'word' index/entities.tsv` |
+| All entities of a kind | `requil list . table` (address and summary, in pages) | `grep '^table/' index/entities.tsv` |
+| Who points to an entity | `requil card . table/account` (entities grouped), `requil refs . table/account --in` (every edge with its field and condition) | `grep -E $'\ttable/account(#[^\t]*)?\t' index/edges.tsv` |
+| Who points to a list item | `requil refs . table/account#fields.email --in`, `requil card . table/account#fields.email` | `grep $'\ttable/account#fields\\.email\t' index/edges.tsv` |
+| What an entity points to | `requil refs . decision/retention --out` | `grep $'^decision/retention\t' index/edges.tsv` |
+| Only one relation or kind | `requil refs . table/account --in --rel ref --kind step` | `awk -F'\t' '$3=="ref" && $4=="table/account"' index/edges.tsv` |
+| Path from the root | `requil path . step/bulk-summary` | `grep $'^step/bulk-summary\t' index/tree.tsv` |
+| Subtree | `requil subtree . step/clients-list --depth 1` | none |
+| What a switch changes | `requil impact . self-signup` | `grep $'^feature/self-signup\t' index/impact.tsv` |
+| List item | `requil show . table/account#fields.email` | none |
+| Concepts and what the user ticked | `requil concept .` (list), `requil concept . <id> --selected` (brief of the concept's switches that are on) | `ls concepts/` |
 
-Byty zależne od przełącznika: `bp card . feature/self-signup` (grupy `when`/`unless` we wskazujących) albo poniższy grep (łapie też warunki odziedziczone `^` i alternatywy):
+Entities that depend on a switch: `requil card . feature/self-signup` (the `when`/`unless` groups among the entities pointing to it) or the grep below (it also catches inherited conditions `^` and alternatives):
 
 ```
 grep -E $'[+-]feature/self-signup\\^?([ |]|$)' index/entities.tsv
 ```
 
-Grep: `$'...'` to cudzysłów basha zamieniający `\t` na tabulator, więc działa zwykły `grep` i `grep -E` (bez `-P`). Kropki w id escapuj (`\\.` w `$'...'`). W PowerShell: `Select-String -Path index/edges.tsv -Pattern "\ttable/account(#[^\t]*)?\t"` (tam `\t` rozumie sam wzorzec). `index/tree.tsv` istnieje tylko w projektach z hierarchią (pole `children` albo `ref` z `parent: true`), `index/impact.tsv` tylko z `switches.yaml`.
+Grep: `$'...'` is the bash quoting that turns `\t` into a tab, so plain `grep` and `grep -E` work (without `-P`). Escape dots in ids (`\\.` inside `$'...'`). In PowerShell: `Select-String -Path index/edges.tsv -Pattern "\ttable/account(#[^\t]*)?\t"` (there the pattern itself understands `\t`). `index/tree.tsv` exists only in projects with a hierarchy (a `children` field or a `ref` with `parent: true`), `index/impact.tsv` only with `switches.yaml`.
 
-`card` zwykle wystarcza na "co to jest i z czym się łączy": opis, stan, warunek, osadzenia, hierarchia i odwołania w obie strony zgrupowane po relacji i rodzaju. Ucięta grupa kończy się podpowiedzią `reszta: bp refs . <adres> --in --rel <relacja> --kind <rodzaj>`. `refs` daje pełną listę z polem źródłowym i warunkiem.
+`card` is usually enough for "what is it and what does it connect to": summary, state, condition, embeddings, hierarchy and references in both directions grouped by relation and kind. A cut group ends with the hint `rest: requil refs . <address> --in --rel <relation> --kind <kind>`. `refs` gives the full list with the source field and the condition.
 
-## Budżety (zmierzone na `reference-project`)
+## Budgets (measured on `reference-project`)
 
-| Pytanie | Koszt | Zamiast |
+| Question | Cost | Instead of |
 | --- | --- | --- |
-| Mapa projektu (`INDEX.md`) | 3,7 tys. znaków | ok. 62 tys. (stare INDEX.md i FORMAT.md) |
-| `card table/account` (kto wskazuje, po bytach) | 1,3 tys. znaków | 46 plików, ok. 73 tys. znaków |
-| `refs table/account --in` (każda krawędź) | 2,2 tys. znaków na stronę 40 krawędzi | jak wyżej |
-| `impact self-signup` | 0,6 tys. znaków | ok. 18 plików |
-| `path step/bulk-summary` | 0,7 tys. znaków | 90 plików |
+| Project map (`INDEX.md`) | 3.7k characters | about 62k (the old INDEX.md and FORMAT.md) |
+| `card table/account` (who points to it, by entity) | 1.3k characters | 46 files, about 73k characters |
+| `refs table/account --in` (every edge) | 2.2k characters per page of 40 edges | as above |
+| `impact self-signup` | 0.6k characters | about 18 files |
+| `path step/bulk-summary` | 0.7k characters | 90 files |
 
-Jeśli odpowiedź zajmuje więcej niż ok. 6 tys. znaków, zawęź (`--kind`, `--rel`, `--depth`, `--limit`, adres elementu `#lista.klucz`) zamiast czytać dalej.
+If the answer takes more than about 6k characters, narrow it (`--kind`, `--rel`, `--depth`, `--limit`, an item address `#list.key`) instead of reading on.
 
-## Wyjście komend
+## Command output
 
-- Domyślnie `--limit 40` pozycji i `--budget 6000` znaków. Ucięty wynik kończy się linią `pokazano N z M; dalej: --offset N` albo `obcięto do B znaków ...`. `--limit 0` daje samą liczbę (`razem: N`).
-- `--json` daje zwarty JSON w jednej linii (`{ total, offset, items, next }`, `{ text }`, karta), też z `--limit` i `--budget`.
-- Nieznany adres albo element: kod 1 i do 3 podpowiedzi (`Może: table/account, ...`). Nieznana flaga: kod 1 z podpowiedzią najbliższej.
+- The defaults are `--limit 40` items and `--budget 6000` characters. A cut result ends with the line `shown N of M; next: --offset N` or `cut to B chars ...`. `--limit 0` gives only the count (`total: N`).
+- `--json` gives compact JSON on one line (`{ total, offset, items, next }`, `{ text }`, a card), also with `--limit` and `--budget`.
+- An unknown address or item: exit code 1 and up to 3 suggestions (`Did you mean: table/account, ...?`). An unknown flag: exit code 1 with a hint naming the closest one.
 
-## Czego nie czytać
+## What not to read
 
-- `index/edges.tsv` (ok. 67 tys. znaków), `entities.tsv`, `impact.tsv`, `tree.tsv` w całości.
-- Katalogu `entities/<rodzaj>/` plik po pliku. Do przeglądu rodzaju: `bp list . <rodzaj>`.
-- `FORMAT.md` i `index/format/*.md` przy samym czytaniu (są do edycji). `kinds/*.yaml`, gdy wystarczy `index/format/<rodzaj>.md`.
-- `ui/` (stan interfejsu), `plugins/` (kod), `exports/` (składanie JSON).
+- `index/edges.tsv` (about 67k characters), `entities.tsv`, `impact.tsv`, `tree.tsv` in full.
+- The directory `entities/<kind>/` file by file. To review a kind: `requil list . <kind>`.
+- `FORMAT.md` and `index/format/*.md` when you only read (they are for editing). `kinds/*.yaml` when `index/format/<kind>.md` is enough.
+- `ui/` (interface state), `plugins/` (code), `exports/` (assembling JSON).
 
-## Świeżość indeksu
+## Index freshness
 
-- Komendy `bp` liczą indeks na żywo z treści, więc zawsze są aktualne. `INDEX.md` i `index/*.tsv` mogą być stare.
-- `bp index . --verify`: kod 0 = aktualny, kod 1 = nieaktualny. Gdy wolno pisać, `bp check .` odświeża indeks. Bez Node traktuj grep jako wskazówkę i potwierdzaj w pliku bytu.
+- The `requil` commands compute the index live from the content, so they are always current. `INDEX.md` and `index/*.tsv` can be stale.
+- `requil index . --verify`: exit code 0 = current, exit code 1 = stale. When you are allowed to write, `requil check .` refreshes the index. Without Node treat a grep as a hint and confirm in the entity file.
 
-## Przełączniki i warunki w odpowiedziach
+## Switches and conditions in answers
 
-- Kolumna `warunek` (`entities.tsv`, `edges.tsv`, linia w `card`, `[...]` w `refs`): `+feature/x` istnieje tylko z włączonym przełącznikiem, `-feature/x` znika z nim, `^` na końcu: warunek przodka w hierarchii. Spacja = i, `|` = lub. Przykład: `+feature/dash-deadlines +feature/start-screen^` (własny warunek i warunek przodka), `+feature/auth-local|+feature/auth-server` (byt wnoszony przez dowolny z dwóch przełączników).
-- Krawędź z pustym warunkiem istnieje zawsze; krawędź z warunkiem pochodzi z nakładki przełącznika, z bytu z warunkiem albo z elementu z `when`/`unless`.
-- Byty osadzone przez przełącznik (relacja `embed`) mają adres swojego rodzaju, ale leżą w pliku przełącznika: `card` pokazuje `plik:` albo listę `osadzenia`/`nakładki` z warunkiem i plikiem każdej, `show` wypisuje treść każdego osadzenia.
-- Adres `alias:rodzaj/id` (projekt z `uses`) w `card`/`refs` kończy się kodem 1: uruchom komendę na katalogu tamtego projektu (ścieżka w `INDEX.md`). Kto tu wskazuje tamten byt: `grep $'\tpanel:table/workspace\t' index/edges.tsv`.
-- Odpowiadając, podawaj adresy (`rodzaj/id`), żeby dało się je sprawdzić jedną komendą.
+- The `condition` column (`entities.tsv`, `edges.tsv`, a line in `card`, `[...]` in `refs`): `+feature/x` exists only with the switch on, `-feature/x` disappears with it, a trailing `^` marks a condition of an ancestor in the hierarchy. A space = and, `|` = or. Example: `+feature/dash-deadlines +feature/start-screen^` (own condition and an ancestor's condition), `+feature/auth-local|+feature/auth-server` (an entity brought in by either of two switches).
+- An edge with an empty condition always exists; an edge with a condition comes from a switch overlay, from an entity with a condition, or from an item with `when`/`unless`.
+- Entities embedded by a switch (relation `embed`) have an address of their own kind but live in the switch file: `card` shows `file:` or a list of `embeddings`/`overlays` with the condition and file of each, `show` prints the content of every embedding.
+- An address `alias:kind/id` (a project from `uses`) in `card`/`refs` ends with exit code 1: run the command on the directory of that project (the path is in `INDEX.md`). Who points to that entity from here: `grep $'\tpanel:table/workspace\t' index/edges.tsv`.
+- When you answer, give addresses (`kind/id`) so that they can be checked with one command.
 
-## Aplikacja (dla człowieka)
+## The app (for people)
 
-W katalogu narzędzia `npm run dev`, potem `http://127.0.0.1:4310/?project=<id projektu>` (projekt musi być w rejestrze `../projects/registry.yaml` albo `REQUIL_REGISTRY`). Widok wybiera się w pasku u góry; widoki projektu wymienia `INDEX.md` (linia `Widoki UI`).
+In the tool directory run `npm run dev`, then open `http://127.0.0.1:4310/?project=<project id>` (the project must be in the registry `../projects/registry.yaml` or `REQUIL_REGISTRY`). The view is picked in the bar at the top; `INDEX.md` lists the project's views (the `UI views` line).
 
-Więcej: `reference/commands.md` (pełny opis komend, formatów TSV i relacji). Specyfikacja: `docs/specs/agent-index.md` w paczce.
+More: `reference/commands.md` (full description of the commands, TSV formats and relations). Specification: `docs/specs/agent-index.md` in the repository.

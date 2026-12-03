@@ -1,7 +1,7 @@
 id: concept
-name: Koncept
-plural: Koncepty
-description: Nazwana paczka zmian. Należą do niej elementy i pola tabel z polem concept wskazującym ten koncept.
+name: Concept
+plural: Concepts
+description: A named package of changes. Elements and table fields whose concept field points at this concept belong to it.
 idField: id
 summary: ["{name}: {summary}", "{name}"]
 fields:
@@ -10,9 +10,9 @@ fields:
   status:
     type: enum
     values:
-      - { value: open, label: Otwarty }
-      - { value: accepted, label: Przyjęty }
-      - { value: rejected, label: Odrzucony }
+      - { value: open, label: Open }
+      - { value: accepted, label: Accepted }
+      - { value: rejected, label: Rejected }
   notes: { type: list, of: { type: string } }
 sections:
-  - { field: notes, heading: Notatki, type: list }
+  - { field: notes, heading: Notes, type: list }

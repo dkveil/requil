@@ -1,18 +1,18 @@
-# Projekt Requil: instrukcja dla agenta
+# Requil project: agent instructions
 
-Dane projektu Requil. Narzędzie to katalog `requil` z `bin/requil.mjs`; w domyślnym układzie (projekt obok rejestru `projects/registry.yaml`) leży pod `../../requil`. Gdy go tam nie ma, zapytaj usera o ścieżkę. `bp` = `node <narzędzie>/bin/requil.mjs`, uruchamiane z tego katalogu z `.` jako projektem.
+This directory holds the data of a Requil project. The tool is the `requil` directory that contains `bin/requil.mjs`; in the default layout (project next to the registry `projects/registry.yaml`) it is at `../../requil`. If it is not there, ask the user for the path. `requil` = `node <tool>/bin/requil.mjs`, run from this directory with `.` as the project.
 
-- Projekt powstał z szablonu: dopasuj `project.yaml` (`id` równe nazwie katalogu, `name`, `description`) i rodzaje w `kinds/` do produktu, zanim dodasz byty (skill `requil-new-project`).
-- Ten plik możesz uzupełnić o zasady konkretnego projektu (np. czego nie zmieniać, kto decyduje).
+- This project was created from a template: adjust `project.yaml` (`id` equal to the directory name, `name`, `description`) and the kinds in `kinds/` to the product before you add entities (skill `requil-new-project`).
+- You may extend this file with rules specific to this project (for example what not to change, who decides).
 
-## Zasady
+## Rules
 
-- Ścieżkę narzędzia (skrót `bp`) podaje też `INDEX.md` w nagłówku "Przepisy". Aplikacja dla człowieka: w katalogu narzędzia `npm run dev`, potem `http://127.0.0.1:4310/?project=<id>` (projekt musi być w rejestrze); widoki wymienia `INDEX.md`.
-- Najpierw `INDEX.md` (mapa projektu i przepisy), potem jedna komenda `bp` albo grep w `index/*.tsv`, plik bytu na końcu. Nie czytaj plików TSV w całości.
-- Edytuj tylko treść: `entities/`, `kinds/`, `views/`, `project.yaml`, `switches.yaml`, `details.yaml`, `exports/`. Nie edytuj `INDEX.md`, `FORMAT.md`, `index/` (generowane) ani `ui/` (stan aplikacji).
-- Przed pierwszą edycją przeczytaj `FORMAT.md` i `index/format/<rodzaj>.md`. Zmieniaj tylko to, o co proszono.
-- Po każdej edycji `bp check .`: kod 0, potem przeczytaj ostrzeżenia dotyczące Twoich plików. `check` odświeża indeks (także po zmianie tego pliku).
+- `INDEX.md` also gives the tool path (the `requil` shorthand) in its "Recipes" heading. The app for people: run `npm run dev` in the tool directory, then open `http://127.0.0.1:4310/?project=<id>` (the project must be in the registry); `INDEX.md` lists the views.
+- Read `INDEX.md` first (project map and recipes), then run one `requil` command or one grep in `index/*.tsv`, and open the entity file last. Do not read TSV files whole.
+- Edit only content: `entities/`, `kinds/`, `views/`, `project.yaml`, `switches.yaml`, `details.yaml`, `exports/`. Do not edit `INDEX.md`, `FORMAT.md`, `index/` (generated) or `ui/` (app state).
+- Before your first edit, read `FORMAT.md` and `index/format/<kind>.md`. Change only what was asked.
+- After every edit run `requil check .`: expect exit code 0, then read the warnings that concern your files. `check` refreshes the index (also after a change to this file).
 
-## Skille
+## Skills
 
-`<narzędzie>/.claude/skills/blueprint-*/SKILL.md`: `requil-read` (czytanie), `requil-edit` (zmiany bytów), `requil-new-project` (rodzaje), `requil-views` (widoki, szczegóły, przełączniki), `requil-plugin`, `requil-map-code`. Agent bez obsługi skilli czyta `SKILL.md` wprost.
+`<tool>/.claude/skills/requil-*/SKILL.md`: `requil-read` (reading), `requil-edit` (changing entities), `requil-new-project` (kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`. An agent without skill support reads `SKILL.md` directly.

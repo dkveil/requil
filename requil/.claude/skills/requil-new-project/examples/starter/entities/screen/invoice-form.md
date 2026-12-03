@@ -1,16 +1,16 @@
 ---
 id: invoice-form
-name: Nowa faktura
+name: New invoice
 area: billing
 status: draft
 purpose:
 questions:
 ---
 
-## Po co
+## Purpose
 
-Wystawienie faktury. Wraca do [[screen/invoice-list]].
+Issue an invoice. Returns to [[screen/invoice-list]].
 
-## Do ustalenia
+## Open questions
 
-- Czy numeracja jest per obszar, czy globalna.
+- Whether numbering is per area or global.

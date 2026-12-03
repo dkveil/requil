@@ -1,11 +1,11 @@
-id: etapy
-name: Etapy
+id: stages
+name: Stages
 type: list
 kinds: [stage]
 title: "{name}"
 subtitle: "{goal}"
 columns:
   - { label: Id, source: id, mono: true }
-  - { label: Nazwa, field: name }
-  - { label: Cel, field: goal, wide: true }
-  - { label: Kryteria, field: done }
+  - { label: Name, field: name }
+  - { label: Goal, field: goal, wide: true }
+  - { label: Done when, field: done }

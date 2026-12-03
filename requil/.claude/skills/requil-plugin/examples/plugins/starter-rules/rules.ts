@@ -8,7 +8,7 @@ export const rules: Rule[] = [
     check: ({ bundle }) =>
       (bundle.entities.screen ?? [])
         .filter((entity) => isMissingPurpose(entity.data))
-        .map((entity): Finding => ({ level: 'warning', code: 'screen-purpose', message: 'ekran bez sekcji „Po co”.', file: entity.file, kind: 'screen', id: entity.id })),
+        .map((entity): Finding => ({ level: 'warning', code: 'screen-purpose', message: 'screen without a "Purpose" section.', file: entity.file, kind: 'screen', id: entity.id })),
   },
 ];
 

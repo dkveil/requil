@@ -1,18 +1,18 @@
 id: module
-name: Moduł
-plural: Moduły
-description: Obszar produktu.
+name: Module
+plural: Modules
+description: An area of the product.
 idField: id
 summary: ["{name}: {summary}", "{name}"]
 fields:
   name: { type: string, required: true }
   summary: { type: text }
-  stage: { type: ref, kind: stage, parent: true, description: "Etap, w którym element powstaje." }
-  concept: { type: ref, kind: concept, description: "Koncept, do którego należy element." }
-  module: { type: ref, kind: module, description: "Obszar produktu, do którego należy element." }
+  stage: { type: ref, kind: stage, parent: true, description: "Stage in which the element is built." }
+  concept: { type: ref, kind: concept, description: "Concept the element belongs to." }
+  module: { type: ref, kind: module, description: "Product area the element belongs to." }
   links:
     type: list
-    description: Dokąd prowadzi ten element.
+    description: Where this element leads.
     of:
       type: object
       fields:
@@ -20,4 +20,4 @@ fields:
         label: { type: string }
   notes: { type: list, of: { type: string } }
 sections:
-  - { field: notes, heading: Notatki, type: list }
+  - { field: notes, heading: Notes, type: list }

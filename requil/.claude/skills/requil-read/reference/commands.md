@@ -1,74 +1,74 @@
-# Komendy zapytań i pliki indeksu
+# Query commands and index files
 
-`bp` = `node <narzędzie>/bin/requil.mjs` (ścieżkę podaje `INDEX.md` projektu). Wszystkie komendy: `bp <komenda> <katalog projektu> ...`. Zapytania nie czytają `index/`, liczą wszystko z treści. Flaga spoza listy komendy kończy się kodem 1 i podpowiedzią najbliższej.
+`requil` = `node <tool>/bin/requil.mjs` (the project's `INDEX.md` gives the path). All commands: `requil <command> <project dir> ...`. Queries do not read `index/`; they compute everything from the content. A flag outside the command's list ends with exit code 1 and a hint naming the closest one.
 
-## Wspólne flagi zapytań
+## Shared query flags
 
-| Flaga | Domyślnie | Znaczenie |
+| Flag | Default | Meaning |
 | --- | --- | --- |
-| `--limit N` | 40 (`card`: 12 adresów na grupę) | ile pozycji; `0` = tylko liczba (`razem: N`) |
-| `--offset N` | 0 | od której pozycji |
-| `--budget ZNAKI` | 6000 | twardy limit znaków wyjścia (także JSON) |
-| `--json` | nie | zwarty JSON w jednej linii: `{ total, offset, items, next }`, `{ text }` albo karta |
+| `--limit N` | 40 (`card`: 12 addresses per group) | how many items; `0` = count only (`total: N`) |
+| `--offset N` | 0 | from which item |
+| `--budget CHARS` | 6000 | hard limit on output characters (JSON too) |
+| `--json` | off | compact JSON on one line: `{ total, offset, items, next }`, `{ text }` or a card |
 
-## Komendy
+## Commands
 
-| Komenda | Wynik (linia) |
+| Command | Result (line) |
 | --- | --- |
-| `find . <tekst> [--kind r]` | `adres<TAB>opis<TAB>miejsce trafienia` (id, alias, opis albo pole; element listy po kluczu, np. `columns.id.note`); nieznany rodzaj: kod 1 |
-| `list . <rodzaj>` | `adres<TAB>opis` każdego bytu rodzaju w kolejności kolekcji; nieznany rodzaj: kod 1 i lista rodzajów |
-| `card . <adres>` | `adres:`, `opis:`, `warunek:`, `plik:` (albo `osadzenia`/`nakładki` z plikiem i warunkiem każdej), `wskazuje:`, `wskazywany przez:` (grupy `relacja rodzaj (liczba): adresy`; ucięta grupa podpowiada `reszta: bp refs ...`), hierarchia, wpływ dla przełącznika |
-| `card . <rodzaj/id#lista.klucz>` | karta elementu: tylko krawędzie do tego elementu i z jego pól |
-| `refs . <adres> --in` | nagłówek `do: <adres>`, potem `z<TAB>ścieżka<TAB>relacja[<TAB>#element][<TAB>[warunek]]` |
-| `refs . <adres> --out` | `ścieżka<TAB>relacja<TAB>do[<TAB>[warunek]]` |
-| `refs . <adres>` | obie strony: `z<TAB>ścieżka<TAB>relacja<TAB>do[<TAB>[warunek]]` |
-| `refs ... --rel R --kind K` | tylko relacja R (`ref`, `child`, `key`, `item`, `embed`, `when`, `unless`, `link`, `mention`) i drugi koniec rodzaju K |
-| `refs . <rodzaj/id#lista.klucz>` | tylko krawędzie do elementu (`--in`) i z jego pól (`--out`); nieistniejący element: kod 1 z podpowiedzią |
-| `path . <adres>` | `głębokość<TAB>adres<TAB>opis` od korzenia do bytu |
-| `subtree . <adres> [--depth N]` | wcięta lista potomków (domyślnie 3 poziomy); `[+N]` = liczba dzieci ukrytych głębiej |
-| `impact . <id przełącznika>` | nazwa, `koszt:`, potem niepuste grupy `## Grupa (N)` i linie `tekst<TAB>adres celu` |
+| `find . <text> [--kind k]` | `address<TAB>summary<TAB>place of the hit` (id, alias, summary or field; a list item by its key, for example `columns.id.note`); unknown kind: exit code 1 |
+| `list . <kind>` | `address<TAB>summary` of every entity of the kind in collection order; unknown kind: exit code 1 and the list of kinds |
+| `card . <address>` | `address:`, `summary:`, `condition:`, `file:` (or `embeddings`/`overlays` with the file and condition of each), `points to:`, `referenced by:` (groups `relation kind (count): addresses`; a cut group hints `rest: requil refs ...`), hierarchy, impact for a switch |
+| `card . <kind/id#list.key>` | the item's card: only the edges to this item and from its fields |
+| `refs . <address> --in` | header `to: <address>`, then `from<TAB>path<TAB>relation[<TAB>#item][<TAB>[condition]]` |
+| `refs . <address> --out` | `path<TAB>relation<TAB>to[<TAB>[condition]]` |
+| `refs . <address>` | both directions: `from<TAB>path<TAB>relation<TAB>to[<TAB>[condition]]` |
+| `refs ... --rel R --kind K` | only relation R (`ref`, `child`, `key`, `item`, `embed`, `when`, `unless`, `link`, `mention`) and the other end of kind K |
+| `refs . <kind/id#list.key>` | only the edges to the item (`--in`) and from its fields (`--out`); an item that does not exist: exit code 1 with a hint |
+| `path . <address>` | `depth<TAB>address<TAB>summary` from the root to the entity |
+| `subtree . <address> [--depth N]` | an indented list of descendants (3 levels by default); `[+N]` = the number of children hidden deeper |
+| `impact . <switch id>` | the name, `cost:`, then the non-empty groups `## Group (N)` and lines `text<TAB>target address` |
 | `concept .` | concepts (`concepts/<id>.yaml`, named sets of switches): `id<TAB>status<TAB>switch count<TAB>name`; the shared query flags do not apply |
 | `concept . <concept id> [--features a,b,c \| --selected]` | brief of the concept (Markdown, printed whole, no `--budget`): scope, then per switch its cost, requirements, open questions, impact and its whole file, then the list of files to read; `--features` narrows it to the given switches, `--selected` to the ones the user has switched on in the app (`ui/state.json`); unknown concept or an id outside it: exit code 1 |
-| `show . <adres>` | cały plik bytu; byt z kilkoma osadzeniami albo nakładkami: treść każdego z nagłówkiem `osadzony w ...` |
-| `show . <adres> --brief` | pola proste, listy jako `lista (N)`, sekcje z rozmiarami |
-| `show . <adres> --sections "Pytanie,Kontekst"` | tylko wybrane sekcje (po nagłówku) |
-| `show . <rodzaj/id#lista.klucz>` | sam element listy (też `#lista.N` po numerze) |
-| `index . --verify` | `Indeks aktualny (...)`, kod 0, albo `BŁĄD indeks nieaktualny ...`, kod 1 |
-| `check . [--no-write]` | walidacja i znaleziska; bez flagi odświeża `INDEX.md`, `FORMAT.md` i `index/` |
-| `new <katalog> --id <id> --name <nazwa> [--template t \| --copy <projekt>] [--registry plik]` | zakłada projekt (skill `requil-new-project`) |
+| `show . <address>` | the whole entity file; an entity with several embeddings or overlays: the content of each with the header `embedded in ...` |
+| `show . <address> --brief` | simple fields, lists as `list (N)`, sections with sizes |
+| `show . <address> --sections "Question,Context"` | only the chosen sections (by heading) |
+| `show . <kind/id#list.key>` | just the list item (also `#list.N` by number) |
+| `index . --verify` | `Index is up to date (...)`, exit code 0, or `ERROR the index is stale ...`, exit code 1 |
+| `check . [--no-write]` | validation and findings; without the flag it refreshes `INDEX.md`, `FORMAT.md` and `index/` |
+| `new <dir> --id <id> --name <name> [--template t \| --copy <project>] [--registry file]` | creates a project (skill `requil-new-project`) |
 
-## Pliki indeksu (generowane, nie edytuj)
+## Index files (generated, do not edit)
 
-| Plik | Kolumny |
+| File | Columns |
 | --- | --- |
-| `index/entities.tsv` | `adres`, `opis`, `stan`, `warunek` |
-| `index/edges.tsv` | `z`, `ścieżka`, `relacja`, `do`, `warunek` (pusty = krawędź bezwarunkowa) |
-| `index/tree.tsv` | `adres`, `głębokość` (korzeń 0), `przodkowie` (` > `) |
-| `index/impact.tsv` | `przełącznik`, `obszar` (grupa linii wpływu, np. baza albo ścieżki; to nie grupa przełączników z `switches.yaml`), `cel`, `tekst` |
-| `index/format/<rodzaj>.md` | pola rodzaju po jednej linii i przycięty przykład |
+| `index/entities.tsv` | `address`, `summary`, `state`, `condition` |
+| `index/edges.tsv` | `from`, `path`, `relation`, `to`, `condition` (empty = unconditional edge) |
+| `index/tree.tsv` | `address`, `depth` (root 0), `ancestors` (` > `) |
+| `index/impact.tsv` | `switch`, `area` (a group of impact lines, for example database or paths; it is not a switch group from `switches.yaml`), `target`, `text` |
+| `index/format/<kind>.md` | the fields of the kind, one per line, and a trimmed example |
 
-Warunek: `+rodzaj/id` (tylko z przełącznikiem), `-rodzaj/id` (znika z nim), `^` (warunek przodka w hierarchii); spacja = i, `|` = lub (np. `+feature/a|+feature/b +feature/c^`).
+Condition: `+kind/id` (only with the switch), `-kind/id` (disappears with it), `^` (a condition of an ancestor in the hierarchy); a space = and, `|` = or (for example `+feature/a|+feature/b +feature/c^`).
 
-## Relacje w `edges.tsv`
+## Relations in `edges.tsv`
 
-| Relacja | Skąd |
+| Relation | Where from |
 | --- | --- |
-| `ref` | pole typu `ref` do całego bytu (także w listach i obiektach, także z `by`) |
-| `item` | odwołanie do elementu listy: cel zawsze `rodzaj/id#lista.klucz` (`ref` z `item` albo z `separator`) |
-| `child` | pole `children` (rodzic -> dziecko) |
-| `key` | klucz mapy z `keys` (np. przełącznik dopisuje pola do tabeli) |
-| `embed` | byt osadzony w polu `embed` (np. tabela dodawana przez przełącznik) |
-| `when`, `unless` | warunek obecności wskazujący przełącznik (nazwy pól z `conditions` w `project.yaml`) |
-| `link` | wikilink `[[rodzaj/id]]` albo `[[rodzaj/id#lista.klucz]]` w prozie; z wolnych notatek ścieżka `(notatki)` |
-| `mention` | niepodlinkowane id w tekście (proza, bez list wartości słownikowych), tylko gdy `project.yaml` ma `index.mentions` |
+| `ref` | a field of type `ref` to a whole entity (also in lists and objects, also with `by`) |
+| `item` | a reference to a list item: the target is always `kind/id#list.key` (`ref` with `item` or with `separator`) |
+| `child` | a `children` field (parent -> child) |
+| `key` | a map key with `keys` (for example a switch adds fields to a table) |
+| `embed` | an entity embedded in an `embed` field (for example a table added by a switch) |
+| `when`, `unless` | a presence condition pointing to a switch (field names from `conditions` in `project.yaml`) |
+| `link` | a wikilink `[[kind/id]]` or `[[kind/id#list.key]]` in prose; from free notes the path is `(notes)` |
+| `mention` | an unlinked id in text (prose, without lists of dictionary values), only when `project.yaml` has `index.mentions` |
 
-Kolumna `ścieżka` to ścieżka pola w bycie źródłowym z kluczem naturalnym elementu listy (np. `fields.workspace_id.fk`). Lista bez klucza nie dodaje segmentu. Odwołania do nieistniejących bytów nie trafiają do `edges.tsv` (zgłasza je `check`).
+The `path` column is the field path in the source entity with the natural key of the list item (for example `fields.workspace_id.fk`). A list without a key adds no segment. References to entities that do not exist do not go into `edges.tsv` (`check` reports them).
 
-## Grep bez wielkich odczytów (bash)
+## Grep without large reads (bash)
 
-- `grep -E $'\ttable/account(#[^\t]*)?\t' index/edges.tsv`: kto wskazuje (także na elementy listy).
-- `awk -F'\t' '$5!=""' index/edges.tsv`: krawędzie istniejące tylko z przełącznikiem.
-- `grep $'^feature/self-signup\t' index/impact.tsv`: wpływ przełącznika.
-- `grep -c '^step/' index/entities.tsv`: ile bytów rodzaju.
-- `grep -E $'[+-]feature/self-signup\\^?([ |]|$)' index/entities.tsv`: byty zależne od przełącznika.
-- W PowerShell: `Select-String -Path index/edges.tsv -Pattern "\ttable/account(#[^\t]*)?\t"`.
+- `grep -E $'\ttable/account(#[^\t]*)?\t' index/edges.tsv`: who points to it (also to list items).
+- `awk -F'\t' '$5!=""' index/edges.tsv`: edges that exist only with a switch.
+- `grep $'^feature/self-signup\t' index/impact.tsv`: the impact of a switch.
+- `grep -c '^step/' index/entities.tsv`: how many entities of a kind.
+- `grep -E $'[+-]feature/self-signup\\^?([ |]|$)' index/entities.tsv`: entities that depend on a switch.
+- In PowerShell: `Select-String -Path index/edges.tsv -Pattern "\ttable/account(#[^\t]*)?\t"`.

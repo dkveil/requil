@@ -1,4 +1,4 @@
 id: product-model
-name: Model produktu
-description: Moduły, serwisy, systemy zewnętrzne, decyzje, tabele, etapy i koncepty z katalogiem, etapami i planszami.
-views: [katalog, etapy, plan, architektura, fundament, schemat-bazy]
+name: Product model
+description: Modules, services, external systems, decisions, tables, stages and concepts, with a catalog, a stage list and boards.
+views: [catalog, stages, plan, architecture, foundation, db-schema]

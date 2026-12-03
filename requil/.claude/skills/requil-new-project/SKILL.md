@@ -1,77 +1,77 @@
 ---
 name: requil-new-project
-description: Zakłada nowy projekt Requil (z szablonu, jako kopię rodzajów innego projektu albo od zera), projektuje rodzaje bytów i odwołania z opisu produktu, pisze szablony summary dobre dla indeksu, dopisuje projekt do rejestru i dodaje pierwszy widok listy. Używaj, gdy user chce nową mapę, nowy rodzaj bytu albo przebudowę rodzajów, np. "załóż projekt", "nowa mapa produktu", "zaprojektuj rodzaje", "dodaj rodzaj bytu", "create a blueprint project", "new product map", "design entity kinds".
+description: Sets up a new Requil project (from a template, as a copy of another project's kinds, or from scratch), designs entity kinds and references from a product description, writes summary templates that work well in the index, adds the project to the registry and adds a first list view. Use when the user wants a new map, a new entity kind or a rework of the kinds, for example "set up a project", "create a Requil project", "new product map", "design the kinds", "design entity kinds", "add an entity kind".
 ---
 
-# requil-new-project: nowy projekt i rodzaje
+# requil-new-project: new project and kinds
 
-`bp` = `node <narzędzie>/bin/requil.mjs`; narzędzie to katalog z `bin/requil.mjs` i `templates/`, trzy poziomy nad tym skillem.
+`requil` = `node <tool>/bin/requil.mjs`; the tool is the directory with `bin/requil.mjs` and `templates/`, three levels above this skill.
 
-## 1. Gdzie i jak
+## 1. Where and how
 
-- Id projektu: `^[a-z0-9][a-z0-9_-]{0,63}$` (małe litery, cyfry, `-`, `_`).
-- Katalog projektu leży obok pliku rejestru: `<katalog rejestru>/<id>/`. Rejestr: zmienna `REQUIL_REGISTRY` albo domyślnie `<narzędzie>/../projects/registry.yaml`. Projekt może leżeć w dowolnym repo; rejestr przyjmuje ścieżki względne (`- path: ../../inne-repo/docs/mapa`).
-- Najprościej komendą (ta sama logika co "Nowy projekt…" w aplikacji): `bp new <katalog docelowy> --id <id> --name "<nazwa>" [--template <szablon> | --copy <katalog projektu>] [--registry <plik>]`. Bez `--template` i `--copy` bierze szablon `empty`. `--copy` kopiuje rodzaje, widoki i konfigurację (bez bytów i `ui/`) oraz `AGENTS.md` i `CLAUDE.md` z szablonu `empty`. Projekt trafia do rejestru podanego w `--registry` albo do domyślnego, gdy istnieje; komenda od razu zapisuje indeks.
-- Ręcznie (wynik jest ten sam, wybierz pierwszy pasujący):
-  1. Szablon: skopiuj `<narzędzie>/templates/<szablon>/` (dziś `empty`: jeden rodzaj i lista; `product-model`: moduły, serwisy, decyzje, tabele, etapy, koncepty i 6 widoków). Szablon nie ma bytów.
-  2. Kopia rodzajów innego projektu: skopiuj `project.yaml`, `kinds/`, `views/` oraz, jeśli są, `switches.yaml`, `details.yaml`, `exports/`, `plugins/`. Nigdy `entities/`, `ui/`, `INDEX.md`, `FORMAT.md`, `index/`.
-  3. Od zera: `project.yaml`, `kinds/`, `views/` według przykładu `examples/starter/` (dwa rodzaje, odwołanie, widok listy, trzy byty; przechodzi `check` z kodem 0).
-- W skopiowanym `project.yaml` ustaw `id` (równe nazwie katalogu) i `name`, popraw `description` i listę `views`.
-- Przy kopii ręcznej dopisz do rejestru `projects:` linię `- path: <id>` (rejestr potrzebny tylko aplikacji; CLI działa na dowolnym katalogu). Albo załóż projekt w aplikacji: przycisk z nazwą projektu, "Nowy projekt…" (robi to samo co `bp new`).
+- Project id: `^[a-z0-9][a-z0-9_-]{0,63}$` (lowercase letters, digits, `-`, `_`).
+- The project directory sits next to the registry file: `<registry dir>/<id>/`. Registry: the `REQUIL_REGISTRY` variable or by default `<tool>/../projects/registry.yaml`. A project can live in any repository; the registry accepts relative paths (`- path: ../../other-repo/docs/map`).
+- The simplest way is the command (the same logic as "New project…" in the app): `requil new <target dir> --id <id> --name "<name>" [--template <template> | --copy <project dir>] [--registry <file>]`. Without `--template` and `--copy` it takes the `empty` template. `--copy` copies the kinds, views and configuration (without entities and `ui/`) plus `AGENTS.md` and `CLAUDE.md` from the `empty` template. The project goes into the registry given in `--registry`, or into the default one when it exists; the command writes the index right away.
+- By hand (the result is the same; pick the first that fits):
+  1. Template: copy `<tool>/templates/<template>/` (today `empty`: one kind and a list; `product`: screens, endpoints, tables, features, stages and 3 views; `product-model`: modules, services, decisions, tables, stages, concepts and 6 views). A template has no entities.
+  2. Copy of another project's kinds: copy `project.yaml`, `kinds/`, `views/` and, if present, `switches.yaml`, `details.yaml`, `exports/`, `plugins/`. Never `entities/`, `ui/`, `INDEX.md`, `FORMAT.md`, `index/`.
+  3. From scratch: `project.yaml`, `kinds/`, `views/` following the example `examples/starter/` (two kinds, a reference, a list view, three entities; it passes `check` with exit code 0).
+- In the copied `project.yaml` set `id` (equal to the directory name) and `name`, fix `description` and the `views` list.
+- For a copy made by hand, add the line `- path: <id>` to `projects:` in the registry (only the app needs the registry; the CLI works on any directory). Or create the project in the app: the button with the project name, "New project…" (it does the same as `requil new`).
 
-## 2. Rodzaje z opisu produktu
+## 2. Kinds from a product description
 
-Najpierw wypisz userowi propozycję (rodzaje, pola, odwołania) i zapytaj tylko o niejasności. Zasady:
+First write out a proposal for the user (kinds, fields, references) and ask only about what is unclear. Rules:
 
-- Rodzaj = rzecz, o którą ktoś zapyta osobno i do której inne rzeczy się odwołują (moduł, ekran, tabela, decyzja, etap). Szczegół jednej rzeczy to pole albo lista obiektów, nie osobny rodzaj (kolumny tabeli to lista `fields` w tabeli).
-- Fakty do filtrowania i linkowania to pola we frontmatterze. Proza (uzasadnienia, sprawy otwarte, opis "jak jest dziś") to sekcje (`sections`), lista albo akapit.
-- Odwołanie stawiaj po stronie "wielu": ekran ma `area: { type: ref, kind: area }`, obszar nie wymienia ekranów. `children` tylko wtedy, gdy liczy się kolejność dzieci albo drzewo ma jednego rodzica i własny porządek (np. kroki ścieżki).
-- Zamknięty zbiór wartości to `enum` z etykietami. Odwołanie do kilku rodzajów: `kinds: [a, b]`.
-- W `summary` etykieta `enum` to `{pole|label}` (samo `{pole}` daje surową wartość, np. `novel`); `{odwołanie|label}` daje streszczenie bytu docelowego albo jego `id`.
-- Nie dodawaj do `fields` pól wspólnych `state`, `evidence`, `aliases`, `when`, `unless`: działają zawsze.
-- Id bytów: krótkie, stałe, czytelne (`invoice-list`, nie `screen-17`). Id jest adresem w indeksie i w odwołaniach.
-- `description` rodzaju: jedno zdanie, trafia do `INDEX.md`. `plural` też.
-- `summary`: jedno zdanie 40-140 znaków z kontekstem (`"{name} ({area.name}): {purpose}"`), lista wariantów zakończona wariantem bez pól opcjonalnych; długie pola przycinaj `{pole|cut:100}`. Sprawdź wynik `bp list . <rodzaj>` po `check` (ostrzeżenia `summary-short`, `summary-long`, `summary-duplicate` znaczą, że opis nie odróżnia bytu).
-- Hierarchia: pole `children` w rodzicu albo pole `ref` z `parent: true` w dziecku. Tylko wtedy indeks ma `index/tree.tsv`, a `bp path` i `bp subtree` działają.
+- A kind = a thing someone will ask about separately and that other things reference (module, screen, table, decision, stage). A detail of one thing is a field or a list of objects, not a separate kind (table columns are the `fields` list in the table).
+- Facts for filtering and linking are fields in the front matter. Prose (rationale, open questions, a "how it is today" description) is sections (`sections`), a list or a paragraph.
+- Put the reference on the "many" side: a screen has `area: { type: ref, kind: area }`, the area does not list its screens. Use `children` only when the order of the children matters or the tree has one parent and its own order (for example the steps of a path).
+- A closed set of values is an `enum` with labels. A reference to several kinds: `kinds: [a, b]`.
+- In `summary` the label of an `enum` is `{field|label}` (plain `{field}` gives the raw value, for example `novel`); `{reference|label}` gives the summary of the target entity or its `id`.
+- Do not add the shared fields `state`, `evidence`, `aliases`, `when`, `unless` to `fields`: they always work.
+- Entity ids: short, stable, readable (`invoice-list`, not `screen-17`). The id is the address in the index and in references.
+- The kind `description`: one sentence, it goes into `INDEX.md`. So does `plural`.
+- `summary`: one sentence of 40 to 140 characters with context (`"{name} ({area.name}): {purpose}"`), a list of variants ending with a variant without optional fields; trim long fields with `{field|cut:100}`. Check the result with `requil list . <kind>` after `check` (the warnings `summary-short`, `summary-long`, `summary-duplicate` mean the summary does not tell the entity apart).
+- Hierarchy: a `children` field in the parent or a `ref` field with `parent: true` in the child. Only then does the index have `index/tree.tsv`, and `requil path` and `requil subtree` work.
 
-Schemat rodzaju, typy pól i szablony: `reference/kinds.md`.
+Kind schema, field types and templates: `reference/kinds.md`.
 
-## 3. Pierwszy widok
+## 3. First view
 
-Zacznij od widoku `list` ze wszystkimi rodzajami: działa bez dodatkowej konfiguracji i ma formularz edycji.
+Start with a `list` view with all the kinds: it works without extra configuration and has an edit form.
 
 ```yaml
-id: katalog
-name: Katalog
+id: catalog
+name: Catalog
 type: list
 kinds: [area, screen]
 title: ["{name}", "{id}"]
 columns:
-  - { label: Nazwa, field: name }
-  - { label: Rodzaj, source: kind }
+  - { label: Name, field: name }
+  - { label: Kind, source: kind }
 filters:
-  - { field: area, label: Obszar }
+  - { field: area, label: Area }
 ```
 
-Plik `views/katalog.yaml` (id = nazwa pliku) i wpis `views: [katalog]` w `project.yaml`. Plansze, drzewa, strony i szczegóły: skill `requil-views`.
+The file is `views/catalog.yaml` (id = file name) with the entry `views: [catalog]` in `project.yaml`. Boards, trees, pages and details: skill `requil-views`.
 
-## 4. Przełączniki: kiedy tak, kiedy nie
+## 4. Switches: when yes, when no
 
-- Tak: produkt ma warianty do porównania albo funkcje opcjonalne, które dokładają i zabierają byty lub pola, i ktoś ma je włączać w UI (koszt, wpływ, sprawy otwarte).
-- Nie: zwykły postęp prac (użyj `state` i pola etapu), jedna wersja prawdy, lista pomysłów bez wpływu na inne byty.
-- Warunków `when`/`unless` używaj tylko z `switches.yaml` (inaczej ostrzeżenie `switches-missing`). Konfiguracja: skill `requil-views`, `../requil-views/reference/switches.md`.
+- Yes: the product has variants to compare or optional features that add and remove entities or fields, and someone is supposed to turn them on in the UI (cost, impact, open questions).
+- No: ordinary work progress (use `state` and a stage field), one version of the truth, a list of ideas with no impact on other entities.
+- Use the `when`/`unless` conditions only together with `switches.yaml` (otherwise you get the `switches-missing` warning). Configuration: skill `requil-views`, `../requil-views/reference/switches.md`.
 
-## 5. Odwołania do innego projektu
+## 5. References to another project
 
-`project.yaml`: `uses: [{ as: prod, path: ../mapa-produkcji }]`, w polu `ref` wartość `prod:id`. Cudzy projekt jest tylko do odczytu.
+`project.yaml`: `uses: [{ as: prod, path: ../production-map }]`, and in a `ref` field the value `prod:id`. The other project is read-only.
 
-## 6. Sprawdzenie
+## 6. Checking
 
 ```
-bp check <katalog projektu>   # kod 0; zapisuje INDEX.md, FORMAT.md, index/
-bp card <katalog> <rodzaj>/<id>
+requil check <project dir>   # exit code 0; writes INDEX.md, FORMAT.md, index/
+requil card <dir> <kind>/<id>
 ```
 
-Przeczytaj wygenerowane `INDEX.md` i `index/entities.tsv`: czy rodzaje mają opisy, a każdy byt sensowne jednozdaniowe streszczenie. Na koniec pokaż userowi listę rodzajów z polami i odwołaniami.
+Read the generated `INDEX.md` and `index/entities.tsv`: do the kinds have descriptions, and does every entity have a sensible one-sentence summary. At the end show the user the list of kinds with their fields and references.
 
-Szablony narzędzia (`templates/`) zmieniaj tylko na prośbę: nie uruchamiaj na nich `check` (zapisałby indeks do szablonu); sprawdzaj kopię w katalogu tymczasowym.
+Change the tool's templates (`templates/`) only when asked: do not run `check` on them (it would write the index into the template); check a copy in a temporary directory.

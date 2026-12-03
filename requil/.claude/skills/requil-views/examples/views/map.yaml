@@ -1,7 +1,7 @@
-id: mapa
-name: Mapa ekranów
+id: map
+name: Screen map
 type: graph
-autoLayout: { label: Ułóż }
+autoLayout: { label: Arrange }
 nodes:
   - kind: area
     card: { type: list, title: "{name}", subtitle: "{summary}", items: notes }

@@ -1,9 +1,9 @@
-id: architektura
-name: Architektura całości
+id: architecture
+name: Overall architecture
 type: graph
 onCardClick: details
 home: { x: 20, y: 80, z: 1 }
-autoLayout: { title: Ułóż elementy kolumnami według powiązań }
+autoLayout: { title: Arrange elements in columns by their links }
 nodes:
   - kind: service
     card:

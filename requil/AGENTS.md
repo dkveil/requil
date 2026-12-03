@@ -1,33 +1,33 @@
-# Requil: instrukcja dla agenta
+# Requil: agent instructions
 
-Lokalne narzędzie do mapowania produktów. Pliki projektów są dla agentów, UI dla ludzi. Narzędzie nie zna żadnej domeny: rodzaje bytów, widoki i teksty pochodzą z danych projektu.
+A local tool for mapping products. Project files are for agents, the UI is for people. The tool knows no domain: entity kinds, views and texts come from the project data.
 
-## Najpierw
+## Start here
 
-- Kontrakt: `../docs/specs/requil-spec.md` (i dokumenty obok: `format.md`, `switches.md`, `details.md`, `agent-index.md`, `ui-theme.md`, `views/*.md`). Zmiana zachowania = zmiana dokumentu w tym samym kroku.
-- Skille w `.claude/skills/` (format Agent Skills; inny agent czyta `SKILL.md` wprost):
-  - `requil-dev`: zmiany kodu narzędzia, warstwy, konwencje, przepisy, bramka testów.
-  - `requil-read`, `requil-edit`: czytanie i zmiany bytów projektu.
-  - `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code`: nowe projekty, widoki i przełączniki, pluginy, mapowanie kodu.
-- Projekty leżą poza tym repo (`../projects/`, rejestr `../projects/registry.yaml` albo zmienna `REQUIL_REGISTRY`).
+- Contract: `../docs/specs/requil-spec.md` (and the documents next to it: `format.md`, `switches.md`, `details.md`, `agent-index.md`, `ui-theme.md`, `views/*.md`). A change in behavior means a change to the document in the same step.
+- Skills in `.claude/skills/` (Agent Skills format; any other agent reads `SKILL.md` directly):
+  - `requil-dev`: changes to the tool code, layers, conventions, recipes, test gate.
+  - `requil-read`, `requil-edit`: reading and changing project entities.
+  - `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code`: new projects, views and switches, plugins, mapping code.
+- Projects live outside this directory (`../projects/`, registry `../projects/registry.yaml` or the `REQUIL_REGISTRY` variable).
 
-## Komendy
+## Commands
 
 ```
-npm run dev                                  # aplikacja, http://127.0.0.1:4310/?project=<id>
-node bin/requil.mjs check <katalog>       # walidacja projektu, odświeża INDEX.md, FORMAT.md, index/
-node bin/requil.mjs                       # lista komend CLI
+npm run dev                                  # the app, http://127.0.0.1:4310/?project=<id>
+node bin/requil.mjs check <project dir>      # validates a project, refreshes INDEX.md, FORMAT.md, index/
+node bin/requil.mjs                          # list of CLI commands (same as: npm run requil)
 npm run typecheck && npm run build
-npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views
-npm run test:parity                          # Playwright, wzorzec kontra narzędzie (długie)
+npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views && npm run test:concepts
+npm run test:parity                          # Playwright, reference page against the tool (long)
 ```
 
-## Twarde zasady
+## Hard rules
 
-- Zero komentarzy w kodzie. Pliki kebab-case, named exports, strzałki, `type`, bez `enum` i `any`, bez `=== undefined`. Dane z zewnątrz przez zod z `@shared/lib/zod-setup`. Importy przez aliasy warstw (`@core`, `@server`, `@cli`, `@widgets`, `@features`, `@entities`, `@shared`).
-- Komponenty wielokrotnego użytku żyją w `src/shared/components` i są reużywane, nie kopiowane: okna przez `Dialog`, `DialogActions`, `DialogError`, menu przez `PopoverMenu`, zachowanie nakładek przez hooki z `@shared/lib/overlay`. Zanim napiszesz nowy komponent powłoki, sprawdź, czy taki już jest; gdy drugi raz potrzebujesz tego samego układu, przenieś go do `shared` i użyj w obu miejscach.
-- `src/core` to czyste funkcje bez Reacta i DOM. W `src/` nie ma słów domeny projektów.
-- `src/app/styles/classic.css` i `../reference/` są nietykalne. `projects/reference-project` jest fixture testów 1:1: nie zmieniaj jego treści.
-- Bez nowych zależności i zmian `package.json` bez zgody usera. Git: commity prosto na `main` bez pytania (conventional commits po angielsku, bez stopek AI), bez PR-ów; push tylko na prośbę usera.
-- Dokumenty po polsku, bez em dash i en dash. Teksty UI i domyślne etykiety widoków po angielsku; projekt nadpisuje etykiety w swoim YAML.
-- Wynik pracy raportuj liczbami z uruchomionych komend.
+- Zero comments in code. Kebab-case files, named exports, arrow functions, `type`, no `enum` and no `any`, no `=== undefined`. External data goes through zod from `@shared/lib/zod-setup`. Import through the layer aliases (`@core`, `@server`, `@cli`, `@widgets`, `@features`, `@entities`, `@shared`).
+- Reusable components live in `src/shared/components` and are reused, not copied: dialogs through `Dialog`, `DialogActions`, `DialogError`, `NameDialog`, menus through `PopoverMenu`, canvases through `Canvas`, overlay behavior through the hooks from `@shared/lib/overlay`. Before you write a new shell component, check whether one already exists; when you need the same layout a second time, move it to `shared` and use it in both places.
+- `src/core` is pure functions with no React and no DOM. `src/` contains no words from any project domain.
+- `src/app/styles/classic.css` and `../reference/` must not be touched. `projects/reference-project` is the fixture of the 1:1 tests: do not change its content.
+- No new dependencies and no `package.json` changes without the owner's consent. Git: commit straight to `main` often, without asking (conventional commit messages in English, no AI footers), no pull requests; push only when the owner asks.
+- All code, UI text, documents, agent instructions and commit messages are in English. Documents contain no em dashes or en dashes. A project overrides view labels in its own YAML.
+- Report the result of your work with numbers from the commands you ran.

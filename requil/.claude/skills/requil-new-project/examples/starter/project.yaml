@@ -1,4 +1,4 @@
 id: starter
-name: Mapa startowa
-description: Obszary produktu i ich ekrany. Punkt startowy do rozbudowy.
-views: [katalog]
+name: Starter map
+description: Product areas and their screens. A starting point to extend.
+views: [catalog]

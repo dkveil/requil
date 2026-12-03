@@ -1,7 +1,7 @@
 id: screen
-name: Ekran
-plural: Ekrany
-description: Ekran aplikacji w jednym obszarze produktu.
+name: Screen
+plural: Screens
+description: An application screen in one product area.
 idField: id
 summary: ["{name} ({area.name}): {purpose|cut:100}", "{name} ({area.name})", "{name}"]
 fields:
@@ -11,10 +11,10 @@ fields:
   status:
     type: enum
     values:
-      - { value: draft, label: Szkic }
-      - { value: ready, label: Gotowy }
-  leadsTo: { type: list, of: { type: ref, kind: screen }, description: Ekrany, do których prowadzi ten ekran. }
+      - { value: draft, label: Draft }
+      - { value: ready, label: Ready }
+  leadsTo: { type: list, of: { type: ref, kind: screen }, description: Screens this screen leads to. }
   questions: { type: list, of: { type: string } }
 sections:
-  - { field: purpose, heading: Po co, type: text }
-  - { field: questions, heading: Do ustalenia, type: list }
+  - { field: purpose, heading: Purpose, type: text }
+  - { field: questions, heading: Open questions, type: list }

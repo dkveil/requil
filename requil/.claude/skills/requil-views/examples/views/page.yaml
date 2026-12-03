@@ -1,5 +1,5 @@
-id: strona
-name: Rozliczenia
+id: page
+name: Billing
 type: doc
 layer: migration-layer
 page: mig
@@ -8,9 +8,9 @@ blocks:
   - { type: heading, text: "{name}" }
   - { type: paragraph, text: "{summary}" }
   - type: section
-    title: Notatki
+    title: Notes
     when: notes
     blocks:
       - { type: list, items: notes }
 empty:
-  - { type: paragraph, text: Brak bytu źródłowego. }
+  - { type: paragraph, text: No source entity. }

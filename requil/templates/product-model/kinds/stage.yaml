@@ -1,14 +1,14 @@
 id: stage
-name: Etap
-plural: Etapy
-description: Etap budowy produktu z celem i kryteriami ukończenia.
+name: Stage
+plural: Stages
+description: A stage of building the product, with a goal and completion criteria.
 idField: id
 summary: ["{name}: {goal}", "{name}"]
 fields:
   name: { type: string, required: true }
-  order: { type: number, description: "Pozycja etapu na osi planu." }
+  order: { type: number, description: "Position of the stage in the plan." }
   goal: { type: text }
   done: { type: list, of: { type: string } }
 sections:
-  - { field: goal, heading: Cel, type: text }
-  - { field: done, heading: Kryteria ukończenia, type: list }
+  - { field: goal, heading: Goal, type: text }
+  - { field: done, heading: Done when, type: list }

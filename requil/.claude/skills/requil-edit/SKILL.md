@@ -1,88 +1,88 @@
 ---
 name: requil-edit
-description: Dodaje, zmienia, przemianowuje i usuwa byty w projekcie Requil (pliki entities/<rodzaj>/<id>.md z frontmatterem YAML i sekcjami ## Nagłówek), pilnuje _order.yaml, odwołań, pól wspólnych state/evidence/aliases, warunków when/unless i wikilinków, a po każdej edycji uruchamia check i czyta znaleziska. Używaj przy każdej zmianie treści projektu, np. "dodaj tabelę", "dopisz decyzję", "zmień byt", "usuń krok", "popraw odwołanie", "add an entity", "edit the blueprint", "rename entity", "fix check errors".
+description: Adds, changes, renames and deletes entities in a Requil project (files entities/<kind>/<id>.md with YAML front matter and ## Heading sections), keeps _order.yaml, references, the shared fields state/evidence/aliases, the when/unless conditions and wikilinks correct, and after every edit runs check and reads the findings. Use for every change to project content, for example "add a table", "add a decision", "change an entity", "add an entity", "rename an entity", "delete a step", "fix a reference", "edit the Requil project", "fix check errors".
 ---
 
-# requil-edit: zmiany bytów
+# requil-edit: changing entities
 
-`bp` = `node <narzędzie>/bin/requil.mjs` (narzędzie: trzy poziomy nad tym skillem; w paczce `../../requil` od projektu). Uruchamiaj z katalogu projektu z `.`.
+`requil` = `node <tool>/bin/requil.mjs` (the tool is three levels above this skill; in the repository it is `../../requil` from a project). Run it from the project directory with `.`.
 
-## Zasady nadrzędne
+## Overriding rules
 
-- Zmieniaj tylko to, o co poproszono. Nie poprawiaj przy okazji treści, stylu, kolejności kluczy ani formatowania innych bytów.
-- Edytuj tylko treść: `entities/`, `kinds/`, `views/`, `project.yaml`, `switches.yaml`, `details.yaml`, `exports/`. Nigdy `INDEX.md`, `FORMAT.md`, `index/` (generowane) ani `ui/` (stan interfejsu).
-- Po każdej porcji zmian: `bp check .`. Kod 0 i brak nowych ostrzeżeń = gotowe. `check` sam odświeża indeks.
+- Change only what was asked. Do not fix content, style, key order or formatting of other entities along the way.
+- Edit only content: `entities/`, `kinds/`, `views/`, `project.yaml`, `switches.yaml`, `details.yaml`, `exports/`. Never `INDEX.md`, `FORMAT.md`, `index/` (generated) or `ui/` (interface state).
+- After every batch of changes: `requil check .`. Exit code 0 and no new warnings = done. `check` refreshes the index by itself.
 
-## Przed pierwszą edycją (raz na rodzaj)
+## Before the first edit (once per kind)
 
-1. `INDEX.md` (jeśli jeszcze nie czytany), `FORMAT.md` (zasady wspólne, w tym nazwy pól warunków w tym projekcie).
-2. `index/format/<rodzaj>.md`: pola, typy, odwołania, sekcje i przycięty przykład. To wzór stylu pliku.
-3. Gdy dodajesz byt podobny do istniejącego: `bp show . <rodzaj>/<sąsiad>` i pisz w tym samym stylu.
+1. `INDEX.md` (if not read yet), `FORMAT.md` (shared rules, including the names of the condition fields in this project).
+2. `index/format/<kind>.md`: fields, types, references, sections and a trimmed example. It is the style model for the file.
+3. When you add an entity similar to an existing one: `requil show . <kind>/<neighbor>` and write in the same style.
 
-## Plik bytu
+## Entity file
 
 ```markdown
 ---
 id: invoice
-summary: Faktura wystawiona klientowi.
+summary: An invoice issued to a customer.
 fields:
   - { name: id, type: bigint, pk: true }
   - { name: client_id, type: bigint, fk: client }
 details:
 ---
 
-## Jak jest dziś
+## How it is today
 
-- Pierwszy punkt.
+- First point.
 ```
 
-- Ścieżka `entities/<rodzaj>/<id>.md`. Id: litery, cyfry, `-`, `_`, `.`, bez kropki na początku, do 96 znaków.
-- Gdy rodzaj ma `idField: id` (zobacz `index/format/<rodzaj>.md`, linia "Id:"), pierwszy klucz to `id:` równy nazwie pliku. Przy `idField: false` id jest tylko w nazwie pliku.
-- Kolejność kluczy frontmattera jest znacząca (kolejność w danych i eksporcie). Nowy klucz dopisz tam, gdzie stoi w definicji rodzaju.
-- Pola z sekcją (`sections` w rodzaju) piszesz jako `## Nagłówek` w treści: `list` to punkty `- tekst` (jeden punkt = jeden string, bez zawijania), `text` to jeden akapit. Klucz bez wartości we frontmatterze (`details:`) to zaślepka pozycji. Pole zagnieżdżone (`details.today`) trafia do sekcji tylko wtedy, gdy cały obiekt ma sekcje.
-- Tekst przed pierwszą sekcją i nagłówki spoza rodzaju to wolne notatki: nie trafiają do danych. Nie wstawiaj tam danych.
-- Styl zapisu narzędzia (tak zapisuje UI i `import-json`): lista małych map samych skalarów w stylu flow, jedna mapa w linii (`- { name: x, type: y }`, do ok. 120 znaków). Gdy choć jeden element listy ma zagnieżdżoną listę albo mapę (np. `values: [a, b]`) albo jest za długi, cała lista idzie w stylu blokowym (`- name: x` i wcięte klucze). `check` przyjmuje oba style, ale w projektach z testem bezstratności liczy się styl narzędzia.
-- Kolejność w kolekcji: dopisz id do `entities/<rodzaj>/_order.yaml` (lista `- id`) w miejscu, w którym byt ma się pokazać. Bez wpisu ostrzeżenie `order-missing`.
+- Path `entities/<kind>/<id>.md`. Id: letters, digits, `-`, `_`, `.`, no leading dot, up to 96 characters.
+- When the kind has `idField: id` (see `index/format/<kind>.md`, the "Id:" line), the first key is `id:` equal to the file name. With `idField: false` the id is only in the file name.
+- The order of the front matter keys is significant (order in the data and in the export). Add a new key where it stands in the kind definition.
+- Fields with a section (`sections` in the kind) are written as `## Heading` in the body: `list` is bullet points `- text` (one point = one string, no wrapping), `text` is one paragraph. A key without a value in the front matter (`details:`) is a position placeholder. A nested field (`details.today`) goes into a section only when the whole object has sections.
+- Text before the first section and headings outside the kind are free notes: they do not go into the data. Do not put data there.
+- The tool's writing style (this is how the UI and `import-json` write): a list of small maps of scalars only in flow style, one map per line (`- { name: x, type: y }`, up to about 120 characters). When at least one list item has a nested list or map (for example `values: [a, b]`) or is too long, the whole list goes in block style (`- name: x` and indented keys). `check` accepts both styles, but in projects with the lossless round trip test the tool's style is what counts.
+- Order in the collection: add the id to `entities/<kind>/_order.yaml` (a list `- id`) at the place where the entity should show up. Without the entry you get the `order-missing` warning.
 
-## Odwołania
+## References
 
-| Typ pola | Wartość |
+| Field type | Value |
 | --- | --- |
-| `ref` (`kind`) | samo `id` bytu tego rodzaju, np. `fk: client` |
-| `ref` (`kinds: [a, b]`) | `id`; szukane po rodzajach w podanej kolejności |
-| `ref` do projektu z `uses` | `alias:id`, np. `counterpart: panel:workspace` (tylko do odczytu, nie edytuj cudzego katalogu) |
-| `ref` z `item: lista.klucz` | klucz elementu listy w bycie wskazanym przez sąsiednie pole `ref` |
-| `children` | lista `id` dzieci (hierarchia); dziecko ma mieć jednego rodzica |
-| `map` z `keys` | klucze mapy to `id` bytów wskazanego rodzaju |
-| `embed` | cały byt innego rodzaju zapisany w środku (np. tabela wnoszona przez przełącznik) |
+| `ref` (`kind`) | just the `id` of an entity of that kind, for example `fk: client` |
+| `ref` (`kinds: [a, b]`) | `id`; looked up across the kinds in the given order |
+| `ref` to a project from `uses` | `alias:id`, for example `counterpart: panel:workspace` (read-only, do not edit the other project's directory) |
+| `ref` with `item: list.key` | the key of a list item in the entity pointed to by the neighboring `ref` field |
+| `children` | a list of child `id`s (hierarchy); a child should have one parent |
+| `map` with `keys` | the map keys are `id`s of entities of the given kind |
+| `embed` | a whole entity of another kind written inside (for example a table brought in by a switch) |
 
-Wikilink w sekcji, wolnej notatce albo polu `text`: `[[rodzaj/id]]` albo `[[rodzaj/id|tekst]]`. Zły link to błąd `link-missing`.
+Wikilink in a section, a free note or a `text` field: `[[kind/id]]` or `[[kind/id|text]]`. A bad link is the `link-missing` error.
 
-## Pola wspólne (każdy byt i każdy zagnieżdżony obiekt)
+## Shared fields (every entity and every nested object)
 
-- `state`: `built`, `planned` albo `concept`. `built` wymaga `evidence`.
-- `evidence`: lista `{ file: ... }`, `{ commit: ... }` albo `{ endpoint: ... }`, opcjonalnie z `note`.
-- `aliases`: lista dodatkowych nazw (dla `find` i wzmianek).
-- Warunek obecności: `when: <id przełącznika>` / `unless: <id>`. Projekt może je przemianować (`conditions` w `project.yaml`; w `reference-project` to `feature` i `hiddenBy`). Przełącznik musi istnieć (`condition-unknown`).
+- `state`: `built`, `planned` or `concept`. `built` requires `evidence`.
+- `evidence`: a list of `{ file: ... }`, `{ commit: ... }` or `{ endpoint: ... }`, optionally with `note`.
+- `aliases`: a list of additional names (for `find` and mentions).
+- Presence condition: `when: <switch id>` / `unless: <id>`. A project can rename them (`conditions` in `project.yaml`; in `reference-project` they are `feature` and `hiddenBy`). The switch must exist (`condition-unknown`).
 
-## Przepisy
+## Recipes
 
-- Dodanie: plik, wpis w `_order.yaml`, odwołania do istniejących bytów, `bp check .`.
-- Zmiana: edytuj tylko wskazane klucze albo sekcje. Nie przepisuj całego pliku narzędziem Write, jeśli wystarczy Edit.
-- Przemianowanie id: najpierw `bp refs . <adres> --in`, potem nazwa pliku, pole `id`, `_order.yaml`, każde odwołanie z listy i wikilinki, `bp check .`.
-- Usunięcie: najpierw `bp refs . <adres> --in` i pokaż userowi, co straci odwołanie. Usuń plik i wpis w `_order.yaml`, popraw albo usuń odwołania, `bp check .`.
-- Zmiana rodzaju (`kinds/<rodzaj>.yaml`) waliduje na nowo wszystkie byty tego rodzaju: po niej `bp check .` i przegląd ostrzeżeń `unknown-key` i `required`.
+- Add: the file, the entry in `_order.yaml`, references to existing entities, `requil check .`.
+- Change: edit only the indicated keys or sections. Do not rewrite the whole file with the Write tool when Edit is enough.
+- Rename an id: first `requil refs . <address> --in`, then the file name, the `id` field, `_order.yaml`, every reference from the list and the wikilinks, `requil check .`.
+- Delete: first `requil refs . <address> --in` and show the user which references will lose their target. Delete the file and the entry in `_order.yaml`, fix or remove the references, `requil check .`.
+- A change to a kind (`kinds/<kind>.yaml`) revalidates all entities of that kind: after it run `requil check .` and review the `unknown-key` and `required` findings.
 
-## Po edycji
+## After an edit
 
 ```
-bp check .            # kod 0 = bez błędów; odświeża INDEX.md, FORMAT.md, index/
-bp check . --no-write # tylko sprawdzenie; nieaktualny indeks daje błąd index-stale
-bp index . --verify   # kod 1, gdy indeks nieaktualny
+requil check .            # exit code 0 = no errors; refreshes INDEX.md, FORMAT.md, index/
+requil check . --no-write # check only; a stale index gives the index-stale error
+requil index . --verify   # exit code 1 when the index is stale
 ```
 
-Wyjście: linie `BŁĄD <plik>: <ścieżka>: <opis>. [kod]` i `uwaga ... [kod]`, na końcu `Błędy: N, ostrzeżenia: M.` Napraw wszystkie błędy, które dotyczą Twoich plików. Ostrzeżeń, które były przed Twoją zmianą, nie ruszaj bez prośby. Tabela kodów i napraw: `reference/check-codes.md`. Typy pól i schemat rodzaju: `../requil-new-project/reference/kinds.md`.
+Output: lines `ERROR <file>: <path>: <message>. [code]` and `warning ... [code]`, ending with `Errors: N, warnings: M.` Fix all errors that concern your files. Do not touch warnings that existed before your change unless asked. Table of codes and fixes: `reference/check-codes.md`. Field types and the kind schema: `../requil-new-project/reference/kinds.md`.
 
-## Uwaga o projekcie `reference-project`
+## Note about the `reference-project` project
 
-To odwzorowanie wzorca co do bajta: każda zmiana treści psuje `npm run test:roundtrip` i `test:parity` w narzędziu. Ćwicz i testuj na kopii katalogu (np. w katalogu tymczasowym), chyba że user wprost chce zmienić ten projekt.
+It reproduces the reference page byte for byte: every content change breaks `npm run test:roundtrip` and `test:parity` in the tool. Practice and test on a copy of the directory (for example in a temporary directory), unless the user explicitly wants to change this project.

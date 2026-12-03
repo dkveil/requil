@@ -1,68 +1,68 @@
 ---
 name: requil-dev
-description: Rozwija samo narzędzie Requil (kod w requil/src, testy w tests/): warstwy i aliasy, konwencje kodu (zero komentarzy, kebab-case, strzałki, type, bez any, rdzeń bez wiedzy o domenie), przepisy na nowy typ widoku, typ bloku szczegółów i komendę CLI, bramka testów i zasada 1:1 ze wzorcem (umowa DOM, motyw klasyczny nietykalny). Używaj przy zmianach kodu narzędzia, np. "dodaj typ widoku", "nowa komenda CLI", "napraw błąd w narzędziu", "zmień rdzeń", "add a view type", "fix the blueprint tool", "add a CLI command".
+description: Develops the Requil tool itself (code in requil/src, tests in tests/). Covers layers and aliases, code conventions (zero comments, kebab-case, arrow functions, type, no any, a core with no domain knowledge), recipes for a new view type, a new details block type and a new CLI command, the test gate and the 1:1 rule with the reference page (DOM contract, classic theme untouchable). Use for any change to the tool code, for example "add a view type", "add a CLI command", "fix a bug in the tool", "fix the Requil tool", "change the core".
 ---
 
-# requil-dev: rozwój narzędzia
+# requil-dev: developing the tool
 
-Katalog narzędzia: `requil/` (ten skill leży w `.claude/skills/requil-dev/`). Komendy uruchamiaj w nim. Kontrakt: `../docs/specs/requil-spec.md` i dokumenty obok; zmiana zachowania wymaga zmiany dokumentu w tym samym kroku.
+Tool directory: `requil/` (this skill lives in `.claude/skills/requil-dev/`). Run commands in it. Contract: `../docs/specs/requil-spec.md` and the documents next to it; a change in behavior requires a change to the document in the same step.
 
-## Warstwy (`src/`, aliasy w `tsconfig.json` i `vite.config.ts`)
+## Layers (`src/`, aliases in `tsconfig.json` and `vite.config.ts`)
 
-| Warstwa | Alias | Co | Nie wolno |
+| Layer | Alias | What | Not allowed |
 | --- | --- | --- | --- |
-| `core/` | `@core` | czyste funkcje: format, bundle, lint, schematy, szablony, silnik przełączników, indeks, schematy widoków | Reacta (poza `import type` w `model/plugin.types.ts`), DOM, `node:*` |
-| `server/` | `@server` | system plików, rejestr, API dla aplikacji, zapis indeksu | Reacta |
-| `cli/` | `@cli` | `main.ts`, `parse-args.ts`, `commands/<komenda>.ts` | logiki rdzenia w komendzie |
-| `app/` | brak (wejście) | punkt wejścia, motywy, most testowy | |
-| `widgets/` | `@widgets` | powłoka (`workspace`) | |
-| `features/` | `@features` | widoki (`*-view`), szczegóły, przełączniki, edytor, wybór projektu | importów z innych features poza barrelem |
-| `entities/` | `@entities` | `project`: store, API, akcje | |
-| `shared/` | `@shared` | `lib/` (np. `zod-setup`), `components/canvas`, `plugins/` | importów z wyższych warstw |
+| `core/` | `@core` | pure functions: format, bundle, lint, schemas, templates, switch engine, index, view schemas | React (except `import type` in `model/plugin.types.ts`), DOM, `node:*` |
+| `server/` | `@server` | file system, registry, API for the app, writing the index | React |
+| `cli/` | `@cli` | `main.ts`, `parse-args.ts`, `commands/<command>.ts` | core logic inside a command |
+| `app/` | none (entry) | entry point, themes, test bridge | |
+| `widgets/` | `@widgets` | the shell (`workspace`) | |
+| `features/` | `@features` | views (`*-view`), details, switches, editor, project switcher | imports from other features except through the barrel |
+| `entities/` | `@entities` | `project`: store, API, actions | |
+| `shared/` | `@shared` | `lib/` (for example `zod-setup`), `components/canvas`, `plugins/` | imports from higher layers |
 
-Importy w dół warstw, między folderami przez barrel `index.ts` (jawna lista eksportów), względne tylko wewnątrz folderu.
+Imports go down the layers, between folders through the barrel `index.ts` (an explicit export list), relative only inside a folder.
 
-## Konwencje (egzekwowane w review)
+## Conventions (enforced in review)
 
-- Zero komentarzy (żadnych banerów, JSDoc, opisów). Wyjątek: jedna linia "dlaczego" przy nieoczywistym obejściu.
-- Pliki kebab-case, named exports (bez `export default`), strzałki zamiast `function`, `type` zamiast `interface`, zero `enum`, zero `any` (`unknown` i zawężanie).
-- Nigdy `x === undefined`: truthiness albo `== null`.
-- Dane z zewnątrz (YAML, JSON, HTTP) przez schemat zod `XSchema`, typ przez `z.infer`, import zod z `@shared/lib/zod-setup`.
-- Guard clauses, `catch (error)`, stałe `SCREAMING_SNAKE_CASE` z jednostką (`DEFAULT_BUDGET_CHARS`).
-- Plik do ok. 250 linii, komponent na plik, stan i efekty w hookach `use-*.ts`, propsy destrukturyzowane w sygnaturze.
-- Rdzeń nie zna domeny: w `src/` nie ma słów ani stałych domeny projektów (nazwy rodzajów, pól, etykiet). Wszystko przychodzi z YAML projektu. Teksty powłoki UI i domyślne etykiety widoków po angielsku; projekt nadpisuje etykiety w swoim YAML.
-- Reużywaj komponentów z `src/shared/components` (`Dialog`, `DialogActions`, `DialogError`, `PopoverMenu`, `Canvas`) i hooków z `@shared/lib/overlay` (`useModalFocus`, `useDismiss`, `useMenuKeyboard`). Nie twórz drugiej kopii okna, menu ani ich stylów w folderze feature'a; wspólne style menu i okien są w `src/app/styles/shell.css`.
-- Bez nowych zależności i bez zmian `package.json` bez zgody usera.
-- Dokumenty po polsku, bez em dash i en dash.
+- Zero comments (no banners, no JSDoc, no descriptions). Exception: one "why" line next to a non-obvious workaround.
+- Kebab-case files, named exports (no `export default`), arrow functions instead of `function`, `type` instead of `interface`, zero `enum`, zero `any` (`unknown` and narrowing).
+- Never `x === undefined`: use truthiness or `== null`.
+- External data (YAML, JSON, HTTP) goes through a zod schema `XSchema`, the type through `z.infer`, zod imported from `@shared/lib/zod-setup`.
+- Guard clauses, `catch (error)`, `SCREAMING_SNAKE_CASE` constants with the unit (`DEFAULT_BUDGET_CHARS`).
+- A file up to about 250 lines, one component per file, state and effects in `use-*.ts` hooks, props destructured in the signature.
+- The core knows no domain: `src/` contains no words or constants from any project domain (names of kinds, fields, labels). Everything comes from the project YAML. A project overrides view labels in its own YAML.
+- Reuse the components from `src/shared/components` (`Dialog`, `DialogActions`, `DialogError`, `NameDialog`, `PopoverMenu`, `Canvas`) and the hooks from `@shared/lib/overlay` (`useModalFocus`, `useDismiss`, `useMenuKeyboard`). Do not create a second copy of a dialog, a menu or their styles in a feature folder; the shared menu and dialog styles are in `src/app/styles/shell.css`.
+- No new dependencies and no `package.json` changes without the owner's consent.
+- All code, UI text, documents, agent instructions and commit messages are in English. Documents contain no em dashes or en dashes.
 
-## Zasada 1:1 ze wzorcem
+## The 1:1 rule with the reference page
 
-- `reference/reference-project/db-playground.html` (w paczce) jest wzorcem: projekt `reference-project` ma dawać ten sam DOM, teksty i geometrię. Katalogi `reference/` i `legacy/` tylko do odczytu.
-- Umowa DOM: klasy i id wzorca z prefiksem `bp-`, atrybuty `data-*` bez zmian, `data-bp-*` wolne dla narzędzia.
-- `src/app/styles/classic.css` (motyw klasyczny) jest nietykalny. Nowe style w osobnych plikach; motyw minimalny tylko pod `[data-bp-theme=minimal]` (`docs/specs/ui-theme.md`).
-- Nie zmieniaj treści `projects/reference-project/`: to fixture testów bezstratności i porównania.
+- `reference/reference-project/db-playground.html` (path from the repository root) is the reference page: the project `reference-project` must give the same DOM, texts and geometry. The directories `reference/` and `legacy/` are read-only.
+- DOM contract: the classes and ids of the reference page with the `bp-` prefix, `data-*` attributes unchanged, `data-bp-*` free for the tool.
+- `src/app/styles/classic.css` (the classic theme) must not be touched. New styles go into separate files; the minimal theme only under `[data-bp-theme=minimal]` (`docs/specs/ui-theme.md`).
+- Do not change the content of `projects/reference-project/`: it is the fixture of the lossless round trip and comparison tests.
 
-## Bramka testów (przed oddaniem)
+## Test gate (before handing over)
 
 ```
 npm run typecheck        # tsc --noEmit
-npm run build            # typy i build Vite
-npm run test:roundtrip   # JSON z reference-project co do bajta = wzorzec; parse -> serialize każdego pliku
-npm run test:engine      # silnik przełączników kontra kod wzorca
-npm run test:core        # rdzeń na projekcie przykładowym
-npm run test:index       # budżety indeksu, determinizm, świeżość
-npm run test:editor      # edycja przez serwer i patchEntity zachowuje komentarze i kolejność
-npm run test:parity      # Playwright: wzorzec kontra narzędzie (długie; zawęż: node tests/parity/run.mjs --only=model)
-npm run test:views       # widoki na projekcie minimalnym i product-model, reguły pluginu w UI, plansze bez pozycji
-npm run check -- ../projects/reference-project   # 0 błędów, 0 ostrzeżeń
+npm run build            # types and the Vite build
+npm run test:roundtrip   # JSON from reference-project byte for byte = reference; parse -> serialize of every file
+npm run test:engine      # switch engine against the reference code
+npm run test:core        # the core on a sample project
+npm run test:index       # index budgets, determinism, freshness
+npm run test:editor      # editing through the server and patchEntity keeps comments and order
+npm run test:parity      # Playwright: reference page against the tool (long; narrow it: node tests/parity/run.mjs --only=model)
+npm run test:views       # views on a minimal project and on product-model, plugin rules in the UI, boards without positions
+npm run check -- ../projects/reference-project   # 0 errors, 0 warnings
 ```
 
-Uruchamiaj testy dotyczące zmiany w trakcie, całą bramkę przed oddaniem. Wynik raportuj liczbami z wyjścia, nie słowem "działa". Zmiana generatora indeksu zmienia `INDEX.md`/`index/` projektów: odśwież je `npm run check -- ../projects/<id>` i opisz w raporcie.
+Run the tests that concern your change while you work, and the whole gate before handing over. Report the result with numbers from the output, not with the word "works". A change to the index generator changes the `INDEX.md`/`index/` of the projects: refresh them with `npm run check -- ../projects/<id>` and describe it in the report.
 
-## Przepisy
+## Recipes
 
-Nowy typ widoku, nowy blok szczegółów, nowa komenda CLI, nowa opcja pola rodzaju, nowa reguła lintu: `reference/recipes.md`.
+New view type, new details block, new CLI command, new kind field option, new lint rule: `reference/recipes.md`.
 
-## Uruchamianie kodu TS w Node
+## Running TS code in Node
 
-`node bin/run-ts.mjs <plik.ts> [argumenty]` ładuje moduł przez Vite SSR (aliasy działają) i woła eksport `main(args): Promise<number>`. Tak działają `bin/requil.mjs` i testy w `tests/*/run.mjs`.
+`node bin/run-ts.mjs <file.ts> [arguments]` loads the module through Vite SSR (aliases work) and calls the export `main(args): Promise<number>`. This is how `bin/requil.mjs` and the tests in `tests/*/run.mjs` work.

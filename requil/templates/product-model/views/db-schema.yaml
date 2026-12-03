@@ -1,9 +1,9 @@
-id: schemat-bazy
-name: Schemat bazy
+id: db-schema
+name: Database schema
 type: graph
 onCardClick: details
 home: { x: 20, y: 80, z: 1 }
-autoLayout: { title: Ułóż tabele kolumnami według powiązań }
+autoLayout: { title: Arrange tables in columns by their links }
 nodes:
   - kind: table
     card:
