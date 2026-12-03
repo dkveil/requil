@@ -1,6 +1,6 @@
 # Format plików projektu i CLI
 
-Uzupełnienie rozdziałów 3, 4, 5, 9 i 10 specu (`product-blueprint-spec.md`). Opisuje to, co robi kod w `src/core/format`, `src/core/bundle`, `src/core/lint`, `src/core/assemble`, `src/core/agent-docs`, `src/server/project-fs` i `src/cli`.
+Uzupełnienie rozdziałów 3, 4, 5, 9 i 10 specu (`requil-spec.md`). Opisuje to, co robi kod w `src/core/format`, `src/core/bundle`, `src/core/lint`, `src/core/assemble`, `src/core/agent-docs`, `src/server/project-fs` i `src/cli`.
 
 ## Plik bytu
 
@@ -130,7 +130,7 @@ ids: {}
 
 ## CLI
 
-`node bin/blueprint.mjs <komenda>` albo `npm run blueprint -- <komenda>`:
+`node bin/requil.mjs <komenda>` albo `npm run requil -- <komenda>`:
 
 - `check <katalog> [--no-write]`: `checkProject` (wczytanie, walidacja, lint, `switches.yaml`, `details.yaml`, widoki) i reguły pluginów (wczytanie i każda reguła osobno: wyjątek reguły to błąd `plugin-rule-error` z id reguły, znaleziska spoza schematu `plugin-rule-invalid`), wikilinki i streszczenia (`link-missing`, `link-alias`, `link-ambiguous`, `summary-*`), wypisanie znalezisk, zapis indeksu dla agentów (`INDEX.md`, `FORMAT.md`, `index/`). `--no-write` nie pisze i zgłasza `index-stale`, gdy indeks jest nieaktualny. Kod 1, gdy są błędy.
 - `export <katalog> <nazwa> [--out plik]`: dokument JSON na wyjście albo do pliku.
@@ -146,4 +146,4 @@ Indeks dla agentów ([agent-index.md](agent-index.md)): `INDEX.md` (mapa projekt
 
 ## Test bezstratności
 
-`npm run test:roundtrip`: składa `projects/accountant-panel` eksportem `schema` i porównuje co do bajta ze skryptem `schema` z `reference/accountant-panel/db-playground.html`; sprawdza, że `parse -> serialize` każdego pliku bytu daje identyczny plik, oraz że `patchEntityFile` zachowuje komentarze, kolejność kluczy i notatki.
+`npm run test:roundtrip`: składa `projects/reference-project` eksportem `schema` i porównuje co do bajta ze skryptem `schema` z `reference/reference-project/db-playground.html`; sprawdza, że `parse -> serialize` każdego pliku bytu daje identyczny plik, oraz że `patchEntityFile` zachowuje komentarze, kolejność kluczy i notatki.

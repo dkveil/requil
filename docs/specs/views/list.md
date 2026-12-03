@@ -1,6 +1,6 @@
 # Widok `list`
 
-Tabela bytów wskazanych rodzajów z filtrami, sortowaniem i panelem szczegółów po prawej. Z panelu szczegółów otwiera się formularz edycji bytu. Kod: `product-blueprint/src/features/list-view/` (schemat konfiguracji: `product-blueprint/src/core/views/list-view.schema.ts`) i `product-blueprint/src/features/entity-editor/`.
+Tabela bytów wskazanych rodzajów z filtrami, sortowaniem i panelem szczegółów po prawej. Z panelu szczegółów otwiera się formularz edycji bytu. Kod: `requil/src/features/list-view/` (schemat konfiguracji: `requil/src/core/views/list-view.schema.ts`) i `requil/src/features/entity-editor/`.
 
 ## Przykład
 

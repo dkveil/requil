@@ -1,6 +1,6 @@
 # Widok `graph` (plansza)
 
-Plansza z kartami bytów i krawędziami z pól `ref`. Pan, zoom, "Dopasuj" i "Reset" daje wspólne płótno powłoki. Widok dokłada karty, krawędzie SVG, przeciąganie kart ze skokiem siatki, auto layout kolumnami według powiązań, podświetlenie elementów wniesionych przez przełącznik wskazany w panelu i skok do karty (`navigate`). Kod: `product-blueprint/src/features/graph-view/`, schemat: `product-blueprint/src/core/views/graph-view.schema.ts`.
+Plansza z kartami bytów i krawędziami z pól `ref`. Pan, zoom, "Dopasuj" i "Reset" daje wspólne płótno powłoki. Widok dokłada karty, krawędzie SVG, przeciąganie kart ze skokiem siatki, auto layout kolumnami według powiązań, podświetlenie elementów wniesionych przez przełącznik wskazany w panelu i skok do karty (`navigate`). Kod: `requil/src/features/graph-view/`, schemat: `requil/src/core/views/graph-view.schema.ts`.
 
 Komponent nie zna domeny: rodzaje, pola, etykiety, kolory i stałe układu pochodzą z pliku widoku. Struktura DOM odpowiada planszy wzorca: `#bp-model-layer > svg#bp-edges + div#bp-tables`, karta to `article.bp-table` z `data-id`.
 
@@ -72,8 +72,8 @@ Węzeł nie ma pozycji, gdy nie ma wpisu w `ui/layout.json` i nie ma liczbowych 
 - Pozostałe idą kolumnami według rodzaju (kolejność definicji `nodes`), jedna karta pod drugą z odstępem `gap`; kolumna zawija się, gdy przekroczy wysokość ułożonego drzewa, ale nie mniej niż 900 px.
 - Karty nie nachodzą na siebie ani na karty już ułożone. Węzły, które pojawią się później (np. po włączeniu przełącznika), nie są rozmieszczane automatycznie: służy do tego przycisk "Ułóż".
 
-W `accountant-panel` każdy węzeł ma pozycję z pól bytu, więc nic się tam nie zmienia. Sprawdzian: `npm run test:views` (plansze `product-model` bez `ui/`: 0 nakładań, układ zapisany i taki sam po ponownym wczytaniu), zrzut `docs/parity/tool/product-model-fundament.png`.
+W `reference-project` każdy węzeł ma pozycję z pól bytu, więc nic się tam nie zmienia. Sprawdzian: `npm run test:views` (plansze `product-model` bez `ui/`: 0 nakładań, układ zapisany i taki sam po ponownym wczytaniu), zrzut `docs/parity/tool/product-model-fundament.png`.
 
 ## Przykład
 
-`projects/accountant-panel/views/model.yaml` (zakładka "Model bazy" wzorca): notatki, systemy zewnętrzne z kolorem z rodzaju `system`, tabele z wierszami kolumn, plakietkami PK/FK/UQ, ograniczeniami, decyzjami i przypisami, krawędzie z kluczy obcych i z linków systemów zewnętrznych.
+`projects/reference-project/views/model.yaml` (zakładka "Model bazy" wzorca): notatki, systemy zewnętrzne z kolorem z rodzaju `system`, tabele z wierszami kolumn, plakietkami PK/FK/UQ, ograniczeniami, decyzjami i przypisami, krawędzie z kluczy obcych i z linków systemów zewnętrznych.

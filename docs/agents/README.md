@@ -1,36 +1,36 @@
-# Agenci AI w Product Blueprint
+# Agenci AI w Requil
 
 Skille i instrukcje, dzięki którym agent (Claude Code, Codex i podobne) czyta projekt tanio, zmienia byty, zakłada projekty, konfiguruje widoki, pisze pluginy, mapuje kod i rozwija samo narzędzie. Wszystkie są po polsku, nazwy pól i komend jak w narzędziu.
 
 ## Co jest
 
-Skille w formacie Agent Skills (`SKILL.md` z frontmatterem `name` i `description`, szczegóły w `reference/` i `examples/` czytane tylko w razie potrzeby) w `product-blueprint/.claude/skills/`:
+Skille w formacie Agent Skills (`SKILL.md` z frontmatterem `name` i `description`, szczegóły w `reference/` i `examples/` czytane tylko w razie potrzeby) w `requil/.claude/skills/`:
 
 | Skill | Do czego | Linie `SKILL.md` |
 | --- | --- | --- |
-| `blueprint-read` | czytanie projektu: `INDEX.md`, grep w `index/*.tsv` (bez `grep -P`), komendy `find`/`list`/`card`/`refs`/`path`/`subtree`/`impact`/`show`, notacja warunków, budżety, uruchomienie aplikacji | 89 |
-| `blueprint-edit` | dodawanie, zmiana, przemianowanie i usuwanie bytów, `_order.yaml`, odwołania, pola wspólne, `check` i kody znalezisk | 88 |
-| `blueprint-new-project` | nowy projekt (szablon, kopia, od zera), projekt rodzajów i streszczeń, rejestr, pierwszy widok, kiedy przełączniki | 77 |
-| `blueprint-views` | widoki `list`, `graph`, `tree`, `doc`, `details.yaml`, `switches.yaml` na sprawdzonych przykładach | 84 |
-| `blueprint-plugin` | plugin projektu: renderer, widok z kontekstem, reguły (z próbą dającą ostrzeżenie), interfejs importera, plugin czy rdzeń | 75 |
-| `blueprint-map-code` | mapowanie kodu i produkcji na byty `state: built` z `evidence`, porcjami, bez zgadywania | 66 |
-| `blueprint-dev` | rozwój narzędzia: warstwy, konwencje, przepisy (typ widoku, blok, komenda), bramka testów, zasada 1:1 | 67 |
+| `requil-read` | czytanie projektu: `INDEX.md`, grep w `index/*.tsv` (bez `grep -P`), komendy `find`/`list`/`card`/`refs`/`path`/`subtree`/`impact`/`show`, notacja warunków, budżety, uruchomienie aplikacji | 89 |
+| `requil-edit` | dodawanie, zmiana, przemianowanie i usuwanie bytów, `_order.yaml`, odwołania, pola wspólne, `check` i kody znalezisk | 88 |
+| `requil-new-project` | nowy projekt (szablon, kopia, od zera), projekt rodzajów i streszczeń, rejestr, pierwszy widok, kiedy przełączniki | 77 |
+| `requil-views` | widoki `list`, `graph`, `tree`, `doc`, `details.yaml`, `switches.yaml` na sprawdzonych przykładach | 84 |
+| `requil-plugin` | plugin projektu: renderer, widok z kontekstem, reguły (z próbą dającą ostrzeżenie), interfejs importera, plugin czy rdzeń | 75 |
+| `requil-map-code` | mapowanie kodu i produkcji na byty `state: built` z `evidence`, porcjami, bez zgadywania | 66 |
+| `requil-dev` | rozwój narzędzia: warstwy, konwencje, przepisy (typ widoku, blok, komenda), bramka testów, zasada 1:1 | 67 |
 
 Instrukcje stałe:
 
-- `product-blueprint/AGENTS.md` (i `CLAUDE.md` z linią `@AGENTS.md`): agent rozwijający narzędzie.
-- `projects/accountant-panel/AGENTS.md`, `projects/product-model/AGENTS.md`, `product-blueprint/templates/{empty,product-model}/AGENTS.md` (i `CLAUDE.md` obok): agent pracujący na danych projektu. Krótkie, bo mapę i przepisy niesie generowany `INDEX.md`. Projekt założony z szablonu dostaje je automatycznie (kopia szablonu). Projekt założony jako kopia innego projektu (UI albo `blueprint new --copy`) dostaje je z szablonu `empty`.
+- `requil/AGENTS.md` (i `CLAUDE.md` z linią `@AGENTS.md`): agent rozwijający narzędzie.
+- `projects/reference-project/AGENTS.md`, `projects/product-model/AGENTS.md`, `requil/templates/{empty,product-model}/AGENTS.md` (i `CLAUDE.md` obok): agent pracujący na danych projektu. Krótkie, bo mapę i przepisy niesie generowany `INDEX.md`. Projekt założony z szablonu dostaje je automatycznie (kopia szablonu). Projekt założony jako kopia innego projektu (UI albo `blueprint new --copy`) dostaje je z szablonu `empty`.
 
 ## Instalacja
 
-Skille działają od razu, gdy agent pracuje w katalogu `product-blueprint/` (Claude Code czyta `.claude/skills/` projektu). Dla pracy w innym repo, np. z danymi projektów:
+Skille działają od razu, gdy agent pracuje w katalogu `requil/` (Claude Code czyta `.claude/skills/` projektu). Dla pracy w innym repo, np. z danymi projektów:
 
-- Globalnie dla Claude Code: skopiuj albo podlinkuj katalogi `product-blueprint/.claude/skills/blueprint-*` do `~/.claude/skills/`.
+- Globalnie dla Claude Code: skopiuj albo podlinkuj katalogi `requil/.claude/skills/blueprint-*` do `~/.claude/skills/`.
 - W repo z danymi: skopiuj albo podlinkuj je do `<repo>/.claude/skills/`.
-- Dowiązanie: `ln -s <narzędzie>/.claude/skills/blueprint-read ~/.claude/skills/blueprint-read` (Linux, macOS, Git Bash z uprawnieniem do symlinków). Na Windows bez uprawnień administratora: `mklink /J %USERPROFILE%\.claude\skills\blueprint-read <narzędzie>\.claude\skills\blueprint-read` (junction).
+- Dowiązanie: `ln -s <narzędzie>/.claude/skills/requil-read ~/.claude/skills/requil-read` (Linux, macOS, Git Bash z uprawnieniem do symlinków). Na Windows bez uprawnień administratora: `mklink /J %USERPROFILE%\.claude\skills\requil-read <narzędzie>\.claude\skills\requil-read` (junction).
 - Inne agenty (np. Codex): skopiuj katalogi do ich katalogu skilli, jeśli go obsługują. Każdy `AGENTS.md` projektu i narzędzia wymienia ścieżki `SKILL.md`, więc agent bez obsługi skilli czyta je wprost.
 
-Skille nie zawierają ścieżek bezwzględnych. Narzędzie wskazują względnie (trzy poziomy nad `SKILL.md`, a od projektu w paczce `../../product-blueprint`); po instalacji globalnej agent bierze ścieżkę narzędzia z `AGENTS.md` projektu albo pyta usera.
+Skille nie zawierają ścieżek bezwzględnych. Narzędzie wskazują względnie (trzy poziomy nad `SKILL.md`, a od projektu w paczce `../../requil`); po instalacji globalnej agent bierze ścieżkę narzędzia z `AGENTS.md` projektu albo pyta usera.
 
 ## Pliki `AGENTS.md` w projekcie a indeks
 
@@ -38,9 +38,9 @@ Wczytywanie projektu pomija `AGENTS.md` i `CLAUDE.md` w katalogu projektu (`SKIP
 
 ## Jak sprawdzono
 
-Wszystkie komendy, ścieżki i nazwy pól w skillach sprawdzono w kodzie (`src/cli/`, `src/core/model/*.types.ts`, schematy w `src/core/schema/`, `src/core/views/`, `src/core/switches/`) i uruchomieniem na kopiach projektów w katalogu tymczasowym. Przykłady YAML (`blueprint-new-project/examples/starter/`, `blueprint-views/examples/`, `blueprint-plugin/examples/`) dają `check` z kodem 0. Dodatkowo aplikacja (serwer Vite z rejestrem w katalogu tymczasowym, Playwright) otworzyła wszystkie widoki przykładów (`list`, `graph`, `tree`, `doc`, widok z pluginu, karta `plugin`) bez błędów konsoli i bez błędu konfiguracji widoku.
+Wszystkie komendy, ścieżki i nazwy pól w skillach sprawdzono w kodzie (`src/cli/`, `src/core/model/*.types.ts`, schematy w `src/core/schema/`, `src/core/views/`, `src/core/switches/`) i uruchomieniem na kopiach projektów w katalogu tymczasowym. Przykłady YAML (`requil-new-project/examples/starter/`, `requil-views/examples/`, `requil-plugin/examples/`) dają `check` z kodem 0. Dodatkowo aplikacja (serwer Vite z rejestrem w katalogu tymczasowym, Playwright) otworzyła wszystkie widoki przykładów (`list`, `graph`, `tree`, `doc`, widok z pluginu, karta `plugin`) bez błędów konsoli i bez błędu konfiguracji widoku.
 
-### Próba 1: czytanie (`blueprint-read`) na kopii `accountant-panel`
+### Próba 1: czytanie (`requil-read`) na kopii `reference-project`
 
 | Krok | Znaki |
 | --- | --- |
@@ -53,11 +53,11 @@ Wszystkie komendy, ścieżki i nazwy pól w skillach sprawdzono w kodzie (`src/c
 
 Razem z danych projektu 6,1 tys. znaków (`INDEX.md`, `card`, `impact`, `path`), z pełną listą krawędzi 6,7 tys. Dawniej te same trzy pytania wymagały ok. 150 plików bytów (ok. 140 tys. znaków) plus starego `INDEX.md` i `FORMAT.md`. Wniosek z próby: na pytanie "kto wskazuje" `card` odpowiada taniej niż `refs` (krawędzie do elementów listy, np. `#fields.status`, mnożą linie `refs`); skill to teraz mówi.
 
-### Próba 2: edycja (`blueprint-edit`) na kopii `accountant-panel`
+### Próba 2: edycja (`requil-edit`) na kopii `reference-project`
 
 Dodano tabelę `table/invoice_export` z kluczem obcym `fk: workspace` i decyzję `decision/invoice-export-format` z `tables: [invoice_export]` i wikilinkiem w sekcji, oba id dopisane do `_order.yaml`. Przeczytane: `FORMAT.md` (3 558 znaków), `index/format/table.md` (1 212), `index/format/decision.md` (1 539), końcówki `_order.yaml`. Wynik: `check` kod 0, 0 błędów, 0 ostrzeżeń, `index --verify` kod 0, `card` pokazuje krawędzie `ref` i `link` z decyzji. Luka znaleziona próbą: lista kolumn z jednym elementem z `values: [csv, pdf]` w stylu flow przechodzi `check`, ale narzędzie zapisałoby ją w stylu blokowym (test bezstratności liczy styl). Skill opisuje teraz regułę stylu.
 
-### Próba 3: nowy projekt (`blueprint-new-project`)
+### Próba 3: nowy projekt (`requil-new-project`)
 
 Kopia `templates/empty` do katalogu tymczasowego, `project.yaml` z nowym `id`, rodzaje `author` i `book` (`book.author: ref`, `genre: enum`, sekcje), widok `list` z filtrami, po jednym bycie. Wynik: `check` kod 0, 0 znalezisk, indeks zapisany (6 plików), streszczenia w `entities.tsv` z autorem przez odwołanie. Widok otwiera się w aplikacji bez błędów. Luka: szablon `summary` daje surową wartość `enum` (`novel`, nie `Powieść`); skill to opisuje.
 

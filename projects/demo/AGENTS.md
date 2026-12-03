@@ -1,8 +1,8 @@
-# Projekt Product Blueprint: instrukcja dla agenta
+# Projekt Requil: instrukcja dla agenta
 
-Dane projektu Product Blueprint. Narzędzie to katalog `product-blueprint` z `bin/blueprint.mjs`; w domyślnym układzie (projekt obok rejestru `projects/registry.yaml`) leży pod `../../product-blueprint`. Gdy go tam nie ma, zapytaj usera o ścieżkę. `bp` = `node <narzędzie>/bin/blueprint.mjs`, uruchamiane z tego katalogu z `.` jako projektem.
+Dane projektu Requil. Narzędzie to katalog `requil` z `bin/requil.mjs`; w domyślnym układzie (projekt obok rejestru `projects/registry.yaml`) leży pod `../../requil`. Gdy go tam nie ma, zapytaj usera o ścieżkę. `bp` = `node <narzędzie>/bin/requil.mjs`, uruchamiane z tego katalogu z `.` jako projektem.
 
-- Projekt powstał z szablonu: dopasuj `project.yaml` (`id` równe nazwie katalogu, `name`, `description`) i rodzaje w `kinds/` do produktu, zanim dodasz byty (skill `blueprint-new-project`).
+- Projekt powstał z szablonu: dopasuj `project.yaml` (`id` równe nazwie katalogu, `name`, `description`) i rodzaje w `kinds/` do produktu, zanim dodasz byty (skill `requil-new-project`).
 - Ten plik możesz uzupełnić o zasady konkretnego projektu (np. czego nie zmieniać, kto decyduje).
 
 ## Zasady
@@ -15,4 +15,4 @@ Dane projektu Product Blueprint. Narzędzie to katalog `product-blueprint` z `bi
 
 ## Skille
 
-`<narzędzie>/.claude/skills/blueprint-*/SKILL.md`: `blueprint-read` (czytanie), `blueprint-edit` (zmiany bytów), `blueprint-new-project` (rodzaje), `blueprint-views` (widoki, szczegóły, przełączniki), `blueprint-plugin`, `blueprint-map-code`. Agent bez obsługi skilli czyta `SKILL.md` wprost.
+`<narzędzie>/.claude/skills/blueprint-*/SKILL.md`: `requil-read` (czytanie), `requil-edit` (zmiany bytów), `requil-new-project` (rodzaje), `requil-views` (widoki, szczegóły, przełączniki), `requil-plugin`, `requil-map-code`. Agent bez obsługi skilli czyta `SKILL.md` wprost.

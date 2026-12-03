@@ -4,7 +4,7 @@ Checked on 2026-12-03. Star counts and prices are as shown on the linked pages t
 
 ## 1. Summary
 
-Product Blueprint sits where three crowded categories meet and belongs fully to none of them:
+Requil sits where three crowded categories meet and belongs fully to none of them:
 
 - **Architecture maps** (Structurizr, LikeC4, IcePanel, groma.md) describe structure, not product scope.
 - **Spec-driven development** (Spec Kit, OpenSpec, Kiro, BMAD) turns one change into requirements, a design and tasks. It has huge adoption but no persistent, visual model of the whole product, and its known weakness is spec drift.
@@ -23,7 +23,7 @@ Clearest differentiator: none of the tools found treats **scope as a switchable 
 
 | Tool | Data location | License | Agent support | Scope or feature modelling | Current state from code | Visual map |
 | --- | --- | --- | --- | --- | --- | --- |
-| Product Blueprint | Markdown and YAML in git | Planned open source | CLI, TSV index, skills, concept brief | Switches with dependencies, impact, cost; concepts and stages | Planned (agent skill after merges) | Boards, trees, lists, docs, local web UI |
+| Requil | Markdown and YAML in git | Planned open source | CLI, TSV index, skills, concept brief | Switches with dependencies, impact, cost; concepts and stages | Planned (agent skill after merges) | Boards, trees, lists, docs, local web UI |
 | pdd-kit | Markdown beside the code | MIT | Skills (`/pdd-map`, `/pdd-ideate`, `/pdd-verify`) | Capabilities, journeys, business rules, "variations" | Yes ("map existing repo") | "Visual report" (depth unverified) |
 | groma.md | `groma/` folder, Markdown (Open Knowledge Format) | MIT | CLI with agent instructions; no MCP mentioned | Drafts and flows only | Yes, deterministic scanners, 12 languages plus 13 experimental | C4 map on localhost, static export |
 | Ontology Atlas | `atlas/` Markdown in repo | MIT | Built-in MCP server (read and write) | None | Declared `path` per concept, not derived | macOS app, several map layouts |

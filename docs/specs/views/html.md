@@ -1,6 +1,6 @@
 # Widok `html` (strona dowolna)
 
-Zakładka z dowolną treścią HTML. Służy do dokumentacji i stron, których nie da się złożyć z danych: agent pisze plik HTML, aplikacja go pokazuje. Kod: `product-blueprint/src/features/html-view/`.
+Zakładka z dowolną treścią HTML. Służy do dokumentacji i stron, których nie da się złożyć z danych: agent pisze plik HTML, aplikacja go pokazuje. Kod: `requil/src/features/html-view/`.
 
 ## Pliki
 

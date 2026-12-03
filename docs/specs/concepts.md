@@ -77,10 +77,10 @@ Code: `src/server/project-fs/concept-files.ts` (`createConcept`, `updateConcept`
 ## CLI
 
 ```
-node bin/blueprint.mjs concept <project dir>                          # list: id, status, switch count, name (tab separated)
-node bin/blueprint.mjs concept <project dir> <concept id>             # brief of all switches of the concept
-node bin/blueprint.mjs concept <project dir> <id> --features a,b,c    # brief of the given ones only
-node bin/blueprint.mjs concept <project dir> <id> --selected          # brief of the ones the user has switched on in the app
+node bin/requil.mjs concept <project dir>                          # list: id, status, switch count, name (tab separated)
+node bin/requil.mjs concept <project dir> <concept id>             # brief of all switches of the concept
+node bin/requil.mjs concept <project dir> <id> --features a,b,c    # brief of the given ones only
+node bin/requil.mjs concept <project dir> <id> --selected          # brief of the ones the user has switched on in the app
 ```
 
 `--selected` reads `switches` and `defaultsRev` from `ui/state.json` and rebuilds the state with `engine.restore`, so a switch without a saved value counts by its default. Hiding a concept (`conceptsOff`) does not matter here: the ticks count. This is how an agent learns what the user has ticked in the app. The brief is printed whole, without the `--budget` limit. Exit code 1 with a message on stderr: unknown concept, an id in `--features` outside the concept, `--features` together with `--selected`, unknown flag.

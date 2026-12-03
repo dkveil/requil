@@ -1,8 +1,8 @@
 # Testy porównawcze: wzorzec kontra narzędzie
 
-Harness: `product-blueprint/tests/parity/` (Playwright, Chromium). Porównuje stronę wzorca `reference/accountant-panel/db-playground.html` z widokami narzędzia dla projektu `accountant-panel`.
+Harness: `requil/tests/parity/` (Playwright, Chromium). Porównuje stronę wzorca `reference/reference-project/db-playground.html` z widokami narzędzia dla projektu `reference-project`.
 
-## Komendy (z katalogu `product-blueprint/`)
+## Komendy (z katalogu `requil/`)
 
 - `npm run test:parity`: pełne porównanie wzorca z narzędziem (serwer Vite startuje sam, z tymczasową kopią `projects/`).
 - `node tests/parity/run.mjs --tool-url=http://127.0.0.1:4310`: porównanie z już działającym serwerem.
@@ -17,7 +17,7 @@ Wynik: podsumowanie w konsoli i `tests/parity/out/report.md` (pierwsze 50 różn
 
 ## Stany
 
-`default` (pusty zapis), `all-off`, `all-on`, `random-01` do `random-20`. Przełączniki losuje ten sam LCG co `reference/accountant-panel/generators/tests/sweep.mjs` (ziarno 7, ta sama kolejność wywołań), pozostałe pola stanu (zakładka, tryb kart, filtr gałęzi, ekrany, panel, otwarte grupy, pozycje) osobny LCG z ziarnem 17.
+`default` (pusty zapis), `all-off`, `all-on`, `random-01` do `random-20`. Przełączniki losuje ten sam LCG co `reference/reference-project/generators/tests/sweep.mjs` (ziarno 7, ta sama kolejność wywołań), pozostałe pola stanu (zakładka, tryb kart, filtr gałęzi, ekrany, panel, otwarte grupy, pozycje) osobny LCG z ziarnem 17.
 
 ## Umowa DOM
 

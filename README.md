@@ -1,4 +1,4 @@
-# Product Blueprint
+# Requil
 
 A local tool for mapping a product: files for agents, a UI for people. A project is a folder of Markdown and YAML files that describe what the product is made of (screens, endpoints, tables, features, decisions) and how the parts relate. The UI renders those files as boards, trees, lists and documents; agents read and edit the same files through a token-cheap index and a CLI.
 
@@ -6,14 +6,14 @@ Status: early, private, not yet ready for outside use.
 
 ## Layout
 
-- `product-blueprint/` is the tool (Vite, React, TypeScript). See `product-blueprint/README.md` and `product-blueprint/AGENTS.md`.
+- `requil/` is the tool (Vite, React, TypeScript). See `requil/README.md` and `requil/AGENTS.md`.
 - `projects/` holds the projects and `registry.yaml`, the list the tool opens.
 - `docs/` holds the specification, research notes and agent instructions (mostly Polish for now).
 
 ## Run
 
 ```
-cd product-blueprint
+cd requil
 npm install
 npm run dev
 ```

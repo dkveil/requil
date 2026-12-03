@@ -8,8 +8,8 @@ dist/
 /legacy/
 /conventions/
 /projects/registry.local.yaml
-/projects/accountant-panel/
-/projects/accountant-concepts/
+/projects/reference-project/
+/projects/reference-concepts/
 /projects/product-model/
 /docs/parity/reference/
 /docs/parity/tool/

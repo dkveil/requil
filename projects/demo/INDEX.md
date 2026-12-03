@@ -23,7 +23,7 @@ Widoki UI: Board (`board`, graph), Plan (`plan`, tree), Catalog (`catalog`, list
 
 Relacje: ref. Adres `rodzaj/id`, element `rodzaj/id#lista.klucz`.
 
-## Przepisy (`bp` = `node ../../product-blueprint/bin/blueprint.mjs`, `.` = ten katalog, grep w bash)
+## Przepisy (`bp` = `node ../../requil/bin/requil.mjs`, `.` = ten katalog, grep w bash)
 
 - Co to za byt: `bp card . table/users` albo `grep $'^table/users\t' index/entities.tsv`
 - Szukanie: `bp find . słowo [--kind rodzaj]`; byty rodzaju: `bp list . <rodzaj>`

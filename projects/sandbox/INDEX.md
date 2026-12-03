@@ -17,7 +17,7 @@ Widoki UI: Elements (`elements`, list).
 
 Relacje: brak. Adres `rodzaj/id`, element `rodzaj/id#lista.klucz`.
 
-## Przepisy (`bp` = `node ../../product-blueprint/bin/blueprint.mjs`, `.` = ten katalog, grep w bash)
+## Przepisy (`bp` = `node ../../requil/bin/requil.mjs`, `.` = ten katalog, grep w bash)
 
 - Co to za byt: `bp card . <adres>` albo `grep $'^<adres>\t' index/entities.tsv`
 - Szukanie: `bp find . słowo [--kind rodzaj]`; byty rodzaju: `bp list . <rodzaj>`

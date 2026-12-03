@@ -2,7 +2,7 @@
 
 Widok rysuje byty jednego albo kilku rodzajów jako drzewo. Ma dwa tryby: zwarty (diagram z węzłami stałej wielkości) i pełny (karty z całą treścią węzła). Obok płótna są dwa panele: indeks (`#bp-flow-index`) z filtrem gałęzi, trybem kart i legendami, oraz panel węzła (`#bp-node-detail`) otwierany kliknięciem węzła w trybie zwartym.
 
-Kod: `product-blueprint/src/features/tree-view/`. Schemat konfiguracji: `product-blueprint/src/core/views/tree-view.schema.ts` (zod, czysty moduł, używany też przez CLI). Przykłady: `projects/accountant-panel/views/flows.yaml` (pełna konfiguracja), `projects/product-model/views/plan.yaml` (kilka rodzajów, hierarchia przez odwołanie do rodzica).
+Kod: `requil/src/features/tree-view/`. Schemat konfiguracji: `requil/src/core/views/tree-view.schema.ts` (zod, czysty moduł, używany też przez CLI). Przykłady: `projects/reference-project/views/flows.yaml` (pełna konfiguracja), `projects/product-model/views/plan.yaml` (kilka rodzajów, hierarchia przez odwołanie do rodzica).
 
 ## Minimum
 
@@ -73,5 +73,5 @@ Zapisywany w `ui/state.json` pod `views.<id>`: `focus` (kotwica filtra), `cardMo
 
 ## Testy
 
-- `node tests/parity/run.mjs --only=flows,overlaps,nav`: widok `flows` projektu `accountant-panel` 1:1 ze wzorcem.
+- `node tests/parity/run.mjs --only=flows,overlaps,nav`: widok `flows` projektu `reference-project` 1:1 ze wzorcem.
 - `node tests/views/run.mjs`: projekt tymczasowy z jednym rodzajem i konfiguracją minimalną (`kind`, `children` albo `parent`, `title`) w obu trybach bez błędów konsoli oraz widok `plan` projektu `product-model` (27 węzłów); zrzut `docs/parity/tool/product-model-tree.png`.

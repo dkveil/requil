@@ -4,7 +4,7 @@ Uzupełnia rozdział 9 specu. Podstawa: research i pomiary w [../research/agent-
 
 ## 1. Problem
 
-Pomiar na `accountant-panel` (tokeny liczone jako znaki / 3,5):
+Pomiar na `reference-project` (tokeny liczone jako znaki / 3,5):
 
 - 234 pliki bytów to ok. 51,7 tys. tokenów.
 - Dotychczasowe `INDEX.md` i `FORMAT.md` to razem 17,8 tys. tokenów, czyli jedna trzecia treści, a agent czytał je w całości.
@@ -31,7 +31,7 @@ Wszystkie powstają przez `blueprint index <katalog>` (robi to także `check` i 
 
 | Plik | Zawartość | Jak używać |
 | --- | --- | --- |
-| `INDEX.md` | Mapa projektu, poniżej 200 linii (do 1,2 tys. tokenów): opis, rodzaje z liczbą bytów i jednym zdaniem, hierarchie (pola `children` i `ref` z `parent: true`), grupy przełączników, widoki (linia tylko, gdy są), projekty z `uses` (alias -> ścieżka), rozmiary plików indeksu w tokenach, relacje obecne w `edges.tsv` ("brak", gdy projekt nie ma krawędzi), schemat adresu, legenda warunków (tylko w projektach z przełącznikami), przepisy "pytanie -> komenda albo grep" ze skrótem `bp` = `node <ścieżka narzędzia względem projektu>/bin/blueprint.mjs` (`<narzędzie>`, gdy ścieżki nie da się policzyć, np. inny dysk), linia `Źródło: sha256:<12 znaków>` | czytać w całości, zawsze jako pierwszy |
+| `INDEX.md` | Mapa projektu, poniżej 200 linii (do 1,2 tys. tokenów): opis, rodzaje z liczbą bytów i jednym zdaniem, hierarchie (pola `children` i `ref` z `parent: true`), grupy przełączników, widoki (linia tylko, gdy są), projekty z `uses` (alias -> ścieżka), rozmiary plików indeksu w tokenach, relacje obecne w `edges.tsv` ("brak", gdy projekt nie ma krawędzi), schemat adresu, legenda warunków (tylko w projektach z przełącznikami), przepisy "pytanie -> komenda albo grep" ze skrótem `bp` = `node <ścieżka narzędzia względem projektu>/bin/requil.mjs` (`<narzędzie>`, gdy ścieżki nie da się policzyć, np. inny dysk), linia `Źródło: sha256:<12 znaków>` | czytać w całości, zawsze jako pierwszy |
 | `FORMAT.md` | Zasady wspólne formatu (ok. 1,5 tys. tokenów): plik bytu, sekcje, pola wspólne, adresy, wikilinki, kolejność, czego nie edytować | czytać przed pierwszą edycją |
 | `index/format/<rodzaj>.md` | Format jednego rodzaju: pola w jednej linii każde, odwołania, wartości list, sekcje, jeden krótki przykład | czytać przed edycją bytu tego rodzaju |
 | `index/entities.tsv` | `adres`, `opis`, `stan`, `warunek`: jeden byt w linii, w kolejności kolekcji | grep po id albo słowie |
@@ -63,7 +63,7 @@ Warunek w `edges.tsv`: warunek węzła, z którego krawędź wychodzi (dla bytu 
 ## 5. Linki i wzmianki w prozie
 
 - Wikilink `[[rodzaj/id]]`, `[[rodzaj/id#lista.klucz]]` albo `[[rodzaj/id|tekst]]` w sekcjach treści, wolnych notatkach i polach typu `text`. Wikilink w kodzie (`` `...` `` i bloki ```` ``` ````) nie jest linkiem. `check` zgłasza link do nieistniejącego bytu albo elementu listy (`link-missing`) i link z aliasem spoza `uses` (`link-alias`). UI pokazuje wikilink jako odnośnik do bytu (link do elementu otwiera byt, element w podpowiedzi), link `alias:rodzaj/id` jako nieklikalne odwołanie do innego projektu z nazwą aliasu. Linki trafiają do `edges.tsv` jako `link`.
-- Istniejącej prozy projektu `accountant-panel` nie przepisujemy na wikilinki: zmieniłoby to eksport JSON i test bezstratności.
+- Istniejącej prozy projektu `reference-project` nie przepisujemy na wikilinki: zmieniłoby to eksport JSON i test bezstratności.
 - Wzmianki: `project.yaml` może włączyć wyszukiwanie id wskazanych rodzajów jako całych słów w tekstach innych bytów:
 
 ```yaml
@@ -82,7 +82,7 @@ Szablon `summary` w definicji rodzaju daje kolumnę `opis`. Reguły: jedno zdani
 
 ## 7. Komendy zapytań
 
-Wszystkie: `node bin/blueprint.mjs <komenda> <katalog projektu> ...`. Wyjście domyślnie zwięzłe, w liniach TSV albo krótkim tekście. Każda komenda ma listę dozwolonych flag; nieznana flaga kończy się kodem 1 z podpowiedzią najbliższej. Wspólne flagi zapytań: `--limit N` (domyślnie 40; w `card` limit adresów na grupę, domyślnie 12; `0` = tylko liczba `razem: N`), `--offset N`, `--budget ZNAKI` (domyślnie 6000), `--json` (zwarty JSON w jednej linii, też przycięty do `--limit` i `--budget`). Gdy wynik jest ucięty, ostatnia linia mówi `pokazano N z M; dalej: --offset N` albo `obcięto do B znaków ...`; ucięta grupa `card` podpowiada `reszta: bp refs <adres> --in|--out --rel <relacja> --kind <rodzaj>`. Zapytania liczą indeks z treści na żywo, nie czytają plików `index/`. Nieznany adres kończy się kodem 1 i podpowiada do 3 adresów (to samo id w innych rodzajach, potem najbliższe id); samo `id` bez rodzaju działa, gdy jest jednoznaczne.
+Wszystkie: `node bin/requil.mjs <komenda> <katalog projektu> ...`. Wyjście domyślnie zwięzłe, w liniach TSV albo krótkim tekście. Każda komenda ma listę dozwolonych flag; nieznana flaga kończy się kodem 1 z podpowiedzią najbliższej. Wspólne flagi zapytań: `--limit N` (domyślnie 40; w `card` limit adresów na grupę, domyślnie 12; `0` = tylko liczba `razem: N`), `--offset N`, `--budget ZNAKI` (domyślnie 6000), `--json` (zwarty JSON w jednej linii, też przycięty do `--limit` i `--budget`). Gdy wynik jest ucięty, ostatnia linia mówi `pokazano N z M; dalej: --offset N` albo `obcięto do B znaków ...`; ucięta grupa `card` podpowiada `reszta: bp refs <adres> --in|--out --rel <relacja> --kind <rodzaj>`. Zapytania liczą indeks z treści na żywo, nie czytają plików `index/`. Nieznany adres kończy się kodem 1 i podpowiada do 3 adresów (to samo id w innych rodzajach, potem najbliższe id); samo `id` bez rodzaju działa, gdy jest jednoznaczne.
 
 | Komenda | Wynik |
 | --- | --- |
@@ -100,13 +100,13 @@ Wszystkie: `node bin/blueprint.mjs <komenda> <katalog projektu> ...`. Wyjście d
 Komenda zakładająca projekt (bez UI, ta sama funkcja co `POST /api/projects`, `createProjectAt` w `src/server/registry/create-project.ts`):
 
 ```
-node bin/blueprint.mjs new <katalog docelowy> --id <id> --name <nazwa> [--template <id szablonu> | --copy <katalog projektu>] [--registry <plik>]
+node bin/requil.mjs new <katalog docelowy> --id <id> --name <nazwa> [--template <id szablonu> | --copy <katalog projektu>] [--registry <plik>]
 ```
 
 - Bez `--template` i `--copy`: szablon `empty`. Szablon kopiuje cały katalog `templates/<id>/` poza bytami, `ui/` i indeksem (więc także `AGENTS.md` i `CLAUDE.md`).
 - `--copy`: `project.yaml`, `kinds/`, `views/`, `switches.yaml`, `details.yaml`, `exports/`, `plugins/` wskazanego projektu, bez bytów i bez `ui/`, oraz `AGENTS.md` i `CLAUDE.md` z szablonu `empty`.
 - `project.yaml` dostaje nowe `id` i `name`, bez `description`. Katalog docelowy nie może istnieć, `id` nie może być w rejestrze (kod 1).
-- Rejestr: `--registry <plik>` (tworzony, gdy go nie ma) albo domyślny (`BLUEPRINT_REGISTRY` albo `../projects/registry.yaml` względem narzędzia), gdy istnieje. Wpis to ścieżka względem pliku rejestru. Bez rejestru projekt powstaje, ale nie jest dopisany.
+- Rejestr: `--registry <plik>` (tworzony, gdy go nie ma) albo domyślny (`REQUIL_REGISTRY` albo `../projects/registry.yaml` względem narzędzia), gdy istnieje. Wpis to ścieżka względem pliku rejestru. Bez rejestru projekt powstaje, ale nie jest dopisany.
 - Na końcu komenda zapisuje indeks (`INDEX.md`, `FORMAT.md`, `index/`).
 
 ## 8. Świeżość
@@ -121,7 +121,7 @@ node bin/blueprint.mjs new <katalog docelowy> --id <id> --name <nazwa> [--templa
 
 ## 9. Budżety (bramka testu)
 
-Dla `accountant-panel`:
+Dla `reference-project`:
 
 | Pytanie | Przed | Cel po zmianie |
 | --- | --- | --- |

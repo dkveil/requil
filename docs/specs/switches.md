@@ -127,8 +127,8 @@ cost:
   nothingEnabled: nic
 ```
 
-Pełny przykład: `projects/accountant-panel/switches.yaml`.
+Pełny przykład: `projects/reference-project/switches.yaml`.
 
 ## Weryfikacja
 
-`npm run test:engine` porównuje silnik z kodem wzorca wyciętym w locie z `reference/accountant-panel/db-playground.html` (stan po starcie, kaskady `set`, nakładki z pochodzeniem, koszty, bilans, sprawy otwarte, panel, wpływ każdego przełącznika) dla stanu domyślnego, skrajnych i 48 losowych. Test sprawdza też, że celowo zepsuta konfiguracja daje różnice.
+`npm run test:engine` porównuje silnik z kodem wzorca wyciętym w locie z `reference/reference-project/db-playground.html` (stan po starcie, kaskady `set`, nakładki z pochodzeniem, koszty, bilans, sprawy otwarte, panel, wpływ każdego przełącznika) dla stanu domyślnego, skrajnych i 48 losowych. Test sprawdza też, że celowo zepsuta konfiguracja daje różnice.

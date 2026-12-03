@@ -1,6 +1,6 @@
 # Indeks dla agentów: research i rekomendacje
 
-Status: research, 2026-12-02. Dotyczy warstwy dla agentów z rozdziału 9 specu (`docs/specs/product-blueprint-spec.md`) i przyszłego serwera MCP nad tym samym rdzeniem. Dokument nie zmienia kodu. Pomiary dotyczą projektu `projects/accountant-panel/` w stanie z 2026-12-02.
+Status: research, 2026-12-02. Dotyczy warstwy dla agentów z rozdziału 9 specu (`docs/specs/requil-spec.md`) i przyszłego serwera MCP nad tym samym rdzeniem. Dokument nie zmienia kodu. Pomiary dotyczą projektu `projects/reference-project/` w stanie z 2026-12-02.
 
 Oznaczenia: **[źródło]** to fakt z podanego źródła, **[pomiar]** to liczba policzona na naszych plikach, **[wniosek]** to moja interpretacja. Tokeny liczę jako znaki / 3,5 (przybliżenie dla polskiego tekstu z YAML; prawdziwy tokenizer da inne liczby, a polskie znaki diakrytyczne zwykle podnoszą koszt, więc liczby są raczej dolną granicą).
 
@@ -22,7 +22,7 @@ Oznaczenia: **[źródło]** to fakt z podanego źródła, **[pomiar]** to liczba
 14. **Wyjście komend musi mieć limity od pierwszego dnia.** [źródło] Claude Code ostrzega przy wyniku MCP powyżej 10 tys. tokenów i domyślnie tnie na 25 tys.; Anthropic zaleca tryb zwięzły i szczegółowy, stronicowanie i rozsądne domyślne limity. Konsekwencja: `--limit` (domyślnie 30), `--budget` w znakach, stopka "pokazano N z M", tryb `--brief`.
 15. **Mały korpus zmienia priorytety.** [źródło + pomiar] Anthropic pisze, że bazę wiedzy poniżej 200 tys. tokenów można po prostu włożyć do promptu; nasz projekt ma 52 tys. Konsekwencja: indeks ma zmniejszać koszt powtarzalnych pytań i przygotować skalę, a nie zastępować czytanie plików; zawsze musi istnieć ścieżka "przeczytaj plik bytu".
 
-## 2. Pomiary stanu obecnego (`accountant-panel`)
+## 2. Pomiary stanu obecnego (`reference-project`)
 
 Skrypty pomiarowe działały na kopii plików, nic w projekcie nie zmieniły. Bajty to rozmiar pliku na dysku, tokeny to znaki / 3,5.
 
@@ -157,7 +157,7 @@ Drugi projekt, `product-model`: 36 bytów, 8 264 bajty; `INDEX.md` 1,4 tys. toke
 ### 3.10 Linki w prozie
 
 - **Stan.** Sekcje są surowymi stringami bez interpretacji Markdown (`format.md`), a eksport `schema` musi zgadzać się co do bajta z wzorcem (`test:roundtrip`).
-- **Rekomendacja (wniosek).** Dopuścić `[[rodzaj/id]]` i `[[rodzaj/id|tekst]]` w sekcjach i polach `text`, ale nie przepisywać istniejącej prozy `accountant-panel`. Dopisanie nawiasów zmieniłoby tekst w eksporcie JSON i złamało test bezstratności; zdejmowanie nawiasów przy eksporcie zepsułoby `disassemble`. To decyzja dla usera (patrz ryzyka).
+- **Rekomendacja (wniosek).** Dopuścić `[[rodzaj/id]]` i `[[rodzaj/id|tekst]]` w sekcjach i polach `text`, ale nie przepisywać istniejącej prozy `reference-project`. Dopisanie nawiasów zmieniłoby tekst w eksporcie JSON i złamało test bezstratności; zdejmowanie nawiasów przy eksporcie zepsułoby `disassemble`. To decyzja dla usera (patrz ryzyka).
 - **Walidacja.** `check` traktuje wikilink jak pole `ref`: nieistniejący adres to błąd z podpowiedzią najbliższych id; link bez rodzaju (`[[account]]`) to ostrzeżenie, gdy id istnieje w kilku rodzajach (10 takich id dziś). Linki trafiają do `index/edges.tsv` jako relacja `link` ze ścieżką sekcji.
 - **Wzmianki niepodlinkowane.** Generować relację `mention` tylko dla id złożonych (zawiera `-`, `_` lub `.`) i aliasów, nigdy dla id-słów (`panel`, `plan`, `legacy`, `mail`). Rodzaj może wyłączyć wykrywanie (`mentions: false` dla torów i systemów). `mention` nigdy nie jest błędem lintu; `check --suggest-links` może wypisać kandydatów do zamiany na wikilink. [pomiar] Przy tej regule zostaje około 83 z 272 wzmianek.
 
@@ -178,7 +178,7 @@ Drugi projekt, `product-model`: 36 bytów, 8 264 bajty; `INDEX.md` 1,4 tys. toke
 
 ### 4.1 Pliki generowane
 
-Wszystkie deterministyczne, posortowane, bez dat, zapisywane przez `check` i `index`, sprawdzane przez `index --verify`. Rozmiary dla `accountant-panel` policzone na prototypach w katalogu roboczym (nie w projekcie).
+Wszystkie deterministyczne, posortowane, bez dat, zapisywane przez `check` i `index`, sprawdzane przez `index --verify`. Rozmiary dla `reference-project` policzone na prototypach w katalogu roboczym (nie w projekcie).
 
 | Plik | Format | Zawartość | Rozmiar |
 | --- | --- | --- | --- |
@@ -225,7 +225,7 @@ Zasady wyjścia (wniosek na podstawie 3.12):
 ### 4.3 Zmiany w formacie bytów i rodzajów
 
 1. Pole wspólne `aliases` (lista stringów), opcjonalne.
-2. Wikilinki `[[rodzaj/id]]` w sekcjach i polach `text`, walidowane przez `check`; bez migracji istniejących tekstów `accountant-panel`.
+2. Wikilinki `[[rodzaj/id]]` w sekcjach i polach `text`, walidowane przez `check`; bez migracji istniejących tekstów `reference-project`.
 3. Kotwice jako odwołania: dziś `ref: landing` w kroku jest stringiem. Propozycja: pole `ref` typu `ref` z opcją `anchor: anchor` (wartość wskazuje byt o danym `anchor`), żeby przejścia trafiły do grafu jako `goto` i do lintu.
 4. Cele kolumn migracji: `target: account.email` jako `ref` z `item` (już istniejący mechanizm, `format.md`), zamiast stringa. To wymaga decyzji, bo pole ma też warianty typu `a | b` i komentarze w nawiasach (`account.password_hash (wariant auth-local)`); bez zmiany danych można to wykryć jako `mention`.
 5. Szablony streszczeń z wariantami dla `step` i lint streszczeń (puste, za długie, powtórzone).
@@ -256,7 +256,7 @@ Ryzyka:
 
 - **Nieaktualny indeks daje pewną siebie, błędną odpowiedź.** Środki: skrót źródeł, `--verify` w `check` i CI, odświeżanie przez serwer, zasada w `INDEX.md`. Ryzyko zostaje, gdy agent edytuje pliki i nie uruchamia CLI.
 - **Graf jest tak dobry, jak typowanie pól.** Dziś poza grafem są przejścia przez kotwice (20) i cele migracji (95). Indeks może dawać fałszywe "nic nie wskazuje na X". Karta i `refs` powinny wtedy dopisać liczbę wzmianek w prozie jako ostrzeżenie.
-- **Wikilinki a test bezstratności.** Wprowadzenie ich do `accountant-panel` zmienia eksport. Do decyzji: zostawić prozę wzorca bez linków albo przyjąć, że po zakończeniu odwzorowania wzorca test porównuje się z nowym wzorcem.
+- **Wikilinki a test bezstratności.** Wprowadzenie ich do `reference-project` zmienia eksport. Do decyzji: zostawić prozę wzorca bez linków albo przyjąć, że po zakończeniu odwzorowania wzorca test porównuje się z nowym wzorcem.
 - **Warunki dziedziczone po przodku.** `index/entities.tsv` pokaże warunek zapisany na bycie; 8 kroków poddrzewa `signup-form` nie ma go w pliku. `card` musi liczyć warunek efektywny, a kolumna w TSV musi mówić, czy warunek jest własny, czy dziedziczony (np. `+feature/self-signup^`).
 - **Wpływ zależy od stanu.** `switchImpact` liczy wpływ jednego przełącznika; `requires` i wybory mogą włączać inne. `index/impact.tsv` opisuje przełącznik osobno, a `impact --cost` powinien pokazać kaskadę wymagań.
 - **Przybliżenie tokenów.** Liczby w tym dokumencie to znaki / 3,5; proporcje między wariantami są wiarygodniejsze niż wartości bezwzględne.

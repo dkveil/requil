@@ -1,6 +1,6 @@
 # Widok `doc`: strona z bloków
 
-Widok `doc` to zwykła przewijana strona (bez płótna, pasek zoomu ukryty) złożona z bloków. Dane czyta z jednego bytu źródłowego i z bytów, na które ten byt wskazuje (pola `children` i listy `ref`). Wszystkie teksty, nazwy pól i klasy pochodzą z pliku widoku. Kod: `product-blueprint/src/features/doc-view/`, schemat: `product-blueprint/src/core/views/doc-view.schema.ts`.
+Widok `doc` to zwykła przewijana strona (bez płótna, pasek zoomu ukryty) złożona z bloków. Dane czyta z jednego bytu źródłowego i z bytów, na które ten byt wskazuje (pola `children` i listy `ref`). Wszystkie teksty, nazwy pól i klasy pochodzą z pliku widoku. Kod: `requil/src/features/doc-view/`, schemat: `requil/src/core/views/doc-view.schema.ts`.
 
 ## Klucze najwyższego poziomu
 
@@ -74,7 +74,7 @@ Karta:
 
 ## Przykład
 
-Pełny przykład: `projects/accountant-panel/views/migration.yaml` (zakładka "Migracja" wzorca).
+Pełny przykład: `projects/reference-project/views/migration.yaml` (zakładka "Migracja" wzorca).
 
 ```yaml
 id: plan

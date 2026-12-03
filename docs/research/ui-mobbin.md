@@ -1,4 +1,4 @@
-# Wzorce UI z Mobbin dla Product Blueprint
+# Wzorce UI z Mobbin dla Requil
 
 Data: 2026-12-03. Źródło: Mobbin (platforma web), 16 zapytań, 128 obejrzanych ekranów. Punkt odniesienia: zrzuty `docs/parity/tool/`, `docs/parity/minimal/`, `docs/parity/minimal-dark/` oraz `docs/specs/ui-theme.md`. Przenosimy wzorce i zasady, nie wygląd marek, logotypy ani treści.
 
@@ -188,7 +188,7 @@ Zasada: problemy grupujemy poziomem z licznikiem, każdy prowadzi do miejsca (pl
 
 U nas: `widgets/workspace/findings-panel.tsx` pokazuje płaską listę: poziom słowem, komunikat, plik i ścieżka; pusty stan "Brak błędów i ostrzeżeń.". Lista bytów przy zerze wyników: do sprawdzenia, czy jest komunikat z akcją.
 
-Decyzja: **przenosimy** do koszyka B: znaleziska w dwóch grupach (Błędy n, Ostrzeżenia n) z kolorowym znacznikiem poziomu, plik i ścieżka w mono z przyciskiem kopiowania ścieżki (agent albo człowiek wkleja ją do edytora), pozycja z bytem jako link przez `resolveGo`, pusty stan z ikoną ptaszka i zdaniem "Projekt wczytał się bez uwag. Pełną walidację uruchomisz komendą `node bin/blueprint.mjs check <katalog>`.". Do koszyka C: pusty wynik filtrów listy "Żadna pozycja nie pasuje do filtrów." z przyciskiem "Wyczyść filtry". **Nie przenosimy** czerwonych ramek na węzłach płótna (zmiana DOM porównywanych widoków).
+Decyzja: **przenosimy** do koszyka B: znaleziska w dwóch grupach (Błędy n, Ostrzeżenia n) z kolorowym znacznikiem poziomu, plik i ścieżka w mono z przyciskiem kopiowania ścieżki (agent albo człowiek wkleja ją do edytora), pozycja z bytem jako link przez `resolveGo`, pusty stan z ikoną ptaszka i zdaniem "Projekt wczytał się bez uwag. Pełną walidację uruchomisz komendą `node bin/requil.mjs check <katalog>`.". Do koszyka C: pusty wynik filtrów listy "Żadna pozycja nie pasuje do filtrów." z przyciskiem "Wyczyść filtry". **Nie przenosimy** czerwonych ramek na węzłach płótna (zmiana DOM porównywanych widoków).
 
 ### 2.14 Drzewo / outline z rozwijaniem i filtrem gałęzi
 
