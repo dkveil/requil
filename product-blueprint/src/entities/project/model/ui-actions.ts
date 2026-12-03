@@ -1,3 +1,5 @@
+import { maskSwitchState } from '@core/concepts';
+import type { SwitchState } from '@core/switches';
 import { clearCanvasMemory } from '@shared/components';
 import type { ProjectActions } from './project-store.types';
 import { resolveNavigateView, sameDetails } from './resolve-navigate-view';
@@ -23,8 +25,8 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
   let focusSeq = 0;
 
   const persistUi = () => {
-    const { projectId, ui, switchState } = get();
-    if (projectId) scheduleUiStateSave(projectId, toUiState(ui, switchState));
+    const { projectId, ui, selection } = get();
+    if (projectId) scheduleUiStateSave(projectId, toUiState(ui, selection));
   };
 
   const persistLayout = () => {
@@ -37,13 +39,26 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
     persistUi();
   };
 
+  const shownState = (selection: SwitchState, conceptsOff: string[]) => {
+    const { engine, bundle } = get();
+    return engine && bundle ? maskSwitchState(engine, selection, bundle.concepts, conceptsOff) : selection;
+  };
+
   return {
     setUi,
 
     setSwitch: (id, on) => {
-      const { engine, switchState } = get();
+      const { engine, selection, ui } = get();
       if (!engine) return;
-      set({ switchState: engine.set(switchState, id, on) });
+      const next = engine.set(selection, id, on);
+      set({ selection: next, switchState: shownState(next, ui.conceptsOff) });
+      persistUi();
+    },
+
+    setConceptOn: (conceptId, on) => {
+      const { selection, ui } = get();
+      const conceptsOff = on ? ui.conceptsOff.filter((id) => id !== conceptId) : [...new Set([...ui.conceptsOff, conceptId])];
+      set({ ui: { ...ui, conceptsOff }, switchState: shownState(selection, conceptsOff) });
       persistUi();
     },
 
@@ -88,9 +103,12 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
       const { bundle, engine } = get();
       if (!bundle) return;
       clearCanvasMemory();
+      const selection = engine ? engine.restore({ switches: saved.switches, defaultsRev: saved.defaultsRev }) : EMPTY_SWITCH_STATE;
+      const ui = normalizeShellUi(saved, bundle.views);
       set({
-        switchState: engine ? engine.restore({ switches: saved.switches, defaultsRev: saved.defaultsRev }) : EMPTY_SWITCH_STATE,
-        ui: normalizeShellUi(saved, bundle.views),
+        selection,
+        switchState: shownState(selection, ui.conceptsOff),
+        ui,
         layout: resolveSavedLayout(saved, bundle.views),
         details: null,
         hoveredSwitch: null,

@@ -1,3 +1,4 @@
+import { loadConcepts } from '@core/concepts/load-concepts';
 import type { Bundle, Finding, ProjectFiles } from '@core/model';
 import { DETAILS_FILE, SWITCHES_FILE } from './bundle-paths';
 import { loadEntities } from './load-entities';
@@ -22,7 +23,8 @@ export const buildBundle = (files: ProjectFiles, root: string): Bundle => {
   const entities = loadEntities(files, kinds.kinds);
   const views = loadViews(files, config.project.views ?? []);
   const exports = loadExports(files);
-  findings.push(...config.findings, ...kinds.findings, ...entities.findings, ...views.findings, ...exports.findings);
+  const concepts = loadConcepts(files);
+  findings.push(...config.findings, ...kinds.findings, ...entities.findings, ...views.findings, ...exports.findings, ...concepts.findings);
   const switchesConfig = readOptionalYaml(files, SWITCHES_FILE, findings);
   const detailsConfig = readOptionalYaml(files, DETAILS_FILE, findings);
   return {
@@ -35,6 +37,7 @@ export const buildBundle = (files: ProjectFiles, root: string): Bundle => {
     switchesConfig,
     detailsConfig,
     exports: exports.exports,
+    concepts: concepts.concepts,
     linked: {},
     findings,
   };

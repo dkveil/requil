@@ -1,4 +1,5 @@
 import { createSwitchEngine } from '@core/switches';
+import { maskSwitchState } from '@core/concepts';
 import { buildProjectIndex, type ProjectIndex } from '@core/index';
 import { checkProject } from '@core/views';
 import type { ProjectPayload } from '@core/model';
@@ -62,11 +63,14 @@ export const createLoadActions = (set: StoreSet, get: StoreGet): LoadActions => 
         const { payload, plugins } = await fetchLoaded(projectId, null);
         if (token !== loadToken) return;
         const engine = createSwitchEngine(payload.bundle);
+        const selection = engine.restore({ switches: payload.ui.switches, defaultsRev: payload.ui.defaultsRev });
+        const ui = normalizeShellUi(payload.ui, payload.bundle.views);
         set({
           ...loadedFields(payload, plugins),
           engine,
-          switchState: engine.restore({ switches: payload.ui.switches, defaultsRev: payload.ui.defaultsRev }),
-          ui: normalizeShellUi(payload.ui, payload.bundle.views),
+          selection,
+          switchState: maskSwitchState(engine, selection, payload.bundle.concepts, ui.conceptsOff),
+          ui,
           layout: payload.layout,
           viewEpoch: get().viewEpoch + 1,
         });
@@ -90,11 +94,13 @@ export const createLoadActions = (set: StoreSet, get: StoreGet): LoadActions => 
         const { payload, plugins } = await fetchLoaded(projectId, get());
         if (token !== loadToken) return;
         const engine = createSwitchEngine(payload.bundle);
-        const { switchState, ui } = get();
+        const { selection: previous, ui } = get();
+        const selection = engine.restore({ switches: previous.values, defaultsRev: previous.defaultsRev });
         set({
           ...loadedFields(payload, plugins),
           engine,
-          switchState: engine.restore({ switches: switchState.values, defaultsRev: switchState.defaultsRev }),
+          selection,
+          switchState: maskSwitchState(engine, selection, payload.bundle.concepts, ui.conceptsOff),
           ui: { ...ui, activeView: normalizeShellUi(ui, payload.bundle.views).activeView },
         });
       } catch (error) {

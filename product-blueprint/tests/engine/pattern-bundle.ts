@@ -80,6 +80,7 @@ export const buildPatternBundle = (schema: Json, systems: Record<string, Json>, 
     switchesConfig,
     detailsConfig: null,
     exports: {},
+    concepts: [],
     linked: {},
     findings: [],
   };

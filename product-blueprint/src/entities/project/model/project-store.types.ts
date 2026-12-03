@@ -41,6 +41,7 @@ export type ProjectState = {
   plugins: LoadedPlugin[];
   pluginFindings: Finding[];
   engine: SwitchEngine | null;
+  selection: SwitchState;
   switchState: SwitchState;
   ui: ShellUi;
   layout: LayoutState;
@@ -57,6 +58,7 @@ export type ProjectActions = {
   createProject: (input: CreateProjectInput) => Promise<RegistryEntry>;
   reloadProject: () => Promise<void>;
   setSwitch: (id: string, on: boolean) => void;
+  setConceptOn: (conceptId: string, on: boolean) => void;
   setActiveView: (viewId: string) => void;
   setUi: (patch: Partial<ShellUi>) => void;
   setViewState: (viewId: string, patch: Record<string, unknown>) => void;

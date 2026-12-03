@@ -85,6 +85,21 @@ export type ProjectConfig = {
 
 export type ViewDef = { id: string; name: string; type: string } & Record<string, unknown>;
 
+export const CONCEPT_STATUSES = ['draft', 'accepted', 'in-progress', 'done'] as const;
+
+export type ConceptStatus = (typeof CONCEPT_STATUSES)[number];
+
+export type ConceptDef = {
+  id: string;
+  name: string;
+  status: ConceptStatus;
+  color?: string;
+  group?: string;
+  summary?: string;
+  order?: number;
+  features: string[];
+};
+
 export type LinkedProject = {
   alias: string;
   root: string;
@@ -103,6 +118,7 @@ export type Bundle = {
   switchesConfig: unknown;
   detailsConfig: unknown;
   exports: Record<string, unknown>;
+  concepts: ConceptDef[];
   linked: Record<string, LinkedProject>;
   findings: Finding[];
 };

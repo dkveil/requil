@@ -1,6 +1,7 @@
 import { DETAILS_FILE, VIEWS_DIR } from '@core/bundle';
 import { checkBundle } from '@core/lint';
 import type { Bundle, Finding, ViewDef } from '@core/model';
+import { checkConcepts } from '@core/concepts';
 import { checkSwitches } from '@core/switches';
 
 import { detailsConfigIssues } from './read-details-config';
@@ -27,6 +28,7 @@ const detailsFindings = (bundle: Bundle): Finding[] =>
 export const checkProject = (bundle: Bundle, { reportUnknownViewTypes = true }: CheckProjectOptions = {}): Finding[] => [
   ...checkBundle(bundle),
   ...checkSwitches(bundle),
+  ...checkConcepts(bundle),
   ...detailsFindings(bundle),
   ...viewFindings(bundle, reportUnknownViewTypes),
 ];

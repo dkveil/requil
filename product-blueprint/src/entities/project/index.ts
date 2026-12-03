@@ -10,6 +10,7 @@ export {
   useProjectStatus,
   useRegistry,
   useRenderer,
+  useSelection,
   useSwitchEngine,
   useSwitchState,
 } from './hooks/use-project-data';

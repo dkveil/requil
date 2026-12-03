@@ -6,6 +6,7 @@ export const UiStateFileSchema = z.looseObject({
   activeView: z.string().optional(),
   panelOpen: z.boolean().optional(),
   openGroups: z.array(z.string()).optional(),
+  conceptsOff: z.array(z.string()).optional(),
   views: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
 });
 

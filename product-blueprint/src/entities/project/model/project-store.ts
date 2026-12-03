@@ -21,6 +21,7 @@ const INITIAL_STATE: ProjectState = {
   plugins: [],
   pluginFindings: [],
   engine: null,
+  selection: EMPTY_SWITCH_STATE,
   switchState: EMPTY_SWITCH_STATE,
   ui: EMPTY_SHELL_UI,
   layout: {},

@@ -19,4 +19,6 @@ export {
   entityFilePath,
   orderFilePath,
   viewHtmlPath,
+  CONCEPTS_DIR,
+  conceptFilePath,
 } from './bundle-paths';

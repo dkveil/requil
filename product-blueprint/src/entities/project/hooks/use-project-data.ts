@@ -14,6 +14,8 @@ export const useSwitchEngine = (): SwitchEngine | null => useProjectStore((state
 
 export const useSwitchState = (): SwitchState => useProjectStore((state) => state.switchState);
 
+export const useSelection = (): SwitchState => useProjectStore((state) => state.selection);
+
 export const usePlugins = (): LoadedPlugin[] => useProjectStore((state) => state.plugins);
 
 export const useRegistry = (): RegistryPayload => useProjectStore((state) => state.registry);

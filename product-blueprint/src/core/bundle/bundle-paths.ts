@@ -6,6 +6,7 @@ export const ENTITY_EXTENSION = '.md';
 export const KINDS_DIR = 'kinds';
 export const ENTITIES_DIR = 'entities';
 export const VIEWS_DIR = 'views';
+export const CONCEPTS_DIR = 'concepts';
 export const EXPORTS_DIR = 'exports';
 export const PLUGINS_DIR = 'plugins';
 export const UI_DIR = 'ui';
@@ -28,4 +29,6 @@ export const yamlFilesIn = (paths: string[], dir: string) =>
 
 export const viewHtmlPath = (id: string) => `${VIEWS_DIR}/${id}.html`;
 
-export const baseName = (path: string) => (path.split('/').pop() ?? path).replace(/\.[^.]+$/, '');
+export const conceptFilePath = (id: string) => `${CONCEPTS_DIR}/${id}.yaml`;
+
+export const baseName =(path: string) => (path.split('/').pop() ?? path).replace(/\.[^.]+$/, '');

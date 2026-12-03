@@ -1,4 +1,4 @@
-import type { Bundle } from './bundle.types';
+import type { Bundle, ConceptDef } from './bundle.types';
 
 export type RegistryEntry = { id: string; name: string; description?: string; path: string };
 
@@ -14,8 +14,17 @@ export type UiState = {
   activeView: string;
   panelOpen: boolean;
   openGroups: string[];
+  conceptsOff: string[];
   views: Record<string, Record<string, unknown>>;
 };
+
+export type CreateConceptInput = { name: string; features: string[]; color?: string; group?: string; summary?: string };
+
+export type ConceptPatch = Partial<Pick<ConceptDef, 'name' | 'status' | 'color' | 'group' | 'summary' | 'features'>>;
+
+export type CreatedConcept = { id: string };
+
+export type ConceptBrief = { text: string };
 
 export type LayoutState = Record<string, { positions: Record<string, Position> }>;
 

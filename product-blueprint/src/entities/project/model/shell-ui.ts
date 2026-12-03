@@ -6,7 +6,7 @@ export const GRAPH_VIEW_TYPE = 'graph';
 
 export const EMPTY_SWITCH_STATE: SwitchState = { values: {}, defaultsRev: 0 };
 
-export const EMPTY_SHELL_UI: ShellUi = { activeView: '', panelOpen: false, openGroups: [], views: {} };
+export const EMPTY_SHELL_UI: ShellUi = { activeView: '', panelOpen: false, openGroups: [], conceptsOff: [], views: {} };
 
 const resolveActiveView = (requested: string | undefined, views: ViewDef[]) => {
   if (requested && views.some((view) => view.id === requested)) return requested;
@@ -17,12 +17,13 @@ export const normalizeShellUi = (saved: Partial<UiState>, views: ViewDef[]): She
   activeView: resolveActiveView(saved.activeView, views),
   panelOpen: !!saved.panelOpen,
   openGroups: saved.openGroups ?? [],
+  conceptsOff: saved.conceptsOff ?? [],
   views: saved.views ?? {},
 });
 
-export const toUiState = (ui: ShellUi, switchState: SwitchState): UiState => ({
-  switches: switchState.values,
-  defaultsRev: switchState.defaultsRev,
+export const toUiState = (ui: ShellUi, selection: SwitchState): UiState => ({
+  switches: selection.values,
+  defaultsRev: selection.defaultsRev,
   ...ui,
 });
 
