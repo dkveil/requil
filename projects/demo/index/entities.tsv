@@ -1,0 +1,18 @@
+adres	opis	stan	warunek
+endpoint/post-sessions	POST /sessions: Checks the credentials and creates a session.	built	
+endpoint/get-me	GET /me: Returns the signed-in user.	built	
+endpoint/delete-sessions	DELETE /sessions/current: Ends the current session.	planned	
+endpoint/post-password-resets	POST /password-resets: Creates a reset token and sends the link.	concept	
+endpoint/put-password	PUT /password-resets/:token: Sets a new password and uses up the token.	concept	
+feature/sign-in	Sign in: E-mail and password sign in with a server-side session.	built	
+feature/dashboard-home	Dashboard home: The first screen after signing in.	planned	
+feature/password-reset	Password reset: Reset link by e-mail, then a new password.	concept	
+screen/login	Login: E-mail and password form.	built	
+screen/dashboard	Dashboard: Greets the signed-in user.	planned	
+screen/forgot-password	Forgot password: Asks for the e-mail and sends the reset link.	concept	
+screen/new-password	New password: Opened from the reset link.	concept	
+stage/sign-in-stage	Stage 1: Sign in: A user can sign in and land on the dashboard.		
+stage/recovery-stage	Stage 2: Account recovery: A user who forgot the password can get back into the account without support.		
+table/users	users: User accounts with sign-in credentials.	built	
+table/sessions	sessions: Server-side sessions.	built	
+table/password-resets	password_resets: One-time reset tokens.	concept	

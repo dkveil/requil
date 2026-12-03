@@ -1,0 +1,25 @@
+id: endpoint
+name: Endpoint
+plural: Endpoints
+description: A backend endpoint. The contract between a screen and the data behind it.
+idField: id
+summary: ["{method} {path}: {summary}", "{method} {path}"]
+fields:
+  method:
+    type: enum
+    required: true
+    values: [{ value: GET }, { value: POST }, { value: PUT }, { value: PATCH }, { value: DELETE }]
+  path: { type: string, required: true }
+  summary: { type: text }
+  feature: { type: ref, kind: feature, parent: true, description: "Feature this endpoint belongs to." }
+  tables:
+    type: list
+    description: Tables this endpoint reads or writes.
+    of:
+      type: object
+      fields:
+        table: { type: ref, kind: table, required: true }
+        access: { type: enum, values: [{ value: read }, { value: write }] }
+  notes: { type: list, of: { type: string } }
+sections:
+  - { field: notes, heading: Notes, type: list }

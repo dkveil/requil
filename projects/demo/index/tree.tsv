@@ -1,0 +1,18 @@
+adres	głębokość	przodkowie
+stage/sign-in-stage	0	
+feature/sign-in	1	stage/sign-in-stage
+endpoint/post-sessions	2	stage/sign-in-stage > feature/sign-in
+endpoint/get-me	2	stage/sign-in-stage > feature/sign-in
+screen/login	2	stage/sign-in-stage > feature/sign-in
+table/users	2	stage/sign-in-stage > feature/sign-in
+table/sessions	2	stage/sign-in-stage > feature/sign-in
+feature/dashboard-home	1	stage/sign-in-stage
+endpoint/delete-sessions	2	stage/sign-in-stage > feature/dashboard-home
+screen/dashboard	2	stage/sign-in-stage > feature/dashboard-home
+stage/recovery-stage	0	
+feature/password-reset	1	stage/recovery-stage
+endpoint/post-password-resets	2	stage/recovery-stage > feature/password-reset
+endpoint/put-password	2	stage/recovery-stage > feature/password-reset
+screen/forgot-password	2	stage/recovery-stage > feature/password-reset
+screen/new-password	2	stage/recovery-stage > feature/password-reset
+table/password-resets	2	stage/recovery-stage > feature/password-reset

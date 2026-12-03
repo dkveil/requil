@@ -13,7 +13,7 @@ Komponent nie zna domeny: rodzaje, pola, etykiety, kolory i stałe układu pocho
 | `card` | `{ width: 280, anchorY: 18, grid: 20 }` | Szerokość karty używana w geometrii krawędzi i przy centrowaniu, wysokość zaczepienia krawędzi pod górną krawędzią karty, skok siatki przy przeciąganiu i auto layoucie. |
 | `edge` | `{ sameColumnBend: 70, minBend: 40, dotRadius: 3 }` | Wygięcie krzywej, gdy obie karty są w tej samej kolumnie, minimalne wygięcie w pozostałych przypadkach, promień kropki na końcu krawędzi. |
 | `focus` | `{ zoom: 1, screenY: 140 }` | Skok do karty: zoom i pozycja górnej krawędzi karty na ekranie. Karta jest wyśrodkowana w poziomie. |
-| `autoLayout` | brak | Gdy jest, w pasku płótna pojawia się przycisk `#bp-auto-layout`. Pola: `label` ("Ułóż"), `title`, `left` (60), `top` (100), `columnWidth` (360), `gap` (40). Włącza też rozmieszczenie węzłów bez pozycji przy pierwszym renderze (niżej). |
+| `autoLayout` | brak | Gdy jest, w pasku płótna pojawia się przycisk `#bp-auto-layout`. Pola: `mode` (`tree` albo `kinds`: kolumny według kolejności `nodes`, karty w kolumnie ustawione według sąsiadów z wcześniejszych kolumn), `label` ("Arrange"), `title`, `left` (60), `top` (100), `columnWidth` (360), `gap` (40). Włącza też rozmieszczenie węzłów bez pozycji przy pierwszym renderze (niżej). |
 | `onCardClick` | brak | `details`: klik w kartę (bez przeciągania) otwiera panel szczegółów bytu (`showDetails`). Bez klucza klik niczego nie otwiera (jak we wzorcu). |
 | `nodes` | wymagane | Lista definicji węzłów. Kolejność definicji to kolejność kart w DOM. |
 | `edges` | `[]` | Lista definicji krawędzi. |
@@ -28,7 +28,12 @@ Komponent nie zna domeny: rodzaje, pola, etykiety, kolory i stałe układu pocho
 | `position` | `{ x: x, y: y }` | Pola bytu z pozycją startową. Zapisany układ ma pierwszeństwo. |
 | `layout` | `tree` | `tree`: karta uczestniczy w układzie kolumnowym. `satellite`: karta trafia do ostatniej kolumny, na wysokości średniej środków kart, z którymi łączą ją krawędzie. |
 | `color` | brak | Kolor z bytu odwołującego się wstecz: `kind`, `match` (pole, które wskazuje ten węzeł), `value` (pole z kolorem), `default`, `cssVar` (`--app`). Trafia do stylu karty jako zmienna CSS. |
+| `label` | brak | Etykieta rodzaju nad tytułem karty, np. `Screen`. |
+| `accent` | brak | Kolor rodzaju (wartość CSS): lewa krawędź karty i kolor etykiety. |
+| `meta` | brak | Szablon krótkiej informacji obok etykiety, np. stan i funkcja. Pusty wynik niczego nie rysuje. |
 | `card` | wymagane | Renderer karty (niżej). |
+
+Karta bytu z polem wspólnym `state` dostaje atrybut `data-bp-state`; stany `planned` i `concept` mają przerywaną ramkę, `concept` dodatkowo tytuł kursywą.
 
 Byt wniesiony nakładką `add` dostaje klasę `bp-feature` i `data-feature` z id przełącznika. Elementy list z nakładek (`by`, `removedBy`) dostają `bp-feature` albo `bp-removed` i `data-feature`.
 

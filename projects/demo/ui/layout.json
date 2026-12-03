@@ -1,0 +1,54 @@
+{
+  "board": {
+    "positions": {
+      "login": {
+        "x": 60,
+        "y": 100
+      },
+      "dashboard": {
+        "x": 60,
+        "y": 260
+      },
+      "forgot-password": {
+        "x": 60,
+        "y": 440
+      },
+      "new-password": {
+        "x": 60,
+        "y": 620
+      },
+      "post-sessions": {
+        "x": 420,
+        "y": 100
+      },
+      "get-me": {
+        "x": 420,
+        "y": 280
+      },
+      "delete-sessions": {
+        "x": 420,
+        "y": 460
+      },
+      "post-password-resets": {
+        "x": 420,
+        "y": 620
+      },
+      "put-password": {
+        "x": 420,
+        "y": 800
+      },
+      "sessions": {
+        "x": 780,
+        "y": 100
+      },
+      "users": {
+        "x": 780,
+        "y": 280
+      },
+      "password-resets": {
+        "x": 780,
+        "y": 480
+      }
+    }
+  }
+}

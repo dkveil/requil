@@ -20,7 +20,7 @@ Wymagane są trzy rzeczy: rodzaj (`kind` albo `kinds`), źródło hierarchii (`c
 ## Dane
 
 - Hierarchia z pola dzieci: `children: <pole>` wskazuje listę `id` bytów podrzędnych. Korzenie to byty, których żaden byt drzewa nie wymienia jako dziecka.
-- Hierarchia z odwołania do rodzica: `parent: <pole>` wskazuje pole `ref` w dziecku z `id` rodzica. Korzenie to byty bez rodzica (albo z rodzicem spoza drzewa). Byty w cyklu odwołań stają się korzeniami.
+- Hierarchia z odwołania do rodzica: `parent: <pole>` wskazuje pole `ref` w dziecku z `id` rodzica. Lista pól (`parent: [feature, stage]`) bierze pierwsze niepuste, więc rodzaje mogą wskazywać rodzica różnymi polami. Korzenie to byty bez rodzica (albo z rodzicem spoza drzewa). Byty w cyklu odwołań stają się korzeniami.
 - Kilka rodzajów: `kinds` to lista rodzajów, każdy wpis to nazwa rodzaju albo obiekt `{ kind, title, text, caption, index }` z własnymi szablonami, ważniejszymi niż szablony wspólne. Kolejność węzłów: kolejność rodzajów, potem `_order.yaml`. `id` muszą być unikalne w obrębie drzewa (przy powtórzeniu wygrywa pierwszy byt).
 - Szablony są liczone względem bytu węzła (opis szablonów: rozdział 6 specu). Dostępne są też zmienne `{$kind}` (id rodzaju) i `{$kindName}` (nazwa rodzaju z definicji).
 - Węzeł i każdy element list (chipy, notatki, efekty, elementy makiety) podlega warunkom obecności (`when`/`unless` albo nazwy z `conditions` projektu). Element z warunkiem `when` dostaje klasę `bp-feature` i atrybut `data-feature`.

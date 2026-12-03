@@ -3,7 +3,7 @@ import { useProjectActions } from '@entities/project';
 import type { GraphViewConfig } from '@core/views';
 import { cardElements } from '../dom/card-elements';
 import type { EdgeSpec, GraphNode } from '../model/graph-model.types';
-import { satellitesOf, treeLinks } from '../model/layout-links';
+import { neighborLinks, satellitesOf, treeLinks } from '../model/layout-links';
 import { placeUnplaced, type CardSize } from '../model/place-unplaced';
 
 type UsePlaceUnplacedParams = {
@@ -32,6 +32,7 @@ export const usePlaceUnplaced = ({ viewId, config, layer, nodes, specs }: UsePla
       nodes: nodes.filter((node) => cards.has(node.domId)),
       sizes,
       links: treeLinks(specs),
+      neighbors: neighborLinks(specs),
       satellites: satellitesOf(nodes, specs),
       config: settings,
       snap: (value) => Math.round(value / grid) * grid,

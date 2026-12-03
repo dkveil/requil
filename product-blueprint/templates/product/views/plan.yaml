@@ -1,0 +1,19 @@
+id: plan
+name: Plan
+type: tree
+kinds:
+  - { kind: stage, title: "{name}", text: "{goal}", index: "{name}" }
+  - { kind: feature, title: "{name}", text: "{summary}" }
+  - screen
+  - { kind: endpoint, title: "{method} {path}" }
+  - table
+parent: [feature, stage]
+title: ["{name}", "{id}"]
+text: "{summary}"
+caption: "{$kindName}"
+heading: "{name}"
+anchors: { field: id }
+labels:
+  index: Stages
+  all: All stages
+  focusHeading: ["{name}"]

@@ -1,0 +1,48 @@
+id: board
+name: Board
+type: graph
+onCardClick: details
+home: { x: 20, y: 80, z: 1 }
+autoLayout: { mode: kinds, label: Arrange, title: "Arrange in columns: screens, endpoints, tables" }
+nodes:
+  - kind: screen
+    label: Screen
+    accent: "#3b82f6"
+    meta: ["{state} · {feature.name}", "{state}", "{feature.name}"]
+    card:
+      type: list
+      title: "{name}"
+      subtitle: ["{route} · {summary}", "{summary}", "{route}"]
+      items: calls
+      itemText: ["{endpoint.method} {endpoint.path}", "{endpoint}"]
+  - kind: endpoint
+    label: Endpoint
+    accent: "#0d9488"
+    meta: ["{state} · {feature.name}", "{state}", "{feature.name}"]
+    card:
+      type: list
+      title: "{method} {path}"
+      subtitle: "{summary}"
+      items: tables
+      itemText: ["{access}: {table.name}", "{table.name}", "{table}"]
+  - kind: table
+    label: Table
+    accent: "#d97706"
+    meta: ["{state} · {feature.name}", "{state}", "{feature.name}"]
+    card:
+      type: record
+      title: "{name}"
+      subtitle: "{summary}"
+      rows:
+        list: fields
+        key: name
+        columns:
+          - { tag: b, text: "{name}" }
+          - { tag: span, text: "{type}" }
+        badges:
+          - { field: pk, text: PK }
+          - { field: fk, text: FK }
+edges:
+  - { kind: screen, list: calls, target: endpoint }
+  - { kind: endpoint, list: tables, target: table }
+  - { kind: table, list: fields, target: fk, sourceRow: name }

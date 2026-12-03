@@ -1,0 +1,13 @@
+id: feature
+name: Feature
+plural: Features
+description: A named piece of product scope. Screens, endpoints and tables point at the feature they belong to.
+idField: id
+summary: ["{name}: {summary}", "{name}"]
+fields:
+  name: { type: string, required: true }
+  summary: { type: text }
+  stage: { type: ref, kind: stage, parent: true, description: "Stage in which the feature ships." }
+  notes: { type: list, of: { type: string } }
+sections:
+  - { field: notes, heading: Notes, type: list }

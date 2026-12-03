@@ -98,3 +98,11 @@
 @media (max-width:1199px){#bp-details{top:58px;max-height:calc(100% - 74px)}}
 @media (max-width:1559px){body.bp-node-open #bp-details{top:58px;max-height:calc(100% - 74px)}}
 @media (prefers-reduced-motion:reduce){*,::before,::after{transition-duration:0s !important;animation-duration:0s !important;scroll-behavior:auto !important}}
+.bp-table.bp-accented{border-left:3px solid var(--bp-accent)}
+.bp-card-kind{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:8px 12px 0;font-size:10px;line-height:1.3;letter-spacing:.07em;text-transform:uppercase}
+.bp-card-kind b{font-weight:600;color:var(--bp-accent,currentColor)}
+.bp-card-kind span{letter-spacing:0;text-transform:none;color:color-mix(in srgb,currentColor 62%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-card-kind + header{padding-top:4px}
+.bp-table[data-bp-state=planned],.bp-table[data-bp-state=concept]{border-top-style:dashed;border-right-style:dashed;border-bottom-style:dashed}
+.bp-table:not(.bp-accented)[data-bp-state=planned],.bp-table:not(.bp-accented)[data-bp-state=concept]{border-left-style:dashed}
+.bp-table[data-bp-state=concept] header h2{font-style:italic}

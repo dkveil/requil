@@ -3,6 +3,7 @@ import type { AutoLayoutConfig } from '@core/views';
 
 import { autoLayout, type Satellite } from './auto-layout';
 import type { GraphNode } from './graph-model.types';
+import { kindColumnsLayout } from './kind-columns-layout';
 
 export type CardSize = { width: number; height: number };
 
@@ -10,6 +11,7 @@ type PlaceUnplacedParams = {
   nodes: GraphNode[];
   sizes: Record<string, CardSize>;
   links: [string, string][];
+  neighbors: [string, string][];
   satellites: Satellite[];
   config: AutoLayoutConfig;
   snap: (value: number) => number;
@@ -27,7 +29,7 @@ const startOf = (placed: GraphNode[], sizes: Record<string, CardSize>, config: A
   return { left: right + config.gap, top };
 };
 
-const groupByKind = (nodes: GraphNode[], ids: Set<string>) => {
+export const groupByKind = (nodes: GraphNode[], ids: Set<string>) => {
   const groups = new Map<string, string[]>();
   for (const node of nodes) {
     if (!ids.has(node.domId)) continue;
@@ -56,7 +58,7 @@ const packColumns = ({ groups, heightOf, area, maxHeight, config, snap }: PackPa
   return placed;
 };
 
-export const placeUnplaced = ({ nodes, sizes, links, satellites, config, snap, snapUp }: PlaceUnplacedParams): Record<string, Position> => {
+export const placeUnplaced = ({ nodes, sizes, links, neighbors, satellites, config, snap, snapUp }: PlaceUnplacedParams): Record<string, Position> => {
   const unplaced = new Set(nodes.filter((node) => !node.isPlaced).map((node) => node.domId));
   if (!unplaced.size) return {};
   const start = startOf(
@@ -66,6 +68,15 @@ export const placeUnplaced = ({ nodes, sizes, links, satellites, config, snap, s
   );
   const area = { left: snapUp(start.left), top: snap(start.top) };
   const heightOf = (id: string) => sizes[id]?.height ?? 0;
+  if (config.mode === 'kinds') {
+    return kindColumnsLayout({
+      columns: groupByKind(nodes, unplaced),
+      heights: Object.fromEntries([...unplaced].map((id) => [id, heightOf(id)])),
+      links: neighbors.filter(([source, target]) => unplaced.has(source) && unplaced.has(target)),
+      config: { ...config, ...area },
+      snap,
+    });
+  }
   const treeLinks = links.filter(([parent, child]) => unplaced.has(parent) && unplaced.has(child));
   const treeSatellites = satellites
     .filter((satellite) => unplaced.has(satellite.id))

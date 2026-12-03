@@ -73,6 +73,9 @@ const NodeSchema = z.object({
   position: z.object({ x: z.string().default('x'), y: z.string().default('y') }).prefault({}),
   layout: z.enum(['tree', 'satellite']).default('tree'),
   color: ColorSchema.optional(),
+  label: z.string().optional(),
+  accent: z.string().optional(),
+  meta: TemplateSourceSchema.optional(),
   card: CardSchema,
 });
 
@@ -107,6 +110,7 @@ const EdgeGeometrySchema = z
   .prefault({});
 
 const AutoLayoutSchema = z.object({
+  mode: z.enum(['tree', 'kinds']).default('tree'),
   label: z.string().default('Arrange'),
   title: z.string().default('Arrange nodes in columns by their links'),
   left: z.number().default(60),

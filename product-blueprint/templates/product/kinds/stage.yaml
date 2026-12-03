@@ -1,0 +1,14 @@
+id: stage
+name: Stage
+plural: Stages
+description: A delivery stage. Groups the features that ship together.
+idField: id
+summary: ["{name}: {goal}", "{name}"]
+fields:
+  name: { type: string, required: true }
+  order: { type: number, description: "Position of the stage in the plan." }
+  goal: { type: text }
+  done: { type: list, of: { type: string } }
+sections:
+  - { field: goal, heading: Goal, type: text }
+  - { field: done, heading: Done when, type: list }

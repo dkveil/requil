@@ -6,6 +6,9 @@ export const treeLinks = (specs: EdgeSpec[]): [string, string][] =>
     .filter((spec) => spec.isLayout && !spec.removedBy && spec.sourceId !== spec.targetId)
     .map((spec) => [spec.targetId, spec.sourceId]);
 
+export const neighborLinks = (specs: EdgeSpec[]): [string, string][] =>
+  specs.filter((spec) => !spec.removedBy && spec.sourceId !== spec.targetId).map((spec) => [spec.sourceId, spec.targetId]);
+
 const anchorOf = (spec: EdgeSpec, id: string): string[] => {
   if (spec.targetId === id && spec.sourceId !== id) return [spec.sourceId];
   if (spec.sourceId === id && spec.targetId !== id) return [spec.targetId];

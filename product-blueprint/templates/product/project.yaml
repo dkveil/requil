@@ -1,0 +1,4 @@
+id: product
+name: Product map
+description: Screens, endpoints and tables grouped into features and stages. A board from frontend to backend, a plan by stage and a catalog.
+views: [board, plan, catalog]

@@ -1,0 +1,22 @@
+id: screen
+name: Screen
+plural: Screens
+description: A frontend screen or page.
+idField: id
+summary: ["{name}: {summary}", "{name}"]
+fields:
+  name: { type: string, required: true }
+  summary: { type: text }
+  route: { type: string, description: "Frontend route, for example /login." }
+  feature: { type: ref, kind: feature, parent: true, description: "Feature this screen belongs to." }
+  calls:
+    type: list
+    description: Endpoints this screen calls.
+    of:
+      type: object
+      fields:
+        endpoint: { type: ref, kind: endpoint, required: true }
+        note: { type: string }
+  notes: { type: list, of: { type: string } }
+sections:
+  - { field: notes, heading: Notes, type: list }

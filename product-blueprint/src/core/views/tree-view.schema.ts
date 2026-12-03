@@ -159,7 +159,7 @@ const TreeViewObjectSchema = z.object({
   kind: FieldPathSchema.optional(),
   kinds: z.array(NodeKindSchema).min(1).optional(),
   children: FieldPathSchema.optional(),
-  parent: FieldPathSchema.optional(),
+  parent: z.union([FieldPathSchema, z.array(FieldPathSchema).min(1)]).optional(),
   title: TemplateSourceSchema,
   text: TemplateSourceSchema.optional(),
   caption: TemplateSourceSchema.optional(),

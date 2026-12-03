@@ -5,6 +5,7 @@ import { CARD_CLASS, DRAGGING_CLASS, FEATURE_CLASS, joinClasses, prefixClasses }
 import type { GraphEnv, GraphNode } from '../model/graph-model.types';
 import { nodeColor } from '../model/node-relations';
 import { CardBody } from './card-body';
+import { CardKindStrip } from './card-kind-strip';
 
 type GraphCardProps = {
   env: GraphEnv;
@@ -14,10 +15,20 @@ type GraphCardProps = {
   onDragStart: (node: GraphNode, event: ReactPointerEvent<HTMLElement>) => void;
 };
 
+const STATE_KEY = 'state';
+const ACCENT_VAR = '--bp-accent';
+const ACCENTED_CLASS = 'bp-accented';
+
 const cardStyle = (env: GraphEnv, node: GraphNode, position: Position): CSSProperties => {
   const color = node.config.color ? nodeColor(env, node.config.color, node.id) : '';
   const variable = color && node.config.color ? { [node.config.color.cssVar]: color } : {};
-  return { ...variable, left: position.x, top: position.y } as CSSProperties;
+  const accent = node.config.accent ? { [ACCENT_VAR]: node.config.accent } : {};
+  return { ...variable, ...accent, left: position.x, top: position.y } as CSSProperties;
+};
+
+const stateOf = (node: GraphNode) => {
+  const state = node.data[STATE_KEY];
+  return typeof state === 'string' && state ? state : undefined;
 };
 
 export const GraphCard = ({ env, node, position, isDragging, onDragStart }: GraphCardProps) => (
@@ -25,6 +36,7 @@ export const GraphCard = ({ env, node, position, isDragging, onDragStart }: Grap
     className={joinClasses(
       CARD_CLASS,
       prefixClasses(node.config.className),
+      !!node.config.accent && ACCENTED_CLASS,
       node.addedBy && FEATURE_CLASS,
       !!node.addedBy && node.addedBy === env.litSwitch && LIT_CLASS,
       isDragging && DRAGGING_CLASS,
@@ -32,9 +44,11 @@ export const GraphCard = ({ env, node, position, isDragging, onDragStart }: Grap
     data-id={node.domId}
     data-feature={node.addedBy || undefined}
     data-bp-canvas-item=""
+    data-bp-state={stateOf(node)}
     style={cardStyle(env, node, position)}
     onPointerDown={(event) => onDragStart(node, event)}
   >
+    <CardKindStrip env={env} node={node} />
     <CardBody env={env} node={node} />
   </article>
 );

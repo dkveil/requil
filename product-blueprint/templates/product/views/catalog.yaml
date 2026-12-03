@@ -1,0 +1,16 @@
+id: catalog
+name: Catalog
+type: list
+kinds: [screen, endpoint, table, feature, stage]
+title: ["{name}", "{method} {path}", "{id}"]
+subtitle: ["{summary}", "{goal}"]
+columns:
+  - { label: Name, template: ["{name}", "{method} {path}", "{id}"] }
+  - { label: Kind, source: kind }
+  - { label: State, field: state }
+  - { label: Feature, field: feature }
+  - { label: Stage, template: ["{feature.stage.name}", "{stage.name}"] }
+  - { label: Summary, template: ["{summary}", "{goal}"], wide: true }
+filters:
+  - { field: feature, label: Feature }
+  - { field: stage, label: Stage }

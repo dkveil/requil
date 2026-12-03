@@ -1,0 +1,5 @@
+- post-sessions
+- get-me
+- delete-sessions
+- post-password-resets
+- put-password

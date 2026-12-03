@@ -5,7 +5,7 @@ export type TreeSource = { id: string; kind: string; data: Record<string, unknow
 
 export type TreeNode = TreeSource & { children: TreeNode[] };
 
-export type TreeLinks = { children?: string; parent?: string };
+export type TreeLinks = { children?: string; parent?: string | string[] };
 
 type LinkContext = { byId: Map<string, TreeNode>; childrenField: string; linked: Set<string>; trail: Set<string> };
 
@@ -37,11 +37,13 @@ const markReached = (node: TreeNode, reached: Set<string>) => {
   for (const child of node.children) markReached(child, reached);
 };
 
-const buildFromParent = (byId: Map<string, TreeNode>, parentField: string): TreeNode[] => {
+const parentIdOf = (node: TreeNode, parentFields: string[]) => parentFields.map((field) => readText(node.data, field)).find(Boolean) ?? '';
+
+const buildFromParent = (byId: Map<string, TreeNode>, parentFields: string[]): TreeNode[] => {
   const nodes = [...byId.values()];
   const parentOf = new Map<string, TreeNode>();
   for (const node of nodes) {
-    const parent = byId.get(readText(node.data, parentField));
+    const parent = byId.get(parentIdOf(node, parentFields));
     if (!parent || parent === node) continue;
     parent.children.push(node);
     parentOf.set(node.id, parent);
@@ -63,6 +65,6 @@ export const buildTreeNodes = (sources: TreeSource[], links: TreeLinks): TreeNod
   const byId = new Map<string, TreeNode>();
   for (const source of sources) if (!byId.has(source.id)) byId.set(source.id, { ...source, children: [] });
   if (links.children) return buildFromChildren(byId, links.children);
-  if (links.parent) return buildFromParent(byId, links.parent);
+  if (links.parent) return buildFromParent(byId, [links.parent].flat());
   return [...byId.values()];
 };
