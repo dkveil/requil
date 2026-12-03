@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { useProjectActions, useRenderer } from '@entities/project';
+import { useHasConcepts } from '@features/concepts';
 import type { TreeChipLink, TreeViewConfig } from '@core/views/tree-view.schema';
 import { Canvas } from '@shared/components';
 import { useHoverHighlight } from '../hooks/use-hover-highlight';
@@ -8,6 +9,7 @@ import type { TreeNode } from '../model/build-tree-nodes';
 import type { TreeModel } from '../model/tree-model';
 import { CompactDiagram } from './compact-diagram';
 import { FlowIndex } from './flow-index';
+import { FlowLegend } from './flow-legend';
 import { FullTree } from './full-tree';
 import { NodeDetail } from './node-detail';
 import { TreeViewContext, type TreeViewContextValue } from './tree-view-context';
@@ -21,6 +23,7 @@ export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
   const tree = useTreeView(viewId, config);
   useHoverHighlight(tree.layerRef);
   const { navigate } = useProjectActions();
+  const hasConcepts = useHasConcepts();
   const screenRenderer = useRenderer(config.screen?.renderer ?? '');
   const { model, state, isFull, actions, roots, entries } = tree;
   const context = useMemo<TreeViewContextValue | null>(
@@ -42,7 +45,8 @@ export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
         onPress={actions.handlePress}
         overlay={
           <>
-            <FlowIndex state={state} isFull={isFull} />
+            <FlowIndex state={state} isFull={isFull} hasLegend={!hasConcepts} />
+            {hasConcepts && <FlowLegend />}
             <NodeDetail entry={tree.detailEntry} />
           </>
         }

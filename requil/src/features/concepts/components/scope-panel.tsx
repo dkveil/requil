@@ -1,10 +1,8 @@
-import { useBundle, useSwitchEngine } from '@entities/project';
 import { SwitchesPanel } from '@features/switches';
+import { useHasConcepts } from '../hooks/use-has-concepts';
 import { ConceptsSidebar } from './concepts-sidebar';
 
 export const ScopePanel = () => {
-  const bundle = useBundle();
-  const engine = useSwitchEngine();
-  const hasConcepts = !!bundle?.concepts.length && !!engine?.enabled;
+  const hasConcepts = useHasConcepts();
   return hasConcepts ? <ConceptsSidebar /> : <SwitchesPanel />;
 };

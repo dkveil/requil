@@ -1,13 +1,12 @@
-import type { CSSProperties } from 'react';
-import { cn } from '@shared/lib/cn';
 import { TREE_CARD_MODES } from '@core/views/tree-view.schema';
 import type { UseTreeViewStateResult } from '../hooks/use-tree-view-state';
 import type { IndexEntry } from '../model/index-entries';
+import { LegendSections } from './legend-sections';
 import { useTreeViewContext } from './tree-view-context';
 
-type FlowIndexBodyProps = { state: UseTreeViewStateResult; isFull: boolean; entries: IndexEntry[] };
+type FlowIndexBodyProps = { state: UseTreeViewStateResult; isFull: boolean; hasLegend: boolean; entries: IndexEntry[] };
 
-export const FlowIndexBody = ({ state, isFull, entries }: FlowIndexBodyProps) => {
+export const FlowIndexBody = ({ state, isFull, hasLegend, entries }: FlowIndexBodyProps) => {
   const { model, actions } = useTreeViewContext();
   const { labels } = model.config;
   return (
@@ -49,30 +48,7 @@ export const FlowIndexBody = ({ state, isFull, entries }: FlowIndexBodyProps) =>
             {entry.label}
           </button>
         ))}
-        {!!model.config.variant && (
-          <>
-            <h3>{labels.variantsLegend}</h3>
-            <div className="bp-legend">
-              {model.variantLegend.map((variant) => (
-                <div key={variant.value} className={cn('bp-kind-chip', `bp-k-${variant.value}`)}>
-                  {variant.label}
-                </div>
-              ))}
-            </div>
-          </>
-        )}
-        {!!model.config.group && (
-          <>
-            <h3>{labels.groupsLegend}</h3>
-            <div className="bp-legend">
-              {model.groups.map((group) => (
-                <div key={group.id} className={cn('bp-app-chip', group.isOwn && 'bp-ours')} style={{ '--app': group.color } as CSSProperties}>
-                  {group.name}
-                </div>
-              ))}
-            </div>
-          </>
-        )}
+        {hasLegend && <LegendSections />}
       </div>
     </>
   );

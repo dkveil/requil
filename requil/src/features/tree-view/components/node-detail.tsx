@@ -1,4 +1,5 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
+import { useFloatingPanel } from '@features/floating-panels';
 import type { TreeNode } from '../model/build-tree-nodes';
 import type { VisibleEntry } from '../model/tree-structure';
 import { WHO_SEPARATOR } from '../model/tree-who';
@@ -7,6 +8,8 @@ import { StepContent } from './step-content';
 import { useTreeViewContext } from './tree-view-context';
 
 type NodeDetailProps = { entry: VisibleEntry | null };
+
+const NODE_DETAIL_PANEL_ID = 'node-detail';
 
 const withLabel = (text: string, label: string) => (label ? `${text} (${label})` : text);
 
@@ -20,7 +23,8 @@ const joinParts = (parts: ReactNode[]) =>
 
 export const NodeDetail = ({ entry }: NodeDetailProps) => {
   const { model, actions } = useTreeViewContext();
-  if (!entry) return <aside id="bp-node-detail" hidden />;
+  const { panelRef, handleProps } = useFloatingPanel(NODE_DETAIL_PANEL_ID);
+  if (!entry) return <aside id="bp-node-detail" hidden ref={panelRef} />;
   const { node, parent } = entry;
   const { labels } = model.config;
   const children = model.visibleChildren(node);
@@ -31,8 +35,8 @@ export const NodeDetail = ({ entry }: NodeDetailProps) => {
     ...(model.hasCaption(node) ? [model.caption(node)] : []),
   ];
   return (
-    <aside id="bp-node-detail">
-      <header style={{ '--app': model.nodeColor(node) } as CSSProperties}>
+    <aside id="bp-node-detail" ref={panelRef}>
+      <header style={{ '--app': model.nodeColor(node) } as CSSProperties} {...handleProps}>
         <div>
           <span className="bp-kind">{joinParts(kindParts)}</span>
           <h2>{model.title(node)}</h2>

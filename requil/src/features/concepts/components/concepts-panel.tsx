@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { FeatureList, SwitchesSummary } from '@features/switches';
+import type { DragHandleProps } from '@shared/lib/draggable-panel';
 import { useConceptOverlay } from '../hooks/use-concept-overlay';
 import type { ConceptsPanelModel } from '../hooks/use-concepts-panel';
 import { LOOSE_SCOPE } from '../model/concept-keys';
@@ -8,17 +9,17 @@ import { ConceptOverlays } from './concept-overlays';
 import { ConceptSection } from './concept-section';
 import { LooseSection } from './loose-section';
 
-type ConceptsPanelProps = { title: string; panel: ConceptsPanelModel };
+type ConceptsPanelProps = { title: string; panel: ConceptsPanelModel; dragHandleProps: DragHandleProps };
 
 const COLLAPSE_LABEL = 'Collapse the map panel';
 
-export const ConceptsPanel = ({ title, panel }: ConceptsPanelProps) => {
+export const ConceptsPanel = ({ title, panel, dragHandleProps }: ConceptsPanelProps) => {
   const overlays = useConceptOverlay();
   const { view, texts, handlers } = panel;
   const openMenuId = overlays.overlay?.name === 'menu' ? overlays.overlay.conceptId : null;
   return (
     <section id="bp-concepts" aria-labelledby="bp-concepts-title">
-      <header>
+      <header {...dragHandleProps}>
         <h1 id="bp-concepts-title">{title}</h1>
         <button id="bp-sidebar-close" title={COLLAPSE_LABEL} aria-label={COLLAPSE_LABEL} onClick={() => handlers.handleSetOpen(false)}>
           ×

@@ -30,6 +30,7 @@ export const ProjectPayloadSchema = z.object({
     openGroups: z.array(z.string()).optional(),
     conceptsOff: z.array(z.string()).optional(),
     views: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
+    panels: z.record(z.string(), PositionSchema).optional(),
   }),
   layout: z.record(z.string(), z.object({ positions: z.record(z.string(), PositionSchema) })),
   plugins: z.array(z.object({ id: z.string(), url: z.string() })),

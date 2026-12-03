@@ -61,9 +61,9 @@ body.bp-sidebar-open #bp-migration-layer{left:312px}
 body.bp-sidebar-on:not(.bp-sidebar-open) .bp-list-view{top:96px}
 body.bp-sidebar-on:not(.bp-sidebar-open) #bp-migration-layer{padding-top:100px}
 body.bp-sidebar-on #bp-details{right:16px}
+body.bp-sidebar-on:has(#bp-flow-index) #bp-details{left:324px;right:auto;top:58px;max-height:calc(100% - 74px)}
 body.bp-sidebar-on #bp-flow-index{left:auto;right:16px}
-body.bp-sidebar-on #bp-node-detail,body.bp-sidebar-on:has(#bp-flow-index) #bp-details{right:264px}
-body.bp-sidebar-on.bp-node-open:has(#bp-flow-index) #bp-details{right:632px}
+body.bp-sidebar-on #bp-node-detail{right:264px}
 body.bp-sidebar-on :is(#bp-flow-index,#bp-node-detail,#bp-details){scrollbar-gutter:stable}
 
 [data-bp-theme=minimal]{

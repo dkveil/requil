@@ -20,6 +20,7 @@ export {
   useActiveViewId,
   useDetails,
   useHoveredSwitch,
+  usePanelPosition,
   usePendingFocus,
   usePositions,
   useShellUi,

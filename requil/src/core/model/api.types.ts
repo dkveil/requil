@@ -16,6 +16,7 @@ export type UiState = {
   openGroups: string[];
   conceptsOff: string[];
   views: Record<string, Record<string, unknown>>;
+  panels: Record<string, Position>;
 };
 
 export type CreateConceptInput = { name: string; features: string[]; color?: string; group?: string; summary?: string };

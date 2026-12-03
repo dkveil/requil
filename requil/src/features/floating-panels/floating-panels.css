@@ -1,0 +1,9 @@
+[data-bp-drag-handle]{cursor:grab;user-select:none;touch-action:none}
+#bp-flow-index-toggle[data-bp-drag-handle]{cursor:grab}
+[data-bp-dragging] [data-bp-drag-handle]{cursor:grabbing !important}
+:is(#bp-sidebar,#bp-flow-index,#bp-node-detail,#bp-details,#bp-features,#bp-flow-legend)[data-bp-dragging]{z-index:5}
+:is(#bp-flow-index,#bp-node-detail,#bp-details,#bp-features,#bp-flow-legend)[data-bp-dragging],#bp-sidebar[data-bp-dragging] > :is(#bp-concepts,#bp-sidebar-toggle){box-shadow:0 10px 28px rgba(24,24,27,.16)}
+
+[data-bp-theme=minimal]{
+  :is(#bp-flow-index,#bp-node-detail,#bp-details,#bp-features,#bp-flow-legend)[data-bp-dragging],#bp-sidebar[data-bp-dragging] > :is(#bp-concepts,#bp-sidebar-toggle){box-shadow:var(--m-dialog-shadow)}
+}

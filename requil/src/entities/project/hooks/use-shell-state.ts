@@ -17,6 +17,8 @@ export const useActiveView = (): ViewDef | null => {
 
 export const useViewState = (viewId: string): Record<string, unknown> => useProjectStore((state) => state.ui.views[viewId] ?? EMPTY_RECORD);
 
+export const usePanelPosition = (panelId: string): Position | null => useProjectStore((state) => state.ui.panels[panelId] ?? null);
+
 export const usePositions = (viewId: string): Record<string, Position> =>
   useProjectStore((state) => state.layout[viewId]?.positions ?? EMPTY_RECORD);
 
