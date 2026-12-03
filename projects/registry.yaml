@@ -1,6 +1,3 @@
 projects:
-  - path: accountant-panel
-  - path: accountant-concepts
-  - path: product-model
-  - path: sandbox
   - path: demo
+  - path: sandbox
