@@ -27,6 +27,8 @@
 | `path . <adres>` | `głębokość<TAB>adres<TAB>opis` od korzenia do bytu |
 | `subtree . <adres> [--depth N]` | wcięta lista potomków (domyślnie 3 poziomy); `[+N]` = liczba dzieci ukrytych głębiej |
 | `impact . <id przełącznika>` | nazwa, `koszt:`, potem niepuste grupy `## Grupa (N)` i linie `tekst<TAB>adres celu` |
+| `concept .` | concepts (`concepts/<id>.yaml`, named sets of switches): `id<TAB>status<TAB>switch count<TAB>name`; the shared query flags do not apply |
+| `concept . <concept id> [--features a,b,c \| --selected]` | brief of the concept (Markdown, printed whole, no `--budget`): scope, then per switch its cost, requirements, open questions, impact and its whole file, then the list of files to read; `--features` narrows it to the given switches, `--selected` to the ones the user has switched on in the app (`ui/state.json`); unknown concept or an id outside it: exit code 1 |
 | `show . <adres>` | cały plik bytu; byt z kilkoma osadzeniami albo nakładkami: treść każdego z nagłówkiem `osadzony w ...` |
 | `show . <adres> --brief` | pola proste, listy jako `lista (N)`, sekcje z rozmiarami |
 | `show . <adres> --sections "Pytanie,Kontekst"` | tylko wybrane sekcje (po nagłówku) |

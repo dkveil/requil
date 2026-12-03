@@ -1,0 +1,10 @@
+import { coreChecks } from './checks-core';
+import { serverChecks } from './checks-server';
+
+export const main = async () => {
+  const checks = [...(await coreChecks()), ...(await serverChecks())];
+  for (const check of checks) console.log(`${check.ok ? 'OK  ' : 'FAIL'} ${check.label}${check.ok || !check.detail ? '' : ` (${check.detail})`}`);
+  const failed = checks.filter((check) => !check.ok).length;
+  console.log(`RESULT: ${checks.length - failed}/${checks.length}`);
+  return failed ? 1 : 0;
+};

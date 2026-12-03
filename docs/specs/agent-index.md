@@ -95,6 +95,7 @@ Wszystkie: `node bin/blueprint.mjs <komenda> <katalog projektu> ...`. Wyjście d
 | `path <katalog> <adres>` | przodkowie w hierarchii od korzenia |
 | `subtree <katalog> <adres> [--depth N]` | potomkowie jako wcięta lista |
 | `impact <katalog> <id przełącznika>` | wpływ przełącznika z kosztem; puste grupy są pomijane |
+| `concept <project dir> [concept id] [--features a,b,c \| --selected]` | without an id the list of concepts, with an id the brief of the concept for a coding agent; the shared query flags do not apply, see [concepts.md](concepts.md) |
 
 Komenda zakładająca projekt (bez UI, ta sama funkcja co `POST /api/projects`, `createProjectAt` w `src/server/registry/create-project.ts`):
 

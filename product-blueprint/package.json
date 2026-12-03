@@ -13,12 +13,13 @@
     "test:roundtrip": "node tests/roundtrip/run.mjs",
     "test:engine": "node tests/engine/run.mjs",
     "test:parity": "node tests/parity/run.mjs",
-    "test": "npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views && npm run test:parity",
+    "test": "npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views && npm run test:concepts && npm run test:parity",
     "test:editor": "node tests/editor/run.mjs",
     "test:screenshots": "node tests/parity/screenshots.mjs && node tests/parity/pixel-diff.mjs",
     "test:index": "node tests/index/run.mjs",
     "test:core": "node tests/core/run.mjs",
-    "test:views": "node tests/views/run.mjs"
+    "test:views": "node tests/views/run.mjs",
+    "test:concepts": "node tests/concepts/run.mjs"
   },
   "dependencies": {
     "@xyflow/react": "13.0.3",

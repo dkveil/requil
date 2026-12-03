@@ -1,5 +1,6 @@
 import { runCard } from './commands/card';
 import { runCheck } from './commands/check';
+import { runConcept } from './commands/concept';
 import { runExport } from './commands/export';
 import { runFind } from './commands/find';
 import { runImpact } from './commands/impact';
@@ -28,6 +29,7 @@ const COMMANDS: Record<string, (parsed: ParsedArgs, runtime: CliRuntime | null) 
   path: runPath,
   subtree: runSubtree,
   impact: runImpact,
+  concept: runConcept,
   new: runNewProject,
 };
 
@@ -45,6 +47,9 @@ const USAGE = [
   '  path <katalog> <adres>                    przodkowie od korzenia',
   '  subtree <katalog> <adres> [--depth N]     potomkowie (domyślnie 3 poziomy)',
   '  impact <katalog> <id przełącznika>        wpływ przełącznika z kosztem',
+  '  concept <project dir> [concept id] [--features a,b,c | --selected]',
+  '                                            without an id: concepts as id, status, feature count, name; with an id: a Markdown brief of its features',
+  '                                            for a coding agent (--features: only these; --selected: only the ones ticked in the app, from ui/state.json)',
   '  new <katalog docelowy> --id <id> --name <nazwa> [--template <id> | --copy <katalog projektu>] [--registry <plik>]',
   '                                            nowy projekt (domyślnie szablon empty); dopisuje do rejestru podanego albo domyślnego, gdy istnieje',
   'Adres: rodzaj/id, rodzaj/id#lista.klucz. Wspólne flagi zapytań: --limit N (40; 0 = tylko liczba), --offset N, --budget ZNAKI (6000), --json (zwarty JSON). Nieznana flaga: kod 1.',

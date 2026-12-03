@@ -1,0 +1,68 @@
+import type { IncomingMessage, ServerResponse } from 'node:http';
+import { buildConceptBrief } from '@core/concepts';
+import type { ConceptBrief, CreatedConcept } from '@core/model';
+import { readJsonBody, sendJson } from '@server/http';
+import { createConcept, deleteConcept, loadProject, readProjectFiles, updateConcept, type ConceptWriteResult } from '@server/project-fs';
+import type { ApiHost } from './api-host.types';
+import { ConceptPatchSchema, CreateConceptInputSchema } from './api-schemas';
+import { resolveProjectDir } from './project-handlers';
+
+type ConceptsRouteParams = { host: ApiHost; projectId: string };
+
+type ConceptRouteParams = ConceptsRouteParams & { conceptId: string };
+
+const CREATED_STATUS = 201;
+const OK_STATUS = 200;
+const FEATURES_PARAM = 'features';
+const FEATURES_SEPARATOR = ',';
+
+const projectDirOf = ({ host, projectId }: ConceptsRouteParams, response: ServerResponse) => resolveProjectDir(host, projectId, response);
+
+const sendResult = (response: ServerResponse, result: ConceptWriteResult, status = OK_STATUS) => {
+  if (result.error != null) return sendJson(response, result.status, { error: result.error });
+  const payload: CreatedConcept = { id: result.id };
+  return sendJson(response, status, payload);
+};
+
+const requestedFeatures = (request: IncomingMessage): string[] | null => {
+  const raw = new URL(request.url ?? '/', 'http://localhost').searchParams.get(FEATURES_PARAM);
+  if (raw == null) return null;
+  return raw
+    .split(FEATURES_SEPARATOR)
+    .map((id) => id.trim())
+    .filter(Boolean);
+};
+
+export const postConceptRoute = async (params: ConceptsRouteParams, request: IncomingMessage, response: ServerResponse) => {
+  const parsed = CreateConceptInputSchema.safeParse(await readJsonBody(request));
+  if (!parsed.success) return sendJson(response, 400, { error: parsed.error.message });
+  const dir = projectDirOf(params, response);
+  if (!dir) return;
+  return sendResult(response, createConcept(dir, loadProject(dir), parsed.data), CREATED_STATUS);
+};
+
+export const patchConceptRoute = async (params: ConceptRouteParams, request: IncomingMessage, response: ServerResponse) => {
+  const parsed = ConceptPatchSchema.safeParse(await readJsonBody(request));
+  if (!parsed.success) return sendJson(response, 400, { error: parsed.error.message });
+  const dir = projectDirOf(params, response);
+  if (!dir) return;
+  return sendResult(response, updateConcept(dir, loadProject(dir), params.conceptId, parsed.data));
+};
+
+export const deleteConceptRoute = (params: ConceptRouteParams, response: ServerResponse) => {
+  const dir = projectDirOf(params, response);
+  if (!dir) return;
+  return sendResult(response, deleteConcept(dir, params.conceptId));
+};
+
+export const getConceptBriefRoute = (params: ConceptRouteParams, request: IncomingMessage, response: ServerResponse) => {
+  const dir = projectDirOf(params, response);
+  if (!dir) return;
+  const bundle = loadProject(dir);
+  const concept = bundle.concepts.find((candidate) => candidate.id === params.conceptId);
+  if (!concept) return sendJson(response, 404, { error: `There is no concept "${params.conceptId}".` });
+  const payload: ConceptBrief = {
+    text: buildConceptBrief({ bundle, files: readProjectFiles(dir), concept, featureIds: requestedFeatures(request) ?? concept.features }),
+  };
+  return sendJson(response, OK_STATUS, payload);
+};

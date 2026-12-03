@@ -35,6 +35,7 @@ Nowy projekt tworzy się w UI: przycisk z nazwą projektu w górnym pasku, potem
   kinds/<rodzaj>.yaml   definicje rodzajów bytów
   entities/<rodzaj>/    byty (<id>.md: frontmatter YAML i sekcje Markdown) oraz _order.yaml
   views/<id>.yaml       widoki: graph, tree, doc, list albo typ z pluginu
+  concepts/<id>.yaml    concepts: named sets of switches (optional)
   exports/<nazwa>.yaml  składanie bytów w jeden JSON (opcjonalnie)
   plugins/<nazwa>/      kod własny projektu
   ui/state.json         stan UI (zapisuje aplikacja)
@@ -98,6 +99,7 @@ Każda komenda ma listę dozwolonych flag; nieznana flaga kończy się kodem 1 z
 | `import-json <katalog> <nazwa> <plik.json \| plik.html#id>` | rozkłada dokument na pliki bytów |
 | `new <katalog> --id <id> --name <nazwa> [--template <id> \| --copy <katalog>] [--registry <plik>]` | nowy projekt (wyżej) |
 | `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact` | zapytania dla agentów (niżej) |
+| `concept <project dir> [concept id] [--features a,b,c \| --selected]` | the list of concepts or the brief of one concept for a coding agent (`../docs/specs/concepts.md`) |
 
 ## Komendy zapytań dla agentów
 

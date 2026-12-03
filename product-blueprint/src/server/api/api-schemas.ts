@@ -1,4 +1,4 @@
-import { STARTER_VIEW_TYPES } from '@core/model';
+import { CONCEPT_STATUSES, STARTER_VIEW_TYPES } from '@core/model';
 import { z } from '@shared/lib/zod-setup';
 
 export const CreateProjectInputSchema = z.object({
@@ -26,3 +26,20 @@ export const CreateViewInputSchema = z.object({
 export const RenameViewSchema = z.object({ name: z.string() });
 
 export const ViewOrderSchema = z.object({ order: z.array(z.string()) });
+
+export const CreateConceptInputSchema = z.object({
+  name: z.string(),
+  features: z.array(z.string()),
+  color: z.string().optional(),
+  group: z.string().optional(),
+  summary: z.string().optional(),
+});
+
+export const ConceptPatchSchema = z.object({
+  name: z.string().optional(),
+  status: z.enum(CONCEPT_STATUSES).optional(),
+  color: z.string().optional(),
+  group: z.string().optional(),
+  summary: z.string().optional(),
+  features: z.array(z.string()).optional(),
+});

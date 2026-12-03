@@ -94,6 +94,7 @@ projects/<id>/
   kinds/<rodzaj>.yaml   definicje rodzajów bytów
   entities/<rodzaj>/    byty i _order.yaml
   views/<id>.yaml       widoki
+  concepts/<id>.yaml    concepts: named sets of switches (optional, see docs/specs/concepts.md)
   exports/<nazwa>.yaml  składanie bytów w jeden dokument JSON (opcjonalne)
   plugins/<nazwa>/      kod własny projektu
   ui/state.json         stan UI: przełączniki, aktywny widok, tryby (zapisuje UI)

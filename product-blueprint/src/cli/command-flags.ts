@@ -17,6 +17,7 @@ export const COMMAND_FLAGS: Record<string, string[]> = {
   path: QUERY_FLAGS,
   subtree: ['depth', ...QUERY_FLAGS],
   impact: QUERY_FLAGS,
+  concept: ['features', 'selected'],
   new: ['id', 'name', 'template', 'copy', 'registry'],
 };
 

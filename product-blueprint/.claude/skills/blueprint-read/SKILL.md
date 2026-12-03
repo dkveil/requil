@@ -33,6 +33,7 @@ description: Tanio czyta projekt Product Blueprint (katalog z project.yaml, INDE
 | Poddrzewo | `bp subtree . step/clients-list --depth 1` | brak |
 | Co zmienia przełącznik | `bp impact . self-signup` | `grep $'^feature/self-signup\t' index/impact.tsv` |
 | Element listy | `bp show . table/account#fields.email` | brak |
+| Concepts and what the user ticked | `bp concept .` (list), `bp concept . <id> --selected` (brief of the concept's switches that are on) | `ls concepts/` |
 
 Byty zależne od przełącznika: `bp card . feature/self-signup` (grupy `when`/`unless` we wskazujących) albo poniższy grep (łapie też warunki odziedziczone `^` i alternatywy):
 

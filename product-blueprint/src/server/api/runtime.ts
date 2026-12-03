@@ -2,6 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { sendJson } from '@server/http';
 import type { ApiHost } from './api-host.types';
 import { parseApiRoute, type ApiRoute } from './api-route';
+import { deleteConceptRoute, getConceptBriefRoute, patchConceptRoute, postConceptRoute } from './concept-handlers';
 import { createEntityRoute, deleteEntityRoute, patchEntityRoute } from './entity-handlers';
 import { getProject, getRegistry, postProject, putUiFile } from './project-handlers';
 import { guardApiRequest } from './request-guard';
@@ -39,6 +40,19 @@ const dispatch = async (host: ApiHost, route: ApiRoute, request: IncomingMessage
     if (method === 'POST') return duplicateViewRoute(params, response);
     if (method === 'DELETE') return deleteViewRoute(params, response);
     return sendMethodNotAllowed(response);
+  }
+  if (route.name === 'concepts') {
+    return method === 'POST' ? postConceptRoute({ host, projectId: route.projectId }, request, response) : sendMethodNotAllowed(response);
+  }
+  if (route.name === 'concept') {
+    const params = { host, projectId: route.projectId, conceptId: route.conceptId };
+    if (method === 'PATCH') return patchConceptRoute(params, request, response);
+    if (method === 'DELETE') return deleteConceptRoute(params, response);
+    return sendMethodNotAllowed(response);
+  }
+  if (route.name === 'concept-brief') {
+    const params = { host, projectId: route.projectId, conceptId: route.conceptId };
+    return method === 'GET' ? getConceptBriefRoute(params, request, response) : sendMethodNotAllowed(response);
   }
   return sendJson(response, 404, { error: 'nieznany adres API' });
 };

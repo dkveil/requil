@@ -137,6 +137,7 @@ ids: {}
 - `import-json <katalog> <nazwa> <plik.json | plik.html#idSkryptu>`: rozkłada dokument na pliki bytów. Usuwa i zapisuje na nowo pliki `.md` i `_order.yaml` tylko rodzajów objętych eksportem (rodzaje z `root` i ich `children`). Wolne notatki istniejących plików o tym samym id zostają.
 - `index <katalog> [--verify]`: tylko zapis indeksu; `--verify` niczego nie pisze i kończy się kodem 1, gdy indeks jest nieaktualny.
 - `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`: zapytania dla agentów, `new`: nowy projekt; opis w [agent-index.md](agent-index.md).
+- `concept <project dir> [concept id] [--features a,b,c | --selected]`: the list of concepts or the brief of one concept; see [concepts.md](concepts.md).
 - Każda komenda ma listę dozwolonych flag (`src/cli/command-flags.ts`); nieznana flaga kończy się kodem 1 i podpowiada najbliższą.
 
 Indeks dla agentów ([agent-index.md](agent-index.md)): `INDEX.md` (mapa projektu z przepisami i linią `Źródło: sha256:<12>`), `FORMAT.md` (zasady wspólne formatu), `index/format/<rodzaj>.md` (pola rodzaju po jednej linii i przycięty przykład), `index/entities.tsv`, `index/edges.tsv`, `index/tree.tsv`, `index/impact.tsv`. Wszystkie są deterministyczne (bez dat), więc diff pokazuje tylko realne zmiany. Wczytywanie projektu i obserwowanie zmian pomijają `index/`, `INDEX.md` i `FORMAT.md`.

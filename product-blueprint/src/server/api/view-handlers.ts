@@ -3,7 +3,7 @@ import { readJsonBody, sendJson } from '@server/http';
 import { createView, deleteView, duplicateView, loadProject, renameView, setViewOrder, type ViewWriteResult } from '@server/project-fs';
 import type { ApiHost } from './api-host.types';
 import { CreateViewInputSchema, RenameViewSchema, ViewOrderSchema } from './api-schemas';
-import { findRegistryProject, sendProjectNotFound } from './project-handlers';
+import { resolveProjectDir } from './project-handlers';
 
 type ViewsRouteParams = { host: ApiHost; projectId: string };
 
@@ -12,11 +12,7 @@ type ViewRouteParams = ViewsRouteParams & { viewId: string };
 const CREATED_STATUS = 201;
 const OK_STATUS = 200;
 
-const projectDirOf = ({ host, projectId }: ViewsRouteParams, response: ServerResponse) => {
-  const project = findRegistryProject(host, projectId);
-  if (!project) sendProjectNotFound(response, projectId);
-  return project?.dir ?? null;
-};
+const projectDirOf = ({ host, projectId }: ViewsRouteParams, response: ServerResponse) => resolveProjectDir(host, projectId, response);
 
 const sendResult = (response: ServerResponse, result: ViewWriteResult, status = OK_STATUS) =>
   result.error == null ? sendJson(response, status, { id: result.id }) : sendJson(response, result.status, { error: result.error });

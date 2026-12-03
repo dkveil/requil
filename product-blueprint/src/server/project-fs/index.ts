@@ -15,3 +15,4 @@ export {
 export { replaceEntities, type ReplaceEntitiesParams, type ReplaceEntitiesResult } from './replace-entities';
 export { readKind } from './kind-file';
 export { createView, deleteView, duplicateView, renameView, setViewOrder, type ViewWriteResult } from './view-files';
+export { createConcept, deleteConcept, updateConcept, type ConceptWriteResult } from './concept-files';
