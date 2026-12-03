@@ -5,6 +5,6 @@ export { listRegistryProjects, toRegistryEntry, type RegistryProject } from './l
 export { listTemplates } from './list-templates';
 export { readProjectManifest } from './project-manifest';
 export { appendRegistryEntry, readRegistryFile } from './registry-file';
-export { REGISTRY_ENV, registryAt, registryWriteFile, resolveRegistry, resolveTemplatesRoot, resolveToolRoot, type RegistryLocation } from './registry-location';
-export { parseTemplateManifest, TEMPLATE_MANIFEST_FILE, type TemplateManifest } from './template-manifest';
+export { REGISTRY_ENV, registryAt, registryWriteFile, resolvePacksRoot, resolveRegistry, resolveTemplatesRoot, resolveToolRoot, type RegistryLocation } from './registry-location';
+export { parseTemplateManifest, readPackManifest, TEMPLATE_MANIFEST_FILE, type PackManifest, type TemplateManifest } from './template-manifest';
 export { listWatchedProjects, listWatchRoots, readUsedProjectDirs, type WatchedProject } from './watch-roots';

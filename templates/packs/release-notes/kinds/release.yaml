@@ -1,0 +1,14 @@
+id: release
+name: Release
+plural: Releases
+description: A shipped or planned release with its date and highlights.
+idField: id
+summary: ["{name}: {summary}", "{name} release"]
+fields:
+  name: { type: string, required: true }
+  version: { type: string, description: "Version label, for example 1.2.0." }
+  date: { type: string, description: "Release day, YYYY-MM-DD. The release-timeline plugin warns when it is missing." }
+  summary: { type: text }
+  highlights: { type: list, of: { type: string } }
+sections:
+  - { field: highlights, heading: Highlights, type: list }

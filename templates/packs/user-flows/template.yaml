@@ -1,0 +1,18 @@
+schema: 1
+id: user-flows
+type: pack
+name: User flows
+description: Steps of user journeys as a tree by parent and as a board of compact step cards linked by transitions.
+version: 0.1.0
+requil: ">=0.1.0"
+tags: [flows, ux, tree, board]
+license: MIT
+contents:
+  kinds: [step]
+  cards: [step]
+  views: [flows, flow-board]
+  details: false
+  plugins: []
+  sample_entities: 6
+requires:
+  kinds: []

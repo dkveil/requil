@@ -75,6 +75,8 @@ export type TrackedRepo = { id: string; role?: string; path?: string; url?: stri
 
 export const DEFAULT_REPO_BRANCH = 'main';
 
+export type ProjectPack = { id: string; version: string };
+
 export type ProjectConfig = {
   id: string;
   name: string;
@@ -86,6 +88,7 @@ export type ProjectConfig = {
   index?: ProjectIndexConfig;
   importers?: ImporterRef[];
   repos?: TrackedRepo[];
+  packs?: ProjectPack[];
 };
 
 export type ViewDef = { id: string; name: string; type: string } & Record<string, unknown>;

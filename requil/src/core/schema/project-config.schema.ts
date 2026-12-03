@@ -14,6 +14,7 @@ export const ProjectConfigSchema = z.object({
   index: z.object({ mentions: z.object({ kinds: z.array(z.string()), compoundOnly: z.boolean().optional() }).optional() }).optional(),
   importers: z.array(ImporterRefSchema).optional(),
   repos: z.array(TrackedRepoSchema).optional(),
+  packs: z.array(z.object({ id: z.string().min(1), version: z.string().min(1) })).optional(),
 });
 
 export const ViewDefSchema = z.looseObject({ id: z.string().min(1), name: z.string().min(1), type: z.string().min(1) });

@@ -10,6 +10,7 @@ import { runIndex } from './commands/index-command';
 import { runList } from './commands/list';
 import { runMapBrief } from './commands/map-brief';
 import { runNewProject } from './commands/new-project';
+import { runPack } from './commands/pack';
 import { runPath } from './commands/path';
 import { runRefs } from './commands/refs';
 import { runShow } from './commands/show';
@@ -34,6 +35,7 @@ const COMMANDS: Record<string, (parsed: ParsedArgs, runtime: CliRuntime | null) 
   concept: runConcept,
   new: runNewProject,
   'map-brief': runMapBrief,
+  pack: runPack,
   hook: runHook,
 };
 
@@ -62,6 +64,9 @@ const USAGE = [
   '                                            planned scope with built marks and the mapping rules',
   '  hook <project dir> --repo <id> [--format skill|agents] [--out <file>] [--force]',
   '                                            instructions for the application repository (a requil-sync SKILL.md or an AGENTS.md section) that keep the map current',
+  '  pack list | pack show <pack id>          kind packs from templates/packs: id, version, name, contents; show: manifest, README, files',
+  '  pack add <project dir> <pack id> [--samples] [--skip-existing] [--dry-run]',
+  '                                            adds a pack to an existing project; --dry-run prints the plan; a refusal (missing kinds, conflicts) exits with code 1',
   'Address: kind/id, kind/id#list.key. Common query flags: --limit N (40; 0 = count only), --offset N, --budget CHARS (6000), --json (compact JSON). Unknown flag: exit code 1.',
 ].join('\n');
 

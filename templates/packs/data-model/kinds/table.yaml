@@ -1,0 +1,23 @@
+id: table
+name: Table
+plural: Tables
+description: A database table and its fields.
+idField: id
+summary: ["{name}: {summary}", "{name} table"]
+fields:
+  name: { type: string, required: true, description: "Table name as in the database." }
+  summary: { type: text }
+  fields:
+    type: list
+    description: Fields in display order.
+    of:
+      type: object
+      fields:
+        name: { type: string, required: true }
+        type: { type: string }
+        pk: { type: boolean, description: "Part of the primary key." }
+        fk: { type: ref, kind: table, description: "Table this foreign key points at." }
+        note: { type: string }
+  notes: { type: list, of: { type: string } }
+sections:
+  - { field: notes, heading: Notes, type: list }

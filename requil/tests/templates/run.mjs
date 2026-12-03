@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runTypeScript } from '../../bin/run-ts.mjs';
@@ -8,13 +8,26 @@ import { startLibServer } from './lib-server.mjs';
 
 const suite = fileURLToPath(new URL('./templates-test.ts', import.meta.url));
 const CARDS_DIR = join(TEMPLATES_DIR, 'cards');
+const PACKS_DIR = join(TEMPLATES_DIR, 'packs');
 const CARD_FILE = 'card.html';
+const HTML_FILE = /.html$/;
 const LIB_URL = '/src/shared/lib/html-card/index.ts';
 
-const readCards = () =>
-  readdirSync(CARDS_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => ({ id: entry.name, html: readFileSync(join(CARDS_DIR, entry.name, CARD_FILE), 'utf8') }));
+const subdirs = (dir) => (existsSync(dir) ? readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name) : []);
+
+const cardTemplates = () => subdirs(CARDS_DIR).map((id) => ({ id: `templates/cards/${id}`, html: readFileSync(join(CARDS_DIR, id, CARD_FILE), 'utf8') }));
+
+const packCards = () =>
+  subdirs(PACKS_DIR).flatMap((pack) => {
+    const dir = join(PACKS_DIR, pack, 'cards');
+    return existsSync(dir)
+      ? readdirSync(dir)
+          .filter((name) => HTML_FILE.test(name))
+          .map((name) => ({ id: `templates/packs/${pack}/cards/${name}`, html: readFileSync(join(dir, name), 'utf8') }))
+      : [];
+  });
+
+const readCards = () => [...cardTemplates(), ...packCards()];
 
 const compareInPage = async ({ libUrl, cards }) => {
   const lib = await import(libUrl);
@@ -48,7 +61,7 @@ const cardChecks = async () => {
       await page.goto(`${server.url}${LIB_URL}`);
       const results = await page.evaluate(compareInPage, { libUrl: LIB_URL, cards });
       return [
-        ...results.map(({ id, ok, detail }) => ({ label: `templates/cards/${id}: the card sanitizer keeps every element, attribute and style rule`, ok, detail })),
+        ...results.map(({ id, ok, detail }) => ({ label: `${id}: the card sanitizer keeps every element, attribute and style rule`, ok, detail })),
         { label: 'card sanitizer page: no browser errors', ok: !errors.length, detail: errors.join('; ') },
       ];
     } finally {

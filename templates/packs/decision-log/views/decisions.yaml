@@ -1,0 +1,16 @@
+id: decisions
+name: Decisions
+type: list
+kinds: [decision]
+title: ["{title}", "{id}"]
+subtitle: ["{status|label} · {date}", "{status|label}"]
+columns:
+  - { label: Decision, template: ["{title}", "{id}"] }
+  - { label: Status, template: "{status|label}" }
+  - { label: Date, field: date, mono: true }
+  - { label: Owner, field: owner }
+  - { label: Outcome, template: ["{outcome}", "{context}"], wide: true }
+filters:
+  - { field: status, label: Status }
+  - { field: owner, label: Owner }
+stateFilter: false

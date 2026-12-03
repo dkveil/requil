@@ -1,0 +1,18 @@
+schema: 1
+id: decision-log
+type: pack
+name: Decision log
+description: Decisions with their context, options and outcome, in a filterable list with a detail layout.
+version: 0.1.0
+requil: ">=0.1.0"
+tags: [decisions, list, details]
+license: MIT
+contents:
+  kinds: [decision]
+  cards: []
+  views: [decisions]
+  details: true
+  plugins: []
+  sample_entities: 3
+requires:
+  kinds: []

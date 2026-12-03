@@ -8,13 +8,14 @@ type AddViewMenuProps = {
   anchor: MenuAnchor;
   triggerRef: RefObject<HTMLElement | null>;
   onPick: (type: StarterViewType) => void;
+  onPickPack: () => void;
   onClose: () => void;
   onReturnFocus: () => void;
 };
 
 const MENU_LABEL = 'Add view';
 
-export const AddViewMenu = ({ options, anchor, triggerRef, onPick, onClose, onReturnFocus }: AddViewMenuProps) => (
+export const AddViewMenu = ({ options, anchor, triggerRef, onPick, onPickPack, onClose, onReturnFocus }: AddViewMenuProps) => (
   <PopoverMenu label={MENU_LABEL} anchor={anchor} triggerRef={triggerRef} onClose={onClose} onReturnFocus={onReturnFocus}>
     <h3>{MENU_LABEL}</h3>
     {options.map((option) => (
@@ -30,5 +31,10 @@ export const AddViewMenu = ({ options, anchor, triggerRef, onPick, onClose, onRe
         <small>{option.unavailable ?? option.description}</small>
       </button>
     ))}
+    <hr />
+    <button type="button" role="menuitem" data-bp-action="add-pack" onClick={onPickPack}>
+      <b>Add from a pack…</b>
+      <small>Kinds, views and more from a ready-made pack.</small>
+    </button>
   </PopoverMenu>
 );

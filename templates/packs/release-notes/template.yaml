@@ -1,0 +1,18 @@
+schema: 1
+id: release-notes
+type: pack
+name: Release notes
+description: Releases on a timeline view brought by a small plugin, with a check rule for releases without a date.
+version: 0.1.0
+requil: ">=0.1.0"
+tags: [releases, timeline, plugin]
+license: MIT
+contents:
+  kinds: [release]
+  cards: []
+  views: [releases]
+  details: false
+  plugins: [release-timeline]
+  sample_entities: 3
+requires:
+  kinds: []

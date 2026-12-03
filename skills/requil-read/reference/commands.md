@@ -37,6 +37,9 @@
 | `index . --verify` | `Index is up to date (...)`, exit code 0, or `ERROR the index is stale ...`, exit code 1 |
 | `check . [--no-write]` | validation and findings; without the flag it refreshes `INDEX.md`, `FORMAT.md` and `index/` |
 | `new <dir> --id <id> --name <name> [--template t \| --copy <project>] [--registry file]` | creates a project (skill `requil-new-project`) |
+| `pack list` | the packs of `templates/packs/`: `id<TAB>version<TAB>name<TAB>contents` |
+| `pack show <pack id>` | the manifest, the first lines of its `README.md` and its files; unknown pack: exit code 1 |
+| `pack add . <pack id> [--samples] [--skip-existing] [--dry-run]` | adds a pack to the project and prints the plan (`adds`, `skips`, `conflicts`, `missing kinds`, files) and the `check` findings; `--dry-run` writes nothing; a missing required kind or a conflict (kind, card, view, plugin or the pack itself already there) refuses with exit code 1 and writes nothing, unless `--skip-existing` skips the conflicts (`docs/specs/packs.md`) |
 | `map-brief . [--repo <id>] [--since <rev>]` | read-only Markdown brief for updating the map after changes landed on the main branch: tracked repositories (`repos` in `project.yaml`), commits and changed files since `mapped` (or `--since`, or the last 20), planned scope of `accepted`/`in-progress` concepts with built marks, the mapping rules (skill `requil-map-code`); unknown repository or revision: exit code 1 |
 | `hook . --repo <id> [--format skill\|agents] [--out <file>] [--force]` | instructions for the application repository that keep the map current: a `requil-sync` `SKILL.md` (default) or an `AGENTS.md` section; `--out` writes the file and refuses to overwrite it without `--force` (exit code 1) |
 

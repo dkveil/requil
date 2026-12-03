@@ -16,7 +16,7 @@
 
 ### Agent index and CLI
 - Generated `INDEX.md`, `FORMAT.md` and `index/*.tsv` that let an agent read a project in a few thousand characters.
-- CLI: `check`, `index`, `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`, `concept`, `export`, `import-json`, `new`, `map-brief` and `hook`.
+- CLI: `check`, `index`, `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`, `concept`, `export`, `import-json`, `new`, `map-brief`, `hook` and `pack`.
 - `check` validates entities, references, switches, concepts, views, tracked repositories and project plugin rules, and exits with code 1 on errors.
 
 ### Repository support
@@ -29,5 +29,6 @@
 
 ### Templates and skills
 - Project templates `empty`, `product` and `product-model`, a standard HTML card template, and project creation from a template or a copy.
+- Kind packs in `templates/packs/` that add kinds, views, card templates, detail layouts, samples and plugins to an existing project: `requil pack list | show | add`, `GET /api/packs`, `POST /api/projects/:id/packs` and "Add from a pack…" in the tab bar, with a plan shown before anything is written, refusal on missing kinds or conflicts, `--skip-existing` and a `packs` record in `project.yaml`. Shipped packs: `decision-log`, `data-model`, `user-flows` and `release-notes` (a plugin with a timeline view type and a check rule).
 - Agent skills `requil-read`, `requil-edit`, `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code` and the contributor skill `requil-dev`.
 - Repository layout with `templates/`, `skills/`, `examples/`, a git-ignored `projects/` workspace and documents for contributors.

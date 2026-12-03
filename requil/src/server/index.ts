@@ -32,7 +32,7 @@ const attachApi = (server: ViteDevServer, paths: ServerPaths) => {
     server.watcher.add(dir);
   };
   const refreshWatchRoots = () => listWatchRoots(paths.registry).forEach(watchDirectory);
-  const host = { ...paths, refreshWatchRoots };
+  const host = { ...paths, refreshWatchRoots, loadModule: (file: string) => server.ssrLoadModule(file) };
   const pendingFiles = new Set<string>();
   let timer: ReturnType<typeof setTimeout> | null = null;
 

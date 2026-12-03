@@ -4,6 +4,7 @@ import type { ApiHost } from './api-host.types';
 import { parseApiRoute, type ApiRoute } from './api-route';
 import { deleteConceptRoute, getConceptBriefRoute, patchConceptRoute, postConceptRoute } from './concept-handlers';
 import { createEntityRoute, deleteEntityRoute, patchEntityRoute } from './entity-handlers';
+import { getPacksRoute, postProjectPackRoute } from './pack-handlers';
 import { getProject, getRegistry, postProject, putUiFile } from './project-handlers';
 import { getRepoRoute, postRepoActionRoute } from './repo-handlers';
 import { guardApiRequest } from './request-guard';
@@ -18,6 +19,10 @@ const dispatch = async (host: ApiHost, route: ApiRoute, request: IncomingMessage
   const method = request.method ?? 'GET';
   if (route.name === 'registry') return method === 'GET' ? getRegistry(host, response) : sendMethodNotAllowed(response);
   if (route.name === 'projects') return method === 'POST' ? postProject(host, request, response) : sendMethodNotAllowed(response);
+  if (route.name === 'packs') return method === 'GET' ? getPacksRoute(host, response) : sendMethodNotAllowed(response);
+  if (route.name === 'project-packs') {
+    return method === 'POST' ? postProjectPackRoute(host, route.projectId, request, response) : sendMethodNotAllowed(response);
+  }
   if (route.name === 'project') return method === 'GET' ? getProject(host, route.projectId, response) : sendMethodNotAllowed(response);
   if (route.name === 'ui-file') {
     return method === 'PUT' ? putUiFile(host, route.projectId, route.file, request, response) : sendMethodNotAllowed(response);

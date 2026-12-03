@@ -5,7 +5,7 @@ Paths are relative to `requil/`. Before you start, read the matching document in
 ## New view type `<x>`
 
 1. Configuration schema: `src/core/views/<x>-view.schema.ts` (zod, a pure module), function `parse<X>ViewConfig(view) => { config, error }`; export it in `src/core/views/index.ts`. Model: `list-view.schema.ts`.
-2. Check in `check`: an entry in the `viewConfigChecks` map in `src/core/views/view-config-checks.ts` (or `registerViewConfigCheck`, like `tree` in `src/cli/commands/config-findings.ts`). Without it the type is `view-type-unknown`.
+2. Check in `check`: an entry in the `viewConfigChecks` map in `src/core/views/view-config-checks.ts` (or `registerViewConfigCheck`, like `tree` in `src/server/project-check/config-findings.ts`). Without it the type is `view-type-unknown`.
 3. Component: `src/features/<x>-view/` (`components/`, `hooks/use-<x>-view.ts`, `model/`, `index.ts`). It receives `ViewProps` (`view`, `context` from `@core/model`).
 4. Registration: `BUILT_IN_VIEWS` in `src/features/views/built-in-views.ts`.
 5. Capabilities for the panels: `registerViewCapabilities('<x>', { isEntityShown, domId })` from `@features/views`, so that links from the details panel and `navigate` work.

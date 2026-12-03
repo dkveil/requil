@@ -38,6 +38,8 @@ The words of the product, in the order you meet them. Use these terms in code, d
 
 **Template.** A starter for something new, described by `template.yaml`. A project template is a whole starter project; a card template is an HTML card for boards. Both live in `templates/`.
 
+**Pack.** A reusable piece added to a project that already exists, stored in `templates/packs/<id>/`: kinds, their views, card templates, detail layouts, sample entities and, when the tool lacks something, a plugin that brings it. Installing a pack never overwrites what the project has; it is recorded under `packs` in `project.yaml`.
+
 **Example.** A tracked, neutral project in `examples/` that passes `check` with no findings and serves as a demo and a test fixture.
 
 **Skill.** A folder with `SKILL.md` that teaches an agent one task with Requil (reading, editing, creating projects, views, plugins, mapping). User-facing skills live in `skills/`; the contributor skill `requil-dev` lives in `requil/.claude/skills/`.
@@ -48,4 +50,4 @@ The words of the product, in the order you meet them. Use these terms in code, d
 
 ## How the pieces fit
 
-A project holds entities of the kinds it defines. Views draw those entities, using card templates for boards. Features, choices and overlays let the same map show different variants of the product; concepts group features and stages break a concept into work. Entities carry a state and evidence, so the map can say what is built and where. Agents read the map through the index and the CLI, and edit the files guided by skills. Project templates and examples give new projects a start; the tool in `requil/` knows none of the domain words, they all come from project data.
+A project holds entities of the kinds it defines. Views draw those entities, using card templates for boards. Features, choices and overlays let the same map show different variants of the product; concepts group features and stages break a concept into work. Entities carry a state and evidence, so the map can say what is built and where. Agents read the map through the index and the CLI, and edit the files guided by skills. Project templates and examples give new projects a start, and packs add ready-made kinds and views to a project later; the tool in `requil/` knows none of the domain words, they all come from project data.

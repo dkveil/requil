@@ -1,0 +1,18 @@
+schema: 1
+id: data-model
+type: pack
+name: Data model
+description: Database tables with their fields on a board, with foreign keys drawn as edges between rows.
+version: 0.1.0
+requil: ">=0.1.0"
+tags: [database, tables, board]
+license: MIT
+contents:
+  kinds: [table]
+  cards: []
+  views: [data-model]
+  details: false
+  plugins: []
+  sample_entities: 4
+requires:
+  kinds: []

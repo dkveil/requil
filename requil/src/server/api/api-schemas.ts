@@ -8,6 +8,13 @@ export const CreateProjectInputSchema = z.object({
   source: z.string().optional(),
 });
 
+export const PackInstallInputSchema = z.object({
+  pack: z.string().min(1),
+  samples: z.boolean().optional(),
+  skipExisting: z.boolean().optional(),
+  dryRun: z.boolean().optional(),
+});
+
 export const CreateFromRepositoryInputSchema = z.object({ mode: z.literal('repository'), url: z.string() });
 
 export const RepoCommitInputSchema = z.object({ message: z.string() });

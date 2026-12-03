@@ -16,7 +16,7 @@ import type {
   UiState,
 } from '@core/model';
 import type { LoadedPlugin, PluginRef } from '@shared/plugins';
-import type { CreatedFromRepository, RepoStatus } from '@core/model';
+import type { CreatedFromRepository, PackEntry, PackInstallInput, PackInstallResponse, PackPlan, RepoStatus } from '@core/model';
 
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -95,6 +95,9 @@ export type ProjectActions = {
   pullRepo: () => Promise<void>;
   pushRepo: () => Promise<void>;
   createFromRepository: (url: string) => Promise<CreatedFromRepository>;
+  fetchPacks: () => Promise<PackEntry[]>;
+  planPack: (input: PackInstallInput) => Promise<PackPlan>;
+  installPack: (input: PackInstallInput) => Promise<PackInstallResponse>;
 };
 
 export type ProjectStore = ProjectState & ProjectActions;

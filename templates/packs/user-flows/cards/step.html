@@ -1,0 +1,14 @@
+<style>
+  & { min-width: 180px; }
+  .step-name { overflow-wrap: anywhere; }
+  .step-next { margin: 6px 0 0; padding: 0; list-style: none; font-size: 11px; opacity: .8; }
+  .step-next li { display: flex; flex-wrap: wrap; gap: 2px 4px; }
+  .step-next li::before { content: "→"; color: var(--bp-accent, currentColor); }
+</style>
+<header>
+  <h2 class="step-name">{name}</h2>
+  <p data-if="summary">{summary|cut:90}</p>
+</header>
+<ul class="step-next" data-if="next">
+  <li data-each="next"><span>{label}</span><b data-if="step">{step.name}</b></li>
+</ul>

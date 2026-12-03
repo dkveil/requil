@@ -1,0 +1,27 @@
+id: data-model
+name: Data model
+type: graph
+onCardClick: details
+home: { x: 20, y: 80, z: 1 }
+autoLayout: { mode: tree, label: Arrange, title: "Arrange tables by their foreign keys" }
+nodes:
+  - kind: table
+    label: Table
+    accent: "#d97706"
+    card:
+      type: record
+      title: "{name}"
+      subtitle: "{summary}"
+      rows:
+        list: fields
+        key: name
+        columns:
+          - { tag: b, text: "{name}" }
+          - { tag: span, text: "{type}" }
+        badges:
+          - { field: pk, text: PK }
+          - { field: fk, text: FK }
+      footer:
+        notes: notes
+edges:
+  - { kind: table, list: fields, target: fk, sourceRow: name, layout: true }

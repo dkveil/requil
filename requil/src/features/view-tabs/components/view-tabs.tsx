@@ -4,6 +4,7 @@ import { useViewTabs } from '../hooks/use-view-tabs';
 import { viewTypeOptions } from '../model/view-type-options';
 import { AddViewMenu } from './add-view-menu';
 import { NewViewDialog } from './new-view-dialog';
+import { PackDialog } from './pack-dialog';
 import { RenameViewDialog } from './rename-view-dialog';
 import { TabMenu } from './tab-menu';
 import '../view-tabs.css';
@@ -75,6 +76,7 @@ export const ViewTabs = () => {
           anchor={overlay.anchor}
           triggerRef={tabs.addButtonRef}
           onPick={tabs.startNewView}
+          onPickPack={tabs.startPack}
           onClose={tabs.close}
           onReturnFocus={tabs.closeToAddButton}
         />
@@ -95,6 +97,7 @@ export const ViewTabs = () => {
       )}
       {newOption && <NewViewDialog option={newOption} onClose={tabs.close} />}
       {renamedView && <RenameViewDialog view={renamedView} onClose={tabs.close} />}
+      {overlay?.name === 'pack' && <PackDialog onClose={tabs.closeToAddButton} />}
     </>
   );
 };

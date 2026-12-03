@@ -7,6 +7,7 @@ export const REGISTRY_ENV = 'REQUIL_REGISTRY';
 const EXAMPLES_REGISTRY_RELATIVE_PATH = '../examples/registry.yaml';
 const WORKSPACE_REGISTRY_RELATIVE_PATH = '../projects/registry.local.yaml';
 const PROJECT_TEMPLATES_RELATIVE_PATH = '../templates/projects';
+const PACKS_RELATIVE_PATH = '../templates/packs';
 const LOCAL_SUFFIX = '.local';
 
 export type RegistryLocation = { files: string[]; writeFile: string; preferredWriteFile: string | null };
@@ -35,4 +36,6 @@ export const registryWorkspaceDir = (registry: RegistryLocation) => path.dirname
 
 export const resolveTemplatesRoot = (toolRoot: string) => path.resolve(toolRoot, PROJECT_TEMPLATES_RELATIVE_PATH);
 
-export const resolveToolRoot = () => fileURLToPath(new URL('../../../', import.meta.url));
+export const resolvePacksRoot = (toolRoot: string) => path.resolve(toolRoot, PACKS_RELATIVE_PATH);
+
+export const resolveToolRoot =() => fileURLToPath(new URL('../../../', import.meta.url));

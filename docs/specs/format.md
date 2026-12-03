@@ -140,6 +140,7 @@ ids: {}
 - `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`: queries for agents, `new`: a new project; described in [agent-index.md](agent-index.md).
 - `concept <project dir> [concept id] [--features a,b,c | --selected]`: the list of concepts or the brief of one concept; see [concepts.md](concepts.md).
 - `map-brief <project dir> [--repo <id>] [--since <rev>]` and `hook <project dir> --repo <id> [--format skill|agents] [--out <file>] [--force]`: the brief for updating the map after changes landed on the main branch and the instructions for application repositories; see [mapping.md](mapping.md).
+- `pack list`, `pack show <pack id>`, `pack add <project dir> <pack id> [--samples] [--skip-existing] [--dry-run]`: kind packs from `templates/packs/` added to an existing project, with a plan, refusal on missing kinds or conflicts, and the `packs` record in `project.yaml`; see [packs.md](packs.md).
 - Every command has a list of allowed flags (`src/cli/command-flags.ts`); an unknown flag ends with exit code 1 and suggests the closest one.
 
 The agent index ([agent-index.md](agent-index.md)): `INDEX.md` (the project map with recipes and the line `Source: sha256:<12>`), `FORMAT.md` (the common format rules), `index/format/<kind>.md` (the fields of the kind one per line and a trimmed example), `index/entities.tsv`, `index/edges.tsv`, `index/tree.tsv`, `index/impact.tsv`. All of them are deterministic (no dates), so a diff shows only real changes. Project loading and change watching skip `index/`, `INDEX.md` and `FORMAT.md`.

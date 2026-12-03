@@ -9,6 +9,7 @@ export type TabsOverlay =
   | { name: 'tab'; viewId: string; anchor: MenuAnchor }
   | { name: 'new'; type: StarterViewType }
   | { name: 'rename'; viewId: string }
+  | { name: 'pack' }
   | null;
 
 export const useViewTabs = () => {
@@ -52,6 +53,7 @@ export const useViewTabs = () => {
     openTabMenu,
     startNewView: (type: StarterViewType) => setOverlay({ name: 'new', type }),
     startRename: (viewId: string) => setOverlay({ name: 'rename', viewId }),
+    startPack: () => setOverlay({ name: 'pack' }),
     handleDuplicate: (viewId: string) => run(duplicateView(viewId)),
     handleDelete: (viewId: string) => run(deleteView(viewId)),
     handleMove: (viewId: string, offset: number) => run(moveView(viewId, offset)),

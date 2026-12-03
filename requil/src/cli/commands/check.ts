@@ -1,14 +1,10 @@
 import { countLabel } from '@core/data';
-import { findingsOfIndex } from '@core/index';
 import type { Finding } from '@core/model';
-import { checkProject } from '@core/views';
-import { indexProject, loadProject, staleAgentDocs, writeIndexedDocs, type IndexedProject } from '@server/project-fs';
+import { staleAgentDocs, writeIndexedDocs, type IndexedProject } from '@server/project-fs';
+import { checkProjectDir } from '@server/project-check';
 import type { CliRuntime } from '../cli-runtime.types';
 import type { ParsedArgs } from '../parse-args';
 import { countFindings, printFindings } from '../print-findings';
-import { registerFeatureViewChecks } from './config-findings';
-import { pluginFindings } from './plugin-findings';
-import { repoFindings } from './repo-findings';
 
 const staleFindings = (indexed: IndexedProject): Finding[] => {
   const stale = staleAgentDocs(indexed);
@@ -19,21 +15,12 @@ const staleFindings = (indexed: IndexedProject): Finding[] => {
 export const runCheck = async (parsed: ParsedArgs, runtime: CliRuntime | null) => {
   const [dir] = parsed.positional;
   if (!dir) throw new Error('Usage: check <project dir> [--no-write]');
-  registerFeatureViewChecks();
-  const bundle = loadProject(dir);
-  const indexed = indexProject(bundle);
+  const { bundle, indexed, findings: checked, repoInfo } = await checkProjectDir(dir, runtime);
   const shouldWrite = !parsed.flags['no-write'];
-  const repos = repoFindings(bundle);
-  const findings = [
-    ...checkProject(bundle),
-    ...findingsOfIndex(indexed.index),
-    ...(await pluginFindings(bundle, dir, runtime)),
-    ...repos.findings,
-    ...(shouldWrite ? [] : staleFindings(indexed)),
-  ];
+  const findings = [...checked, ...(shouldWrite ? [] : staleFindings(indexed))];
   const counts = Object.entries(bundle.entities).map(([kind, list]) => `${kind}: ${list.length}`);
   console.log(`Project ${bundle.project.id}: ${counts.join(', ')}`);
-  if (repos.info) console.log(repos.info);
+  if (repoInfo) console.log(repoInfo);
   printFindings(findings);
   if (shouldWrite) {
     const paths = writeIndexedDocs(indexed);

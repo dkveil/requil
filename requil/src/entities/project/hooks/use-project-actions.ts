@@ -41,5 +41,8 @@ export const useProjectActions = (): ProjectActions =>
       pullRepo: state.pullRepo,
       pushRepo: state.pushRepo,
       createFromRepository: state.createFromRepository,
+      fetchPacks: state.fetchPacks,
+      planPack: state.planPack,
+      installPack: state.installPack,
     })),
   );

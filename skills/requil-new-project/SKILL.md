@@ -36,6 +36,15 @@ First write out a proposal for the user (kinds, fields, references) and ask only
 
 Kind schema, field types and templates: `reference/kinds.md`.
 
+## 2a. A pack instead of kinds by hand
+
+Before you design a kind, run `requil pack list`. When a pack covers it, add the pack instead of writing the kind: you get the kind, its views, card templates, detail layouts and optional samples that already pass `check`.
+
+- Shipped packs: `decision-log` (decisions with context, options, outcome), `data-model` (database tables with fields and foreign keys on a board), `user-flows` (steps of user journeys as a tree and a board), `release-notes` (releases on a timeline; brings a plugin).
+- Run `requil pack show <id>` and `requil pack add . <id> --dry-run` first and show the user the plan. Then `requil pack add . <id>` (add `--samples` for a demo map, not for a real one).
+- A refusal lists missing kinds (create them first) or conflicts (an existing kind, view, card or plugin with the same id). Do not rename the user's kinds to fit a pack; `--skip-existing` adds only the rest. If the existing kind differs from the pack's, design by hand instead.
+- After the install adjust the added kinds to the product like any other kind. Rules: `docs/specs/packs.md`.
+
 ## 3. First view
 
 Start with a `list` view with all the kinds: it works without extra configuration and has an edit form.

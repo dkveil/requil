@@ -1,0 +1,13 @@
+id: flows
+name: Flows
+type: tree
+kind: step
+parent: parent
+title: ["{name}", "{id}"]
+text: "{summary}"
+caption: ["{actor}", "{$kindName}"]
+heading: ["{name}"]
+anchors: { field: id }
+labels:
+  index: Flows
+  all: All flows

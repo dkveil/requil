@@ -1,0 +1,14 @@
+id: flow-board
+name: Flow board
+type: graph
+onCardClick: details
+home: { x: 20, y: 80, z: 1 }
+autoLayout: { mode: tree, label: Arrange, title: "Arrange steps by their transitions" }
+nodes:
+  - kind: step
+    label: Step
+    accent: "#8b5cf6"
+    meta: "{actor}"
+    card: { type: html, template: cards/step.html, width: 220 }
+edges:
+  - { kind: step, list: next, source: step, layout: true }

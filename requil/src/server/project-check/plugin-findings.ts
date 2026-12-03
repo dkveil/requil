@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { Bundle, Finding, PluginLogic } from '@core/model';
 import { resolvePluginEntry } from '@server/api/plugin-refs';
 import { parseBlueprintPlugin, parsePluginLogic } from '@shared/plugins/plugin.schema';
-import type { CliRuntime } from '../cli-runtime.types';
+import type { ModuleRuntime } from './module-runtime.types';
 import { importerFindings, type KnownPlugin } from './importer-findings';
 import { runPluginRule } from './plugin-rule-findings';
 
@@ -35,7 +35,7 @@ const parseLoaded = (loaded: unknown, isLogic: boolean): ParsedLogic => {
 
 const loadFailure = (pluginPath: string, code: string, message: string): LoadedLogic => ({ findings: [{ level: 'error', code, file: pluginPath, message }], id: null, importerIds: null });
 
-const loadPluginLogic = async (bundle: Bundle, entry: PluginEntry, pluginPath: string, runtime: CliRuntime): Promise<LoadedLogic> => {
+const loadPluginLogic = async (bundle: Bundle, entry: PluginEntry, pluginPath: string, runtime: ModuleRuntime): Promise<LoadedLogic> => {
   let loaded: unknown;
   try {
     loaded = await runtime.loadModule(entry.file);
@@ -48,7 +48,7 @@ const loadPluginLogic = async (bundle: Bundle, entry: PluginEntry, pluginPath: s
   return { findings, id: logic.id ?? null, importerIds: (logic.importers ?? []).map((importer) => importer.id) };
 };
 
-export const pluginFindings = async (bundle: Bundle, dir: string, runtime: CliRuntime | null): Promise<Finding[]> => {
+export const pluginFindings = async (bundle: Bundle, dir: string, runtime: ModuleRuntime | null): Promise<Finding[]> => {
   const findings: Finding[] = [];
   const known: KnownPlugin[] = [];
   for (const pluginPath of bundle.project.plugins ?? []) {

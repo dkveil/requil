@@ -4,7 +4,9 @@ import { isRepoAction, type RepoAction } from './repo-handlers';
 export type ApiRoute =
   | { name: 'registry' }
   | { name: 'projects' }
+  | { name: 'packs' }
   | { name: 'project'; projectId: string }
+  | { name: 'project-packs'; projectId: string }
   | { name: 'ui-file'; projectId: string; file: UiFileKind }
   | { name: 'entity'; projectId: string; kind: string; entityId: string }
   | { name: 'views'; projectId: string }
@@ -28,9 +30,11 @@ export const parseApiRoute = (pathname: string): ApiRoute => {
   const [prefix, resource, projectId, section, first, second, ...rest] = decodeSegments(pathname);
   if (prefix !== 'api' || rest.length) return { name: 'unknown' };
   if (resource === 'registry' && !projectId) return { name: 'registry' };
+  if (resource === 'packs' && !projectId) return { name: 'packs' };
   if (resource !== 'projects') return { name: 'unknown' };
   if (!projectId) return { name: 'projects' };
   if (!section) return { name: 'project', projectId };
+  if (section === 'packs' && !first) return { name: 'project-packs', projectId };
   if (section === 'ui' && first && !second && isUiFileKind(first)) return { name: 'ui-file', projectId, file: first };
   if (section === 'entities' && first && second) return { name: 'entity', projectId, kind: first, entityId: second };
   if (section === 'views' && !first) return { name: 'views', projectId };

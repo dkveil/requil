@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createConceptActions } from './concept-actions';
 import { createEntityActions } from './entity-actions';
 import { createLoadActions } from './load-actions';
+import { createPackActions } from './pack-actions';
 import type { ProjectState, ProjectStore } from './project-store.types';
 import { createRepoActions } from './repo-actions';
 import { EMPTY_SHELL_UI, EMPTY_SWITCH_STATE } from './shell-ui';
@@ -43,6 +44,7 @@ export const useProjectStore = create<ProjectStore>()((set, get) => ({
   ...createViewActions(get),
   ...createConceptActions(get),
   ...createRepoActions(set, get),
+  ...createPackActions(get),
 }));
 
 onUiSaveError((message) => useProjectStore.setState({ saveError: message }));

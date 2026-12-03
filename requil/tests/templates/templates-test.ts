@@ -5,13 +5,17 @@ import { parse } from 'yaml';
 import { parseTemplateManifest, TEMPLATE_MANIFEST_FILE, type TemplateManifest } from '@server/registry';
 import { runCli } from '../index/run-cli';
 import { validateJsonSchema } from './json-schema';
+import { packChecks, type ModuleLoader } from './pack-checks';
 
 type Check = { label: string; ok: boolean; detail?: string };
-type Contents = NonNullable<TemplateManifest['contents']>;
+type Contents = Extract<TemplateManifest, { type: 'project' }>['contents'];
+type TemplateType = TemplateManifest['type'];
 
 const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 const PROJECT_TEMPLATES_DIR = join(REPO_ROOT, 'templates/projects');
 const CARD_TEMPLATES_DIR = join(REPO_ROOT, 'templates/cards');
+const PACKS_DIR = join(REPO_ROOT, 'templates/packs');
+const TYPE_FOLDERS: Record<TemplateType, string> = { project: 'templates/projects', card: 'templates/cards', pack: 'templates/packs' };
 const EXAMPLES_DIR = join(REPO_ROOT, 'examples');
 const SCHEMA_FILE = join(REPO_ROOT, 'docs/schemas/template.v1.json');
 const EXAMPLES_REGISTRY = join(EXAMPLES_DIR, 'registry.yaml');
@@ -57,8 +61,8 @@ const sortedContents = (contents: Contents) => ({ ...contents, kinds: [...conten
 
 const readSchema = () => JSON.parse(readFileSync(SCHEMA_FILE, 'utf8')) as Record<string, unknown>;
 
-const manifestChecks = (dir: string, id: string, type: 'project' | 'card', schema: Record<string, unknown>): { checks: Check[]; manifest: TemplateManifest | null } => {
-  const label = `${type === 'project' ? 'templates/projects' : 'templates/cards'}/${id}`;
+export const manifestChecks = (dir: string, id: string, type: TemplateType, schema: Record<string, unknown>): { checks: Check[]; manifest: TemplateManifest | null } => {
+  const label = `${TYPE_FOLDERS[type]}/${id}`;
   const file = join(dir, TEMPLATE_MANIFEST_FILE);
   const raw: unknown = existsSync(file) ? parse(readFileSync(file, 'utf8')) : null;
   const schemaProblems = raw == null ? [`${TEMPLATE_MANIFEST_FILE} is missing`] : validateJsonSchema(schema, raw);
@@ -98,7 +102,7 @@ const projectTemplateChecks = async (id: string, schema: Record<string, unknown>
   const label = `templates/projects/${id}`;
   const { checks, manifest } = manifestChecks(dir, id, 'project', schema);
   const real = realContents(dir);
-  const declared = manifest?.contents ? sortedContents(manifest.contents) : null;
+  const declared = manifest?.type === 'project' ? sortedContents(manifest.contents) : null;
   const generated = GENERATED_ENTRIES.filter((entry) => existsSync(join(dir, entry)));
   return [
     ...checks,
@@ -131,17 +135,22 @@ const exampleChecks = async (id: string, registered: string[]): Promise<Check[]>
   ];
 };
 
-export const main = async (): Promise<Check[]> => {
+export const main = async (_args: string[] = [], runtime: { loadModule: ModuleLoader } | null = null): Promise<Check[]> => {
   const schema = readSchema();
   const projectIds = subdirs(PROJECT_TEMPLATES_DIR);
   const cardIds = subdirs(CARD_TEMPLATES_DIR);
+  const packIds = subdirs(PACKS_DIR);
   const exampleIds = subdirs(EXAMPLES_DIR).filter((id) => existsSync(join(EXAMPLES_DIR, id, 'project.yaml')));
   const registered = registeredExamples();
   const checks: Check[] = [
-    { label: `found ${projectIds.length} project templates, ${cardIds.length} card templates, ${exampleIds.length} examples`, ok: projectIds.length > 0 && cardIds.length > 0 && exampleIds.length > 0 },
+    {
+      label: `found ${projectIds.length} project templates, ${cardIds.length} card templates, ${packIds.length} packs, ${exampleIds.length} examples`,
+      ok: projectIds.length > 0 && cardIds.length > 0 && packIds.length > 0 && exampleIds.length > 0,
+    },
   ];
   for (const id of projectIds) checks.push(...(await projectTemplateChecks(id, schema)));
   for (const id of cardIds) checks.push(...cardTemplateChecks(id, schema));
+  for (const id of packIds) checks.push(...(await packChecks({ dir: join(PACKS_DIR, id), id, emptyTemplate: join(PROJECT_TEMPLATES_DIR, 'empty'), schema, runtime, manifestChecks })));
   for (const id of exampleIds) checks.push(...(await exampleChecks(id, registered)));
   checks.push({ label: 'examples/registry.yaml lists only existing examples', ok: registered.every((id) => exampleIds.includes(id)), detail: registered.join(', ') });
   return checks;

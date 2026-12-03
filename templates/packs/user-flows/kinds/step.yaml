@@ -1,0 +1,22 @@
+id: step
+name: Step
+plural: Steps
+description: One step of a user flow. A flow is a root step; its parts point at it through parent.
+idField: id
+summary: ["{name}: {summary}", "{name} step"]
+fields:
+  name: { type: string, required: true }
+  summary: { type: text }
+  actor: { type: string, description: "Who performs the step, for example visitor or admin." }
+  parent: { type: ref, kind: step, parent: true, description: "The flow or step this step belongs to." }
+  next:
+    type: list
+    description: Where the user can go from this step.
+    of:
+      type: object
+      fields:
+        step: { type: ref, kind: step, required: true }
+        label: { type: string, description: "What triggers the transition." }
+  notes: { type: list, of: { type: string } }
+sections:
+  - { field: notes, heading: Notes, type: list }

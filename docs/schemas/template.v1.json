@@ -2,15 +2,15 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "template.v1.json",
   "title": "Requil template manifest",
-  "description": "The template.yaml file next to every project template (templates/projects/<id>/) and card template (templates/cards/<id>/). Validated by npm run test:templates.",
+  "description": "The template.yaml file next to every project template (templates/projects/<id>/), card template (templates/cards/<id>/) and kind pack (templates/packs/<id>/). Validated by npm run test:templates.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "id", "type", "name", "description", "version", "requil", "tags", "license"],
   "properties": {
     "schema": { "description": "Manifest version.", "const": 1 },
     "id": { "description": "Equals the folder name; lowercase kebab-case.", "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{0,63}$" },
-    "type": { "description": "project for templates/projects/<id>/, card for templates/cards/<id>/.", "enum": ["project", "card"] },
-    "name": { "description": "Shown in the new-project dialog and in lists.", "type": "string", "minLength": 1 },
+    "type": { "description": "project for templates/projects/<id>/, card for templates/cards/<id>/, pack for templates/packs/<id>/.", "enum": ["project", "card", "pack"] },
+    "name": { "description": "Shown in the new-project dialog, the pack dialog and in lists.", "type": "string", "minLength": 1 },
     "description": { "description": "One sentence.", "type": "string", "minLength": 1 },
     "version": {
       "description": "Semver of the template itself.",
@@ -20,15 +20,26 @@
     "requil": { "description": "Range of tool versions the template works with, for example \">=0.1.0\".", "type": "string", "minLength": 1 },
     "tags": { "description": "Free tags.", "type": "array", "items": { "type": "string", "minLength": 1 } },
     "license": { "description": "SPDX license id.", "type": "string", "minLength": 1 },
-    "contents": { "$ref": "#/$defs/contents" }
+    "contents": { "description": "Project templates and packs only. Must match the real files; the shape depends on type.", "type": "object" },
+    "requires": { "$ref": "#/$defs/requires" }
   },
   "allOf": [
-    { "if": { "required": ["type"], "properties": { "type": { "const": "project" } } }, "then": { "required": ["contents"] } },
-    { "if": { "required": ["type"], "properties": { "type": { "const": "card" } } }, "then": { "not": { "required": ["contents"] } } }
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "project" } } },
+      "then": { "required": ["contents"], "properties": { "contents": { "$ref": "#/$defs/projectContents" } }, "not": { "required": ["requires"] } }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "card" } } },
+      "then": { "allOf": [{ "not": { "required": ["contents"] } }, { "not": { "required": ["requires"] } }] }
+    },
+    {
+      "if": { "required": ["type"], "properties": { "type": { "const": "pack" } } },
+      "then": { "required": ["contents", "requires"], "properties": { "contents": { "$ref": "#/$defs/packContents" } } }
+    }
   ],
   "$defs": {
-    "contents": {
-      "description": "Project templates only. Must match the real files of the template.",
+    "projectContents": {
+      "description": "Project templates. Must match the real files of the template.",
       "type": "object",
       "additionalProperties": false,
       "required": ["kinds", "views", "switches", "details", "plugins", "sample_entities"],
@@ -39,6 +50,29 @@
         "details": { "description": "True when details.yaml exists.", "type": "boolean" },
         "plugins": { "description": "Folder names in plugins/.", "type": "array", "items": { "type": "string", "minLength": 1 } },
         "sample_entities": { "description": "Number of entity files in entities/.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "packContents": {
+      "description": "Packs. Must match the real files of the pack; the order of views is the order in which they are appended to the project.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kinds", "cards", "views", "details", "plugins", "sample_entities"],
+      "properties": {
+        "kinds": { "description": "Ids of the files in kinds/.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "cards": { "description": "Names of the HTML card templates in cards/ (without .html).", "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "views": { "description": "Ids of the files in views/ (.yaml, with an optional .html for HTML page views).", "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "details": { "description": "True when details.yaml (with a kinds map) exists.", "type": "boolean" },
+        "plugins": { "description": "Folder names in plugins/.", "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "sample_entities": { "description": "Number of entity files in entities/.", "type": "integer", "minimum": 0 }
+      }
+    },
+    "requires": {
+      "description": "Packs only. What must already exist in the target project.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kinds"],
+      "properties": {
+        "kinds": { "description": "Kinds the pack's fields or views reference; may be empty.", "type": "array", "items": { "type": "string", "minLength": 1 } }
       }
     }
   }

@@ -4,4 +4,5 @@ export type ApiHost = {
   toolRoot: string;
   registry: RegistryLocation;
   refreshWatchRoots: () => void;
+  loadModule?: (file: string) => Promise<unknown>;
 };

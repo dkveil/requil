@@ -17,7 +17,7 @@ node bin/requil.mjs check ../examples/demo   # validate a project
 npm run test:templates                       # validate every template
 ```
 
-Tests are separate scripts (`test:core`, `test:index`, `test:editor`, `test:views`, `test:concepts`, `test:repo`, `test:cards`, `test:mapping`, `test:engine`, `test:roundtrip`); `npm test` runs them all. Run the ones that cover your change, not the whole suite.
+Tests are separate scripts (`test:core`, `test:index`, `test:editor`, `test:views`, `test:concepts`, `test:repo`, `test:cards`, `test:mapping`, `test:packs`, `test:engine`, `test:roundtrip`); `npm test` runs them all. Run the ones that cover your change, not the whole suite.
 
 ## I want to add or change
 
@@ -25,6 +25,7 @@ Tests are separate scripts (`test:core`, `test:index`, `test:editor`, `test:view
 | --- | --- | --- | --- |
 | A project template | `templates/projects/<id>/` | `templates/AGENTS.md` | `npm run test:templates` |
 | A card template | `templates/cards/<id>/` | `templates/AGENTS.md` | `npm run test:templates` |
+| A pack | `templates/packs/<id>/` | `templates/AGENTS.md`, `docs/specs/packs.md` | `npm run test:templates`, `npm run test:packs` |
 | A skill | `skills/<id>/SKILL.md` | `skills/AGENTS.md` | run the commands in its examples |
 | An example project | `examples/<id>/`, `examples/registry.yaml` | `examples/AGENTS.md` | `node bin/requil.mjs check ../examples/<id>` |
 | A view type | `requil/src/features/`, `requil/src/core/views/` | `requil/.claude/skills/requil-dev/SKILL.md`, `docs/specs/views/` | `npm run test:views` |

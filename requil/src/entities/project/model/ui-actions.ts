@@ -29,6 +29,9 @@ type UiActions = Omit<ProjectActions,   | 'loadRegistry'
   | 'pullRepo'
   | 'pushRepo'
   | 'createFromRepository'
+  | 'fetchPacks'
+  | 'planPack'
+  | 'installPack'
 >;
 
 export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {

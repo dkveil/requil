@@ -1,0 +1,14 @@
+.release-timeline { position: fixed; top: 58px; right: 0; bottom: 0; left: 16px; z-index: 1; box-sizing: border-box; overflow: auto; padding: 16px 32px 48px; color: inherit; }
+.release-timeline h1 { margin: 0 0 20px; font-size: 20px; font-weight: 600; }
+.release-timeline > ol { position: relative; margin: 0; padding: 0 0 0 28px; list-style: none; max-width: 720px; }
+.release-timeline > ol::before { content: ""; position: absolute; top: 6px; bottom: 6px; left: 7px; width: 2px; background: color-mix(in srgb, currentColor 18%, transparent); }
+.release-timeline > ol > li { position: relative; margin: 0 0 22px; }
+.release-timeline > ol > li::before { content: ""; position: absolute; top: 5px; left: -26px; width: 10px; height: 10px; border-radius: 50%; background: #0d9488; box-shadow: 0 0 0 3px color-mix(in srgb, #0d9488 25%, transparent); }
+.release-timeline > ol > li[data-undated]::before { background: transparent; border: 2px dashed color-mix(in srgb, currentColor 45%, transparent); width: 6px; height: 6px; box-shadow: none; }
+.release-timeline time { display: block; font: 600 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; opacity: .65; }
+.release-timeline button { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-size: 15px; text-align: left; cursor: pointer; }
+.release-timeline button:hover b { text-decoration: underline; }
+.release-timeline button span { padding: 0 6px; border-radius: 4px; font-size: 11px; color: #0d9488; background: color-mix(in srgb, #0d9488 14%, transparent); }
+.release-timeline p { margin: 0 0 6px; font-size: 13px; line-height: 1.5; opacity: .85; }
+.release-timeline ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; opacity: .85; }
+.release-timeline-empty { opacity: .7; }

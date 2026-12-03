@@ -54,7 +54,8 @@ npm run test:index       # index budgets, determinism, freshness
 npm run test:editor      # editing through the server and patchEntity keeps comments and order
 npm run test:parity      # Playwright: reference page against the tool (long; narrow it: node tests/parity/run.mjs --only=model)
 npm run test:views       # views on a minimal project and on product-model, plugin rules in the UI, boards without positions
-npm run test:templates   # templates/ and examples/: template.yaml, declared contents, check on a copy, card sanitizer
+npm run test:templates   # templates/ (projects, cards, packs) and examples/: template.yaml, declared contents, check on a copy, card sanitizer, pack install
+npm run test:packs       # pack plan and install, conflicts, YAML merges, CLI exit codes, API routes
 npm run check -- ../projects/reference-project   # 0 errors, 0 warnings
 ```
 

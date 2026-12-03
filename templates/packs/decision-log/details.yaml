@@ -1,0 +1,10 @@
+kinds:
+  decision:
+    title: ["{title}", "{id}"]
+    subtitle: ["Decision · {status|label} · {date}", "Decision · {status|label}"]
+    blocks:
+      - { type: text, text: "{context}", title: Context, hideEmpty: true }
+      - { type: list, field: options, title: Options, hideEmpty: true }
+      - { type: text, text: "{outcome}", title: Outcome, hideEmpty: true }
+      - { type: scalars, exclude: [title, status, date, context, outcome] }
+      - { type: relations }

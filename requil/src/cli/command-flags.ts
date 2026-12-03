@@ -21,6 +21,7 @@ export const COMMAND_FLAGS: Record<string, string[]> = {
   new: ['id', 'name', 'template', 'copy', 'registry'],
   'map-brief': ['repo', 'since'],
   hook: ['repo', 'format', 'out', 'force'],
+  pack: ['samples', 'skip-existing', 'dry-run'],
 };
 
 const flagList = (flags: string[]) => (flags.length ? flags.map((flag) => `--${flag}`).join(', ') : 'none');

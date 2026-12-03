@@ -1,7 +1,7 @@
 import { rmSync } from 'node:fs';
 
 import type { CliRuntime } from '@cli/cli-runtime.types';
-import { pluginFindings } from '@cli/commands/plugin-findings';
+import { pluginFindings } from '@server/project-check';
 import { loadProject } from '@server/project-fs';
 
 import { writeSampleProject } from './sample-project';

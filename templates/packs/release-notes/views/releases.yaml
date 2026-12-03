@@ -1,0 +1,6 @@
+id: releases
+name: Releases
+type: release-timeline
+kind: release
+dateField: date
+empty: No releases yet. Add one in entities/release/.
