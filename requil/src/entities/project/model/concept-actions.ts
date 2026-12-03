@@ -22,8 +22,8 @@ export const createConceptActions = (get: StoreGet): ConceptActions => ({
     await get().reloadProject();
   },
 
-  fetchConceptBrief: async (conceptId, features) => {
-    const { text } = await fetchConceptBriefRequest(requireProjectId(get), conceptId, features);
+  fetchConceptBrief: async (conceptId, features, stageId) => {
+    const { text } = await fetchConceptBriefRequest(requireProjectId(get), conceptId, features, stageId);
     return text;
   },
 });

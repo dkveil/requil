@@ -1,19 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { Document, isMap, isScalar, isSeq, parseDocument } from 'yaml';
+import { Document, isMap, isScalar, parseDocument } from 'yaml';
 import { conceptFilePath, CONCEPTS_DIR, isEntityId } from '@core/bundle';
 import type { Bundle, ConceptPatch, ConceptStatus, CreateConceptInput } from '@core/model';
 import { loadSwitchesConfig } from '@core/switches';
 import { uniqueSlug } from '@shared/lib/slugify';
+import { cleanStages, FEATURES_KEY, filterConceptFeatures, filterStageFeatures, seqStrings, STAGES_KEY, stagesNode } from './concept-stage-nodes';
 
 export type ConceptWriteResult = { id: string; error: null } | { id: null; error: string; status: number };
 
 type ConceptFile = { id: string; fileId: string; file: string; document: Document.Parsed };
 
 const CONCEPT_FILE_PATTERN = /\.ya?ml$/;
-const CONCEPT_KEY_ORDER: string[] = ['id', 'name', 'status', 'color', 'group', 'summary', 'order', 'features'];
+const CONCEPT_KEY_ORDER: string[] = ['id', 'name', 'status', 'color', 'group', 'summary', 'order', FEATURES_KEY, STAGES_KEY];
 const OPTIONAL_TEXT_KEYS = ['color', 'group', 'summary'] as const;
-const FEATURES_KEY = 'features';
 const INITIAL_STATUS: ConceptStatus = 'draft';
 const UNFOLDED_LINE_WIDTH = 0;
 
@@ -59,20 +59,11 @@ const featuresError = (bundle: Bundle, features: string[]): string | null => {
   return unknown.length ? `Not a ${switchKind} of this project: ${unknown.join(', ')}.` : null;
 };
 
-const dropFeatures = (document: Document, moved: Set<string>) => {
-  const features = document.get(FEATURES_KEY, true);
-  if (!isSeq(features)) return false;
-  const kept = features.items.filter((item) => !moved.has(String(isScalar(item) ? item.value : item)));
-  if (kept.length === features.items.length) return false;
-  features.items = kept;
-  return true;
-};
-
 const releaseFeatures = (others: ConceptFile[], features: string[]) => {
   if (!features.length) return;
   const moved = new Set(features);
   for (const other of others) {
-    if (isEditable(other) && dropFeatures(other.document, moved)) writeDocument(other.file, other.document);
+    if (isEditable(other) && filterConceptFeatures(other.document, (feature) => !moved.has(feature))) writeDocument(other.file, other.document);
   }
 };
 
@@ -122,13 +113,21 @@ export const updateConcept = (dir: string, bundle: Bundle, id: string, patch: Co
   const invalid = features ? featuresError(bundle, features) : null;
   if (invalid) return failure(400, invalid);
   const { document } = concept;
+  const stages = patch.stages ? cleanStages(patch.stages, features ?? seqStrings(document.get(FEATURES_KEY, true))) : null;
+  if (stages?.error != null) return failure(400, stages.error);
   if (name) setKey(document, 'name', name);
   if (patch.status) setKey(document, 'status', patch.status);
   for (const key of OPTIONAL_TEXT_KEYS) {
     const value = patch[key];
     if (value != null) setOptionalText(document, key, value);
   }
-  if (features) setKey(document, FEATURES_KEY, document.createNode(features));
+  if (features) {
+    const kept = new Set(features);
+    setKey(document, FEATURES_KEY, document.createNode(features));
+    filterStageFeatures(document, (feature) => kept.has(feature));
+  }
+  if (stages?.stages.length) setKey(document, STAGES_KEY, stagesNode(document, stages.stages));
+  else if (stages) document.delete(STAGES_KEY);
   writeDocument(concept.file, document);
   if (features) releaseFeatures(concepts.filter((other) => other !== concept), features);
   return success(id);

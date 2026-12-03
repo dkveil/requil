@@ -11,6 +11,7 @@ type ConceptMenuProps = {
   anchor: MenuAnchor;
   triggerRef: RefObject<HTMLElement | null>;
   onSplit: () => void;
+  onPlan: () => void;
   onRename: () => void;
   onStatus: (status: ConceptStatus) => void;
   onDelete: () => void;
@@ -18,7 +19,7 @@ type ConceptMenuProps = {
   onReturnFocus: () => void;
 };
 
-export const ConceptMenu = ({ concept, anchor, triggerRef, onSplit, onRename, onStatus, onDelete, onClose, onReturnFocus }: ConceptMenuProps) => {
+export const ConceptMenu = ({ concept, anchor, triggerRef, onSplit, onPlan, onRename, onStatus, onDelete, onClose, onReturnFocus }: ConceptMenuProps) => {
   const menu = useConceptMenu(concept);
   return (
     <PopoverMenu label={`Concept ${concept.name}`} anchor={anchor} triggerRef={triggerRef} onClose={onClose} onReturnFocus={onReturnFocus}>
@@ -35,6 +36,10 @@ export const ConceptMenu = ({ concept, anchor, triggerRef, onSplit, onRename, on
       >
         Split off ticked features…
         <small>{menu.splitHint}</small>
+      </button>
+      <button type="button" role="menuitem" data-bp-action="plan-stages" onClick={onPlan}>
+        Plan stages…
+        <small>{menu.stagesHint}</small>
       </button>
       <button type="button" role="menuitem" data-bp-action="rename-concept" onClick={onRename}>
         Rename…

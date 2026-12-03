@@ -6,8 +6,10 @@ import { focusIfConnected } from '@shared/lib/overlay';
 
 export type ConceptOverlay =
   | { name: 'menu'; conceptId: string; anchor: MenuAnchor }
+  | { name: 'stage-menu'; conceptId: string; stageId: string; anchor: MenuAnchor }
   | { name: 'rename'; conceptId: string }
   | { name: 'split'; conceptId: string }
+  | { name: 'plan'; conceptId: string }
   | { name: 'create' }
   | null;
 
@@ -30,6 +32,15 @@ export const useConceptOverlay = () => {
     );
   };
 
+  const toggleStageMenu = (conceptId: string, stageId: string, trigger: HTMLElement) => {
+    triggerRef.current = trigger;
+    setOverlay((current) =>
+      current?.name === 'stage-menu' && current.conceptId === conceptId && current.stageId === stageId
+        ? null
+        : { name: 'stage-menu', conceptId, stageId, anchor: anchorBelow(trigger) },
+    );
+  };
+
   const run = (action: Promise<unknown>) => {
     close();
     action.catch(reportSaveError);
@@ -41,8 +52,10 @@ export const useConceptOverlay = () => {
     close,
     closeToTrigger,
     toggleMenu,
+    toggleStageMenu,
     startRename: (conceptId: string) => setOverlay({ name: 'rename', conceptId }),
     startSplit: (conceptId: string) => setOverlay({ name: 'split', conceptId }),
+    startPlan: (conceptId: string) => setOverlay({ name: 'plan', conceptId }),
     startCreate: () => setOverlay({ name: 'create' }),
     handleStatus: (conceptId: string, status: ConceptStatus) => run(updateConcept(conceptId, { status })),
     handleDelete: (conceptId: string) => run(deleteConcept(conceptId)),

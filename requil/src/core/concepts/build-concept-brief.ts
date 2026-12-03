@@ -1,10 +1,11 @@
 import { entityFilePath, INDEX_FILE } from '@core/bundle/bundle-paths';
 import type { ImpactGroup } from '@core/impact';
 import { formatAddress } from '@core/index/address';
-import type { Bundle, ConceptDef, ProjectFiles } from '@core/model';
+import type { Bundle, ConceptDef, ConceptStage, ProjectFiles } from '@core/model';
 import { createSwitchEngine, type SwitchEngine } from '@core/switches';
+import { conceptStages, stageAddress, unplannedFeatures } from './concept-stages';
 
-export type ConceptBriefInput = { bundle: Bundle; files: ProjectFiles; concept: ConceptDef; featureIds: string[] };
+export type ConceptBriefInput = { bundle: Bundle; files: ProjectFiles; concept: ConceptDef; featureIds: string[]; stage?: ConceptStage | null };
 
 type BriefContext = { files: ProjectFiles; engine: SwitchEngine; kind: string };
 
@@ -68,13 +69,44 @@ const filesToRead = (context: BriefContext, selected: string[]) => {
   return unique([...featureFiles, ...targetFiles]).filter((file) => context.files[file] != null);
 };
 
-const headBlocks = ({ bundle, concept }: ConceptBriefInput) => {
+const headingOf = (concept: ConceptDef, stage: ConceptStage | null) => {
+  const heading = `# Concept: ${concept.name} (${concept.id})`;
+  if (!stage) return heading;
+  const stages = conceptStages(concept);
+  return `${heading}, stage ${stages.findIndex((candidate) => candidate.id === stage.id) + 1} of ${stages.length}: ${stage.name} (${stageAddress(concept.id, stage.id)})`;
+};
+
+const headBlocks = ({ bundle, concept, stage = null }: ConceptBriefInput) => {
   const group = concept.group ? ` Group: ${concept.group}.` : '';
   return [
-    `# Concept: ${concept.name} (${concept.id})`,
+    headingOf(concept, stage),
     `Status: ${concept.status}. Project: ${bundle.project.name} (${bundle.project.id}).${group}`,
     ...(concept.summary ? [concept.summary.trim()] : []),
+    ...(stage?.summary?.trim() ? [`Stage: ${stage.summary.trim()}`] : []),
   ];
+};
+
+const namesOf = (context: BriefContext, ids: string[]) => (ids.length ? ids.map((id) => nameOf(context, id)).join(', ') : 'no features');
+
+const planBlocks = (context: BriefContext, concept: ConceptDef, current: ConceptStage | null) => {
+  const stages = conceptStages(concept);
+  if (!stages.length) return [];
+  const unplanned = unplannedFeatures(concept);
+  const lines = stages.map((stage, index) => {
+    const marker = stage.id === current?.id ? ' (this brief)' : '';
+    return `${index + 1}. ${stage.name} (${code(stageAddress(concept.id, stage.id))})${marker}: ${namesOf(context, stage.features)}`;
+  });
+  return [
+    `## Plan: ${stages.length} ${stages.length === 1 ? 'stage' : 'stages'} in order of work`,
+    [...lines, ...(unplanned.length ? [`- Not planned: ${namesOf(context, unplanned)}`] : [])].join('\n'),
+  ];
+};
+
+const scopeOf = (concept: ConceptDef, stage: ConceptStage | null) => {
+  const all = unique(concept.features);
+  if (!stage) return all;
+  const inStage = new Set(stage.features);
+  return all.filter((id) => inStage.has(id));
 };
 
 const usageBlock = (bundle: Bundle) =>
@@ -89,17 +121,18 @@ const usageBlock = (bundle: Bundle) =>
   ].join(BLOCK_SEPARATOR);
 
 export const buildConceptBrief = (input: ConceptBriefInput): string => {
-  const { bundle, files, concept, featureIds } = input;
+  const { bundle, files, concept, featureIds, stage = null } = input;
   const engine = createSwitchEngine(bundle);
   const context: BriefContext = { files, engine, kind: engine.config?.kind ?? '' };
   const wanted = new Set(featureIds);
-  const all = unique(concept.features);
+  const all = scopeOf(concept, stage);
   const selected = all.filter((id) => wanted.has(id));
   const rest = all.filter((id) => !wanted.has(id));
   const toRead = filesToRead(context, selected);
   const blocks = [
     ...headBlocks(input),
     usageBlock(bundle),
+    ...planBlocks(context, concept, stage),
     `## Scope: ${selected.length} of ${all.length} features selected`,
     ...selected.map((id) => featureSection(context, id)),
     ...(rest.length ? [`## Not selected (${rest.length})`, rest.map((id) => `- ${nameOf(context, id)} (${code(addressOf(context, id))})`).join('\n')] : []),

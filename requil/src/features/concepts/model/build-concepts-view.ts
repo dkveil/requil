@@ -1,8 +1,10 @@
 import { conceptOwners } from '@core/concepts';
 import type { ConceptDef, ConceptStatus } from '@core/model';
 import type { SwitchEngine, SwitchState } from '@core/switches';
-import type { SwitchesGroupView, SwitchesRowView } from '@features/switches';
-import { conceptKey, groupKey, LOOSE_SCOPE } from './concept-keys';
+import type { SwitchesGroupView } from '@features/switches';
+import { buildStageParts, shownStageOf, type StagePartView } from './build-stage-parts';
+import { conceptKey, LOOSE_SCOPE } from './concept-keys';
+import { rowMembers, scopeGroups } from './scope-groups';
 
 export type ConceptSectionView = {
   id: string;
@@ -15,6 +17,8 @@ export type ConceptSectionView = {
   ticked: string[];
   total: number;
   groups: SwitchesGroupView[];
+  stages: StagePartView[];
+  shownStage: string;
 };
 
 export type ConceptBlockView = { heading: string; concepts: ConceptSectionView[] };
@@ -36,28 +40,8 @@ type BuildConceptsViewParams = {
   groups: SwitchesGroupView[];
   openGroups: string[];
   conceptsOff: string[];
+  conceptStages: Record<string, string>;
 };
-
-type RowMember = { id: string; isOn: boolean };
-
-const COUNTER_SEPARATOR = '/';
-
-const rowMembers = (row: SwitchesRowView): RowMember[] =>
-  row.type === 'switch' ? [{ id: row.id, isOn: row.isOn }] : row.options.map((option) => ({ id: option.id, isOn: option.on }));
-
-const counterOf = (group: SwitchesGroupView, rows: SwitchesRowView[]) => {
-  if (rows.length === group.rows.length) return group.counter;
-  if (!group.counter.includes(COUNTER_SEPARATOR)) return String(rows.length);
-  const members = rows.flatMap(rowMembers);
-  return `${members.filter((member) => member.isOn).length}${COUNTER_SEPARATOR}${members.length}`;
-};
-
-const scopeGroups = (groups: SwitchesGroupView[], scope: string, openGroups: string[], belongs: (row: SwitchesRowView) => boolean) =>
-  groups.flatMap((group) => {
-    const rows = group.rows.filter(belongs);
-    if (!rows.length) return [];
-    return [{ name: group.name, rows, counter: counterOf(group, rows), isOpen: openGroups.includes(groupKey(scope, group.name)) }];
-  });
 
 const toBlocks = (sections: ConceptSectionView[]): ConceptBlockView[] => {
   const blocks = new Map<string, ConceptSectionView[]>();
@@ -65,7 +49,7 @@ const toBlocks = (sections: ConceptSectionView[]): ConceptBlockView[] => {
   return [...blocks].map(([heading, concepts]) => ({ heading, concepts }));
 };
 
-export const buildConceptsView = ({ concepts, colors, engine, selection, groups, openGroups, conceptsOff }: BuildConceptsViewParams): ConceptsView => {
+export const buildConceptsView = ({ concepts, colors, engine, selection, groups, openGroups, conceptsOff, conceptStages }: BuildConceptsViewParams): ConceptsView => {
   const owners = conceptOwners(concepts);
   const ownerId = (feature: string) => owners.get(feature)?.id ?? null;
   const sections = concepts.map((concept): ConceptSectionView => {
@@ -81,6 +65,8 @@ export const buildConceptsView = ({ concepts, colors, engine, selection, groups,
       ticked: owned.filter((feature) => !!selection.values[feature]),
       total: owned.length,
       groups: scopeGroups(groups, concept.id, openGroups, (row) => rowMembers(row).some((member) => ownerId(member.id) === concept.id)),
+      stages: buildStageParts({ concept, owned, selection, groups, openGroups }),
+      shownStage: shownStageOf(concept, conceptStages),
     };
   });
   const looseGroups = scopeGroups(groups, LOOSE_SCOPE, openGroups, (row) => rowMembers(row).every((member) => !owners.has(member.id)));

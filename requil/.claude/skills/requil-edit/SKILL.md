@@ -73,6 +73,26 @@ Wikilink in a section, a free note or a `text` field: `[[kind/id]]` or `[[kind/i
 - Delete: first `requil refs . <address> --in` and show the user which references will lose their target. Delete the file and the entry in `_order.yaml`, fix or remove the references, `requil check .`.
 - A change to a kind (`kinds/<kind>.yaml`) revalidates all entities of that kind: after it run `requil check .` and review the `unknown-key` and `required` findings.
 
+## Concepts and stages
+
+A concept (`concepts/<id>.yaml`) is a named set of switches with a `status` (`draft`, `accepted`, `in-progress`, `done`). Once a concept is accepted, plan it with the user into stages (sprints): an optional `stages` list after `features`, in order of work.
+
+```yaml
+stages:
+  - id: basics            # path safe, unique in the concept; address: <concept id>/basics
+    name: Basics
+    summary: What this stage delivers.   # optional
+    features: [search, loans]
+  - id: reminders
+    name: Reminders
+    features: [reminders]
+```
+
+- Every stage feature must be in the concept's `features`, and a feature goes into at most one stage. Features in no stage are simply not planned yet.
+- Dependency order: when a switch in a stage `requires` another switch of the same concept, that switch must be in the same or an earlier stage (`concept-stage-order`, error). A required switch in no stage gives the warning `concept-stage-unplanned-dependency`.
+- Do not invent stages: propose the split, agree it with the user, then write the list with Edit (keep the comments in the file) and run `requil check .` until it reports no stage errors.
+- `requil concept . <id> --stages` lists the plan, `requil concept . <id> --stage <stage id>` prints the brief of one stage for the coding agent.
+
 ## After an edit
 
 ```

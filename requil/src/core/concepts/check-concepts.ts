@@ -1,20 +1,24 @@
 import { conceptFilePath } from '@core/bundle/bundle-paths';
+import { readStringList } from '@core/data';
 import type { Bundle, Finding } from '@core/model';
 import { loadSwitchesConfig } from '@core/switches';
+import { checkConceptStages, type RequiresOf } from './concept-stages';
 
 export const checkConcepts = (bundle: Bundle): Finding[] => {
   if (!bundle.concepts.length) return [];
-  const switchKind = loadSwitchesConfig(bundle).config?.kind;
-  if (!switchKind) {
+  const config = loadSwitchesConfig(bundle).config;
+  if (!config) {
     return [{ level: 'warning', code: 'concept-without-switches', message: 'The project has concepts but no switches.yaml, so concept features cannot be resolved.' }];
   }
-  const known = new Set((bundle.entities[switchKind] ?? []).map((entity) => entity.id));
+  const switchKind = config.kind;
+  const switches = new Map((bundle.entities[switchKind] ?? []).map((entity) => [entity.id, entity]));
+  const requiresOf: RequiresOf = (feature) => readStringList(switches.get(feature)?.data, config.fields.requires);
   const owner = new Map<string, string>();
   const findings: Finding[] = [];
   for (const concept of bundle.concepts) {
     const file = conceptFilePath(concept.id);
     for (const feature of concept.features) {
-      if (!known.has(feature)) {
+      if (!switches.has(feature)) {
         findings.push({ level: 'error', code: 'concept-feature-unknown', message: `Concept “${concept.id}” lists “${feature}”, which is not a ${switchKind}.`, file });
         continue;
       }
@@ -25,6 +29,7 @@ export const checkConcepts = (bundle: Bundle): Finding[] => {
       }
       owner.set(feature, concept.id);
     }
+    findings.push(...checkConceptStages(concept, requiresOf));
   }
   return findings;
 };

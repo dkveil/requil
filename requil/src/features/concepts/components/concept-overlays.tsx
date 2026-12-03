@@ -1,8 +1,10 @@
-import { useProjectActions } from '@entities/project';
+import { useBundle, useProjectActions } from '@entities/project';
 import { NameDialog } from '@shared/components';
 import type { ConceptOverlayApi } from '../hooks/use-concept-overlay';
 import type { ConceptsView } from '../model/build-concepts-view';
 import { ConceptMenu } from './concept-menu';
+import { StageMenu } from './stage-menu';
+import { StagePlanDialog } from './stage-plan-dialog';
 
 type ConceptOverlaysProps = { view: ConceptsView; overlays: ConceptOverlayApi; onCreated: (conceptId: string) => void };
 
@@ -13,6 +15,7 @@ const featuresLabel = (count: number) => `${count} ticked ${count === 1 ? 'featu
 
 export const ConceptOverlays = ({ view, overlays, onCreated }: ConceptOverlaysProps) => {
   const { createConcept, updateConcept } = useProjectActions();
+  const bundle = useBundle();
   const { overlay } = overlays;
   if (!overlay) return null;
   if (overlay.name === 'create') {
@@ -39,6 +42,7 @@ export const ConceptOverlays = ({ view, overlays, onCreated }: ConceptOverlaysPr
         anchor={overlay.anchor}
         triggerRef={overlays.triggerRef}
         onSplit={() => overlays.startSplit(concept.id)}
+        onPlan={() => overlays.startPlan(concept.id)}
         onRename={() => overlays.startRename(concept.id)}
         onStatus={(status) => overlays.handleStatus(concept.id, status)}
         onDelete={() => overlays.handleDelete(concept.id)}
@@ -46,6 +50,24 @@ export const ConceptOverlays = ({ view, overlays, onCreated }: ConceptOverlaysPr
         onReturnFocus={overlays.closeToTrigger}
       />
     );
+  }
+  if (overlay.name === 'stage-menu') {
+    const stage = concept.stages.find((candidate) => candidate.id === overlay.stageId);
+    if (!stage) return null;
+    return (
+      <StageMenu
+        conceptId={concept.id}
+        stage={stage}
+        anchor={overlay.anchor}
+        triggerRef={overlays.triggerRef}
+        onClose={overlays.close}
+        onReturnFocus={overlays.closeToTrigger}
+      />
+    );
+  }
+  if (overlay.name === 'plan') {
+    const definition = bundle?.concepts.find((candidate) => candidate.id === concept.id);
+    return definition ? <StagePlanDialog concept={definition} onClose={overlays.close} /> : null;
   }
   if (overlay.name === 'rename') {
     return (

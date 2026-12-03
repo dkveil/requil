@@ -16,7 +16,9 @@ const COLLAPSE_LABEL = 'Collapse the map panel';
 export const ConceptsPanel = ({ title, panel, dragHandleProps }: ConceptsPanelProps) => {
   const overlays = useConceptOverlay();
   const { view, texts, handlers } = panel;
-  const openMenuId = overlays.overlay?.name === 'menu' ? overlays.overlay.conceptId : null;
+  const { overlay } = overlays;
+  const openMenuId = overlay?.name === 'menu' ? overlay.conceptId : null;
+  const openStageMenu = (conceptId: string) => (overlay?.name === 'stage-menu' && overlay.conceptId === conceptId ? overlay.stageId : null);
   return (
     <section id="bp-concepts" aria-labelledby="bp-concepts-title">
       <header {...dragHandleProps}>
@@ -35,11 +37,14 @@ export const ConceptsPanel = ({ title, panel, dragHandleProps }: ConceptsPanelPr
                 key={concept.id}
                 concept={concept}
                 detailsText={texts.details}
-                handlers={panel.scopedHandlers(concept.id)}
+                handlersFor={panel.scopedHandlers}
                 isMenuOpen={openMenuId === concept.id}
+                openStageMenu={openStageMenu(concept.id)}
                 onSetExpanded={(isExpanded) => panel.handleSetExpanded(concept.id, isExpanded)}
                 onSetOn={(isOn) => panel.handleSetConceptOn(concept.id, isOn)}
                 onToggleMenu={(trigger) => overlays.toggleMenu(concept.id, trigger)}
+                onShowStage={(stageId) => panel.handleShowStage(concept.id, stageId)}
+                onToggleStageMenu={(stageId, trigger) => overlays.toggleStageMenu(concept.id, stageId, trigger)}
               />
             ))}
           </Fragment>

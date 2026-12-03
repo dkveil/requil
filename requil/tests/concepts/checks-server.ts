@@ -1,15 +1,10 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:http';
-import type { AddressInfo } from 'node:net';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { handleApiRequest } from '@server/api/runtime';
 import { createConcept, deleteConcept, loadProject, updateConcept } from '@server/project-fs';
 import { runCli } from '../index/run-cli';
+import { call, withApi } from './api-harness';
 import { type Check, CORE_COMMENT, KEPT_ITEM_COMMENT, LOANS_MARKER, PROJECT_ID, SAMPLE_FILES, STATUS_COMMENT, withSample } from './sample-project';
 
-const LOCALHOST = '127.0.0.1';
-const JSON_HEADERS = { 'content-type': 'application/json' };
 const TRAVERSAL_ID = '../core';
 
 const conceptText = (dir: string, id: string) => readFileSync(join(dir, 'concepts', `${id}.yaml`), 'utf8');
@@ -99,7 +94,7 @@ const checkCli = () =>
     const foreign = await runCli(['concept', dir, 'lending', '--features', 'search']);
     const badFlag = await runCli(['concept', dir, 'lending', '--everything']);
     return [
-      { label: 'cli concept: lists id, status, feature count and name', ok: list.code === 0 && list.out === 'lending\tdraft\t2\tLending\ncore\taccepted\t4\tCore\n', detail: list.out },
+      { label: 'cli concept: lists id, status, feature count, stage count and name', ok: list.code === 0 && list.out === 'lending\tdraft\t2\t0\tLending\ncore\taccepted\t4\t0\tCore\n', detail: list.out },
       { label: 'cli concept: brief of all features', ok: whole.code === 0 && whole.out.includes('## Scope: 2 of 2 features selected') && whole.out.includes(LOANS_MARKER) },
       { label: 'cli concept: --features narrows the brief', ok: subset.code === 0 && subset.out.includes('## Scope: 1 of 2 features selected') && !subset.out.includes(LOANS_MARKER) },
       { label: 'cli concept: --selected without saved state uses defaults', ok: defaults.code === 0 && defaults.out.includes('## Scope: 1 of 2 features selected') && defaults.out.includes(LOANS_MARKER), detail: defaults.out },
@@ -115,30 +110,6 @@ const checkCliEmpty = () =>
     const list = await runCli(['concept', dir]);
     return [{ label: 'cli concept: hint when there are no concepts', ok: list.code === 0 && list.out.includes('No concepts yet') }];
   }, Object.fromEntries(Object.entries(SAMPLE_FILES).filter(([file]) => !file.startsWith('concepts/'))));
-
-type Reply = { status: number; body: { id?: string; text?: string; error?: string } };
-
-const call = async (url: string, method: string, body?: unknown, headers: Record<string, string> = JSON_HEADERS): Promise<Reply> => {
-  const response = await fetch(url, body == null ? { method } : { method, headers, body: JSON.stringify(body) });
-  return { status: response.status, body: await response.json() };
-};
-
-const withApi = async <T>(dir: string, run: (base: string) => Promise<T>): Promise<T> => {
-  const registryDir = mkdtempSync(join(tmpdir(), 'blueprint-concepts-registry-'));
-  const registryPath = join(registryDir, 'registry.yaml');
-  writeFileSync(registryPath, `projects:\n  - path: ${dir.replaceAll('\\', '/')}\n`, 'utf8');
-  const host = { toolRoot: process.cwd(), registryPath, refreshWatchRoots: () => {} };
-  const server = createServer((request, response) => void handleApiRequest(host, request, response));
-  await new Promise<void>((resolve) => server.listen(0, LOCALHOST, resolve));
-  const { port } = server.address() as AddressInfo;
-  try {
-    return await run(`http://${LOCALHOST}:${port}/api/projects`);
-  } finally {
-    server.closeAllConnections();
-    await new Promise((resolve) => server.close(resolve));
-    rmSync(registryDir, { recursive: true, force: true });
-  }
-};
 
 const checkApi = () =>
   withSample((dir) =>

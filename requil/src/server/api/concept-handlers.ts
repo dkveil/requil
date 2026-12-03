@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { buildConceptBrief } from '@core/concepts';
+import { buildConceptBrief, findStage } from '@core/concepts';
 import type { ConceptBrief, CreatedConcept } from '@core/model';
 import { readJsonBody, sendJson } from '@server/http';
 import { createConcept, deleteConcept, loadProject, readProjectFiles, updateConcept, type ConceptWriteResult } from '@server/project-fs';
@@ -14,6 +14,7 @@ type ConceptRouteParams = ConceptsRouteParams & { conceptId: string };
 const CREATED_STATUS = 201;
 const OK_STATUS = 200;
 const FEATURES_PARAM = 'features';
+const STAGE_PARAM = 'stage';
 const FEATURES_SEPARATOR = ',';
 
 const projectDirOf = ({ host, projectId }: ConceptsRouteParams, response: ServerResponse) => resolveProjectDir(host, projectId, response);
@@ -24,8 +25,10 @@ const sendResult = (response: ServerResponse, result: ConceptWriteResult, status
   return sendJson(response, status, payload);
 };
 
+const searchParamsOf = (request: IncomingMessage) => new URL(request.url ?? '/', 'http://localhost').searchParams;
+
 const requestedFeatures = (request: IncomingMessage): string[] | null => {
-  const raw = new URL(request.url ?? '/', 'http://localhost').searchParams.get(FEATURES_PARAM);
+  const raw = searchParamsOf(request).get(FEATURES_PARAM);
   if (raw == null) return null;
   return raw
     .split(FEATURES_SEPARATOR)
@@ -61,8 +64,11 @@ export const getConceptBriefRoute = (params: ConceptRouteParams, request: Incomi
   const bundle = loadProject(dir);
   const concept = bundle.concepts.find((candidate) => candidate.id === params.conceptId);
   if (!concept) return sendJson(response, 404, { error: `There is no concept "${params.conceptId}".` });
+  const stageId = searchParamsOf(request).get(STAGE_PARAM);
+  const stage = stageId ? findStage(concept, stageId) : null;
+  if (stageId && !stage) return sendJson(response, 404, { error: `There is no stage "${stageId}" in concept "${concept.id}".` });
   const payload: ConceptBrief = {
-    text: buildConceptBrief({ bundle, files: readProjectFiles(dir), concept, featureIds: requestedFeatures(request) ?? concept.features }),
+    text: buildConceptBrief({ bundle, files: readProjectFiles(dir), concept, stage, featureIds: requestedFeatures(request) ?? concept.features }),
   };
   return sendJson(response, OK_STATUS, payload);
 };
