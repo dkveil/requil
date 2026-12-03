@@ -14,3 +14,4 @@ export {
 } from './agent-docs-files';
 export { replaceEntities, type ReplaceEntitiesParams, type ReplaceEntitiesResult } from './replace-entities';
 export { readKind } from './kind-file';
+export { createView, deleteView, duplicateView, renameView, setViewOrder, type ViewWriteResult } from './view-files';

@@ -8,7 +8,7 @@ const NoViews = () => {
   if (!viewErrors.length) {
     return (
       <section className="bp-shell-message">
-        <p>This project has no views. Add a file to the views/ directory.</p>
+        <p>This project has no views yet. Add one with the + button in the tab bar.</p>
       </section>
     );
   }

@@ -18,4 +18,5 @@ export {
   FORMAT_FILE,
   entityFilePath,
   orderFilePath,
+  viewHtmlPath,
 } from './bundle-paths';

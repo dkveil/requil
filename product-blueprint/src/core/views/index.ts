@@ -1,3 +1,4 @@
+export { buildStarterView, parentFieldsOf, type StarterView, type StarterViewInput, type StarterViewResult } from './starter-view';
 export { checkProject, type CheckProjectOptions } from './check-project';
 export { getViewConfigCheck, registerViewConfigCheck, type ViewConfigCheck } from './view-config-checks';
 export { describeIssues, type SchemaIssue } from './describe-issues';

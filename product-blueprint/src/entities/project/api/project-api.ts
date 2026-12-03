@@ -1,5 +1,7 @@
 import type {
+  CreatedView,
   CreateProjectInput,
+  CreateViewInput,
   EntityData,
   EntityPatch,
   LayoutState,
@@ -9,7 +11,7 @@ import type {
   UiState,
 } from '@core/model';
 import { z, type ZodType } from '@shared/lib/zod-setup';
-import { ApiErrorSchema, CreatedProjectSchema, ProjectPayloadSchema, RegistryPayloadSchema } from './project-api.schema';
+import { ApiErrorSchema, CreatedProjectSchema, CreatedViewSchema, ProjectPayloadSchema, RegistryPayloadSchema } from './project-api.schema';
 
 const JSON_HEADERS = { 'content-type': 'application/json' };
 
@@ -72,3 +74,20 @@ export const createEntityRequest = (projectId: string, kind: string, id: string,
 
 export const deleteEntityRequest = (projectId: string, kind: string, id: string) =>
   requestJson(entityUrl(projectId, kind, id), OkSchema, { method: 'DELETE' });
+
+const viewsUrl = (projectId: string) => `${projectUrl(projectId)}/views`;
+
+const viewUrl = (projectId: string, viewId: string) => `${viewsUrl(projectId)}/${encodeURIComponent(viewId)}`;
+
+const sendView = (url: string, method: string, body?: unknown): Promise<CreatedView> =>
+  requestJson(url, CreatedViewSchema, body == null ? { method } : { method, headers: JSON_HEADERS, body: JSON.stringify(body) });
+
+export const createViewRequest = (projectId: string, input: CreateViewInput) => sendView(viewsUrl(projectId), 'POST', input);
+
+export const reorderViewsRequest = (projectId: string, order: string[]) => sendView(viewsUrl(projectId), 'PUT', { order });
+
+export const renameViewRequest = (projectId: string, viewId: string, name: string) => sendView(viewUrl(projectId, viewId), 'PATCH', { name });
+
+export const duplicateViewRequest = (projectId: string, viewId: string) => sendView(viewUrl(projectId, viewId), 'POST', {});
+
+export const deleteViewRequest = (projectId: string, viewId: string) => sendView(viewUrl(projectId, viewId), 'DELETE');

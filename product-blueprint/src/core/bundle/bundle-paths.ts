@@ -26,4 +26,6 @@ export const yamlFilesIn = (paths: string[], dir: string) =>
     .filter((path) => path.startsWith(`${dir}/`) && /\.ya?ml$/.test(path) && !path.slice(dir.length + 1).includes('/'))
     .sort();
 
+export const viewHtmlPath = (id: string) => `${VIEWS_DIR}/${id}.html`;
+
 export const baseName = (path: string) => (path.split('/').pop() ?? path).replace(/\.[^.]+$/, '');

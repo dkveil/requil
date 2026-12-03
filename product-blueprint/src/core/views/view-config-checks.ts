@@ -16,6 +16,7 @@ const viewConfigChecks = new Map<string, ViewConfigCheck>([
   ['graph', (view) => parseGraphConfig(view).error],
   ['list', (view) => parseListViewConfig(view).error],
   ['doc', checkDocView],
+  ['html', () => null],
 ]);
 
 export const registerViewConfigCheck = (type: string, check: ViewConfigCheck) => {

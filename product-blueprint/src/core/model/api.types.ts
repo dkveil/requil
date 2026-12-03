@@ -33,4 +33,14 @@ export type CreateProjectInput = {
   source?: string;
 };
 
+export const STARTER_VIEW_TYPES = ['graph', 'tree', 'list', 'doc', 'html'] as const;
+
+export type StarterViewType = (typeof STARTER_VIEW_TYPES)[number];
+
+export type EntityAddress = { kind: string; id: string };
+
+export type CreateViewInput = { type: StarterViewType; name: string; kinds?: string[]; source?: EntityAddress };
+
+export type CreatedView = { id: string };
+
 export const PROJECT_CHANGED_EVENT = 'blueprint:changed';

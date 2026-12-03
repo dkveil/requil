@@ -1,3 +1,4 @@
+import { STARTER_VIEW_TYPES } from '@core/model';
 import { z } from '@shared/lib/zod-setup';
 
 export const CreateProjectInputSchema = z.object({
@@ -14,3 +15,14 @@ export const EntityPatchSchema = z.object({
 });
 
 export const EntityDataSchema = z.record(z.string(), z.unknown());
+
+export const CreateViewInputSchema = z.object({
+  type: z.enum(STARTER_VIEW_TYPES),
+  name: z.string(),
+  kinds: z.array(z.string()).optional(),
+  source: z.object({ kind: z.string(), id: z.string() }).optional(),
+});
+
+export const RenameViewSchema = z.object({ name: z.string() });
+
+export const ViewOrderSchema = z.object({ order: z.array(z.string()) });

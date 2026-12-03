@@ -5,7 +5,19 @@ import { EMPTY_SWITCH_STATE, normalizeShellUi, resolveSavedLayout, toUiState } f
 import type { StoreGet, StoreSet } from './store-api.types';
 import { scheduleLayoutSave, scheduleUiStateSave } from './ui-persistence';
 
-type UiActions = Omit<ProjectActions, 'loadRegistry' | 'openProject' | 'createProject' | 'reloadProject' | 'patchEntity' | 'createEntity' | 'deleteEntity'>;
+type UiActions = Omit<ProjectActions,   | 'loadRegistry'
+  | 'openProject'
+  | 'createProject'
+  | 'reloadProject'
+  | 'patchEntity'
+  | 'createEntity'
+  | 'deleteEntity'
+  | 'createView'
+  | 'renameView'
+  | 'duplicateView'
+  | 'deleteView'
+  | 'moveView'
+>;
 
 export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
   let focusSeq = 0;

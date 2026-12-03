@@ -1,0 +1,35 @@
+import type { Bundle, StarterViewType } from '@core/model';
+import { parentFieldsOf } from '@core/views';
+
+export type ViewTypeNeeds = 'kinds' | 'source' | 'none';
+
+export type ViewTypeOption = {
+  type: StarterViewType;
+  label: string;
+  description: string;
+  needs: ViewTypeNeeds;
+  unavailable: string | null;
+};
+
+const OPTIONS = [
+  { type: 'graph', label: 'Board', description: 'Cards on a canvas, linked by their references.', needs: 'kinds' },
+  { type: 'tree', label: 'Tree', description: 'A hierarchy that follows parent references, like a plan or a flow.', needs: 'kinds' },
+  { type: 'list', label: 'List', description: 'A table with search, filters and details.', needs: 'kinds' },
+  { type: 'doc', label: 'Document', description: 'A page generated from one entity and its lists.', needs: 'source' },
+  { type: 'html', label: 'HTML page', description: 'A free-form page. Your agent can write any HTML into it.', needs: 'none' },
+] as const satisfies readonly Omit<ViewTypeOption, 'unavailable'>[];
+
+export const viewTypeOptions = (bundle: Bundle): ViewTypeOption[] => {
+  const kinds = Object.values(bundle.kinds);
+  const hasEntities = Object.values(bundle.entities).some((entities) => entities.length);
+  const unavailableOf = (type: StarterViewType) => {
+    if (type === 'html') return null;
+    if (!kinds.length) return 'Add an entity kind first.';
+    if (type === 'tree' && !parentFieldsOf(kinds).length) return 'Needs a kind with a parent reference.';
+    if (type === 'doc' && !hasEntities) return 'Needs at least one entity.';
+    return null;
+  };
+  return OPTIONS.map((option) => ({ ...option, unavailable: unavailableOf(option.type) }));
+};
+
+export const viewFilePath = (viewId: string) => `views/${viewId}.yaml`;

@@ -7,7 +7,7 @@ import type { ProjectFiles } from '@core/model';
 const SKIPPED_DIRS = new Set([UI_DIR, PLUGINS_DIR, INDEX_DIR, 'node_modules']);
 const AGENT_INSTRUCTION_FILES = ['AGENTS.md', 'CLAUDE.md'];
 const SKIPPED_ROOT_FILES = new Set([INDEX_FILE, FORMAT_FILE, ...AGENT_INSTRUCTION_FILES]);
-const TEXT_FILE_PATTERN = /\.(ya?ml|md)$/;
+const TEXT_FILE_PATTERN = /\.(ya?ml|md|html)$/;
 
 const walk = (root: string, relative: string, files: ProjectFiles) => {
   for (const entry of readdirSync(join(root, relative), { withFileTypes: true })) {

@@ -1,6 +1,6 @@
 import type { Finding, ProjectFiles, ViewDef } from '@core/model';
 import { ViewDefSchema } from '@core/schema';
-import { baseName, VIEWS_DIR, yamlFilesIn } from './bundle-paths';
+import { baseName, viewHtmlPath, VIEWS_DIR, yamlFilesIn } from './bundle-paths';
 import { readYaml, zodFindings } from './read-yaml';
 
 export type LoadedViews = { views: ViewDef[]; findings: Finding[] };
@@ -20,7 +20,8 @@ export const loadViews = (files: ProjectFiles, order: string[]): LoadedViews => 
     if (parsed.data.id !== baseName(file)) {
       findings.push({ level: 'warning', code: 'view-id-mismatch', message: `id widoku „${parsed.data.id}” nie zgadza się z nazwą pliku.`, file });
     }
-    views.push(parsed.data);
+    const html = files[typeof parsed.data.file === 'string' ? parsed.data.file : viewHtmlPath(parsed.data.id)];
+    views.push(html == null ? parsed.data : { ...parsed.data, html });
   }
   for (const id of order) {
     if (!views.some((view) => view.id === id)) findings.push({ level: 'warning', code: 'view-missing', message: `project.yaml wymienia widok „${id}”, którego nie ma w views/.` });

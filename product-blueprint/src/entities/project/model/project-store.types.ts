@@ -3,6 +3,7 @@ import type { SwitchEngine, SwitchState } from '@core/switches';
 import type {
   Bundle,
   CreateProjectInput,
+  CreateViewInput,
   EntityData,
   EntityPatch,
   Finding,
@@ -64,6 +65,11 @@ export type ProjectActions = {
   patchEntity: (kind: string, id: string, patch: EntityPatch) => Promise<void>;
   createEntity: (kind: string, id: string, data: EntityData) => Promise<void>;
   deleteEntity: (kind: string, id: string) => Promise<void>;
+  createView: (input: CreateViewInput) => Promise<string>;
+  renameView: (viewId: string, name: string) => Promise<void>;
+  duplicateView: (viewId: string) => Promise<string>;
+  deleteView: (viewId: string) => Promise<void>;
+  moveView: (viewId: string, offset: number) => Promise<void>;
   setDetails: (target: DetailsTarget) => void;
   openDetails: (target: DetailsTarget) => void;
   setHoveredSwitch: (id: string | null) => void;

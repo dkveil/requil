@@ -1,6 +1,6 @@
 # Demo product (`demo`)
 
-Źródło: sha256:3b76415a7f07. Bytów: 17, krawędzi: 31. Plik generowany, nie edytuj.
+Źródło: sha256:ce41d9a91bc8. Bytów: 17, krawędzi: 31. Plik generowany, nie edytuj.
 
 ## Rodzaje
 

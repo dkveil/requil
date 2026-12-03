@@ -1,6 +1,7 @@
 import type { ViewComponent } from '@core/model';
 import { DocView } from '@features/doc-view';
 import { GraphView } from '@features/graph-view';
+import { HTML_VIEW_TYPE, HtmlView } from '@features/html-view';
 import { ListView } from '@features/list-view';
 import { TreeView } from '@features/tree-view';
 import { registerViewType } from './model/view-registry';
@@ -12,6 +13,7 @@ export const BUILT_IN_VIEWS: BuiltInView[] = [
   { type: 'doc', component: DocView },
   { type: 'list', component: ListView },
   { type: 'tree', component: TreeView },
+  { type: HTML_VIEW_TYPE, component: HtmlView },
 ];
 
 export const registerBuiltInViews = () => {

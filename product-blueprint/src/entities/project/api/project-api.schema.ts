@@ -36,4 +36,6 @@ export const ProjectPayloadSchema = z.object({
 
 export const CreatedProjectSchema = z.object({ project: RegistryEntrySchema });
 
+export const CreatedViewSchema = z.object({ id: z.string() });
+
 export const ApiErrorSchema = z.object({ error: z.string() });

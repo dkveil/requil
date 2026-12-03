@@ -5,6 +5,7 @@ import { parseApiRoute, type ApiRoute } from './api-route';
 import { createEntityRoute, deleteEntityRoute, patchEntityRoute } from './entity-handlers';
 import { getProject, getRegistry, postProject, putUiFile } from './project-handlers';
 import { guardApiRequest } from './request-guard';
+import { deleteViewRoute, duplicateViewRoute, patchViewRoute, postViewRoute, putViewOrderRoute } from './view-handlers';
 
 export type { ApiHost } from './api-host.types';
 export { projectsForChangedFiles } from './project-changes';
@@ -24,6 +25,19 @@ const dispatch = async (host: ApiHost, route: ApiRoute, request: IncomingMessage
     if (method === 'PATCH') return patchEntityRoute(params, request, response);
     if (method === 'POST') return createEntityRoute(params, request, response);
     if (method === 'DELETE') return deleteEntityRoute(params, response);
+    return sendMethodNotAllowed(response);
+  }
+  if (route.name === 'views') {
+    const params = { host, projectId: route.projectId };
+    if (method === 'POST') return postViewRoute(params, request, response);
+    if (method === 'PUT') return putViewOrderRoute(params, request, response);
+    return sendMethodNotAllowed(response);
+  }
+  if (route.name === 'view') {
+    const params = { host, projectId: route.projectId, viewId: route.viewId };
+    if (method === 'PATCH') return patchViewRoute(params, request, response);
+    if (method === 'POST') return duplicateViewRoute(params, response);
+    if (method === 'DELETE') return deleteViewRoute(params, response);
     return sendMethodNotAllowed(response);
   }
   return sendJson(response, 404, { error: 'nieznany adres API' });

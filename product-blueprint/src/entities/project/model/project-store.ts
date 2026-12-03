@@ -4,6 +4,7 @@ import { createLoadActions } from './load-actions';
 import type { ProjectState, ProjectStore } from './project-store.types';
 import { EMPTY_SHELL_UI, EMPTY_SWITCH_STATE } from './shell-ui';
 import { createUiActions } from './ui-actions';
+import { createViewActions } from './view-actions';
 import { flushUiSavesOnPageHide, onUiSaveError } from './ui-persistence';
 
 const INITIAL_STATE: ProjectState = {
@@ -35,6 +36,7 @@ export const useProjectStore = create<ProjectStore>()((set, get) => ({
   ...createLoadActions(set, get),
   ...createUiActions(set, get),
   ...createEntityActions(get),
+  ...createViewActions(get),
 }));
 
 onUiSaveError((message) => useProjectStore.setState({ saveError: message }));
