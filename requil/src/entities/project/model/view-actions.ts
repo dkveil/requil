@@ -1,9 +1,9 @@
-import { createViewRequest, deleteViewRequest, duplicateViewRequest, renameViewRequest, reorderViewsRequest } from '../api/project-api';
+import { changeTabGroupRequest, createViewRequest, deleteViewRequest, duplicateViewRequest, reorderViewsRequest, updateViewRequest } from '../api/project-api';
 import type { ProjectActions } from './project-store.types';
 import { requireProjectId } from './require-project-id';
 import type { StoreGet } from './store-api.types';
 
-type ViewActions = Pick<ProjectActions, 'createView' | 'renameView' | 'duplicateView' | 'deleteView' | 'moveView'>;
+type ViewActions = Pick<ProjectActions, 'createView' | 'renameView' | 'setViewTabGroup' | 'changeTabGroup' | 'duplicateView' | 'deleteView' | 'moveView'>;
 
 const reloadAndOpen = async (get: StoreGet, viewId: string) => {
   await get().reloadProject();
@@ -18,7 +18,17 @@ export const createViewActions = (get: StoreGet): ViewActions => ({
   },
 
   renameView: async (viewId, name) => {
-    await renameViewRequest(requireProjectId(get), viewId, name);
+    await updateViewRequest(requireProjectId(get), viewId, { name });
+    await get().reloadProject();
+  },
+
+  setViewTabGroup: async (viewId, tabGroup) => {
+    await updateViewRequest(requireProjectId(get), viewId, { tabGroup });
+    await get().reloadProject();
+  },
+
+  changeTabGroup: async (tabGroup, to) => {
+    await changeTabGroupRequest(requireProjectId(get), { tabGroup, to });
     await get().reloadProject();
   },
 

@@ -9,6 +9,7 @@ The component knows no domain: kinds, fields, labels, colors and layout constant
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `id`, `name`, `type: graph` | required | As in every view. |
+| `tabGroup` | none | The tab group, as in every view ([format.md](../format.md)). |
 | `home` | `{ x: 20, y: 20, z: 1 }` | The start of the view and the target of the "Reset" button. |
 | `card` | `{ width: 280, anchorY: 18, grid: 20 }` | The card width used in edge geometry and when centering (HTML cards use their measured width instead, see below), the height of the edge attachment point below the top edge of the card, the grid step for dragging and auto layout. |
 | `edge` | `{ sameColumnBend: 70, minBend: 40, dotRadius: 3 }` | The bend of the curve when both cards are in the same column, the minimal bend in the other cases, the radius of the dot at the end of an edge. |

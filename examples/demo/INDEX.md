@@ -1,6 +1,6 @@
 # Demo product (`demo`)
 
-Source: sha256:5b0d19437cd9. Entities: 17, edges: 31. Generated file, do not edit.
+Source: sha256:feb479a4b67f. Entities: 17, edges: 31. Generated file, do not edit.
 
 ## Kinds
 
@@ -11,7 +11,7 @@ Source: sha256:5b0d19437cd9. Entities: 17, edges: 31. Generated file, do not edi
 - `table` Tables (3): A database table.
 
 Hierarchies: `endpoint.feature` -> feature (parent), `feature.stage` -> stage (parent), `screen.feature` -> feature (parent), `table.feature` -> feature (parent).
-UI views: Board (`board`, graph), Plan (`plan`, tree), Catalog (`catalog`, list).
+UI views: Board (`board`, graph), Plan (`plan`, tree), Catalog (`catalog`, list), Glossary (`glossary`, html).
 
 ## Index (TSV; grep, do not read in full)
 

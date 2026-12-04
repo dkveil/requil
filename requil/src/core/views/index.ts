@@ -2,6 +2,7 @@ export { buildStarterView, parentFieldsOf, type StarterView, type StarterViewInp
 export { checkProject, type CheckProjectOptions } from './check-project';
 export { getViewConfigCheck, registerViewConfigCheck, type ViewConfigCheck } from './view-config-checks';
 export { describeIssues, type SchemaIssue } from './describe-issues';
+export { buildViewTabs, tabGroupNames, tabGroupOf, viewsInTabOrder, type ViewTab } from './view-tabs';
 export { GraphViewConfigSchema } from './graph-view.schema';
 export type {
   AutoLayoutConfig,

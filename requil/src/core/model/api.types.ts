@@ -52,7 +52,11 @@ export type StarterViewType = (typeof STARTER_VIEW_TYPES)[number];
 
 export type EntityAddress = { kind: string; id: string };
 
-export type CreateViewInput = { type: StarterViewType; name: string; kinds?: string[]; source?: EntityAddress };
+export type CreateViewInput = { type: StarterViewType; name: string; kinds?: string[]; source?: EntityAddress; tabGroup?: string };
+
+export type ViewPatch = { name?: string; tabGroup?: string | null };
+
+export type TabGroupChange = { tabGroup: string; to: string | null };
 
 export type CreatedView = { id: string };
 

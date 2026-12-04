@@ -91,7 +91,7 @@ export type ProjectConfig = {
   packs?: ProjectPack[];
 };
 
-export type ViewDef = { id: string; name: string; type: string } & Record<string, unknown>;
+export type ViewDef = { id: string; name: string; type: string; tabGroup?: string } & Record<string, unknown>;
 
 export const CONCEPT_STATUSES = ['draft', 'accepted', 'in-progress', 'done'] as const;
 

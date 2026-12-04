@@ -2,10 +2,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { isSeq, parseDocument, stringify } from 'yaml';
 import { isEntityId, PROJECT_FILE, viewHtmlPath, VIEWS_DIR } from '@core/bundle';
-import type { Bundle, CreateViewInput } from '@core/model';
+import type { Bundle, CreateViewInput, TabGroupChange, ViewPatch } from '@core/model';
+import { TabGroupSchema } from '@core/schema';
 import { buildStarterView } from '@core/views';
 import { uniqueSlug } from '@shared/lib/slugify';
 import { readLayout, writeUiFile } from '@server/ui-state';
+import { setTopLevelScalar } from './yaml-key-edit';
 
 export type ViewWriteResult = { id: string; error: null } | { id: null; error: string; status: number };
 
@@ -14,6 +16,9 @@ const VIEW_FILE_EXTENSION = '.yaml';
 const YAML_LINE_WIDTH = 120;
 const COPY_ID_SUFFIX = '-copy';
 const COPY_NAME_SUFFIX = ' copy';
+const TAB_GROUP_KEY = 'tabGroup';
+const TAB_GROUP_ANCHORS = ['type', 'name', 'id'];
+const NAME_ANCHORS = ['id'];
 
 const success = (id: string): ViewWriteResult => ({ id, error: null });
 
@@ -63,15 +68,27 @@ const starterKinds = (bundle: Bundle, input: CreateViewInput) => {
   });
 };
 
+const tabGroupError = (value: string) => {
+  const parsed = TabGroupSchema.safeParse(value);
+  return parsed.success ? null : (parsed.error.issues[0]?.message ?? 'invalid tab group');
+};
+
+const withTabGroup = (config: Record<string, unknown>, tabGroup: string | null) =>
+  tabGroup ? Object.fromEntries(Object.entries(config).flatMap((entry) => (entry[0] === 'type' ? [entry, [TAB_GROUP_KEY, tabGroup]] : [entry]))) : config;
+
 export const createView = (dir: string, bundle: Bundle, input: CreateViewInput): ViewWriteResult => {
   const name = input.name.trim();
   if (!name) return failure(400, 'The view needs a name.');
+  const tabGroup = input.tabGroup?.trim() ? input.tabGroup.trim() : null;
+  const groupError = tabGroup ? tabGroupError(tabGroup) : null;
+  if (groupError) return failure(400, `The group is invalid: ${groupError}.`);
   const id = uniqueSlug(name, new Set(listViewIds(dir)));
   const built = buildStarterView({ type: input.type, id, name, kinds: starterKinds(bundle, input), source: input.source });
   if (built.error != null) return failure(400, built.error);
   const order = effectiveOrder(dir);
   fs.mkdirSync(viewsDirOf(dir), { recursive: true });
-  fs.writeFileSync(path.join(viewsDirOf(dir), `${id}${VIEW_FILE_EXTENSION}`), stringify(built.view.config, { lineWidth: YAML_LINE_WIDTH }));
+  const config = withTabGroup(built.view.config, tabGroup);
+  fs.writeFileSync(path.join(viewsDirOf(dir), `${id}${VIEW_FILE_EXTENSION}`), stringify(config, { lineWidth: YAML_LINE_WIDTH }));
   if (built.view.html != null) fs.writeFileSync(htmlFileOf(dir, id), built.view.html);
   writeOrder(dir, [...order, id]);
   return success(id);
@@ -81,14 +98,49 @@ const requireViewFile = (dir: string, id: string) => (isEntityId(id) ? findViewF
 
 const missingView = (id: string) => failure(404, `There is no view "${id}".`);
 
-export const renameView = (dir: string, id: string, name: string): ViewWriteResult => {
+const changesTabGroup = (patch: ViewPatch) => 'tabGroup' in patch;
+
+const patchError = (patch: ViewPatch) => {
+  if (patch.name == null && !changesTabGroup(patch)) return 'Nothing to change.';
+  if (patch.name != null && !patch.name.trim()) return 'The view needs a name.';
+  const groupError = typeof patch.tabGroup === 'string' ? tabGroupError(patch.tabGroup) : null;
+  return groupError ? `The group is invalid: ${groupError}.` : null;
+};
+
+const applyPatch = (text: string, patch: ViewPatch) => {
+  const named = patch.name == null ? text : setTopLevelScalar(text, 'name', patch.name.trim(), NAME_ANCHORS);
+  if (!changesTabGroup(patch)) return named;
+  return setTopLevelScalar(named, TAB_GROUP_KEY, patch.tabGroup == null ? null : patch.tabGroup.trim(), TAB_GROUP_ANCHORS);
+};
+
+export const updateView = (dir: string, id: string, patch: ViewPatch): ViewWriteResult => {
   const file = requireViewFile(dir, id);
   if (!file) return missingView(id);
-  if (!name.trim()) return failure(400, 'The view needs a name.');
-  const document = parseDocument(fs.readFileSync(file, 'utf8'));
-  document.set('name', name.trim());
-  fs.writeFileSync(file, document.toString());
+  const error = patchError(patch);
+  if (error) return failure(400, error);
+  fs.writeFileSync(file, applyPatch(fs.readFileSync(file, 'utf8'), patch));
   return success(id);
+};
+
+const groupOfText = (text: string) => {
+  const value: unknown = parseDocument(text).get(TAB_GROUP_KEY);
+  return typeof value === 'string' ? value.trim() : '';
+};
+
+export const changeTabGroup = (dir: string, change: TabGroupChange): ViewWriteResult => {
+  const from = change.tabGroup.trim();
+  const to = change.to == null ? null : change.to.trim();
+  if (!from) return failure(400, 'Name the group to change.');
+  const groupError = to == null ? null : tabGroupError(to);
+  if (groupError) return failure(400, `The group is invalid: ${groupError}.`);
+  const members = viewFileNames(dir)
+    .map((name) => path.join(viewsDirOf(dir), name))
+    .map((file) => ({ file, text: fs.readFileSync(file, 'utf8') }))
+    .filter(({ text }) => groupOfText(text) === from);
+  if (!members.length) return failure(404, `There is no group "${from}".`);
+  const edits = members.map(({ file, text }) => ({ file, text: setTopLevelScalar(text, TAB_GROUP_KEY, to, TAB_GROUP_ANCHORS) }));
+  edits.forEach(({ file, text }) => fs.writeFileSync(file, text));
+  return success(to ?? from);
 };
 
 export const deleteView = (dir: string, id: string): ViewWriteResult => {

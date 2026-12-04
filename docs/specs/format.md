@@ -94,6 +94,12 @@ target: { type: ref, kind: table, item: fields.name, separator: ".", loose: true
 - A `ref` field with `separator` and `required` can be the natural key of a list item (like a `string` field).
 - The editor in the UI: the list of values for a field with `by` is the values of that field in the target entities plus `also` (`refOptionValues` from `@core/data`).
 
+## View file: common fields
+
+Every `views/<id>.yaml` has `id` (equal to the file name), `name` and `type`, then the keys of its type ([views/](views/)). One more key is common to every type:
+
+- `tabGroup`: the display name of a tab group, for example `tabGroup: Reference`. Views with the same value share one tab in the bar; there is no separate group entity, and the tab order still follows `views` in `project.yaml` (the group tab stands where its first member is). It is a non-empty string (after trimming) of at most 40 characters; anything else is the error `view-invalid`. The tree view's `group` key is a different thing (a decoration of nodes), which is why the tab group has its own name.
+
 ## Lint (`checkProject`, `lintBundle`, `checkBundle`)
 
 `checkBundle` = the findings of loading (`bundle.findings`) and of lint. `checkProject` (`@core/views`) = `checkBundle` + validation of `switches.yaml` (the schema and cycles in `requires`: the error `requires-cycle`) + `details.yaml` + the configuration of every view. This one function is used by the CLI `check` and by the findings panel in the UI (computed once per project load). Lint checks:

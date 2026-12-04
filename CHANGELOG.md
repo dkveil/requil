@@ -10,6 +10,8 @@
 - Draggable panels, with the legend in its own panel.
 - Tree view outside the classic theme: a click in the screen map focuses the entry (smooth zoom to its subtree, the rest dimmed) instead of filtering, an eye button per entry hides its subtree from the diagram, the legend is a collapsible island in the bottom right corner and the `auto` card mode is not offered.
 - The closed features button is draggable and shares its position with the features panel; the closed panel buttons look like one set of islands in the minimal themes.
+- Tab groups: views with the same `tabGroup` share one tab with a list of them; move a view to a group, rename a group or ungroup from the tab menus, or pick a group in the new view dialog. Edits change only the touched lines of the view files.
+- The zoom bar uses icon buttons outside the classic theme, and the project menu is shorter: the current project on top, one line per other project, a compact section for search, findings and shortcuts, and the theme as one segmented control.
 
 ### Concepts and stages
 - Concepts: named sets of features stored in `concepts/<id>.yaml`, with status, color and group; a concepts panel on the left and per-concept hiding of features in every view.

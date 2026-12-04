@@ -33,3 +33,5 @@ export const viewTypeOptions = (bundle: Bundle): ViewTypeOption[] => {
 };
 
 export const viewFilePath = (viewId: string) => `views/${viewId}.yaml`;
+
+export const viewTypeLabel = (type: string) => OPTIONS.find((option) => option.type === type)?.label ?? type;

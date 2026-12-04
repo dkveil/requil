@@ -2,6 +2,7 @@ import { z } from '@shared/lib/zod-setup';
 
 import { ImporterRefSchema } from './importer-ref.schema';
 import { TrackedRepoSchema } from './tracked-repo.schema';
+import { TabGroupSchema } from './view-tab-group.schema';
 
 export const ProjectConfigSchema = z.object({
   id: z.string().min(1),
@@ -17,6 +18,6 @@ export const ProjectConfigSchema = z.object({
   packs: z.array(z.object({ id: z.string().min(1), version: z.string().min(1) })).optional(),
 });
 
-export const ViewDefSchema = z.looseObject({ id: z.string().min(1), name: z.string().min(1), type: z.string().min(1) });
+export const ViewDefSchema = z.looseObject({ id: z.string().min(1), name: z.string().min(1), type: z.string().min(1), tabGroup: TabGroupSchema.optional() });
 
 export const OrderSchema = z.array(z.union([z.string(), z.number()]).transform(String));

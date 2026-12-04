@@ -4,13 +4,18 @@ import type { ViewDef } from '@core/model';
 import { useCopyText } from '@features/shortcuts';
 import { PopoverMenu, type MenuAnchor } from '@shared/components';
 import { viewFilePath } from '../model/view-type-options';
+import { TabGroupSection } from './tab-group-section';
 
 type TabMenuProps = {
   view: ViewDef;
   index: number;
   count: number;
+  groups: string[];
+  currentGroup: string | null;
   anchor: MenuAnchor;
   onRename: () => void;
+  onMoveToGroup: (group: string | null) => void;
+  onNewGroup: () => void;
   onDuplicate: () => void;
   onMove: (offset: number) => void;
   onDelete: () => void;
@@ -21,7 +26,22 @@ type TabMenuProps = {
 const MOVE_LEFT = -1;
 const MOVE_RIGHT = 1;
 
-export const TabMenu = ({ view, index, count, anchor, onRename, onDuplicate, onMove, onDelete, onClose, onReturnFocus }: TabMenuProps) => {
+export const TabMenu = ({
+  view,
+  index,
+  count,
+  groups,
+  currentGroup,
+  anchor,
+  onRename,
+  onMoveToGroup,
+  onNewGroup,
+  onDuplicate,
+  onMove,
+  onDelete,
+  onClose,
+  onReturnFocus,
+}: TabMenuProps) => {
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const { copy } = useCopyText();
   const isFirst = index === 0;
@@ -39,6 +59,7 @@ export const TabMenu = ({ view, index, count, anchor, onRename, onDuplicate, onM
         Duplicate
       </button>
       <hr />
+      <TabGroupSection groups={groups} current={currentGroup} onMove={onMoveToGroup} onNewGroup={onNewGroup} />
       <button type="button" role="menuitem" data-bp-action="move-view-left" aria-disabled={isFirst} onClick={() => (isFirst ? null : onMove(MOVE_LEFT))}>
         Move left
       </button>

@@ -4,7 +4,7 @@
 #bp-tabs .bp-project-switch-errors{margin-left:6px;padding:0 5px;border-radius:8px;background:#fee2e2;color:#b91c1c;font-style:normal;font-size:10.5px;font-weight:600}
 #bp-tabs .bp-project-switch:focus-visible{outline:2px solid #a1a1aa;outline-offset:-2px}
 
-.bp-menu.bp-project-menu{left:16px;top:52px;min-width:260px}
+.bp-menu.bp-project-menu{left:16px;top:52px;width:300px;min-width:0}
 .bp-menu{position:fixed;z-index:6;min-width:220px;max-width:min(360px,calc(100% - 32px));max-height:calc(100% - 80px);overflow:auto;background:#fff;border:1px solid #e4e4e7;border-radius:8px;padding:4px 0;box-shadow:0 8px 24px rgba(24,24,27,.08)}
 .bp-menu h3{margin:8px 12px 4px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#71717a}
 .bp-menu button{display:block;width:100%;border:0;background:transparent;padding:6px 12px;text-align:left;font:inherit;color:#3f3f46;cursor:pointer}
@@ -15,16 +15,34 @@
 .bp-menu button[role=menuitemradio]{position:relative;padding-left:26px}
 .bp-menu button[aria-checked=true][role=menuitemradio]{background:#f4f4f5;color:#18181b}
 .bp-menu button[aria-checked=true][role=menuitemradio]::before{content:"";position:absolute;left:11px;top:12px;width:6px;height:6px;border-radius:50%;background:#18181b}
-.bp-menu button[data-bp-theme-option]{padding-top:4px;padding-bottom:4px}
-.bp-menu button[aria-checked=true][data-bp-theme-option]::before{top:10px}
 .bp-menu button b{display:block;font-weight:600}
 .bp-menu button small{display:block;margin-top:1px;color:#71717a;font-size:11.5px;line-height:1.35}
 .bp-menu button small.bp-menu-error{color:#b91c1c}
 .bp-menu hr{border:0;border-top:1px solid #f4f4f5;margin:4px 0}
-.bp-project-menu-count{float:right;margin-left:12px;padding:0 6px;border-radius:3px;background:#f4f4f5;color:#52525b;font-size:11px;font-variant-numeric:tabular-nums}
+.bp-project-menu-count{margin-left:12px;padding:0 6px;border-radius:3px;background:#f4f4f5;color:#52525b;font-size:11px;font-variant-numeric:tabular-nums}
 .bp-project-menu-empty{margin:4px 12px;color:#71717a}
-.bp-project-menu-themes{padding:0 0 6px}
-.bp-menu button.bp-project-menu-shortcut{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bp-menu svg{flex:none}
+.bp-menu .bp-project-menu-item,.bp-menu .bp-menu-sub button{display:flex;align-items:center;gap:8px}
+.bp-menu .bp-project-menu-item svg,.bp-menu .bp-menu-sub button svg{color:#a1a1aa}
+.bp-menu .bp-project-menu-item > span:first-of-type{flex:1;min-width:0}
+.bp-menu .bp-project-menu-item .bp-keys{flex:none}
+.bp-project-menu button[role=menuitemradio]{padding-left:12px}
+.bp-project-menu button[role=menuitemradio]::before{display:none}
+.bp-project-menu button[aria-checked=true][role=menuitemradio]{background:transparent}
+.bp-project-menu button[aria-checked=true][role=menuitemradio]:hover{background:#fafafa}
+.bp-menu .bp-project-current{padding-top:8px;padding-bottom:8px}
+.bp-menu .bp-project-current b,.bp-menu .bp-project-current small,.bp-menu .bp-project-row{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.bp-menu .bp-project-current b{font-size:13.5px}
+.bp-project-menu-theme{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 12px 6px}
+.bp-project-menu-theme > span{font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#71717a}
+.bp-menu .bp-segments{display:inline-flex;padding:2px;background:#f4f4f5;border-radius:6px}
+.bp-menu .bp-segments button{display:inline-flex;align-items:center;justify-content:center;width:auto;min-width:30px;height:24px;padding:0 8px;border-radius:4px;color:#71717a;font-size:11.5px}
+.bp-menu .bp-segments button:hover:not([aria-disabled=true]){background:transparent;color:#18181b}
+.bp-menu .bp-segments button[aria-checked=true]{background:#fff;color:#18181b;box-shadow:0 1px 2px rgba(24,24,27,.12)}
+.bp-menu .bp-menu-disclosure{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bp-menu .bp-menu-disclosure svg{color:#a1a1aa;transform:rotate(-90deg);transition:transform .15s}
+.bp-menu .bp-menu-disclosure[aria-expanded=true] svg{transform:none}
+.bp-menu .bp-menu-sub button{padding-left:24px}
 .bp-project-menu-filter{display:block;width:calc(100% - 24px);margin:2px 12px 6px;padding:4px 8px;border:1px solid #e4e4e7;border-radius:5px;font:inherit;font-size:12.5px;color:#18181b;background:#fff}
 .bp-project-menu-filter:focus-visible{outline:2px solid #a1a1aa;outline-offset:0}
 

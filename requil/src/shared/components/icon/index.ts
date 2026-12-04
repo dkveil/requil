@@ -1,1 +1,2 @@
-export { Icon, type IconName } from './icon';
+export { Icon } from './icon';
+export type { IconName } from './icon-paths';

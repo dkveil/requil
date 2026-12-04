@@ -1,6 +1,7 @@
 import { Dialog, DialogActions, DialogError } from '@shared/components';
 import { useNewViewForm } from '../hooks/use-new-view-form';
 import type { ViewTypeOption } from '../model/view-type-options';
+import { TabGroupField } from './tab-group-field';
 
 type NewViewDialogProps = { option: ViewTypeOption; onClose: () => void };
 
@@ -38,6 +39,7 @@ export const NewViewDialog = ({ option, onClose }: NewViewDialogProps) => {
           </select>
         </label>
       )}
+      <TabGroupField value={form.tabGroup} groups={form.groups} onChange={form.setTabGroup} />
       <DialogError message={form.error} />
       <DialogActions submitLabel="Create view" pendingLabel="Creating…" isPending={form.isPending} onCancel={onClose} />
     </Dialog>

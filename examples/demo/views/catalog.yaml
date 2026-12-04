@@ -1,6 +1,7 @@
 id: catalog
 name: Catalog
 type: list
+tabGroup: Reference
 kinds: [screen, endpoint, table, feature, stage]
 title: ["{name}", "{method} {path}", "{id}"]
 subtitle: ["{summary}", "{goal}"]

@@ -4,3 +4,4 @@ export { ProjectConfigSchema, ViewDefSchema, OrderSchema } from './project-confi
 export { ImporterRefSchema } from './importer-ref.schema';
 export { REPO_ID_PATTERN, TrackedRepoSchema } from './tracked-repo.schema';
 export { FindingSchema } from './finding.schema';
+export { TabGroupSchema, VIEW_TAB_GROUP_MAX_LENGTH } from './view-tab-group.schema';

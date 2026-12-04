@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from 'react';
 
-const MENU_ITEM_SELECTOR = '[role^="menuitem"]';
-const INITIAL_ITEM_SELECTOR = '[role="menuitemradio"][aria-checked="true"][data-bp-project]';
+const MENU_ITEM_SELECTOR = '[role^="menuitem"], [role="radio"][aria-checked="true"]';
+const INITIAL_ITEM_SELECTOR = '[role^="menuitem"][data-bp-initial]';
 
 const STEP_BY_KEY: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 

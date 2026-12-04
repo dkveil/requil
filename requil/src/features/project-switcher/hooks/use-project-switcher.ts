@@ -31,6 +31,8 @@ export const useProjectSwitcher = ({ onShowFindings }: UseProjectSwitcherParams)
   const projects = wanted
     ? registry.projects.filter((project) => `${project.name} ${project.id}`.toLocaleLowerCase().includes(wanted))
     : registry.projects;
+  const currentProject = registry.projects.find((project) => project.id === activeId) ?? null;
+  const otherProjects = projects.filter((project) => project.id !== activeId);
 
   const handleSelect = (projectId: string) => {
     returnFromMenu();
@@ -55,6 +57,8 @@ export const useProjectSwitcher = ({ onShowFindings }: UseProjectSwitcherParams)
   return {
     registry,
     projects,
+    currentProject,
+    otherProjects,
     activeId,
     activeName,
     isMenuOpen,

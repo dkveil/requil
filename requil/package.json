@@ -13,7 +13,7 @@
     "test:roundtrip": "node tests/roundtrip/run.mjs",
     "test:engine": "node tests/engine/run.mjs",
     "test:parity": "node tests/parity/run.mjs",
-    "test": "npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views && npm run test:concepts && npm run test:repo && npm run test:cards && npm run test:mapping && npm run test:templates && npm run test:packs && npm run test:tree-focus && npm run test:parity",
+    "test": "npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views && npm run test:concepts && npm run test:repo && npm run test:cards && npm run test:mapping && npm run test:templates && npm run test:packs && npm run test:tree-focus && npm run test:tab-groups && npm run test:parity",
     "test:editor": "node tests/editor/run.mjs",
     "test:screenshots": "node tests/parity/screenshots.mjs && node tests/parity/pixel-diff.mjs",
     "test:index": "node tests/index/run.mjs",
@@ -25,7 +25,8 @@
     "test:mapping": "node tests/mapping/run.mjs",
     "test:templates": "node tests/templates/run.mjs",
     "test:packs": "node tests/packs/run.mjs",
-    "test:tree-focus": "node tests/tree-focus/run.mjs"
+    "test:tree-focus": "node tests/tree-focus/run.mjs",
+    "test:tab-groups": "node tests/tab-groups/run.mjs"
   },
   "dependencies": {
     "@xyflow/react": "13.0.3",

@@ -12,7 +12,9 @@ import type {
   ProjectPayload,
   RegistryEntry,
   RegistryPayload,
+  TabGroupChange,
   UiState,
+  ViewPatch,
 } from '@core/model';
 import { z, type ZodType } from '@shared/lib/zod-setup';
 import {
@@ -100,7 +102,9 @@ export const createViewRequest = (projectId: string, input: CreateViewInput) => 
 
 export const reorderViewsRequest = (projectId: string, order: string[]) => sendView(viewsUrl(projectId), 'PUT', { order });
 
-export const renameViewRequest = (projectId: string, viewId: string, name: string) => sendView(viewUrl(projectId, viewId), 'PATCH', { name });
+export const updateViewRequest = (projectId: string, viewId: string, patch: ViewPatch) => sendView(viewUrl(projectId, viewId), 'PATCH', patch);
+
+export const changeTabGroupRequest = (projectId: string, change: TabGroupChange) => sendView(viewsUrl(projectId), 'PATCH', change);
 
 export const duplicateViewRequest = (projectId: string, viewId: string) => sendView(viewUrl(projectId, viewId), 'POST', {});
 

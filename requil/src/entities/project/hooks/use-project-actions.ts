@@ -22,6 +22,8 @@ export const useProjectActions = (): ProjectActions =>
       deleteEntity: state.deleteEntity,
       createView: state.createView,
       renameView: state.renameView,
+      setViewTabGroup: state.setViewTabGroup,
+      changeTabGroup: state.changeTabGroup,
       duplicateView: state.duplicateView,
       deleteView: state.deleteView,
       moveView: state.moveView,

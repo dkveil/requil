@@ -1,5 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import type { Bundle, CreateViewInput, ViewDef } from '@core/model';
+import { tabGroupNames } from '@core/views';
 import { useBundle, useProjectActions } from '@entities/project';
 import type { ViewTypeOption } from '../model/view-type-options';
 
@@ -41,6 +42,8 @@ export const useNewViewForm = ({ option, onDone }: UseNewViewFormParams) => {
   const { createView } = useProjectActions();
   const kinds = useMemo(() => Object.values(bundle?.kinds ?? {}), [bundle]);
   const sources = useMemo(() => sourceOptions(bundle), [bundle]);
+  const groups = useMemo(() => tabGroupNames(bundle?.views ?? []), [bundle]);
+  const [tabGroup, setTabGroup] = useState('');
   const [name, setName] = useState(() => defaultName(option.label, bundle?.views ?? []));
   const [kindIds, setKindIds] = useState(() => kinds.map((kind) => kind.id));
   const [source, setSource] = useState(() => sources[0]?.value ?? '');
@@ -51,7 +54,7 @@ export const useNewViewForm = ({ option, onDone }: UseNewViewFormParams) => {
     setKindIds((current) => (current.includes(kindId) ? current.filter((id) => id !== kindId) : [...current, kindId]));
 
   const buildInput = (): CreateViewInput => {
-    const base = { type: option.type, name: name.trim() };
+    const base = { type: option.type, name: name.trim(), ...(tabGroup.trim() ? { tabGroup: tabGroup.trim() } : {}) };
     if (option.needs === 'kinds') return { ...base, kinds: kinds.map((kind) => kind.id).filter((id) => kindIds.includes(id)) };
     if (option.needs === 'source') return { ...base, source: toAddress(source) };
     return base;
@@ -74,5 +77,5 @@ export const useNewViewForm = ({ option, onDone }: UseNewViewFormParams) => {
     }
   };
 
-  return { name, kinds, kindIds, sources, source, isPending, error, setName, toggleKind, setSource, handleSubmit };
+  return { name, kinds, kindIds, sources, source, groups, tabGroup, isPending, error, setName, toggleKind, setSource, setTabGroup, handleSubmit };
 };

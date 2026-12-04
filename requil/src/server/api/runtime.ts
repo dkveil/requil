@@ -8,7 +8,7 @@ import { getPacksRoute, postProjectPackRoute } from './pack-handlers';
 import { getProject, getRegistry, postProject, putUiFile } from './project-handlers';
 import { getRepoRoute, postRepoActionRoute } from './repo-handlers';
 import { guardApiRequest } from './request-guard';
-import { deleteViewRoute, duplicateViewRoute, patchViewRoute, postViewRoute, putViewOrderRoute } from './view-handlers';
+import { deleteViewRoute, duplicateViewRoute, patchTabGroupRoute, patchViewRoute, postViewRoute, putViewOrderRoute } from './view-handlers';
 
 export type { ApiHost } from './api-host.types';
 export { projectsForChangedFiles } from './project-changes';
@@ -38,6 +38,7 @@ const dispatch = async (host: ApiHost, route: ApiRoute, request: IncomingMessage
     const params = { host, projectId: route.projectId };
     if (method === 'POST') return postViewRoute(params, request, response);
     if (method === 'PUT') return putViewOrderRoute(params, request, response);
+    if (method === 'PATCH') return patchTabGroupRoute(params, request, response);
     return sendMethodNotAllowed(response);
   }
   if (route.name === 'view') {

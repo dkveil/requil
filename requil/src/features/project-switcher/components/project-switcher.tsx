@@ -27,8 +27,8 @@ export const ProjectSwitcher = ({ onShowFindings }: ProjectSwitcherProps) => {
       </button>
       {switcher.isMenuOpen && (
         <ProjectMenu
-          projects={switcher.projects}
-          activeId={switcher.activeId}
+          current={switcher.currentProject}
+          others={switcher.otherProjects}
           findingsCount={findings.length}
           filter={switcher.isFilterShown ? switcher.filter : null}
           triggerRef={switcher.buttonRef}

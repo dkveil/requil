@@ -7,6 +7,7 @@ The `doc` view is a plain scrollable page (no canvas, the zoom bar hidden) made 
 | Key | Required | Meaning |
 | --- | --- | --- |
 | `id`, `name`, `type` | yes | `type: doc`. |
+| `tabGroup` | no | The tab group, as in every view ([format.md](../format.md)). |
 | `source` | yes | `{ kind, id }`: the entity from which the block paths are resolved. |
 | `blocks` | no | The list of page blocks when the source entity exists. |
 | `empty` | no | The list of blocks when there is no source entity. |

@@ -1,4 +1,5 @@
 import type { RegistryEntry, ViewDef } from '@core/model';
+import { tabGroupOf, viewsInTabOrder } from '@core/views';
 import { THEMES, type Theme } from '@shared/lib/theme';
 import type { ShellOverlay } from '@features/shortcuts';
 import { matchesQuery } from './matches-query';
@@ -34,10 +35,10 @@ const filterItems = (query: string, items: PaletteItem[]) => items.filter((item)
 const toGroup = (id: string, title: string, items: PaletteItem[]): PaletteGroup[] => (items.length ? [{ id, title, items }] : []);
 
 export const buildShellGroups = ({ query, views, activeView, projects, activeProject, theme, findingsCount, actions }: BuildShellGroupsParams): PaletteGroup[] => {
-  const viewItems = views.map((view) => ({
+  const viewItems = viewsInTabOrder(views).map((view) => ({
     id: `view:${view.id}`,
     title: view.name,
-    detail: '',
+    detail: tabGroupOf(view) ?? '',
     meta: view.id === activeView ? 'current view' : 'view',
     run: () => actions.showView(view.id),
   }));

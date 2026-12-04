@@ -53,6 +53,19 @@ title: "{name}"
 - `doc`: `examples/views/page.yaml`. `layer: migration-layer` and `page: mig` are ready-made styles from `classic.css`. Description: `reference/doc.md`.
 - `tree` with a children field: `children: kids` instead of `parent`. Groups, variants, anchors, mockups, chips: `docs/specs/views/tree.md` (the schema changes; read the document, do not copy old files). A view with `parent: <field>`: also set `parent: true` on that field in `kinds/<kind>.yaml`, so that the index (`requil path`, `requil subtree`, `index/tree.tsv`) sees the same tree. Short version: `reference/tree.md`, `reference/list.md`.
 
+## Tab groups
+
+Many views make a long tab bar. Give related views the same `tabGroup` (any view type) and they share one tab that opens a list of them:
+
+```yaml
+id: glossary
+name: Glossary
+type: html
+tabGroup: Reference
+```
+
+The order still comes from `views:` in `project.yaml`; the group tab stands where its first member is. The value is a name of at most 40 characters (not blank). Do not confuse it with the `group` key of a tree view, which decorates nodes. In the app: the tab menu "Move to group", the group tab menu "Rename group…" and "Ungroup", and the "Group" field of the new view dialog.
+
 ## Details (`details.yaml`, optional)
 
 Without the file the panel has a default layout (title from `name`/`title`/`id`, summary from `summary`, simple fields, sections). A custom layout for a kind:

@@ -32,9 +32,12 @@ export const CreateViewInputSchema = z.object({
   name: z.string(),
   kinds: z.array(z.string()).optional(),
   source: z.object({ kind: z.string(), id: z.string() }).optional(),
+  tabGroup: z.string().optional(),
 });
 
-export const RenameViewSchema = z.object({ name: z.string() });
+export const ViewPatchSchema = z.object({ name: z.string().optional(), tabGroup: z.string().nullable().optional() });
+
+export const TabGroupChangeSchema = z.object({ tabGroup: z.string(), to: z.string().nullable() });
 
 export const ViewOrderSchema = z.object({ order: z.array(z.string()) });
 
