@@ -3,6 +3,7 @@ import { DocView } from '@features/doc-view';
 import { GraphView } from '@features/graph-view';
 import { HTML_VIEW_TYPE, HtmlView } from '@features/html-view';
 import { KANBAN_VIEW_TYPE, KanbanView } from '@features/kanban-view';
+import { LINKS_VIEW_TYPE, LinksView } from '@features/links-view';
 import { ListView } from '@features/list-view';
 import { TreeView } from '@features/tree-view';
 import { registerViewType } from './model/view-registry';
@@ -15,6 +16,7 @@ export const BUILT_IN_VIEWS: BuiltInView[] = [
   { type: 'list', component: ListView },
   { type: 'tree', component: TreeView },
   { type: KANBAN_VIEW_TYPE, component: KanbanView },
+  { type: LINKS_VIEW_TYPE, component: LinksView },
   { type: HTML_VIEW_TYPE, component: HtmlView },
 ];
 

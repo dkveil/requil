@@ -18,6 +18,8 @@ export type GraphNode = {
   isPlaced: boolean;
 };
 
+export type RefEdge = { kind: string; id: string; field: string; value: string; targetKind: string; isList: boolean; key: string };
+
 export type EdgeSpec = {
   sourceId: string;
   sourceRow: string;
@@ -27,8 +29,9 @@ export type EdgeSpec = {
   by?: string;
   removedBy?: string;
   isLayout: boolean;
+  ref?: RefEdge;
 };
 
 export type GraphEnv = { bundle: Bundle; engine: SwitchEngine; switchState: SwitchState; litSwitch: string | null };
 
-export type EdgeShape ={ d: string; cx: number; cy: number; className?: string; by?: string };
+export type EdgeShape = { d: string; cx: number; cy: number; className?: string; by?: string; refKey?: string };

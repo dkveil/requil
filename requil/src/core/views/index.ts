@@ -6,6 +6,7 @@ export { buildViewTabs, tabGroupNames, tabGroupOf, viewsInTabOrder, type ViewTab
 export { GraphViewConfigSchema } from './graph-view.schema';
 export type {
   AutoLayoutConfig,
+  BoardLabels,
   CardGeometry,
   ColorConfig,
   EdgeGeometry,
@@ -22,6 +23,8 @@ export type {
 } from './graph-view.schema';
 export { parseGraphConfig, type ParsedGraphConfig } from './parse-graph-config';
 export { CommonKeysSchema, ListFilterSchema, ListViewConfigSchema, parseListViewConfig } from './list-view.schema';
+export { checkLinksView, DEFAULT_LINK_RELATIONS, LINK_RELATIONS, LinksViewConfigSchema, parseLinksViewConfig } from './links-view.schema';
+export type { LinkRelation, LinksLabels, LinksViewConfig, ParsedLinksConfig } from './links-view.schema';
 export { checkKanbanView, KanbanViewConfigSchema, parseKanbanViewConfig, resolveKanbanField } from './kanban-view.schema';
 export type { KanbanColumnDef, KanbanField, KanbanLabels, KanbanViewConfig, ParsedKanbanConfig } from './kanban-view.schema';
 export type { ListColumn, ListFilter, ListLabels, ListViewConfig, ParsedListConfig, TemplateSource } from './list-view.schema';

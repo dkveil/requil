@@ -1,0 +1,45 @@
+.bp-link-handle{position:absolute;right:-7px;top:11px;width:14px;height:14px;padding:0;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #a1a1aa,0 1px 3px rgba(0,0,0,.12);cursor:crosshair;opacity:0;transition:opacity .12s ease-out,transform .12s ease-out}
+.bp-link-handle::after{content:"";position:absolute;inset:4px;border-radius:50%;background:#71717a}
+.bp-table:hover > .bp-link-handle,.bp-link-handle:focus-visible,#bp-model-layer[data-linking] .bp-table > .bp-link-handle{opacity:1}
+.bp-link-handle:hover{transform:scale(1.15)}
+.bp-link-handle:focus-visible{outline:2px solid #a1a1aa;outline-offset:2px}
+.bp-table.bp-link-target{box-shadow:0 0 0 2px #7c3aed}
+#bp-edges .bp-edge-hit{fill:none;stroke:transparent;stroke-width:12;pointer-events:stroke;cursor:pointer}
+#bp-edges .bp-selected path:not(.bp-edge-hit){stroke:#18181b;stroke-width:2}
+#bp-edges .bp-selected circle{fill:#18181b}
+#bp-edges .bp-link-draft path{fill:none;stroke:#7c3aed;stroke-width:1.5;stroke-dasharray:5 4}
+#bp-edges .bp-link-draft circle{fill:#7c3aed}
+.bp-board-empty{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:1;box-sizing:border-box;width:min(420px,calc(100% - 32px));padding:24px 24px 22px;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);text-align:center}
+.bp-board-empty h2{margin:0 0 6px;font-size:15px;font-weight:600;color:#18181b}
+.bp-board-empty p{margin:0 0 18px;font-size:13px;line-height:1.5;color:#71717a}
+.bp-board-empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.bp-board-empty-actions button{padding:7px 14px;border:0;border-radius:6px;background:#f4f4f5;font:inherit;font-size:13px;color:#18181b;cursor:pointer}
+.bp-board-empty-actions button:hover{background:#e4e4e7}
+.bp-board-empty-actions button.bp-primary{background:#18181b;color:#fff}
+.bp-board-empty-actions button:focus-visible{outline:2px solid #a1a1aa;outline-offset:2px}
+.bp-board-notice{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:4;display:flex;align-items:center;gap:10px;max-width:min(560px,calc(100% - 32px));margin:0;padding:7px 8px 7px 12px;border-radius:6px;background:#fef2f2;color:#b91c1c;font-size:12.5px;box-shadow:0 4px 14px rgba(0,0,0,.06)}
+.bp-board-notice span{flex:1;min-width:0;overflow-wrap:anywhere}
+.bp-board-notice button{flex:none;border:0;background:transparent;color:inherit;font-size:16px;line-height:1;padding:2px 6px;border-radius:4px;cursor:pointer}
+
+[data-bp-theme=minimal]{
+  .bp-link-handle{background:var(--m-surface);box-shadow:0 0 0 1.5px var(--m-line-strong),var(--m-panel-shadow)}
+  .bp-link-handle::after{background:var(--m-text-3)}
+  .bp-link-handle:hover::after{background:var(--m-text)}
+  .bp-link-handle:focus-visible{outline-color:var(--m-focus)}
+  .bp-table.bp-link-target{box-shadow:0 0 0 2px var(--m-accent)}
+  #bp-edges .bp-edge-hit{stroke:transparent}
+  #bp-edges .bp-selected path:not(.bp-edge-hit){stroke:var(--m-text)}
+  #bp-edges .bp-selected circle{fill:var(--m-text)}
+  #bp-edges .bp-link-draft path{stroke:var(--m-accent)}
+  #bp-edges .bp-link-draft circle{fill:var(--m-accent)}
+  .bp-board-empty{border-radius:var(--m-radius-lg);background:var(--m-surface);box-shadow:var(--m-panel-shadow)}
+  .bp-board-empty h2{font-size:var(--m-fs-title);color:var(--m-text)}
+  .bp-board-empty p{font-size:var(--m-fs-body);color:var(--m-text-3)}
+  .bp-board-empty-actions button{border-radius:var(--m-radius);background:var(--m-surface-hover);font-size:var(--m-fs-body);color:var(--m-text)}
+  .bp-board-empty-actions button:hover{background:var(--m-surface-selected)}
+  .bp-board-empty-actions button.bp-primary{background:var(--m-text);color:var(--m-text-inverse)}
+  .bp-board-empty-actions button.bp-primary:hover{background:var(--m-primary-hover)}
+  .bp-board-empty-actions button:focus-visible{outline-color:var(--m-focus)}
+  .bp-board-notice{border-radius:var(--m-radius);background:var(--m-red-bg);color:var(--m-red-text);font-size:var(--m-fs-small);box-shadow:var(--m-popover-shadow)}
+  .bp-board-notice button:hover{background:color-mix(in srgb,var(--m-red-text) 12%,transparent)}
+}

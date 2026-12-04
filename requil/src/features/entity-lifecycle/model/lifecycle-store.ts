@@ -3,7 +3,7 @@ import type { EntityData } from '@core/model';
 
 export type CreateOpenAs = 'select' | 'page';
 
-export type CreateRequest = { kind: string; preset: EntityData; viewId: string | null; openAs: CreateOpenAs; stateKey?: string };
+export type CreateRequest = { kind: string; preset: EntityData; viewId: string | null; openAs: CreateOpenAs; stateKey?: string; onCreated?: (id: string) => void };
 
 export type DeleteRequest = { kind: string; id: string };
 

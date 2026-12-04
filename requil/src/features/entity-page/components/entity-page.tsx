@@ -1,5 +1,6 @@
 import { RelationsBlock, useRelationsBlock } from '@features/details';
 import { EntityEditor } from '@features/entity-editor';
+import { LocalGraph } from '@features/links-view';
 import { requestEntityCreate, requestEntityDelete } from '@features/entity-lifecycle';
 import type { PageTarget } from '@entities/project';
 import { useModalFocus } from '@shared/lib/overlay';
@@ -51,6 +52,7 @@ export const EntityPage = ({ page }: EntityPageProps) => {
                 <PageTexts texts={model.texts} brokenTitle={brokenLinkTitle} onOpen={openTarget} />
               </>
             )}
+            <LocalGraph kind={page.kind} id={page.id} onOpen={openTarget} />
             {relations && (
               <footer className="bp-page-relations">
                 <RelationsBlock title={relations.title} sections={relations.sections} actions={relationActions} />

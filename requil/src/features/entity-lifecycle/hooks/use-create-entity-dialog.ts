@@ -21,6 +21,7 @@ export const useCreateEntityDialog = (request: CreateRequest) => {
 
   const handleCreated = (id: string) => {
     close();
+    request.onCreated?.(id);
     const view = request.openAs === 'page' ? null : viewFor(request.kind);
     if (!view) {
       openPage({ kind: request.kind, id });

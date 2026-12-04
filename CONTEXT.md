@@ -12,7 +12,7 @@ The words of the product, in the order you meet them. Use these terms in code, d
 
 **Reference.** A field that points to another entity. References form the edges of the graph and drive the queries `refs`, `card` and `path`.
 
-**View.** A tab that shows project data: board (graph of cards and edges), tree (hierarchy), list (filterable rows), status board (columns by status), document (page made of blocks) or HTML page (free-form content in a sandbox). Views are configured in `views/<id>.yaml`.
+**View.** A tab that shows project data: board (graph of cards and edges), tree (hierarchy), list (filterable rows), status board (columns by status), link graph (everything that links to everything), document (page made of blocks) or HTML page (free-form content in a sandbox). Views are configured in `views/<id>.yaml`.
 
 **Card and card template.** A card is how an entity is drawn on a board. A card template is an HTML file (`card.html`, with a `template.yaml`) that replaces the built-in card for a kind.
 
@@ -55,6 +55,14 @@ The words of the product, in the order you meet them. Use these terms in code, d
 **Page.** The full page reading view of one entity in the app (`?page=<kind>/<id>`): properties, texts rendered as Markdown and the relations as backlinks.
 
 **Status board.** A `kanban` view: one kind in columns by the value of one `enum` field (or the common `state`). Dragging a card to another column, or its "Move to" menu, changes that one key in the entity file; "New" in a column creates an entity with that value.
+
+**Link graph.** A `links` view: every entity, feature, concept and stage of the index as a dot sized by its connections, every link as a line, laid out by a force directed layout that stays put across reloads. Hover, search, a kind legend and a depth control focus it; dragging a node pins it.
+
+**Local graph.** The small link graph on an entity page: the entity with its neighbours one or two steps away; a click opens the neighbour's page.
+
+**Building a board by hand.** On a board (`graph` view) a person adds cards with a double click or the "+" control, links two cards by dragging the handle of one onto the other (which writes a `ref` field), removes such a link with `Delete` and edits or deletes a card from its menu.
+
+**Panel order.** Floating panels that overlap stack by use: the one pressed, dragged or opened last is on top.
 
 **Create form.** The edit form in create mode, opened from a list, the command palette, a page or a board column. It writes a new entity file through the same validation as `check`; the CLI equivalent is `requil entity new`.
 

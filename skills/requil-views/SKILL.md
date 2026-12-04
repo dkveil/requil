@@ -1,6 +1,6 @@
 ---
 name: requil-views
-description: Configures the views of a Requil project (views/<id>.yaml of type graph, tree, doc, list, kanban), the details panel details.yaml and the switches switches.yaml (overlays add/merge/extend/remove, cost, impact, text templates) from minimal working examples with pointers to the schemas. Use when the user wants a new board, tree, page, table, details layout or switches, for example "add a view", "make a board", "a status board", "a kanban by status", "a tree of steps", "configure the details panel", "add a switch", "configure switches".
+description: Configures the views of a Requil project (views/<id>.yaml of type graph, tree, doc, list, kanban, links), the details panel details.yaml and the switches switches.yaml (overlays add/merge/extend/remove, cost, impact, text templates) from minimal working examples with pointers to the schemas. Use when the user wants a new board, tree, page, table, details layout or switches, for example "add a view", "make a board", "a status board", "a kanban by status", "a link graph", "a tree of steps", "configure the details panel", "add a switch", "configure switches".
 ---
 
 # requil-views: views, details, switches
@@ -23,6 +23,7 @@ description: Configures the views of a Requil project (views/<id>.yaml of type g
 | A hierarchy (tree, paths) | `tree` | `kind`/`kinds`, `children`/`parent`, `title` |
 | A page from one entity and its lists | `doc` | `source`, `layer`, `page`, `blocks` |
 | Columns by status, drag a card to change it | `kanban` | `kind`, `field` (an `enum` field or the common `state`) |
+| Everything that links to everything, no layout to write | `links` | nothing: `id`, `name`, `type: links` |
 
 ## Minimal examples (verified with `check`, exit code 0)
 
@@ -62,7 +63,8 @@ title: "{name}"
 ```
 
 - `kanban`: optional `columns` (a subset or order of the values), `card.meta` (a template under the title), `filters` and `stateFilter` as in `list`, `labels`. Entities with an empty field go to a first "No status" column; dragging a card or its "Move to" menu changes that one key in the file. `check` reports a field that is not an `enum` of the kind and unknown column values (`view-config`). Description: `docs/specs/views/kanban.md`.
-- `graph`: `examples/views/map.yaml` (`list` cards). Edges (`edges`) require a `list` field with a list of objects: `{ kind: service, list: links, target: to, layout: true }`, where `links: [{ to: id }]`. A single `ref` field or a list of bare ids does not give an edge. A record card with rows and foreign keys: `projects/product-model/views/schemat-bazy.yaml`. Description: `reference/graph.md`.
+- `links`: optional `kinds` (kind ids or `@feature`, `@concept`, `@stage`), `relations` (`references`, `links`, `hierarchy`, `mentions`; the default leaves out mentions), `hideOrphans`, `labels`. The layout is computed in the app and kept in `ui/state.json`; there are no positions to write. Description: `docs/specs/views/links.md`.
+- `graph`: `refEdges: true` also draws an edge for every top level `ref` field between two cards, and people can then link cards by hand. `examples/views/map.yaml` (`list` cards). Edges (`edges`) require a `list` field with a list of objects: `{ kind: service, list: links, target: to, layout: true }`, where `links: [{ to: id }]`. A single `ref` field or a list of bare ids does not give an edge. A record card with rows and foreign keys: `projects/product-model/views/schemat-bazy.yaml`. Description: `reference/graph.md`.
 - `doc`: `examples/views/page.yaml`. `layer: migration-layer` and `page: mig` are ready-made styles from `base.css`. Description: `reference/doc.md`.
 - `tree` with a children field: `children: kids` instead of `parent`. Groups, variants, anchors, mockups, chips: `docs/specs/views/tree.md` (the schema changes; read the document, do not copy old files). A view with `parent: <field>`: also set `parent: true` on that field in `kinds/<kind>.yaml`, so that the index (`requil path`, `requil subtree`, `index/tree.tsv`) sees the same tree. Short version: `reference/tree.md`, `reference/list.md`.
 

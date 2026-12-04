@@ -16,6 +16,9 @@ The component knows no domain: kinds, fields, labels, colors and layout constant
 | `focus` | `{ zoom: 1, screenY: 140 }` | Jump to a card: the zoom and the position of the top edge of the card on the screen. The card is centered horizontally. |
 | `autoLayout` | none | When present, the button `#bp-auto-layout` appears in the canvas bar. Fields: `mode` (`tree` or `kinds`: columns in the order of `nodes`, the cards in a column placed by their neighbors from earlier columns), `label` ("Arrange"), `title`, `left` (60), `top` (100), `columnWidth` (360), `gap` (40). It also enables the placement of nodes without a position on the first render (below). |
 | `onCardClick` | none | `details`: a click on a card (without dragging) opens the details panel of the entity (`showDetails`). Without the key a click opens nothing. |
+| `refEdges` | `false` | Also draw an edge for every top level `ref` field (single or a list) of a card that points to another card on the board. These edges can be drawn and removed by hand (below). The starter board sets it. |
+| `editable` | `true` | `false` turns off building by hand: the "+" control, the double click, the link handles and the card menu. |
+| `labels` | shell texts | `empty`, `emptyHint`, `addCard`, `copyPrompt`, `copied`, `pickKind`. |
 | `nodes` | required | The list of node definitions. The order of the definitions is the order of the cards in the DOM. |
 | `edges` | `[]` | The list of edge definitions. |
 
@@ -107,6 +110,23 @@ A node has no position when it has no entry in `ui/layout.json` and no numeric p
 - Cards do not overlap each other or the cards already arranged. Nodes that appear later (for example after a switch is turned on) are not placed automatically: the "Arrange" button is for that.
 
 In `reference-project` every node has a position from the entity fields, so nothing changes there. The check: `npm run test:views` (the `product-model` boards without `ui/`: 0 overlaps, the layout saved and the same after reloading), the screenshot `requil/tests/out/views/product-model-fundament.png`.
+
+## Building a board by hand
+
+Boards are filled by agents, but a person can build one too. Everything below writes through the same create and patch routes as the rest of the app, so a board driven only by its configuration draws exactly as before.
+
+- Empty board (no card to show): a centered island with "Add a card" and "Copy a prompt for an agent". The prompt names the project directory (`bundle.root`), the view and its file, the kinds of the board and the skills `requil-edit` and `requil-views`, and ends with `requil check`.
+- Double click on the empty canvas: a small kind picker at that spot (the kinds of `nodes`; skipped when there is one), then the shared create form. The new card appears where the user clicked: its position goes to `ui/layout.json` like a dragged card, snapped to the grid.
+- The "+" card icon in the canvas bar (`#bp-add-card`) does the same at the middle of the viewport.
+- Linking (only with `refEdges: true`): a card shows a small round handle at its right edge on hover. Drag it to another card:
+  - exactly one top level `ref` field of the source kind accepts the target kind: it is written;
+  - several do: a small menu asks which one;
+  - none does: the drop is refused with a short notice ("No reference field of Screen accepts a Store.");
+  - a list field gets the target appended; a single field that already holds another value asks before replacing it; a value that is already there is refused.
+  The edge appears at once and goes away again, with a notice, when the write is refused.
+- A click on an edge drawn from a `ref` field selects it; `Delete` (or `Backspace`) asks for confirmation and removes that value (a list keeps the rest, an emptied list or a single field is unset).
+- Right click on a card: "Open page", "Edit" (the shared edit form in a dialog) and "Delete" (the guarded delete of the page). A board view has no notion of hidden cards, so there is no "Remove from this board".
+- Read only cards (added by a switch overlay, from a project in `uses`, or with no entity file) have no handle, "Edit" and "Delete" are disabled, and they cannot be the target of a new link.
 
 ## Example
 

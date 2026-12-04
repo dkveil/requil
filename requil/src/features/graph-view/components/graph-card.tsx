@@ -1,4 +1,4 @@
-import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
+import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type { Position } from '@core/model';
 import { LIT_CLASS } from '@shared/components';
 import { CARD_CLASS, DRAGGING_CLASS, FEATURE_CLASS, joinClasses, prefixClasses } from '../model/graph-classes';
@@ -13,12 +13,20 @@ type GraphCardProps = {
   node: GraphNode;
   position: Position;
   isDragging: boolean;
+  isLinkTarget?: boolean;
+  linkLabel?: string | null;
   onDragStart: (node: GraphNode, event: ReactPointerEvent<HTMLElement>) => void;
+  onLinkStart?: (node: GraphNode, event: ReactPointerEvent<HTMLElement>) => void;
+  onContextMenu?: (node: GraphNode, event: ReactMouseEvent<HTMLElement>) => void;
 };
 
 const STATE_KEY = 'state';
 const ACCENT_VAR = '--bp-accent';
 const ACCENTED_CLASS = 'bp-accented';
+const LINK_TARGET_CLASS = 'bp-link-target';
+const HANDLE_SELECTOR = '.bp-link-handle';
+
+const isOnHandle = (target: EventTarget) => target instanceof Element && !!target.closest(HANDLE_SELECTOR);
 
 const cardStyle = (env: GraphEnv, node: GraphNode, position: Position): CSSProperties => {
   const color = node.config.color ? nodeColor(env, node.config.color, node.id) : '';
@@ -38,7 +46,7 @@ const templateKeyOf = (node: GraphNode) => {
   return card ? cardTemplateKey(card.template) : undefined;
 };
 
-export const GraphCard = ({ env, node, position, isDragging, onDragStart }: GraphCardProps) => (
+export const GraphCard = ({ env, node, position, isDragging, isLinkTarget, linkLabel, onDragStart, onLinkStart, onContextMenu }: GraphCardProps) => (
   <article
     className={joinClasses(
       CARD_CLASS,
@@ -47,6 +55,7 @@ export const GraphCard = ({ env, node, position, isDragging, onDragStart }: Grap
       node.addedBy && FEATURE_CLASS,
       !!node.addedBy && node.addedBy === env.litSwitch && LIT_CLASS,
       isDragging && DRAGGING_CLASS,
+      isLinkTarget && LINK_TARGET_CLASS,
     )}
     data-id={node.domId}
     data-feature={node.addedBy || undefined}
@@ -54,9 +63,15 @@ export const GraphCard = ({ env, node, position, isDragging, onDragStart }: Grap
     data-bp-state={stateOf(node)}
     data-bp-card-template={templateKeyOf(node)}
     style={cardStyle(env, node, position)}
-    onPointerDown={(event) => onDragStart(node, event)}
+    onPointerDown={(event) => {
+      if (!isOnHandle(event.target)) onDragStart(node, event);
+    }}
+    onContextMenu={onContextMenu ? (event) => onContextMenu(node, event) : undefined}
   >
     <CardKindStrip env={env} node={node} />
     <CardBody env={env} node={node} />
+    {linkLabel && onLinkStart && (
+      <button type="button" className="bp-link-handle" title={linkLabel} aria-label={linkLabel} onPointerDown={(event) => onLinkStart(node, event)} />
+    )}
   </article>
 );

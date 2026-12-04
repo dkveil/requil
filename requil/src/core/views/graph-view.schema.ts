@@ -135,6 +135,15 @@ const FocusSchema = z
   })
   .prefault({});
 
+const BoardLabelsSchema = z.object({
+  empty: z.string().default('This board is empty'),
+  emptyHint: z.string().default('Add a card by hand, or let an agent fill the board for you.'),
+  addCard: z.string().default('Add a card'),
+  copyPrompt: z.string().default('Copy a prompt for an agent'),
+  copied: z.string().default('Copied'),
+  pickKind: z.string().default('New card'),
+});
+
 export const GraphViewConfigSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -147,11 +156,15 @@ export const GraphViewConfigSchema = z.object({
   nodes: z.array(NodeSchema).min(1),
   edges: z.array(EdgeSchema).default([]),
   onCardClick: z.enum(['details']).optional(),
+  refEdges: z.boolean().default(false),
+  editable: z.boolean().default(true),
+  labels: BoardLabelsSchema.prefault({}),
 });
 
 export type GraphViewConfig = z.infer<typeof GraphViewConfigSchema>;
 export type GraphNodeConfig = z.infer<typeof NodeSchema>;
 export type GraphEdgeConfig = z.infer<typeof EdgeSchema>;
+export type BoardLabels = z.infer<typeof BoardLabelsSchema>;
 export type GraphCardConfig = z.infer<typeof CardSchema>;
 export type RecordCardConfig = z.infer<typeof RecordCardSchema>;
 export type ListCardConfig = z.infer<typeof ListCardSchema>;

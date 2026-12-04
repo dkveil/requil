@@ -27,6 +27,6 @@ export const measureEdges = ({ layer, specs, card, edge }: MeasureEdgesParams): 
       card,
       edge,
     });
-    return [{ ...shape, className: spec.className, by: spec.by }];
+    return [{ ...shape, className: spec.className, by: spec.by, ...(spec.ref ? { refKey: spec.ref.key } : {}) }];
   });
 };

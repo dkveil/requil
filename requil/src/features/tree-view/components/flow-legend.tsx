@@ -1,4 +1,5 @@
 import { useFloatingPanel } from '@features/floating-panels';
+import { LegendIsland } from '@shared/components';
 import { useLegendSpace } from '../hooks/use-legend-space';
 import { LegendSections } from './legend-sections';
 import { useTreeViewContext } from './tree-view-context';
@@ -16,19 +17,8 @@ export const FlowLegend = ({ isOpen }: FlowLegendProps) => {
   useLegendSpace(LEGEND_ID, hasLegend);
   if (!hasLegend) return null;
   return (
-    <aside id={LEGEND_ID} aria-labelledby="bp-flow-legend-title" ref={panelRef}>
-      <header>
-        <h2 id="bp-flow-legend-title">
-          <button id="bp-flow-legend-toggle" aria-expanded={isOpen} onClick={actions.toggleLegend} {...handleProps}>
-            {model.config.labels.legend}
-          </button>
-        </h2>
-      </header>
-      {isOpen && (
-        <div className="bp-legend-body">
-          <LegendSections />
-        </div>
-      )}
-    </aside>
+    <LegendIsland id={LEGEND_ID} title={model.config.labels.legend} isOpen={isOpen} onToggle={actions.toggleLegend} panelRef={panelRef} handleProps={handleProps}>
+      <LegendSections />
+    </LegendIsland>
   );
 };

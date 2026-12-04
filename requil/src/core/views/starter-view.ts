@@ -51,6 +51,7 @@ const graphView = (kinds: KindDef[]) => {
   const kindIds = new Set(kinds.map((kind) => kind.id));
   return {
     onCardClick: 'details',
+    refEdges: true,
     home: { x: 20, y: 80, z: 1 },
     autoLayout: { mode: 'kinds' },
     nodes: kinds.map((kind, index) => ({
@@ -140,6 +141,7 @@ const htmlPage = (id: string, name: string) => `<!--
 export const buildStarterView = ({ type, id, name, kinds, source }: StarterViewInput): StarterViewResult => {
   const base = { id, name, type };
   if (type === 'html') return success(base, htmlPage(id, name));
+  if (type === 'links') return success(base);
   if (type === 'doc') {
     const kind = kinds.find((candidate) => candidate.id === source?.kind);
     if (!source || !kind) return failure('A document view needs a source entity.');

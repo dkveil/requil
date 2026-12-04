@@ -44,6 +44,7 @@ export const createCanvasController = (viewKey: string, home: CanvasView): Canva
   let resolveDefaultFit = (): FitOptions => ({ selector: DEFAULT_FIT_SELECTOR });
   const claimed = new WeakSet<Event>();
   const elements: CanvasElements = { viewport: null, world: null, zoomValue: null };
+  const viewListeners = new Set<(next: CanvasView) => void>();
 
   const apply = () => {
     rememberView(viewKey, view);
@@ -55,6 +56,7 @@ export const createCanvasController = (viewKey: string, home: CanvasView): Canva
       viewport.style.backgroundPosition = `${view.x}px ${view.y}px`;
     }
     if (zoomValue) zoomValue.textContent = formatZoom(view);
+    viewListeners.forEach((listener) => listener(view));
   };
 
   let frame = 0;
@@ -120,6 +122,13 @@ export const createCanvasController = (viewKey: string, home: CanvasView): Canva
     },
     isClaimed: (event) => claimed.has(event),
     getWorld: () => elements.world,
+    onViewChange: (listener) => {
+      viewListeners.add(listener);
+      listener(view);
+      return () => {
+        viewListeners.delete(listener);
+      };
+    },
     defaultFit: () => resolveDefaultFit(),
     setDefaultFit: (resolve) => {
       resolveDefaultFit = resolve;

@@ -27,9 +27,19 @@ A fixed layer (`.bp-page-layer`, above the panels, below dialogs and the palette
 2. a centered reading column (`.bp-page`, about 720 px of text): the kind name, the title (`{name}`, `{title}` or the id),
 3. properties (`.bp-page-properties`): the fields that are not text, in file order, with a readable label (`plannedBy` becomes `Planned by`). A `ref` (also to `@feature`, `@concept` and `@stage`) and `children` are link chips, `enum` values and `boolean` values quiet tags, `state` a tag with a colored dot, lists of texts chips, lists of objects a count. The title field, the id field, the text fields, the section fields, the body field and `evidence` are not repeated here,
 4. the texts as Markdown: the free notes, the body field, the sections of the kind in their order (a `## heading` each, `list` sections as bullets) and the remaining `text` fields (with their label as heading),
-5. the shared relations block (outgoing, incoming and mentions) as the backlinks of the page.
+5. the local graph (below),
+6. the shared relations block (outgoing, incoming and mentions) as the backlinks of the page.
 
 `Edit` swaps the properties and texts for the existing edit form (`EntityEditor`); the body field is a multiline field that grows with its content. Typing `[[` in a text field of the form opens the link autocomplete ([views/list.md](views/list.md), "Link autocomplete").
+
+## Local graph
+
+A block "Local graph" (`.bp-local-graph`) between the texts and the relations: the entity in the middle with its neighbours up to depth 1 ("2" in the small segmented control reaches one step further, at most 80 nodes), drawn by the same component as the [`links` view](views/links.md) in a small mode (a fixed frame, every label shown, hover dims the rest).
+
+- The graph is the default link graph of the project (every kind, references, links and hierarchy, the switch state applied) and is built only once the block scrolls into view, then reused for every page of the same index; opening a page stays as fast as before.
+- A click on a neighbour opens its page (a concept or a stage is revealed in the concepts panel).
+- The header collapses the block. Open or closed and the depth are remembered in the UI state (`ui/state.json`, `views["@page"]`).
+- Features have the block on their page; their details panel stays as it is.
 
 ## Links on a page
 

@@ -37,4 +37,5 @@ export type CanvasApi = {
   startDrag: (event: CanvasPointerEvent, handlers: DragHandlers) => boolean;
   claimPointer: (event: CanvasPointerEvent) => void;
   getWorld: () => HTMLDivElement | null;
+  onViewChange: (listener: (view: CanvasView) => void) => () => void;
 };
