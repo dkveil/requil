@@ -1,11 +1,24 @@
 import type { CSSProperties } from 'react';
+import type { NodePlan } from '@core/concepts';
 import { useProjectActions } from '@entities/project';
-import type { ConceptMark } from '../model/concept-marks';
+import { planTitle } from '../model/plan-props';
 
-type ConceptDotProps = { mark: ConceptMark };
+type ConceptDotProps = { plan: NodePlan; color: string; showLabel: boolean };
 
-export const ConceptDot = ({ mark }: ConceptDotProps) => {
+export const ConceptDot = ({ plan, color, showLabel }: ConceptDotProps) => {
   const { revealConcept } = useProjectActions();
-  const style = { '--bp-mark': mark.color } as CSSProperties;
-  return <button type="button" className="bp-concept-mark" data-bp-mark={mark.id} style={style} title={mark.name} aria-label={mark.name} onClick={() => revealConcept(mark.id, null)} />;
+  const style = { '--bp-mark': color } as CSSProperties;
+  return (
+    <button
+      type="button"
+      className="bp-concept-mark"
+      data-bp-mark={plan.conceptId}
+      style={style}
+      title={planTitle(plan)}
+      aria-label={plan.conceptName}
+      onClick={() => revealConcept(plan.conceptId, plan.stageId)}
+    >
+      {showLabel && <span className="bp-plan-stage">{plan.label}</span>}
+    </button>
+  );
 };

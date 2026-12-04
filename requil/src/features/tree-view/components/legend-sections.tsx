@@ -1,12 +1,14 @@
 import type { CSSProperties } from 'react';
 import { cn } from '@shared/lib/cn';
+import { PlanLegend } from './plan-legend';
 import { useTreeViewContext } from './tree-view-context';
 
 export const LegendSections = () => {
-  const { model } = useTreeViewContext();
+  const { model, marks } = useTreeViewContext();
   const { labels } = model.config;
   return (
     <>
+      {marks.isOn && !!model.planCounts.length && <PlanLegend />}
       {!!model.config.variant && (
         <>
           <h3>{labels.variantsLegend}</h3>

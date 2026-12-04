@@ -1,27 +1,28 @@
 import { Icon } from '@shared/components';
-import type { ConceptMark } from '../model/concept-marks';
 import type { IndexEntry } from '../model/index-entries';
 import type { EntryLayers } from '../model/index-layers';
 import { ConceptDot } from './concept-dot';
+import { BuiltMark } from './plan-marks';
 import { useTreeViewContext } from './tree-view-context';
 
 type IndexLayerRowProps = {
   entry: IndexEntry;
   layers: EntryLayers;
   wideFocus: boolean;
-  mark: ConceptMark | null;
   isMenuOpen: boolean;
   onMenu: (trigger: HTMLElement) => void;
 };
 
 const ROW_INSET_PX = 4;
 
-export const IndexLayerRow = ({ entry, layers, wideFocus, mark, isMenuOpen, onMenu }: IndexLayerRowProps) => {
-  const { model, actions } = useTreeViewContext();
+export const IndexLayerRow = ({ entry, layers, wideFocus, isMenuOpen, onMenu }: IndexLayerRowProps) => {
+  const { model, actions, marks } = useTreeViewContext();
   const { labels } = model.config;
   const isHidden = layers.hidden === 'self';
   const node = model.everyNode.find((item) => item.id === entry.id);
   const hasMenu = !!node && (model.canMarkScope(node) || model.canPlanArea(node));
+  const plan = node ? model.planOf(node) : null;
+  const start = plan?.isStart ? plan : null;
   const canWiden = !!model.config.scope && layers.spot === 'active';
   return (
     <div
@@ -38,8 +39,9 @@ export const IndexLayerRow = ({ entry, layers, wideFocus, mark, isMenuOpen, onMe
         onClick={() => actions.toggleSpotlight(entry.id)}
       >
         {entry.label}
+        {node && <BuiltMark node={node} />}
       </button>
-      {mark && <ConceptDot mark={mark} />}
+      {start && <ConceptDot plan={start} color={marks.colorOf(start.conceptId)} showLabel={marks.isOn} />}
       {canWiden && (
         <button className="bp-widen" aria-pressed={wideFocus} aria-label={`${labels.wholeBranch} ${entry.label}`} title={labels.wholeBranch} onClick={actions.toggleWideFocus}>
           <Icon name="widen" />

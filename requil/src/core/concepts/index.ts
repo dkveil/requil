@@ -28,3 +28,17 @@ export {
   type NewAreaSwitch,
 } from './plan-area-concept';
 export { planAreaTarget, type AreaRestage, type AreaTarget, type AreaTargetConcept, type AreaTargetStage, type PlannedTarget } from './plan-area-target';
+export { AREA_ORDER_CODE, checkAreaOrder } from './check-area-order';
+export {
+  countPlans,
+  createPlanResolver,
+  evidenceLines,
+  isBuiltNode,
+  type EvidenceLine,
+  type NodePlan,
+  type PlanConceptCount,
+  type PlannedNode,
+  type PlanResolver,
+  type PlanSource,
+  type PlanStageCount,
+} from './node-plan';

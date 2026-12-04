@@ -39,6 +39,7 @@
 - Concepts: named sets of features stored in `concepts/<id>.yaml`, with status, color and group; a concepts panel on the left and per-concept hiding of features in every view.
 - Stages inside a concept: an ordered plan of features, with their own brief and addresses such as `<concept>/<stage>`.
 - Planning an area of a tree: "Plan this area…" in the row menu of the tree index gives the entry's branch (up to nested scope starts) a switch and puts it into a new or an existing concept, optionally into an existing or a new stage, in one validated server operation (`POST /concepts-from-area`), with a summary before anything is written; index rows show a dot in the concept color that reveals the concept. The scope flag moved into the same row menu.
+- Stages and built state on the paths: tree nodes show the stage of their area (a badge on the area start, a thin accent inside, in the concept color, from the switch of the node or its nearest ancestor, else `plannedBy`), a check with the evidence as tooltip on built nodes, a legend section with nodes and built nodes per stage that follows the "Map after" choice, and two index toggles, "Plan marks" and "Dim what is not built" (the current state of the application). `requil concept area` does the area write from the CLI with `--dry-run`, and `check` warns with `concept-stage-tree-order` when an area sits in an earlier stage than the area it hangs under.
 - Features with overlays, choices, requirements, cost, balance and impact, computed by a domain-free engine from `switches.yaml`.
 
 ### Agent index and CLI

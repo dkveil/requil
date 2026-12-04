@@ -101,6 +101,7 @@ All of them: `node bin/requil.mjs <command> <project directory> ...`. The output
 | `impact <directory> <switch id \| @feature/id \| @concept/id \| @stage/concept/stage>` | the impact of the switch with its cost; empty groups are skipped; for a concept or a stage a head line `<address>: <name> (N features)` and the impact of each of its features |
 | `check <directory> [--no-write] [--json]` | validation and index refresh (section 8); `--json` prints one object: `project`, `entities` (count per kind), `errors`, `warnings`, `findings`, `index` (`fingerprint` and the number of written files, `null` with `--no-write`) |
 | `concept <project dir> [concept id] [--features a,b,c \| --selected]` | without an id the list of concepts, with an id the brief of the concept for a coding agent; the shared query flags do not apply, see [concepts.md](concepts.md) |
+| `concept area <project dir> <kind/id> (--concept <id> \| --name <name>) [--stage <id> \| --new-stage <name>] [--set key=value ...] [--dry-run]` | gives an area of a tree its switch and puts it into a concept and stage, the same write as the app; `--dry-run` prints the plan, see [concepts.md](concepts.md) |
 
 The command that creates a project (without the UI, the same function as `POST /api/projects`, `createProjectAt` in `src/server/registry/create-project.ts`):
 

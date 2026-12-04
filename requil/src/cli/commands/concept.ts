@@ -5,6 +5,7 @@ import { loadProject, readProjectFiles } from '@server/project-fs';
 import { readUiState } from '@server/ui-state';
 
 import { flagString, type ParsedArgs } from '../parse-args';
+import { runConceptArea } from './concept-area';
 
 type FeatureSelection = { featureIds: string[]; error: null } | { featureIds: null; error: string };
 
@@ -14,6 +15,7 @@ const USAGE = 'Usage: concept <project dir> [concept id] [--features a,b,c | --s
 const NO_CONCEPTS_HINT = 'No concepts yet. Create one in the app or add concepts/<id>.yaml with id, name, status and features.';
 const NO_STAGES_HINT = 'No stages yet. Plan them in the app or add a stages list to the concept file.';
 const FEATURES_SEPARATOR = ',';
+const AREA_ACTION = 'area';
 const COLUMN_SEPARATOR = '\t';
 
 const selected = (featureIds: string[]): FeatureSelection => ({ featureIds, error: null });
@@ -90,6 +92,7 @@ const failWith = (error: string) => {
 
 export const runConcept = (parsed: ParsedArgs) => {
   const [dir, conceptId] = parsed.positional;
+  if (dir === AREA_ACTION) return runConceptArea(parsed);
   if (!dir) throw new Error(USAGE);
   const bundle = loadProject(dir);
   if (!conceptId) return listConcepts(bundle.concepts);

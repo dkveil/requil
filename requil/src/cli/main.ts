@@ -66,6 +66,8 @@ const USAGE = [
   '                                            entities changed since a git revision or a day (14 days by default), uncommitted ones first:',
   '                                            address, status, date, commit, summary; file times when the project is not in git',
   '  concept <project dir> [concept id] [--features a,b,c | --selected] [--stage <stage id>] [--stages]',
+  '  concept area <project dir> <kind/id> (--concept <id> | --name <name>) [--stage <id> | --new-stage <name>] [--set key=value ...] [--dry-run]',
+  '                                            gives a tree area its switch and puts it into a concept and stage (the same write as the app); --dry-run prints the plan',
   '                                            without an id: concepts as id, status, feature count, stage count, name; with an id: a Markdown brief of its features',
   '                                            for a coding agent (--features: only these; --selected: only the ones ticked in the app, from ui/state.json;',
   '                                            --stage: only that stage; --stages: one line per stage: address, feature count, name)',

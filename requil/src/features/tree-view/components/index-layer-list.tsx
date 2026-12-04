@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { useRowOverlay } from '../hooks/use-row-overlay';
-import { useConceptMarks } from '../hooks/use-concept-marks';
 import type { IndexEntry } from '../model/index-entries';
 import { entryLayers, type FocusBounds } from '../model/index-layers';
 import { IndexLayerRow } from './index-layer-row';
@@ -13,7 +12,6 @@ export const IndexLayerList = ({ spotlight, hidden, entries, bounds, wideFocus }
   const { model, actions } = useTreeViewContext();
   const { labels } = model.config;
   const overlays = useRowOverlay();
-  const markOf = useConceptMarks(model);
   const hiddenSet = useMemo(() => new Set(hidden), [hidden]);
   const hasHidden = entries.some((entry) => hiddenSet.has(entry.id));
   const menuEntry = overlays.overlay?.name === 'menu' ? overlays.overlay.entryId : '';
@@ -35,7 +33,6 @@ export const IndexLayerList = ({ spotlight, hidden, entries, bounds, wideFocus }
           entry={entry}
           layers={entryLayers(entry, spotlight, hiddenSet, bounds)}
           wideFocus={wideFocus}
-          mark={markOf(entry.id)}
           isMenuOpen={menuEntry === entry.id}
           onMenu={(trigger) => overlays.toggleMenu(entry.id, trigger)}
         />

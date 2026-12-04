@@ -11,6 +11,7 @@ import { useBodyClass } from '@shared/lib/use-body-class';
 import { useEscapeKey } from './use-escape-key';
 import { useFullLayout } from './use-full-layout';
 import { useRememberedSelection } from './use-remembered-selection';
+import { usePlanMarks, type PlanMarks } from './use-plan-marks';
 import { useTreeLayers, type TreeLayerActions } from './use-tree-layers';
 import { useTreeModel } from './use-tree-model';
 import { useTreeViewState, type UseTreeViewStateResult } from './use-tree-view-state';
@@ -34,6 +35,8 @@ export type TreeActions = Omit<TreeLayerActions, 'reveal'> & {
   toggleJoinPaths: () => void;
   toggleWideFocus: () => void;
   toggleScopeStart: (id: string) => void;
+  togglePlanMarks: () => void;
+  toggleDimUnbuilt: () => void;
   jumpTo: (id: string) => void;
   handlePress: (target: Element) => void;
 };
@@ -48,6 +51,7 @@ export type UseTreeViewResult = {
   spot: Spotlight;
   exits: ReadonlySet<string>;
   bounds: FocusBounds;
+  marks: PlanMarks;
   detailEntry: VisibleEntry | null;
   actions: TreeActions;
   canvasRef: RefObject<CanvasApi | null>;
@@ -88,6 +92,7 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
     () => ({ boundaries: new Set(hasScope && model ? model.everyNode.filter(model.isScopeStart).map((node) => node.id) : []), exits }),
     [model, hasScope, exits],
   );
+  const marks = usePlanMarks({ model, isOn: state.planMarks, dimUnbuilt: state.dimUnbuilt });
   const found = entries.find((entry) => entry.node.id === selected) ?? null;
   const detailEntry = found && !isFull ? found : null;
   useBodyClass(NODE_OPEN_CLASS, !!detailEntry);
@@ -164,6 +169,8 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
       const patch = model.isScopeStart(node) ? { unset: [field] } : { set: { [field]: true } };
       patchEntity(node.kind, node.entity.id, patch).catch(reportSaveError);
     },
+    togglePlanMarks: () => state.update({ planMarks: !state.planMarks }),
+    toggleDimUnbuilt: () => state.update({ dimUnbuilt: !state.dimUnbuilt }),
     jumpTo: showNode,
     handlePress: (target) => {
       const pressed = target.closest<HTMLElement>(PRESSABLE_SELECTOR);
@@ -175,5 +182,5 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
     },
   };
 
-  return { model, state, isFull, selected, roots, entries, spot, exits, bounds, detailEntry, actions, canvasRef, layerRef, treeRef, fullLayout, fit };
+  return { model, state, isFull, selected, roots, entries, spot, exits, bounds, marks, detailEntry, actions, canvasRef, layerRef, treeRef, fullLayout, fit };
 };

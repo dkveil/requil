@@ -40,6 +40,18 @@ export const FlowIndexBody = ({ state, isFull, entries, bounds }: FlowIndexBodyP
           {labels.thumbs}
         </label>
       )}
+      {!!model.bundle.concepts.length && (
+        <label className="bp-option">
+          <input type="checkbox" id="bp-toggle-plans" checked={state.planMarks} onChange={actions.togglePlanMarks} />
+          {labels.planMarks}
+        </label>
+      )}
+      {(model.hasStates || !!model.bundle.concepts.length) && (
+        <label className="bp-option">
+          <input type="checkbox" id="bp-toggle-unbuilt" checked={state.dimUnbuilt} onChange={actions.toggleDimUnbuilt} />
+          {labels.dimUnbuilt}
+        </label>
+      )}
       <div className="bp-list">
         <IndexLayerList spotlight={state.spotlight} hidden={state.hidden} entries={entries} bounds={bounds} wideFocus={state.wideFocus} />
       </div>

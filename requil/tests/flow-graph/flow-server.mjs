@@ -25,7 +25,7 @@ export const startFlowServer = async () => {
     projectDir,
     close: async () => {
       await server.close();
-      await rm(root, { recursive: true, force: true });
+      await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
     },
   };
 };

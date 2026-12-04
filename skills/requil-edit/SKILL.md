@@ -101,6 +101,13 @@ stages:
 - Do not invent stages: propose the split, agree it with the user, then write the list with Edit and run `requil check .` until it reports no stage errors.
 - `requil concept . <id> --stages` lists the plan, `requil concept . <id> --stage <stage id>` prints the brief of one stage for the coding agent.
 
+Splitting the paths of a tree into sprints, together with the person:
+
+1. Propose areas from the tree: `requil subtree . <kind/id>` shows a branch; an area is a step with the steps under it, up to the steps that start their own scope. Agree the areas and their order of work with the person.
+2. Cut each area with `requil concept area . <kind/id> --concept <id> --stage <stage id>` (or `--name <new concept>`, `--new-stage <name>`). Run it with `--dry-run` first and show the plan: the steps, the switch created or reused, the switches that join or move. A new switch needs the required fields of its kind: `--set key=value`.
+3. Order the stages so that an area never sits in an earlier stage than the area it hangs under in the tree: the map after the earlier stage would hide it together with its parent (`concept-stage-tree-order`, a warning).
+4. Run `requil check .` until it reports no stage errors and no `concept-stage-tree-order`.
+
 ## After an edit
 
 ```

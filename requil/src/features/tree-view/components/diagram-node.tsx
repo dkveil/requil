@@ -4,14 +4,16 @@ import { cn } from '@shared/lib/cn';
 import type { TreeNode } from '../model/build-tree-nodes';
 import type { DiagramPosition } from '../model/layout-diagram';
 import { readText, readValue } from '../model/read-value';
+import { planAttributes, planStyle } from '../model/plan-props';
 import { outsideProps } from '../model/spotlight';
 import { DiagramAttachments } from './diagram-attachments';
+import { BuiltMark, PlanBadge } from './plan-marks';
 import { useTreeViewContext } from './tree-view-context';
 
 type DiagramNodeProps = { node: TreeNode; position: DiagramPosition; isSelected: boolean; showThumbs: boolean };
 
 export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramNodeProps) => {
-  const { model, spot, exits } = useTreeViewContext();
+  const { model, spot, exits, marks } = useTreeViewContext();
   const { config } = model;
   const variant = model.variantOf(node);
   const isOutside = model.isOutside(node);
@@ -23,8 +25,9 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
     !!condition && 'bp-feature',
     isSelected && 'bp-sel',
   );
-  const style = { left: position.x, top: position.y, '--app': model.nodeColor(node) } as CSSProperties;
-  const outside = { ...outsideProps(spot, node.id), ...(exits.has(node.id) && { 'data-bp-exit': '' }) };
+  const plan = model.planOf(node);
+  const style = { left: position.x, top: position.y, '--app': model.nodeColor(node), ...planStyle(marks, plan) } as CSSProperties;
+  const outside = { ...outsideProps(spot, node.id), ...(exits.has(node.id) && { 'data-bp-exit': '' }), ...planAttributes(marks, plan, node.id) };
   if (model.isRef(node)) {
     return (
       <button className={className} data-node={node.id} data-goto={model.gotoOf(node)} style={style} {...outside}>
@@ -45,6 +48,8 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
     return (
       <>
         <button className={className} data-node={node.id} data-feature={condition || undefined} style={style} {...outside}>
+          <PlanBadge node={node} />
+          <BuiltMark node={node} />
           <span className="bp-diamond" />
           <span className="bp-label">{model.title(node)}</span>
         </button>
@@ -58,6 +63,8 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
   return (
     <>
       <button className={className} data-node={node.id} data-feature={condition || undefined} style={style} {...outside}>
+        <PlanBadge node={node} />
+        <BuiltMark node={node} />
         <span>
           <em>
             {label}

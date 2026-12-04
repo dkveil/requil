@@ -103,6 +103,7 @@ Every command has a list of allowed flags; an unknown flag ends with exit code 1
 | `entity new <dir> <kind> [--id id] [--set key=value ...]`, `entity set <dir> <kind/id> [--set key=value ...] [--unset key ...]`, `entity rm <dir> <kind/id> [--force]` | create, change or delete one entity with the validation of `check` |
 | `skills list`, `skills install [--project <dir> \| --user] [--agent claude\|codex\|all] [--link] [--force] [--dry-run] [names...]`, `skills status` | install the skills of `../skills/` for Claude Code (`.claude/skills`) or Codex (`.agents/skills`); `REQUIL_HOME` replaces the home directory for `--user` |
 | `concept <project dir> [concept id] [--features a,b,c \| --selected]` | the list of concepts or the brief of one concept for a coding agent (`../docs/specs/concepts.md`) |
+| `concept area <project dir> <kind/id> (--concept <id> \| --name <name>) [--stage <id> \| --new-stage <name>] [--set key=value ...] [--dry-run]` | gives an area of a tree its switch and puts it into a concept and stage, the same write as the app; `--dry-run` prints the plan, see `../docs/specs/concepts.md` |
 
 ## Query commands for agents
 

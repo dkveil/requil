@@ -4,6 +4,7 @@ import { entrySelector, eyeSelector, reload, rowAttribute, settle, settleAnimati
 import { TRANSITION_COUNT } from './fixture-project.mjs';
 import { areaChecks } from './area-checks.mjs';
 import { linkChecks } from './link-checks.mjs';
+import { planChecks } from './plan-checks.mjs';
 
 const WRITE_TIMEOUT_MS = 10000;
 const WRITE_POLL_MS = 100;
@@ -161,4 +162,5 @@ export const flowChecks = async (page, server) => [
   ...(await markChecks(page, server.projectDir)),
   ...(await linkChecks(page, server.projectDir)),
   ...(await areaChecks(page, server.projectDir)),
+  ...(await planChecks(page, server.projectDir)),
 ];

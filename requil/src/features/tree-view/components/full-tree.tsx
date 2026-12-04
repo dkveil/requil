@@ -2,6 +2,7 @@ import type { CSSProperties, RefObject } from 'react';
 import { cn } from '@shared/lib/cn';
 import type { TreeNode } from '../model/build-tree-nodes';
 import type { FullTreeLayout } from '../model/layout-full';
+import { unbuiltProps } from '../model/plan-props';
 import { outsideProps } from '../model/spotlight';
 import type { VisibleEntry } from '../model/tree-structure';
 import { LinkEdge } from './link-edge';
@@ -16,7 +17,7 @@ type FullTreeProps = {
 };
 
 export const FullTree = ({ treeRef, roots, entries, layout }: FullTreeProps) => {
-  const { model, spot } = useTreeViewContext();
+  const { model, spot, marks } = useTreeViewContext();
   return (
     <div className="bp-tree" ref={treeRef} style={layout ? { width: layout.width, height: layout.height } : undefined}>
       <svg>
@@ -29,6 +30,7 @@ export const FullTree = ({ treeRef, roots, entries, layout }: FullTreeProps) => 
             className={cn(edge.isCrossing && 'bp-crossing', edge.isToRef && 'bp-to-ref') || undefined}
             style={edge.isCrossing ? ({ '--app': edge.color } as CSSProperties) : undefined}
             {...outsideProps(spot, edge.fromId, edge.toId)}
+            {...unbuiltProps(marks, edge.toId)}
           >
             <path d={edge.d} />
             <path d={edge.head} />

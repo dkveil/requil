@@ -4,18 +4,21 @@ import { cn } from '@shared/lib/cn';
 import type { TreeNode } from '../model/build-tree-nodes';
 import type { CardPosition } from '../model/layout-full';
 import { readValue } from '../model/read-value';
+import { planAttributes, planStyle } from '../model/plan-props';
 import { outsideProps } from '../model/spotlight';
 import { WHO_SEPARATOR, whoParts } from '../model/tree-who';
 import { LinkHops } from './link-hops';
+import { BuiltMark, PlanBadge } from './plan-marks';
 import { StepContent } from './step-content';
 import { useTreeViewContext } from './tree-view-context';
 
 type StepCardProps = { node: TreeNode; position: CardPosition | undefined };
 
 export const StepCard = ({ node, position }: StepCardProps) => {
-  const { model, spot, exits } = useTreeViewContext();
+  const { model, spot, exits, marks } = useTreeViewContext();
   const { config } = model;
-  const outside = outsideProps(spot, node.id);
+  const plan = model.planOf(node);
+  const outside = { ...outsideProps(spot, node.id), ...planAttributes(marks, plan, node.id) };
   const placement = position ? { left: position.left, top: position.top } : {};
   if (model.isRef(node)) {
     return (
@@ -29,7 +32,7 @@ export const StepCard = ({ node, position }: StepCardProps) => {
   const isOutside = model.isOutside(node);
   const hasScreen = !!config.screen && !!readValue(node.data, config.screen.field);
   const condition = model.conditionOf(node.data);
-  const style: CSSProperties = { ...({ '--app': model.nodeColor(node) } as CSSProperties), ...placement };
+  const style: CSSProperties = { ...({ '--app': model.nodeColor(node) } as CSSProperties), ...planStyle(marks, plan), ...placement };
   const className = cn(
     'bp-step',
     !!config.variant && `bp-k-${model.variantOf(node)}`,
@@ -39,7 +42,9 @@ export const StepCard = ({ node, position }: StepCardProps) => {
   );
   return (
     <article className={className} data-node={node.id} data-feature={condition || undefined} data-bp-exit={exits.has(node.id) ? '' : undefined} style={style} {...outside}>
+      <PlanBadge node={node} />
       <div className="bp-who">
+        <BuiltMark node={node} />
         {isOutside && <b className="bp-app">{model.nodeGroup(node).name}</b>}
         {whoParts(model, node).join(WHO_SEPARATOR)}
       </div>

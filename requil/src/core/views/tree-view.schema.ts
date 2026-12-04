@@ -109,6 +109,11 @@ const LabelsSchema = z.object({
   scopeStart: z.string().default('Starts its own scope'),
   planArea: z.string().default('Plan this area…'),
   rowMenu: z.string().default('More'),
+  built: z.string().default('Built'),
+  dimUnbuilt: z.string().default('Dim what is not built'),
+  planMarks: z.string().default('Plan marks'),
+  plansLegend: z.string().default('Plan'),
+  noStage: z.string().default('No stage'),
 });
 
 const PositionSchema = z.object({ x: z.number(), y: z.number(), z: z.number().positive() });

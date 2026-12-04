@@ -12,6 +12,7 @@ import { FullTree } from './full-tree';
 import { NodeDetail } from './node-detail';
 import { TreeViewContext, type TreeViewContextValue } from './tree-view-context';
 import '../flow-links.css';
+import '../flow-plans.css';
 
 type TreeViewCanvasProps = { viewId: string; config: TreeViewConfig };
 
@@ -21,13 +22,13 @@ export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
   useLinkHover(tree.layerRef, !!tree.model?.graph);
   const { navigate } = useProjectActions();
   const screenRenderer = useRenderer(config.screen?.renderer ?? '');
-  const { model, state, isFull, actions, roots, entries, spot, exits } = tree;
+  const { model, state, isFull, actions, roots, entries, spot, exits, marks } = tree;
   const context = useMemo<TreeViewContextValue | null>(
     () =>
       model
-        ? { model, actions, screenRenderer, spot, exits, openLink: (link: TreeChipLink, id: string) => navigate({ view: link.view, kind: link.kind, id }) }
+        ? { model, actions, screenRenderer, spot, exits, marks, openLink: (link: TreeChipLink, id: string) => navigate({ view: link.view, kind: link.kind, id }) }
         : null,
-    [model, actions, screenRenderer, spot, exits, navigate],
+    [model, actions, screenRenderer, spot, exits, marks, navigate],
   );
   if (!model || !context) return null;
   return (

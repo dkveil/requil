@@ -1,6 +1,6 @@
 import { conceptFilePath } from '@core/bundle';
 import { planAreaConcept, resolveAreaMember, type AreaConceptPlan } from '@core/concepts';
-import type { Bundle, CreateAreaConceptInput, Finding, ProjectFiles } from '@core/model';
+import type { Bundle, CreateAreaConceptInput, ProjectFiles } from '@core/model';
 import { cleanStages } from './concept-stage-nodes';
 import { conceptEditError, createConcept, updateConcept, type ConceptWriteResult } from './concept-files';
 import { planEntityCreateIn, planEntityPatchIn, writePlannedEntity, type NewEntityResult, type PlannedEntity } from './entity-create';
@@ -17,9 +17,7 @@ export type AreaConceptWriteResult =
 
 export type AreaConceptStaging = { plan: AreaConceptPlan; entities: PlannedEntity[]; error: null } | { plan: null; status: RefusalStatus; error: string };
 
-const findingText = (finding: Finding) => (finding.path ? `${finding.path}: ${finding.message}` : finding.message);
-
-const refusalText = (refused: Extract<NewEntityResult, { id: null }>) => (refused.findings.length ? refused.findings.map(findingText).join('; ') : refused.error);
+const refusalText = (refused: Extract<NewEntityResult, { id: null }>) => (refused.findings.length ? refused.findings.map((finding) => finding.message).join('; ') : refused.error);
 
 const refuse = (status: RefusalStatus, error: string): AreaConceptStaging => ({ plan: null, status, error });
 

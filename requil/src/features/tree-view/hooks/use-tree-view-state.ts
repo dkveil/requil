@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useProjectActions, useViewState } from '@entities/project';
+import { useBundle, useProjectActions, useViewState } from '@entities/project';
 import { defaultJoinPaths, isTreeCardMode, TREE_FALLBACK_CARD_MODE, type TreeCardMode, type TreeViewConfig } from '@core/views/tree-view.schema';
 
 export type TreeViewState = {
@@ -11,6 +11,8 @@ export type TreeViewState = {
   legendOpen: boolean;
   joinPaths: boolean;
   wideFocus: boolean;
+  planMarks: boolean;
+  dimUnbuilt: boolean;
 };
 
 export type UseTreeViewStateResult = TreeViewState & {
@@ -33,6 +35,7 @@ const readCardMode = (value: unknown, config: TreeViewConfig): TreeCardMode => {
 export const useTreeViewState = (viewId: string, config: TreeViewConfig): UseTreeViewStateResult => {
   const saved = useViewState(viewId);
   const { setViewState } = useProjectActions();
+  const hasConcepts = !!useBundle()?.concepts.length;
   return useMemo(
     () => ({
       spotlight: readText(saved.spotlight),
@@ -43,8 +46,10 @@ export const useTreeViewState = (viewId: string, config: TreeViewConfig): UseTre
       legendOpen: readFlag(saved.legendOpen, true),
       joinPaths: !!config.anchors?.goto && readFlag(saved.joinPaths, defaultJoinPaths(config)),
       wideFocus: readFlag(saved.wideFocus, false),
+      planMarks: readFlag(saved.planMarks, hasConcepts),
+      dimUnbuilt: readFlag(saved.dimUnbuilt, false),
       update: (patch: Partial<TreeViewState>) => setViewState(viewId, patch),
     }),
-    [saved, config, setViewState, viewId],
+    [saved, config, setViewState, viewId, hasConcepts],
   );
 };

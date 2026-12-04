@@ -69,6 +69,7 @@ Documents point at concepts and stages like at entities ([format.md](format.md),
 | `concept-stage-feature-twice` | error | A feature is in more than one stage. |
 | `concept-stage-order` | error | A feature directly requires (switch `requires`) another feature of the same concept that sits in a later stage. |
 | `concept-stage-unplanned-dependency` | warning | A feature in a stage requires a feature of the same concept that is in no stage, while the concept has stages. |
+| `concept-stage-tree-order` | warning | An area of a tree sits in an earlier stage than the area it hangs under, and both belong to the same concept (`checkAreaOrder` in `@core/concepts`). An area here is an entity whose presence condition (`conditions.when`) is a switch of a concept; the area it hangs under is the nearest ancestor, through the `children` field of its kind, that has such a switch. A parent area in no stage counts as later than every stage. Because a tree reaches children only through visible parents, showing the map after the earlier stage would hide the child area together with its parent. The finding names the entity (`kind`, `id`) and the concept file. |
 
 Features in no stage are simply not planned yet: on their own they give no finding.
 
@@ -154,6 +155,19 @@ The server then validates everything before it writes anything: the plan (a `400
 
 Refusals (`400`, nothing written): the project has no valid `switches.yaml` or no condition field; the name is empty; the first step has no entity file; its condition points at something that is not a switch; the concept or the stage does not exist; both `concept` and `conceptName`, or both `stage` and `newStage`, are given; the new stage name is blank; the new switch or the condition does not validate.
 
+The CLI makes the same write for agents, through the same planning and write functions (`stageAreaConcept` for a dry run, `createAreaConcept` for the write):
+
+```
+node bin/requil.mjs concept area <project dir> <kind/id> (--concept <id> | --name <name>) [--stage <id> | --new-stage <name>] [--set key=value ...] [--dry-run]
+```
+
+- The area is computed from the project files (`collectEntityArea` in `@core/views`): the entity and its descendants through the `children` field of its kind, stopping at descendants that start their own scope in a `tree` view of that kind (`scope.field` set to `true`); those are the nested areas.
+- `--name` puts the area into a new concept with that name, and names a new switch the same; `--concept` puts it into an existing concept, and a new switch is then named after the entity's title.
+- `--stage` and `--new-stage` choose an existing stage or a new stage at the end.
+- `--set key=value` fills fields of a new switch, as in `entity new`; a dotted key (`details.today=...`) fills a field inside an object.
+- `--dry-run` validates everything and prints the plan without writing: the steps in the area, the switch created or reused, the switches joining, those moving from other concepts and other stages, the target, and the nested areas hidden with it. Without it the command writes and prints the same lines and the written files.
+- A refusal (the same as the route's) exits with 1 and the reason on stderr.
+
 There is no undo. Deleting the concept afterwards removes only the concept file: the switch entity and the condition on the first step stay, so the area keeps its switch and can go into another concept later.
 
 Because a tree reaches its children only through visible parents, a condition on the first step hides the whole branch, areas below it that start their own scope included. The app says so in its summary when the area has such nested areas.
@@ -184,6 +198,16 @@ The brief is deterministic Markdown in English, meant to be pasted into a coding
 7. `## Files to read`: a list without repeats: the files of the selected switches and the files of the entities that the impact lines point at. Entities without their own file (embedded in a switch) are skipped.
 
 The brief inlines only the files of the selected switches. The agent reads the rest from the file list.
+
+## Plans and built state on the paths
+
+The `tree` view shows the plan and the built state on the nodes ([views/tree.md](views/tree.md), "Plan and built state"). The effective plan of a node is a pure function, `createPlanResolver(bundle)` in `@core/concepts`, applied to the node's data and the data of its ancestors in the tree, nearest first:
+
+1. The first switch of a presence condition (`conditions.when`) on the node or, failing that, on the nearest ancestor that has one whose switch belongs to a concept gives the concept and the stage that holds that switch (`stage` is empty when the switch is in no stage).
+2. Without such a switch, the `plannedBy` common field ([mapping.md](mapping.md)) of the node or, failing that, of the nearest ancestor that has one: `<concept>/<stage>` gives that stage, `<concept>/<feature>` the stage of that feature, `<concept>` the concept alone. A value that points nowhere is ignored.
+3. Otherwise the node is baseline and has no plan.
+
+A node whose plan comes from its own condition or its own `plannedBy` starts an area; the others inherit. `countPlans(concepts, nodes)` counts the nodes and the built nodes (common field `state: built`) per concept and stage, stages in order, then the nodes in no stage. The `concepts` panel's "Map after" choice is not repeated here: the tree only reads it to mark the stages after the chosen one in its legend.
 
 ## In the app
 

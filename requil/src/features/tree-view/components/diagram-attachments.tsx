@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { cn } from '@shared/lib/cn';
 import type { TreeNode } from '../model/build-tree-nodes';
 import type { DiagramPosition } from '../model/layout-diagram';
+import { unbuiltProps } from '../model/plan-props';
 import { outsideProps } from '../model/spotlight';
 import { ScreenPreview } from './screen-preview';
 import { useTreeViewContext } from './tree-view-context';
@@ -9,8 +10,8 @@ import { useTreeViewContext } from './tree-view-context';
 type DiagramAttachmentsProps = { node: TreeNode; position: DiagramPosition; hasThumb: boolean; isOutside: boolean };
 
 export const DiagramAttachments = ({ node, position, hasThumb, isOutside }: DiagramAttachmentsProps) => {
-  const { model, spot } = useTreeViewContext();
-  const outside = outsideProps(spot, node.id);
+  const { model, spot, marks } = useTreeViewContext();
+  const outside = { ...outsideProps(spot, node.id), ...unbuiltProps(marks, node.id) };
   const layout = model.config.compact;
   const touched = model.touchedGroups(node);
   const thumbTop = position.y + layout.nodeHeight + layout.attachGap;

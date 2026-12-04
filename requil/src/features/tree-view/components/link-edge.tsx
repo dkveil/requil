@@ -1,5 +1,6 @@
 import { cn } from '@shared/lib/cn';
 import type { LinkShape } from '../model/route-links';
+import { unbuiltProps } from '../model/plan-props';
 import { outsideProps } from '../model/spotlight';
 import { useTreeViewContext } from './tree-view-context';
 
@@ -8,7 +9,7 @@ type LinkEdgeProps = { shape: LinkShape; selected: string };
 const LABEL_RADIUS_PX = 4;
 
 export const LinkEdge = ({ shape, selected }: LinkEdgeProps) => {
-  const { model, spot } = useTreeViewContext();
+  const { model, spot, marks } = useTreeViewContext();
   const { link, label } = shape;
   const condition = model.conditionOf(link.via.data);
   const isHighlighted = !!selected && (link.from.id === selected || link.to.id === selected);
@@ -20,6 +21,7 @@ export const LinkEdge = ({ shape, selected }: LinkEdgeProps) => {
       data-via={link.via.id}
       data-feature={condition || undefined}
       {...outsideProps(spot, link.from.id, link.to.id)}
+      {...unbuiltProps(marks, link.to.id)}
     >
       <path d={shape.d} />
       <path className="bp-head" d={shape.head} />

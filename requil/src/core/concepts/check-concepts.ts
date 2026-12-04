@@ -2,6 +2,7 @@ import { conceptFilePath } from '@core/bundle/bundle-paths';
 import { readStringList } from '@core/data';
 import type { Bundle, Finding } from '@core/model';
 import { loadSwitchesConfig } from '@core/switches';
+import { checkAreaOrder } from './check-area-order';
 import { checkConceptStages, type RequiresOf } from './concept-stages';
 
 export const checkConcepts = (bundle: Bundle): Finding[] => {
@@ -31,5 +32,5 @@ export const checkConcepts = (bundle: Bundle): Finding[] => {
     }
     findings.push(...checkConceptStages(concept, requiresOf));
   }
-  return findings;
+  return [...findings, ...checkAreaOrder(bundle)];
 };

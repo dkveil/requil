@@ -6,6 +6,7 @@ import type { VisibleEntry } from '../model/tree-structure';
 import { WHO_SEPARATOR } from '../model/tree-who';
 import { HopButton } from './hop-button';
 import { LinkHops } from './link-hops';
+import { BuiltMark, PlanBadge } from './plan-marks';
 import { StepContent } from './step-content';
 import { useTreeViewContext } from './tree-view-context';
 
@@ -41,7 +42,11 @@ export const NodeDetail = ({ entry }: NodeDetailProps) => {
       <header style={{ '--app': model.nodeColor(node) } as CSSProperties} {...handleProps}>
         <div>
           <span className="bp-kind">{joinParts(kindParts)}</span>
-          <h2>{model.title(node)}</h2>
+          <h2>
+            {model.title(node)}
+            <BuiltMark node={node} />
+          </h2>
+          <PlanBadge node={node} />
         </div>
         <LinkIcons links={model.linksOf(node)} size={14} />
         <button id="bp-node-detail-close" title={labels.close} aria-label={labels.closeAria} onClick={() => actions.selectNode(node.id)}>

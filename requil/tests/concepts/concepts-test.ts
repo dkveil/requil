@@ -1,12 +1,13 @@
 import { areaCoreChecks } from './checks-area-core';
 import { areaServerChecks } from './checks-area-server';
 import { coreChecks } from './checks-core';
+import { planCoreChecks } from './checks-plan-core';
 import { serverChecks } from './checks-server';
 import { stageCoreChecks } from './checks-stages-core';
 import { stageServerChecks } from './checks-stages-server';
 
 export const main = async () => {
-  const checks = [...(await coreChecks()), ...(await serverChecks()), ...(await stageCoreChecks()), ...(await stageServerChecks()), ...(await areaCoreChecks()), ...(await areaServerChecks())];
+  const checks = [...(await coreChecks()), ...(await serverChecks()), ...(await stageCoreChecks()), ...(await stageServerChecks()), ...(await areaCoreChecks()), ...(await areaServerChecks()), ...(await planCoreChecks())];
   for (const check of checks) console.log(`${check.ok ? 'OK  ' : 'FAIL'} ${check.label}${check.ok || !check.detail ? '' : ` (${check.detail})`}`);
   const failed = checks.filter((check) => !check.ok).length;
   console.log(`RESULT: ${checks.length - failed}/${checks.length}`);

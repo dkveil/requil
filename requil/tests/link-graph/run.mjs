@@ -59,7 +59,7 @@ const run = async () => {
     console.log(`RESULT: ${checks.length - failed}/${checks.length}`);
     return failed ? 1 : 0;
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 };
 

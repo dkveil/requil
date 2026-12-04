@@ -1,6 +1,7 @@
 import { createContext, useContext } from 'react';
 import type { RendererComponent } from '@core/model';
 import type { TreeChipLink } from '@core/views/tree-view.schema';
+import type { PlanMarks } from '../hooks/use-plan-marks';
 import type { TreeActions } from '../hooks/use-tree-view';
 import type { Spotlight } from '../model/spotlight';
 import type { TreeModel } from '../model/tree-model';
@@ -13,6 +14,7 @@ export type TreeViewContextValue = {
   screenRenderer: RendererComponent | null;
   spot: Spotlight;
   exits: ReadonlySet<string>;
+  marks: PlanMarks;
   openLink: (link: TreeChipLink, id: string) => void;
 };
 

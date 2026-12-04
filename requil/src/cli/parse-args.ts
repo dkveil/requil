@@ -1,4 +1,4 @@
-const VALUE_FLAGS = new Set(['out', 'limit', 'offset', 'budget', 'kind', 'sections', 'rel', 'depth', 'id', 'name', 'template', 'copy', 'registry', 'features', 'stage', 'repo', 'since', 'format', 'set', 'project', 'agent', 'where', 'fields', 'unset']);
+const VALUE_FLAGS = new Set(['out', 'limit', 'offset', 'budget', 'kind', 'sections', 'rel', 'depth', 'id', 'name', 'template', 'copy', 'registry', 'features', 'stage', 'repo', 'since', 'format', 'set', 'project', 'agent', 'where', 'fields', 'unset', 'concept', 'new-stage']);
 
 export type ParsedArgs = { positional: string[]; flags: Record<string, string | true>; values?: Record<string, string[]> };
 
