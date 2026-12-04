@@ -1,0 +1,15 @@
+:is(.bp-diagram,.bp-tree) .bp-link path{fill:none;stroke:#93a4c8;stroke-width:1.25;stroke-linejoin:round}
+:is(.bp-diagram,.bp-tree) .bp-link.bp-back path:not(.bp-head){stroke-dasharray:5 4}
+:is(.bp-diagram,.bp-tree) .bp-link rect{fill:#fff;stroke:#c7d1e6}
+:is(.bp-diagram,.bp-tree) .bp-link text{font:10.5px ui-sans-serif,system-ui,sans-serif;fill:#4a5a7d;stroke:none}
+:is(.bp-diagram,.bp-tree) .bp-link:is(.bp-hi,.bp-link-hover) path{stroke:#2f5bb7;stroke-width:2.2}
+:is(.bp-diagram,.bp-tree) .bp-link:is(.bp-hi,.bp-link-hover) text{font-weight:600;fill:#2f5bb7}
+.bp-diagram.bp-dim .bp-link:not(.bp-hi){opacity:.3}
+:is(.bp-node,.bp-step)[data-bp-exit]{outline:2px solid #c7d1e6;outline-offset:3px}
+[data-bp-theme=minimal] :is(.bp-diagram,.bp-tree) .bp-link path{stroke:color-mix(in srgb,var(--m-link) 42%,var(--m-surface))}
+[data-bp-theme=minimal] :is(.bp-diagram,.bp-tree) .bp-link rect{fill:var(--m-surface);stroke:color-mix(in srgb,var(--m-link) 26%,var(--m-surface))}
+[data-bp-theme=minimal] :is(.bp-diagram,.bp-tree) .bp-link text{fill:color-mix(in srgb,var(--m-link) 70%,var(--m-text-2))}
+[data-bp-theme=minimal] :is(.bp-diagram,.bp-tree) .bp-link:is(.bp-hi,.bp-link-hover) path{stroke:var(--m-link);stroke-width:2}
+[data-bp-theme=minimal] :is(.bp-diagram,.bp-tree) .bp-link:is(.bp-hi,.bp-link-hover) text{fill:var(--m-link)}
+[data-bp-theme=minimal] #bp-flows-layer .bp-link{transition:opacity .18s ease-out}
+[data-bp-theme=minimal] :is(.bp-node,.bp-step)[data-bp-exit]{outline-color:color-mix(in srgb,var(--m-link) 30%,var(--m-surface))}

@@ -1,12 +1,13 @@
 import { TREE_CARD_MODES } from '@core/views/tree-view.schema';
 import type { UseTreeViewStateResult } from '../hooks/use-tree-view-state';
 import type { IndexEntry } from '../model/index-entries';
+import type { FocusBounds } from '../model/index-layers';
 import { IndexLayerList } from './index-layer-list';
 import { useTreeViewContext } from './tree-view-context';
 
-type FlowIndexBodyProps = { state: UseTreeViewStateResult; isFull: boolean; entries: IndexEntry[] };
+type FlowIndexBodyProps = { state: UseTreeViewStateResult; isFull: boolean; entries: IndexEntry[]; bounds: FocusBounds };
 
-export const FlowIndexBody = ({ state, isFull, entries }: FlowIndexBodyProps) => {
+export const FlowIndexBody = ({ state, isFull, entries, bounds }: FlowIndexBodyProps) => {
   const { model, actions } = useTreeViewContext();
   const { labels } = model.config;
   return (
@@ -21,6 +22,12 @@ export const FlowIndexBody = ({ state, isFull, entries }: FlowIndexBodyProps) =>
           ))}
         </div>
       </div>
+      {!!model.config.anchors?.goto && (
+        <label className="bp-option">
+          <input type="checkbox" id="bp-toggle-join" checked={state.joinPaths} onChange={actions.toggleJoinPaths} />
+          {labels.joinPaths}
+        </label>
+      )}
       {!!model.config.screen && (
         <label className="bp-option">
           <input
@@ -34,7 +41,7 @@ export const FlowIndexBody = ({ state, isFull, entries }: FlowIndexBodyProps) =>
         </label>
       )}
       <div className="bp-list">
-        <IndexLayerList spotlight={state.spotlight} hidden={state.hidden} entries={entries} />
+        <IndexLayerList spotlight={state.spotlight} hidden={state.hidden} entries={entries} bounds={bounds} wideFocus={state.wideFocus} />
       </div>
     </>
   );

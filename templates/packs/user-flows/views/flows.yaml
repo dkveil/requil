@@ -7,7 +7,9 @@ title: ["{name}", "{id}"]
 text: "{summary}"
 caption: ["{actor}", "{$kindName}"]
 heading: ["{name}"]
-anchors: { field: id }
+edgeLabel: "{label}"
+anchors: { field: id, goto: goto, draw: link }
+scope: { field: scope }
 labels:
   index: Flows
   all: All flows

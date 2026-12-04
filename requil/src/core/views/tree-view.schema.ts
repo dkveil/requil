@@ -30,7 +30,10 @@ const AnchorsSchema = z.object({
   field: FieldPathSchema,
   goto: FieldPathSchema.optional(),
   aliases: z.array(AliasSchema).default([]),
+  draw: z.enum(['stub', 'link']).default('stub'),
 });
+
+const ScopeSchema = z.object({ field: FieldPathSchema });
 
 const GroupSchema = z.object({
   field: FieldPathSchema,
@@ -99,6 +102,11 @@ const LabelsSchema = z.object({
   hide: z.string().default('Hide'),
   showAll: z.string().default('Show all'),
   legend: z.string().default('Legend'),
+  joinPaths: z.string().default('Join paths'),
+  leadsTo: z.string().default('Leads to'),
+  reachedFrom: z.string().default('Reached from'),
+  wholeBranch: z.string().default('Whole branch'),
+  scopeStart: z.string().default('Starts its own scope'),
 });
 
 const PositionSchema = z.object({ x: z.number(), y: z.number(), z: z.number().positive() });
@@ -156,6 +164,7 @@ const DefaultsSchema = z.object({
   cardMode: ModeSchema.default('auto'),
   showThumbs: z.boolean().default(true),
   indexOpen: z.boolean().default(true),
+  joinPaths: z.boolean().optional(),
 });
 
 const TreeViewObjectSchema = z.object({
@@ -170,6 +179,7 @@ const TreeViewObjectSchema = z.object({
   heading: TemplateSourceSchema.optional(),
   variant: VariantSchema.optional(),
   anchors: AnchorsSchema.optional(),
+  scope: ScopeSchema.optional(),
   group: GroupSchema.optional(),
   screen: ScreenSchema.optional(),
   notes: NotesSchema.optional(),
@@ -217,7 +227,9 @@ export const TREE_CARD_MODES: TreeCardMode[] = ['compact', 'full'];
 
 export const TREE_FALLBACK_CARD_MODE: TreeCardMode = 'compact';
 
-export const isTreeCardMode = (value: unknown): value is TreeCardMode => ModeSchema.safeParse(value).success;
+export const defaultJoinPaths = (config: TreeViewConfig): boolean => config.defaults.joinPaths ?? config.anchors?.draw === 'link';
+
+export const isTreeCardMode =(value: unknown): value is TreeCardMode => ModeSchema.safeParse(value).success;
 
 export type ParsedTreeConfig = { config: TreeViewConfig; error: null } | { config: null; error: string };
 

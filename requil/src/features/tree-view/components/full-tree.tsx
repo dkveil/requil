@@ -4,6 +4,7 @@ import type { TreeNode } from '../model/build-tree-nodes';
 import type { FullTreeLayout } from '../model/layout-full';
 import { outsideProps } from '../model/spotlight';
 import type { VisibleEntry } from '../model/tree-structure';
+import { LinkEdge } from './link-edge';
 import { StepCard } from './step-card';
 import { useTreeViewContext } from './tree-view-context';
 
@@ -19,6 +20,9 @@ export const FullTree = ({ treeRef, roots, entries, layout }: FullTreeProps) => 
   return (
     <div className="bp-tree" ref={treeRef} style={layout ? { width: layout.width, height: layout.height } : undefined}>
       <svg>
+        {layout?.links.map((shape) => (
+          <LinkEdge key={shape.link.via.id} shape={shape} selected="" />
+        ))}
         {layout?.edges.map((edge, index) => (
           <g
             key={index}

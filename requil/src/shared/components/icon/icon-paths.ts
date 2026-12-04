@@ -26,6 +26,10 @@ export const ICON_PATHS = {
   'arrow-down': ['M8 2.5v8.5', 'M4.5 7.5 8 11l3.5-3.5', 'M3 13.5h10'],
   'arrow-up': ['M8 13.5V5', 'M4.5 8.5 8 5l3.5 3.5', 'M3 2.5h10'],
   commit: ['M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z', 'M1.5 8h4', 'M10.5 8h4'],
+  flag: ['M3.5 14V2.5', 'M3.5 3h8.5l-2.2 2.75L12 8.5H3.5'],
+  widen: ['M2.5 8h11', 'M5 5.5 2.5 8 5 10.5', 'M11 5.5 13.5 8 11 10.5'],
+  external: ['M9.5 2.5h4v4', 'M13.5 2.5 7.5 8.5', 'M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3'],
+  figma: ['M8 2H6a2 2 0 1 0 0 4h2Z', 'M8 2h2a2 2 0 1 1 0 4H8Z', 'M8 6H6a2 2 0 1 0 0 4h2Z', 'M12 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z', 'M8 10H6a2 2 0 1 0 2 2Z'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICON_PATHS;

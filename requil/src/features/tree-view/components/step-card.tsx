@@ -5,13 +5,14 @@ import type { CardPosition } from '../model/layout-full';
 import { readValue } from '../model/read-value';
 import { outsideProps } from '../model/spotlight';
 import { WHO_SEPARATOR, whoParts } from '../model/tree-who';
+import { LinkHops } from './link-hops';
 import { StepContent } from './step-content';
 import { useTreeViewContext } from './tree-view-context';
 
 type StepCardProps = { node: TreeNode; position: CardPosition | undefined };
 
 export const StepCard = ({ node, position }: StepCardProps) => {
-  const { model, spot } = useTreeViewContext();
+  const { model, spot, exits } = useTreeViewContext();
   const { config } = model;
   const outside = outsideProps(spot, node.id);
   const placement = position ? { left: position.left, top: position.top } : {};
@@ -36,13 +37,14 @@ export const StepCard = ({ node, position }: StepCardProps) => {
     !!condition && 'bp-feature',
   );
   return (
-    <article className={className} data-node={node.id} data-feature={condition || undefined} style={style} {...outside}>
+    <article className={className} data-node={node.id} data-feature={condition || undefined} data-bp-exit={exits.has(node.id) ? '' : undefined} style={style} {...outside}>
       <div className="bp-who">
         {isOutside && <b className="bp-app">{model.nodeGroup(node).name}</b>}
         {whoParts(model, node).join(WHO_SEPARATOR)}
       </div>
       <h3>{model.title(node)}</h3>
       <StepContent node={node} trigger="press" />
+      <LinkHops node={node} trigger="press" />
     </article>
   );
 };

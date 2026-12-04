@@ -14,7 +14,7 @@ export type Finding = {
 
 export type EnumValue = { value: string; label?: string };
 
-type FieldBase = { required?: boolean; description?: string };
+type FieldBase = { required?: boolean; description?: string; export?: boolean };
 
 export type RefOptions = {
   kind?: string;

@@ -90,6 +90,7 @@ stage: { type: ref, kind: "@stage" }
 
 ## Entity kind: extensions
 
+- `export: false` on a top-level field of a kind: the field stays in the entity file, the index and the UI, but the JSON export (`requil export`, `exports/<name>.yaml`) leaves it out. Meant for fields that only steer the tool, such as a tree view's scope marks or design links, in projects whose export must keep its shape. `FORMAT.md` shows it as `kept out of exports` next to the type.
 - `idFrom`: an id template for a kind with `idField: false`, used by the JSON import, for example `"{source}-{table}"`. The result goes through slugify (up to 48 characters), and repeats get `-2`, `-3`.
 - `summary`: the template of the entity summary in `index/entities.tsv` (the `core/template` engine): a string or a list of variants (the first variant with filled fields wins). It substitutes `{field}` and `{field.subfield}`, walks through references (`{lane.name}`), and knows the filters `|join`, `|count`, `|label`, `|plain` (drops the markup of wikilinks, which become their text or target, of Markdown links, headings, bold and code, and folds whitespace) and `|cut:N` (cuts the text to N characters at a word boundary and appends `...`; filters can be chained, for example `{areas|join|cut:130}` or `{goal|plain|cut:120}`). An empty result is the warning `summary-empty`, a summary shorter than 20 characters `summary-short`, longer than 160 `summary-long`, the same summary in two entities of one kind `summary-duplicate`.
 

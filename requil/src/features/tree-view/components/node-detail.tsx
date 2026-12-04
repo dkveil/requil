@@ -4,6 +4,7 @@ import type { TreeNode } from '../model/build-tree-nodes';
 import type { VisibleEntry } from '../model/tree-structure';
 import { WHO_SEPARATOR } from '../model/tree-who';
 import { HopButton } from './hop-button';
+import { LinkHops } from './link-hops';
 import { StepContent } from './step-content';
 import { useTreeViewContext } from './tree-view-context';
 
@@ -61,6 +62,7 @@ export const NodeDetail = ({ entry }: NodeDetailProps) => {
             ))}
           </>
         )}
+        <LinkHops node={node} trigger="click" />
       </div>
     </aside>
   );

@@ -25,6 +25,7 @@ export const useFullLayout = ({ isFull, treeRef, model, roots }: UseFullLayoutPa
     if (!isFull || !model || !tree || !firstRoot) return;
     const cardOf = (node: TreeNode) => tree.querySelector<HTMLElement>(cardSelector(node.id));
     if (!cardOf(firstRoot)?.offsetHeight) return;
+    const { graph } = model;
     const next = layoutFull({
       roots,
       visibleChildren: model.visibleChildren,
@@ -33,7 +34,10 @@ export const useFullLayout = ({ isFull, treeRef, model, roots }: UseFullLayoutPa
       groupIdOf: model.groupIdOf,
       colorOf: model.nodeColor,
       edgeLabelOf: model.edgeLabel,
+      headingOf: model.heading,
       layout: model.config.full,
+      columnOf: graph?.columnOf,
+      links: graph?.links,
     });
     if (layout?.signature === next.signature) return;
     settledRef.current = false;

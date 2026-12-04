@@ -45,7 +45,7 @@ export const fieldRows = (fields: Record<string, FieldDef>, prefix = ''): FieldR
     const path = `${prefix}${key}`;
     const row: FieldRow = {
       path,
-      type: describeType(def),
+      type: def.export === false ? `${describeType(def)}, kept out of exports` : describeType(def),
       required: !!def.required,
       description: def.description ?? '',
       listKey: def.type === 'list' ? keyFieldOf(def.of) : null,

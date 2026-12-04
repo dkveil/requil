@@ -1,5 +1,6 @@
 import type { TreeViewConfig } from '@core/views/tree-view.schema';
 import type { TreeNode } from './build-tree-nodes';
+import { joinPaths, type JoinedGraph } from './joined-links';
 import type { TreeTexts } from './tree-texts';
 
 export type VisibleEntry = { node: TreeNode; parent: TreeNode | null };
@@ -11,6 +12,7 @@ type TreeStructureParams = {
   isOn: (item: unknown) => boolean;
   switchValues: Record<string, boolean>;
   hidden?: ReadonlySet<string>;
+  isJoined?: boolean;
 };
 
 export type TreeStructure = ReturnType<typeof createTreeStructure>;
@@ -43,13 +45,13 @@ const collectParents = (roots: TreeNode[], childrenOf: (node: TreeNode) => TreeN
   return parents;
 };
 
-export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, hidden = NOTHING_HIDDEN }: TreeStructureParams) => {
+export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, hidden = NOTHING_HIDDEN, isJoined = false }: TreeStructureParams) => {
   const everyNode = collectEvery(roots);
   const shownRoots = roots.filter((root) => isOn(root.data));
   const shownChildren = (node: TreeNode) => node.children.filter((child) => isOn(child.data));
   const isHidden = (node: TreeNode) => hidden.has(node.id);
   const allRoots = shownRoots.filter((root) => !isHidden(root));
-  const visibleChildren = (node: TreeNode) => shownChildren(node).filter((child) => !isHidden(child));
+  const unhiddenChildren = (node: TreeNode) => shownChildren(node).filter((child) => !isHidden(child));
   const parents = collectParents(shownRoots, shownChildren);
   const ancestorsOf = (id: string): string[] => {
     const ancestors: string[] = [];
@@ -64,6 +66,19 @@ export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, 
     if (!alias) return anchor;
     return switchValues[alias.switch] ? alias.on : alias.off;
   };
+
+  const graph: JoinedGraph | null =
+    isJoined && config.anchors?.goto
+      ? joinPaths({
+          roots: allRoots,
+          childrenOf: unhiddenChildren,
+          isRef,
+          targetAnchorOf: (node) => resolveAnchor(texts.gotoOf(node)),
+          anchorOf: texts.anchorOf,
+        })
+      : null;
+
+  const visibleChildren = graph ? (node: TreeNode) => unhiddenChildren(node).filter((child) => !graph.joined.has(child.id)) : unhiddenChildren;
 
   const visibleNodes = () => {
     const entries: VisibleEntry[] = [];
@@ -99,5 +114,6 @@ export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, 
     visibleNodes,
     isShown,
     anchorName,
+    graph,
   };
 };

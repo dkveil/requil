@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useProjectActions, useViewState } from '@entities/project';
-import { isTreeCardMode, TREE_FALLBACK_CARD_MODE, type TreeCardMode, type TreeViewConfig } from '@core/views/tree-view.schema';
+import { defaultJoinPaths, isTreeCardMode, TREE_FALLBACK_CARD_MODE, type TreeCardMode, type TreeViewConfig } from '@core/views/tree-view.schema';
 
 export type TreeViewState = {
   spotlight: string;
@@ -9,6 +9,8 @@ export type TreeViewState = {
   showThumbs: boolean;
   indexOpen: boolean;
   legendOpen: boolean;
+  joinPaths: boolean;
+  wideFocus: boolean;
 };
 
 export type UseTreeViewStateResult = TreeViewState & {
@@ -39,6 +41,8 @@ export const useTreeViewState = (viewId: string, config: TreeViewConfig): UseTre
       showThumbs: readFlag(saved.showThumbs, config.defaults.showThumbs),
       indexOpen: readFlag(saved.indexOpen, config.defaults.indexOpen),
       legendOpen: readFlag(saved.legendOpen, true),
+      joinPaths: !!config.anchors?.goto && readFlag(saved.joinPaths, defaultJoinPaths(config)),
+      wideFocus: readFlag(saved.wideFocus, false),
       update: (patch: Partial<TreeViewState>) => setViewState(viewId, patch),
     }),
     [saved, config, setViewState, viewId],

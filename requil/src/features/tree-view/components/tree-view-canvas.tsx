@@ -3,6 +3,7 @@ import { useProjectActions, useRenderer } from '@entities/project';
 import type { TreeChipLink, TreeViewConfig } from '@core/views/tree-view.schema';
 import { Canvas } from '@shared/components';
 import { useHoverHighlight } from '../hooks/use-hover-highlight';
+import { useLinkHover } from '../hooks/use-link-hover';
 import { useTreeView } from '../hooks/use-tree-view';
 import { CompactDiagram } from './compact-diagram';
 import { FlowIndex } from './flow-index';
@@ -16,15 +17,16 @@ type TreeViewCanvasProps = { viewId: string; config: TreeViewConfig };
 export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
   const tree = useTreeView(viewId, config);
   useHoverHighlight(tree.layerRef);
+  useLinkHover(tree.layerRef, !!tree.model?.graph);
   const { navigate } = useProjectActions();
   const screenRenderer = useRenderer(config.screen?.renderer ?? '');
-  const { model, state, isFull, actions, roots, entries, spot } = tree;
+  const { model, state, isFull, actions, roots, entries, spot, exits } = tree;
   const context = useMemo<TreeViewContextValue | null>(
     () =>
       model
-        ? { model, actions, screenRenderer, spot, openLink: (link: TreeChipLink, id: string) => navigate({ view: link.view, kind: link.kind, id }) }
+        ? { model, actions, screenRenderer, spot, exits, openLink: (link: TreeChipLink, id: string) => navigate({ view: link.view, kind: link.kind, id }) }
         : null,
-    [model, actions, screenRenderer, spot, navigate],
+    [model, actions, screenRenderer, spot, exits, navigate],
   );
   if (!model || !context) return null;
   return (
@@ -37,7 +39,7 @@ export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
         onPress={actions.handlePress}
         overlay={
           <>
-            <FlowIndex state={state} isFull={isFull} />
+            <FlowIndex state={state} isFull={isFull} bounds={tree.bounds} />
             <FlowLegend isOpen={state.legendOpen} />
             <NodeDetail entry={tree.detailEntry} />
           </>

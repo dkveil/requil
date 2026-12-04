@@ -1,7 +1,7 @@
 import type { FieldDef } from '@core/model';
 import { z } from '@shared/lib/zod-setup';
 
-const FIELD_BASE = { required: z.boolean().optional(), description: z.string().optional() };
+const FIELD_BASE = { required: z.boolean().optional(), description: z.string().optional(), export: z.boolean().optional() };
 
 const EnumValueSchema = z.object({ value: z.string(), label: z.string().optional() });
 

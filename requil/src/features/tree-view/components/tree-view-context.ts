@@ -12,6 +12,7 @@ export type TreeViewContextValue = {
   actions: TreeActions;
   screenRenderer: RendererComponent | null;
   spot: Spotlight;
+  exits: ReadonlySet<string>;
   openLink: (link: TreeChipLink, id: string) => void;
 };
 

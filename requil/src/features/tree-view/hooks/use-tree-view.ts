@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, type RefObject } from 'react';
-import { usePendingFocus, useProjectActions } from '@entities/project';
+import { reportSaveError, usePendingFocus, useProjectActions } from '@entities/project';
 import type { CanvasApi, FitOptions } from '@shared/components';
 import type { TreeCardMode, TreeViewConfig } from '@core/views/tree-view.schema';
 import type { TreeNode } from '../model/build-tree-nodes';
-import { collectSpotlight, type Spotlight } from '../model/spotlight';
+import type { FocusBounds } from '../model/index-layers';
+import { collectFocus, type FocusArea, type Spotlight } from '../model/spotlight';
 import type { TreeModel } from '../model/tree-model';
 import type { VisibleEntry } from '../model/tree-structure';
 import { useBodyClass } from '@shared/lib/use-body-class';
@@ -20,6 +21,7 @@ const FIT_SELECTOR = '.bp-diagram, .bp-tree';
 const PRESSABLE_SELECTOR = '.bp-node, .bp-step.bp-ref';
 const NODE_CLASS = 'bp-node';
 const NO_ROOTS: TreeNode[] = [];
+const NO_EXITS: ReadonlySet<string> = new Set();
 
 export type TreeActions = Omit<TreeLayerActions, 'reveal'> & {
   selectNode: (id: string) => void;
@@ -29,6 +31,10 @@ export type TreeActions = Omit<TreeLayerActions, 'reveal'> & {
   toggleIndex: () => void;
   toggleLegend: () => void;
   setShowThumbs: (isShown: boolean) => void;
+  toggleJoinPaths: () => void;
+  toggleWideFocus: () => void;
+  toggleScopeStart: (id: string) => void;
+  jumpTo: (id: string) => void;
   handlePress: (target: Element) => void;
 };
 
@@ -40,6 +46,8 @@ export type UseTreeViewResult = {
   roots: TreeNode[];
   entries: VisibleEntry[];
   spot: Spotlight;
+  exits: ReadonlySet<string>;
+  bounds: FocusBounds;
   detailEntry: VisibleEntry | null;
   actions: TreeActions;
   canvasRef: RefObject<CanvasApi | null>;
@@ -51,18 +59,35 @@ export type UseTreeViewResult = {
 
 export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeViewResult => {
   const state = useTreeViewState(viewId, config);
-  const model = useTreeModel(config, state.hidden);
+  const model = useTreeModel(config, state.hidden, state.joinPaths);
   const pendingFocus = usePendingFocus(viewId);
-  const { consumeFocus } = useProjectActions();
+  const { consumeFocus, patchEntity } = useProjectActions();
   const canvasRef = useRef<CanvasApi>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const treeRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useRememberedSelection(viewId);
-  const { spotlight, cardMode, indexOpen, legendOpen } = state;
+  const { spotlight, cardMode, indexOpen, legendOpen, wideFocus } = state;
   const isFull = cardMode === 'full';
   const roots = model?.allRoots ?? NO_ROOTS;
   const entries = useMemo(() => model?.visibleNodes() ?? [], [model]);
-  const spot = useMemo(() => (model ? collectSpotlight(entries, model.visibleChildren, spotlight) : null), [model, entries, spotlight]);
+  const hasScope = !!model?.config.scope && !wideFocus;
+  const focus = useMemo<FocusArea | null>(() => {
+    if (!model) return null;
+    const { graph } = model;
+    return collectFocus({
+      entries,
+      visibleChildren: model.visibleChildren,
+      id: spotlight,
+      isBoundary: hasScope ? model.isScopeStart : undefined,
+      linkTargets: graph ? (node) => graph.linksFrom(node.id).map((link) => link.to) : undefined,
+    });
+  }, [model, entries, spotlight, hasScope]);
+  const spot = focus?.lit ?? null;
+  const exits = focus?.exits ?? NO_EXITS;
+  const bounds = useMemo<FocusBounds>(
+    () => ({ boundaries: new Set(hasScope && model ? model.everyNode.filter(model.isScopeStart).map((node) => node.id) : []), exits }),
+    [model, hasScope, exits],
+  );
   const found = entries.find((entry) => entry.node.id === selected) ?? null;
   const detailEntry = found && !isFull ? found : null;
   useBodyClass(NODE_OPEN_CLASS, !!detailEntry);
@@ -82,7 +107,8 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
   const { reveal, ...layers } = useTreeLayers({ model, state, spot, request, clearSelection: () => setSelected('') });
   useEscapeKey(!!spot, layers.clearSpotlight);
 
-  const showNode = (id: string) => {
+  const showNode = (joinedId: string) => {
+    const id = model?.graph?.sourceOf(joinedId)?.id ?? joinedId;
     reveal(id);
     request({ type: 'jump', id });
   };
@@ -122,6 +148,23 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
     toggleIndex: () => state.update({ indexOpen: !indexOpen }),
     toggleLegend: () => state.update({ legendOpen: !legendOpen }),
     setShowThumbs: (isShown) => state.update({ showThumbs: isShown }),
+    toggleJoinPaths: () => {
+      state.update({ joinPaths: !state.joinPaths });
+      setSelected('');
+      request({ type: 'fit', spot: !!spot });
+    },
+    toggleWideFocus: () => {
+      state.update({ wideFocus: !wideFocus });
+      if (spot) request({ type: 'fit', spot: true, animate: true });
+    },
+    toggleScopeStart: (id) => {
+      const node = model?.everyNode.find((item) => item.id === id);
+      const field = model?.config.scope?.field;
+      if (!model || !node?.entity || !field) return;
+      const patch = model.isScopeStart(node) ? { unset: [field] } : { set: { [field]: true } };
+      patchEntity(node.kind, node.entity.id, patch).catch(reportSaveError);
+    },
+    jumpTo: showNode,
     handlePress: (target) => {
       const pressed = target.closest<HTMLElement>(PRESSABLE_SELECTOR);
       if (!pressed) return;
@@ -132,5 +175,5 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
     },
   };
 
-  return { model, state, isFull, selected, roots, entries, spot, detailEntry, actions, canvasRef, layerRef, treeRef, fullLayout, fit };
+  return { model, state, isFull, selected, roots, entries, spot, exits, bounds, detailEntry, actions, canvasRef, layerRef, treeRef, fullLayout, fit };
 };

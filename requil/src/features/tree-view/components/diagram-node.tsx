@@ -10,7 +10,7 @@ import { useTreeViewContext } from './tree-view-context';
 type DiagramNodeProps = { node: TreeNode; position: DiagramPosition; isSelected: boolean; showThumbs: boolean };
 
 export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramNodeProps) => {
-  const { model, spot } = useTreeViewContext();
+  const { model, spot, exits } = useTreeViewContext();
   const { config } = model;
   const variant = model.variantOf(node);
   const isOutside = model.isOutside(node);
@@ -23,7 +23,7 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
     isSelected && 'bp-sel',
   );
   const style = { left: position.x, top: position.y, '--app': model.nodeColor(node) } as CSSProperties;
-  const outside = outsideProps(spot, node.id);
+  const outside = { ...outsideProps(spot, node.id), ...(exits.has(node.id) && { 'data-bp-exit': '' }) };
   if (model.isRef(node)) {
     return (
       <button className={className} data-node={node.id} data-goto={model.gotoOf(node)} style={style} {...outside}>

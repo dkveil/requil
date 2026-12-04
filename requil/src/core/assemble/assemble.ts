@@ -1,4 +1,4 @@
-import type { Bundle, Entity } from '@core/model';
+import type { Bundle, Entity, FieldDef } from '@core/model';
 import { readExportDef, type ExportRoot } from './export-def.schema';
 import { childIdsOfKind, mapFields } from './walk-fields';
 
@@ -7,12 +7,15 @@ type AssembleContext = { bundle: Bundle; index: Map<string, Map<string, Entity>>
 const buildIndex = (bundle: Bundle) =>
   new Map(Object.entries(bundle.entities).map(([kind, list]) => [kind, new Map(list.map((entity) => [entity.id, entity]))]));
 
+const exportedData = (data: Record<string, unknown>, fields: Record<string, FieldDef>) =>
+  Object.fromEntries(Object.entries(data).filter(([key]) => fields[key]?.export !== false));
+
 const expandEntity = (context: AssembleContext, entity: Entity): Record<string, unknown> => {
   const key = `${entity.kind}:${entity.id}`;
   if (context.stack.has(key)) throw new Error(`Cycle in children fields: ${[...context.stack, key].join(' -> ')}`);
   context.stack.add(key);
   const fields = context.bundle.kinds[entity.kind]?.fields ?? {};
-  const result = mapFields(context.bundle.kinds, entity.data, fields, (kind, item) => {
+  const result = mapFields(context.bundle.kinds, exportedData(entity.data, fields), fields, (kind, item) => {
     if (typeof item !== 'string') return item;
     const child = context.index.get(kind)?.get(item);
     return child ? expandEntity(context, child) : item;

@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import type { IndexEntry } from '../model/index-entries';
-import { entryLayers } from '../model/index-layers';
+import { entryLayers, type FocusBounds } from '../model/index-layers';
 import { IndexLayerRow } from './index-layer-row';
 import { useTreeViewContext } from './tree-view-context';
 
-type IndexLayerListProps = { spotlight: string; hidden: string[]; entries: IndexEntry[] };
+type IndexLayerListProps = { spotlight: string; hidden: string[]; entries: IndexEntry[]; bounds: FocusBounds; wideFocus: boolean };
 
-export const IndexLayerList = ({ spotlight, hidden, entries }: IndexLayerListProps) => {
+export const IndexLayerList = ({ spotlight, hidden, entries, bounds, wideFocus }: IndexLayerListProps) => {
   const { model, actions } = useTreeViewContext();
   const { labels } = model.config;
   const hiddenSet = useMemo(() => new Set(hidden), [hidden]);
@@ -24,7 +24,7 @@ export const IndexLayerList = ({ spotlight, hidden, entries }: IndexLayerListPro
         )}
       </div>
       {entries.map((entry) => (
-        <IndexLayerRow key={entry.key} entry={entry} layers={entryLayers(entry, spotlight, hiddenSet)} />
+        <IndexLayerRow key={entry.key} entry={entry} layers={entryLayers(entry, spotlight, hiddenSet, bounds)} wideFocus={wideFocus} />
       ))}
     </>
   );

@@ -1,7 +1,17 @@
 #bp-flow-index .bp-list .bp-index-row{display:flex;align-items:center;gap:2px}
 #bp-flow-index .bp-list .bp-index-row > button{width:auto;min-width:0}
 #bp-flow-index .bp-list .bp-index-row > button:first-child{flex:1 1 auto;overflow-wrap:anywhere}
-#bp-flow-index .bp-list .bp-index-row > :is(.bp-eye,.bp-show-all){flex:none}
-#bp-flow-index .bp-list .bp-index-row > .bp-eye{display:grid;place-items:center;width:24px;height:24px;padding:0}
-#bp-flow-index .bp-list .bp-index-row > .bp-eye svg{display:block}
+#bp-flow-index .bp-list .bp-index-row > :is(.bp-eye,.bp-show-all,.bp-scope-mark,.bp-widen){flex:none}
+#bp-flow-index .bp-list .bp-index-row > :is(.bp-eye,.bp-scope-mark,.bp-widen){display:grid;place-items:center;width:24px;height:24px;padding:0}
+#bp-flow-index .bp-list .bp-index-row > :is(.bp-eye,.bp-scope-mark,.bp-widen) svg{display:block}
 #bp-flow-index .bp-list .bp-index-row > .bp-show-all{padding:2px 8px;white-space:nowrap}
+#bp-flow-index .bp-list .bp-index-row[data-bp-section]{margin-top:8px}
+#bp-flow-index .bp-list .bp-index-row[data-bp-spot=exit] > button:first-child{font-style:italic}
+#bp-flow-index .bp-list .bp-index-row > :is(.bp-scope-mark,.bp-widen)[aria-pressed=true]{color:#18181b}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row > :is(.bp-scope-mark,.bp-widen){margin-right:2px;color:var(--m-text-3);transition:opacity .1s,color .1s,background-color .1s}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row > .bp-scope-mark{opacity:0}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:is(:hover,:focus-within) > .bp-scope-mark,[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row > .bp-scope-mark[aria-pressed=true]{opacity:1}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row > :is(.bp-scope-mark,.bp-widen):hover{background:var(--m-line);color:var(--m-text)}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row > :is(.bp-scope-mark,.bp-widen)[aria-pressed=true]{color:var(--m-text)}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row[data-bp-section]:not(:first-of-type){margin-top:10px}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row[data-bp-spot=exit] > button:first-child{color:var(--m-text-2)}

@@ -13,6 +13,9 @@
 - Views are managed from the tab bar; the details panel, command palette, shortcuts dialog and the theme switch (light, dark, system) are in the shell.
 - Custom HTML card templates for kinds on boards.
 - Draggable panels, with the legend in its own panel.
+- Tree view joined paths: a "Join paths" toggle (default from `anchors.draw: link`) turns transition stubs into link edges to the real target, so shared screens exist once; columns follow the rank over tree and link edges, back links are dashed, links route through the gaps and channels around nodes and share their last segment, and the node panel and full cards list "Leads to" and "Reached from".
+- Tree view scope boundaries: `scope: { field }` stops the focus at nodes that start their own scope (lit as exits), a "Whole branch" button widens it, the index shows scopes as sections and a flag button marks a scope start in the entity file.
+- Kind fields with `export: false` stay out of the JSON export.
 - Tree view: a click in the screen map focuses the entry (smooth zoom to its subtree, the rest dimmed) instead of filtering, an eye button per entry hides its subtree from the diagram, the legend is a collapsible island in the bottom right corner and the card mode offers compact and full.
 - The closed features button is draggable and shares its position with the features panel; the closed panel buttons look like one set of islands.
 - Tab groups: views with the same `tabGroup` share one tab with a list of them; move a view to a group, rename a group or ungroup from the tab menus, or pick a group in the new view dialog. Edits change only the touched lines of the view files.

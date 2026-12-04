@@ -19,23 +19,24 @@ type DiagramLayoutParams = {
   visibleChildren: (node: TreeNode) => TreeNode[];
   hasThumb: (node: TreeNode) => boolean;
   layout: TreeCompactLayout;
+  columnOf?: (node: TreeNode) => number;
 };
 
 type Cell = { column: number; row: number };
 
-export const layoutDiagram = ({ roots, items, visibleChildren, hasThumb, layout }: DiagramLayoutParams): DiagramLayout => {
+export const layoutDiagram = ({ roots, items, visibleChildren, hasThumb, layout, columnOf }: DiagramLayoutParams): DiagramLayout => {
   const cells = new Map<string, Cell>();
   let row = 0;
   const place = (node: TreeNode, depth: number): number => {
     const children = visibleChildren(node);
     if (!children.length) {
-      cells.set(node.id, { column: depth, row });
+      cells.set(node.id, { column: columnOf ? columnOf(node) : depth, row });
       row += 1;
       return row - 1;
     }
     const rows = children.map((child) => place(child, depth + 1));
     const firstRow = rows[0] ?? row;
-    cells.set(node.id, { column: depth, row: firstRow });
+    cells.set(node.id, { column: columnOf ? columnOf(node) : depth, row: firstRow });
     return firstRow;
   };
   for (const root of roots) {
