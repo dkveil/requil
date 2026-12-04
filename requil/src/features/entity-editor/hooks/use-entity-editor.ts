@@ -4,13 +4,12 @@ import { getPath } from '@core/format';
 import { useProjectActions } from '@entities/project';
 import { buildEntityPatch, type DraftErrors, type DraftValue } from '../model/editor-draft';
 import { buildEditorFields, isForeignRef, type OptionLabel } from '../model/editor-fields';
+import { errorMessage, type EditorFormModel, type SaveStatus } from '../model/editor-form-model';
 import { editSession, openEditorSession, rebaseEditorSession } from '../model/editor-sync';
-
-type SaveStatus = 'idle' | 'saving' | 'error';
 
 type UseEntityEditorParams = { bundle: Bundle; kind: KindDef; entity: Entity; stateKey: string; optionLabel: OptionLabel; onClose: () => void };
 
-export const useEntityEditor = ({ bundle, kind, entity, stateKey, optionLabel, onClose }: UseEntityEditorParams) => {
+export const useEntityEditor = ({ bundle, kind, entity, stateKey, optionLabel, onClose }: UseEntityEditorParams): EditorFormModel => {
   const { patchEntity } = useProjectActions();
   const fields = useMemo(
     () =>
@@ -42,12 +41,13 @@ export const useEntityEditor = ({ bundle, kind, entity, stateKey, optionLabel, o
       onClose();
     } catch (error) {
       setStatus('error');
-      setMessage(error instanceof Error ? error.message : String(error));
+      setMessage(errorMessage(error));
     }
   };
 
   return {
     fields,
+    moreFields: [],
     draft: session.draft,
     conflicts: session.conflicts,
     isChangedOnDisk: session.isChangedOnDisk,

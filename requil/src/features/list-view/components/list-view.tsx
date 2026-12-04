@@ -23,7 +23,7 @@ export const ListView = ({ view }: ViewProps) => {
   return (
     <section className="bp-list-view" data-view={view.id} style={{ right: isPanelShifted ? SWITCH_PANEL_OFFSET_PX : SHELL_GUTTER_PX }}>
       <div className="bp-list-main">
-        <ListToolbar bundle={bundle} config={config} rows={rows} state={state} visibleCount={visibleRows.length} onChange={update} />
+        <ListToolbar viewId={view.id} bundle={bundle} config={config} rows={rows} state={state} visibleCount={visibleRows.length} onChange={update} />
         <ListTable
           config={config}
           rows={visibleRows}

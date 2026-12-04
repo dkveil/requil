@@ -18,7 +18,7 @@ const viewFindings = (bundle: Bundle, reportUnknownTypes: boolean): Finding[] =>
       if (!reportUnknownTypes || bundle.project.plugins?.length) return [];
       return [{ level: 'error', code: 'view-type-unknown', file: viewFile(view), message: `Unknown view type “${view.type}”.` }];
     }
-    const error = check(view);
+    const error = check(view, bundle);
     return error ? [{ level: 'error', code: 'view-config', file: viewFile(view), message: error }] : [];
   });
 

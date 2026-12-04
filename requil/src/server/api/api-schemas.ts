@@ -65,3 +65,5 @@ export const ConceptPatchSchema = z.object({
   features: z.array(z.string()).optional(),
   stages: z.array(ConceptStageInputSchema).optional(),
 });
+
+export const NewEntityBodySchema = z.object({ id: z.string().optional(), data: EntityDataSchema.default({}) });

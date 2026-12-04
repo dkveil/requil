@@ -1,5 +1,6 @@
 import { COMMON_STATES, type Bundle } from '@core/model';
 import type { ListViewConfig } from '@core/views';
+import { NewEntityButton } from '@features/entity-lifecycle';
 import { CLEAR_FILTERS_LABEL } from '../list-view.constants';
 import { CLEARED_FILTERS, hasActiveFilters } from '../model/active-filters';
 import { filterOptions } from '../model/filter-options';
@@ -9,6 +10,7 @@ import type { ListViewState } from '../model/list-view-state';
 import { ListSelect } from './list-select';
 
 type ListToolbarProps = {
+  viewId: string;
   bundle: Bundle;
   config: ListViewConfig;
   rows: ListRow[];
@@ -17,7 +19,7 @@ type ListToolbarProps = {
   onChange: (patch: Partial<ListViewState>) => void;
 };
 
-export const ListToolbar = ({ bundle, config, rows, state, visibleCount, onChange }: ListToolbarProps) => {
+export const ListToolbar = ({ viewId, bundle, config, rows, state, visibleCount, onChange }: ListToolbarProps) => {
   const { labels } = config;
   const kindOptions = config.kinds.map((kind) => ({ value: kind, label: bundle.kinds[kind]?.plural ?? bundle.kinds[kind]?.name ?? kind }));
   const stateOptions = [...COMMON_STATES.map((value) => ({ value, label: value })), { value: NO_STATE_VALUE, label: labels.none }];
@@ -55,6 +57,7 @@ export const ListToolbar = ({ bundle, config, rows, state, visibleCount, onChang
       <span className="bp-list-count">
         {visibleCount} / {rows.length} {labels.count}
       </span>
+      {config.editable && <NewEntityButton kinds={config.kinds} viewId={viewId} stateKey={config.common.state} />}
     </div>
   );
 };

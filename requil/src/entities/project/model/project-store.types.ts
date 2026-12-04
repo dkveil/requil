@@ -6,7 +6,7 @@ import type {
   CreateConceptInput,
   CreateProjectInput,
   CreateViewInput,
-  EntityData,
+  NewEntityRequest,
   EntityPatch,
   Finding,
   LayoutState,
@@ -78,8 +78,8 @@ export type ProjectActions = {
   setPositions: (viewId: string, positions: Record<string, Position>) => void;
   replacePositions: (viewId: string, positions: Record<string, Position>) => void;
   patchEntity: (kind: string, id: string, patch: EntityPatch) => Promise<void>;
-  createEntity: (kind: string, id: string, data: EntityData) => Promise<void>;
-  deleteEntity: (kind: string, id: string) => Promise<void>;
+  createEntity: (kind: string, input: NewEntityRequest) => Promise<string>;
+  deleteEntity: (kind: string, id: string, options?: { force?: boolean }) => Promise<void>;
   createView: (input: CreateViewInput) => Promise<string>;
   renameView: (viewId: string, name: string) => Promise<void>;
   setViewTabGroup: (viewId: string, tabGroup: string | null) => Promise<void>;

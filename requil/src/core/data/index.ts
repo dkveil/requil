@@ -49,3 +49,4 @@ export {
   VIRTUAL_KINDS,
   virtualEntities,
 } from './virtual-kinds';
+export { orderEntityData, parseFieldInput, titleFieldOf } from './new-entity';

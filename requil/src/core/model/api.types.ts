@@ -46,7 +46,7 @@ export type CreateProjectInput = {
 
 export type CreateFromRepositoryInput = { mode: 'repository'; url: string };
 
-export const STARTER_VIEW_TYPES = ['graph', 'tree', 'list', 'doc', 'html'] as const;
+export const STARTER_VIEW_TYPES = ['graph', 'tree', 'list', 'kanban', 'doc', 'html'] as const;
 
 export type StarterViewType = (typeof STARTER_VIEW_TYPES)[number];
 
@@ -61,3 +61,7 @@ export type TabGroupChange = { tabGroup: string; to: string | null };
 export type CreatedView = { id: string };
 
 export const PROJECT_CHANGED_EVENT = 'blueprint:changed';
+
+export type NewEntityRequest = { id?: string; data: Record<string, unknown> };
+
+export type CreatedEntity = { kind: string; id: string };

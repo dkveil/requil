@@ -93,6 +93,22 @@ const listView = (kinds: KindDef[]) => ({
   ],
 });
 
+const COMMON_STATE_FIELD = 'state';
+const KANBAN_CARD_FIELDS = 3;
+
+export const boardFieldOf = (kind: KindDef) => Object.entries(kind.fields).find(([, def]) => def.type === 'enum')?.[0] ?? null;
+
+const isCardField = (def: FieldDef) => def.type === 'enum' || def.type === 'ref' || (def.type === 'list' && def.of.type === 'ref');
+
+const kanbanView = (kind: KindDef) => {
+  const field = boardFieldOf(kind) ?? COMMON_STATE_FIELD;
+  const fields = Object.entries(kind.fields)
+    .filter(([key, def]) => key !== field && key !== kind.idField && isCardField(def))
+    .slice(0, KANBAN_CARD_FIELDS)
+    .map(([key]) => key);
+  return { kind: kind.id, field, card: { title: TITLE, fields } };
+};
+
 const docView = (kind: KindDef, source: EntityAddress) => {
   const headings = new Map((kind.sections ?? []).map((section) => [section.field, section.heading]));
   const sections = listFields(kind)
@@ -132,6 +148,8 @@ export const buildStarterView = ({ type, id, name, kinds, source }: StarterViewI
   if (!kinds.length) return failure('Choose at least one kind for this view.');
   if (type === 'graph') return success({ ...base, ...graphView(kinds) });
   if (type === 'list') return success({ ...base, ...listView(kinds) });
+  const [boardKind] = kinds;
+  if (type === 'kanban' && boardKind) return success({ ...base, ...kanbanView(boardKind) });
   const parents = parentFieldsOf(kinds);
   if (!parents.length) return failure('A tree view needs a kind with a parent reference (a ref field with parent: true).');
   return success({ ...base, ...treeView(kinds, parents) });

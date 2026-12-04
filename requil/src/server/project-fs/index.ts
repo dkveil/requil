@@ -1,6 +1,8 @@
 export { loadProject } from './load-project';
 export { readProjectFiles } from './read-project-files';
 export { patchEntity, createEntity, deleteEntity, entityFileOf, hasEntity, hasKind, orderFileOf } from './entity-files';
+export { planEntityCreate, plannedPaths, writePlannedEntity, type NewEntityInput, type NewEntityResult, type PlannedEntity } from './entity-create';
+export { entityReferrers, referencedError } from './entity-delete';
 export {
   indexProject,
   loadIndexedProject,

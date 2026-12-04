@@ -58,6 +58,8 @@ npm run test:packs       # pack plan and install, conflicts, YAML merges, CLI ex
 npm run test:cards       # HTML cards on the board in every color scheme, the card sanitizer
 npm run test:tree-focus  # tree view focus, layer visibility, legend island, features button drag
 npm run test:tab-groups  # tab groups, project menu, zoom bar, theme switch and ?theme= links
+npm run test:docs-core   # links to features, concepts and stages, Markdown, the entity page
+npm run test:docs-edit   # create and delete routes and CLI, the create form, link autocomplete, the status board
 npm run check -- ../projects/reference-project   # 0 errors, 0 warnings
 ```
 

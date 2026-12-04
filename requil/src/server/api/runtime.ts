@@ -3,7 +3,7 @@ import { sendJson } from '@server/http';
 import type { ApiHost } from './api-host.types';
 import { parseApiRoute, type ApiRoute } from './api-route';
 import { deleteConceptRoute, getConceptBriefRoute, patchConceptRoute, postConceptRoute } from './concept-handlers';
-import { createEntityRoute, deleteEntityRoute, patchEntityRoute } from './entity-handlers';
+import { createEntityRoute, deleteEntityRoute, patchEntityRoute, postEntitiesRoute } from './entity-handlers';
 import { getPacksRoute, postProjectPackRoute } from './pack-handlers';
 import { getProject, getRegistry, postProject, putUiFile } from './project-handlers';
 import { getRepoRoute, postRepoActionRoute } from './repo-handlers';
@@ -27,11 +27,15 @@ const dispatch = async (host: ApiHost, route: ApiRoute, request: IncomingMessage
   if (route.name === 'ui-file') {
     return method === 'PUT' ? putUiFile(host, route.projectId, route.file, request, response) : sendMethodNotAllowed(response);
   }
+  if (route.name === 'entities') {
+    const params = { host, projectId: route.projectId, kind: route.kind };
+    return method === 'POST' ? postEntitiesRoute(params, request, response) : sendMethodNotAllowed(response);
+  }
   if (route.name === 'entity') {
     const params = { host, projectId: route.projectId, kind: route.kind, entityId: route.entityId };
     if (method === 'PATCH') return patchEntityRoute(params, request, response);
     if (method === 'POST') return createEntityRoute(params, request, response);
-    if (method === 'DELETE') return deleteEntityRoute(params, response);
+    if (method === 'DELETE') return deleteEntityRoute(params, request, response);
     return sendMethodNotAllowed(response);
   }
   if (route.name === 'views') {

@@ -71,10 +71,10 @@ Wikilink in a section, the body field, a free note or a `text` field: `[[kind/id
 
 ## Recipes
 
-- Add: the file, the entry in `_order.yaml`, references to existing entities, `requil check .`.
+- Add: `requil entity new . <kind> --set title=... --set status=...` writes the file in the tool's style, appends the id to `_order.yaml` and refuses invalid data with the `check` findings (exit code 1, nothing written). Add sections or long text afterwards with Edit. By hand: the file, the entry in `_order.yaml`, references to existing entities, `requil check .`.
 - Change: edit only the indicated keys or sections. Do not rewrite the whole file with the Write tool when Edit is enough.
 - Rename an id: first `requil refs . <address> --in`, then the file name, the `id` field, `_order.yaml`, every reference from the list and the wikilinks, `requil check .`.
-- Delete: first `requil refs . <address> --in` and show the user which references will lose their target. Delete the file and the entry in `_order.yaml`, fix or remove the references, `requil check .`.
+- Delete: `requil entity rm . <kind/id>` refuses while other entities still point at it and lists them; show the user which references will lose their target, fix or remove them, then run it again (or with `--force` when the user accepts broken links), `requil check .`. By hand: `requil refs . <address> --in`, delete the file and the entry in `_order.yaml`.
 - A change to a kind (`kinds/<kind>.yaml`) revalidates all entities of that kind: after it run `requil check .` and review the `unknown-key` and `required` findings.
 
 ## Concepts and stages

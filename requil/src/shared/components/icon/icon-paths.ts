@@ -18,6 +18,7 @@ export const ICON_PATHS = {
   search: ['M11.5 7a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Z', 'M10.2 10.2 13.5 13.5'],
   keyboard: ['M1.5 4.5a1 1 0 0 1 1-1h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1v-7Z', 'M4.5 6.5h0M7 6.5h0M9.5 6.5h0M11.5 6.5h0M5 9.5h6'],
   alert: ['M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0Z', 'M8 5v3.5', 'M8 11h0'],
+  move: ['M2.5 8h10', 'M9.5 4.5 13 8l-3.5 3.5'],
   page: ['M4 1.5h5.5L12.5 4.5v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z', 'M9.5 1.5v3h3', 'M5.5 8h5', 'M5.5 10.5h5'],
 } as const satisfies Record<string, readonly string[]>;
 

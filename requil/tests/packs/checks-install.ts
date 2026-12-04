@@ -67,9 +67,9 @@ const checkConflicts = () =>
     const skipped = await install(dir, { pack: 'decision-log', skipExisting: true });
     const packs = parse(read(dir, 'project.yaml')).packs as unknown[];
     return [
-      { label: 'conflict: a second install is refused with every conflict listed', ok: again.error != null && again.status === 409 && conflicts === 'kind:decision,pack:decision-log,view:decisions', detail: conflicts },
+      { label: 'conflict: a second install is refused with every conflict listed', ok: again.error != null && again.status === 409 && conflicts === 'kind:decision,pack:decision-log,view:decisions,view:decisions-board', detail: conflicts },
       { label: 'conflict: a refused install writes nothing', ok: unchanged },
-      { label: 'conflict: skipExisting reinstalls without duplicating the pack record', ok: skipped.error == null && packs.length === 1 && skipped.response?.plan.skipped.length === 3, detail: JSON.stringify(packs) },
+      { label: 'conflict: skipExisting reinstalls without duplicating the pack record', ok: skipped.error == null && packs.length === 1 && skipped.response?.plan.skipped.length === 4, detail: JSON.stringify(packs) },
     ];
   });
 
@@ -116,7 +116,7 @@ const checkProjectFiles = () =>
       return [
         { label: 'project.yaml: comments survive', ok: text.startsWith(PROJECT_COMMENT) && text.includes(VIEWS_COMMENT), detail: text },
         { label: 'project.yaml: key order survives, new keys at the end', ok: keyOrder(text) === 'id,name,views,description,packs,plugins', detail: keyOrder(text) },
-        { label: 'project.yaml: views appended in order', ok: project.views.join(',') === 'elements,decisions,releases', detail: project.views.join(',') },
+        { label: 'project.yaml: views appended in order', ok: project.views.join(',') === 'elements,decisions,decisions-board,releases', detail: project.views.join(',') },
         { label: 'project.yaml: plugin listed', ok: project.plugins.join(',') === 'plugins/release-timeline' },
         { label: 'project.yaml: packs record with id and version', ok: JSON.stringify(project.packs) === JSON.stringify([{ id: 'decision-log', version: '0.1.0' }, { id: 'release-notes', version: '0.1.0' }]), detail: JSON.stringify(project.packs) },
         { label: 'details.yaml: existing comment, keys and layouts stay, the pack layout is added', ok: details.startsWith(DETAILS_COMMENT) && details.includes('scalarsTitle: Facts') && details.includes('element:') && details.includes('decision:'), detail: details },

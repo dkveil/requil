@@ -27,6 +27,18 @@ export const NewViewDialog = ({ option, onClose }: NewViewDialogProps) => {
           </div>
         </fieldset>
       )}
+      {option.needs === 'kind' && (
+        <label>
+          Kind on the board
+          <select value={form.kindIds[0] ?? ''} onChange={(event) => form.selectKind(event.target.value)}>
+            {form.kinds.map((kind) => (
+              <option key={kind.id} value={kind.id}>
+                {kind.plural ?? kind.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {option.needs === 'source' && (
         <label>
           Source entity

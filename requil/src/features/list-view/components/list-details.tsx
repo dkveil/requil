@@ -2,6 +2,7 @@ import { formatAddress } from '@core/index';
 import type { Bundle } from '@core/model';
 import { EntityEditor } from '@features/entity-editor';
 import { RelationsBlock, WikiText } from '@features/details';
+import { requestEntityDelete } from '@features/entity-lifecycle';
 import type { ListViewConfig } from '@core/views';
 import { useListDetails } from '../hooks/use-list-details';
 import type { DisplayContext } from '../model/display-value';
@@ -35,9 +36,14 @@ export const ListDetails = ({ bundle, config, row, siblings, onStep, onClose }: 
           <ListDetailsNav address={formatAddress(row.kind, row.id)} hasPrevious={siblings.hasPrevious} hasNext={siblings.hasNext} onStep={onStep} />
         </div>
         {isEditable && !isEditing && (
-          <button type="button" className="bp-list-edit" onClick={() => setIsEditing(true)}>
-            {labels.edit}
-          </button>
+          <>
+            <button type="button" className="bp-list-edit" onClick={() => setIsEditing(true)}>
+              {labels.edit}
+            </button>
+            <button type="button" className="bp-list-edit bp-list-delete" onClick={() => requestEntityDelete({ kind: row.kind, id: row.id })}>
+              {labels.delete}
+            </button>
+          </>
         )}
         <button type="button" aria-label="Close" onClick={onClose}>
           ×

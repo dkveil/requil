@@ -6,8 +6,9 @@ import type {
   CreatedView,
   CreateProjectInput,
   CreateViewInput,
-  EntityData,
+  CreatedEntity,
   EntityPatch,
+  NewEntityRequest,
   LayoutState,
   ProjectPayload,
   RegistryEntry,
@@ -21,6 +22,7 @@ import {
   ApiErrorSchema,
   ConceptBriefSchema,
   CreatedConceptSchema,
+  CreatedEntitySchema,
   CreatedProjectSchema,
   CreatedViewSchema,
   ProjectPayloadSchema,
@@ -83,11 +85,15 @@ export const putLayout = (projectId: string, layout: LayoutState, options?: Send
 export const patchEntityRequest = (projectId: string, kind: string, id: string, patch: EntityPatch) =>
   sendJson(entityUrl(projectId, kind, id), 'PATCH', patch);
 
-export const createEntityRequest = (projectId: string, kind: string, id: string, data: EntityData) =>
-  sendJson(entityUrl(projectId, kind, id), 'POST', data);
+const kindUrl = (projectId: string, kind: string) => `${projectUrl(projectId)}/entities/${encodeURIComponent(kind)}`;
 
-export const deleteEntityRequest = (projectId: string, kind: string, id: string) =>
-  requestJson(entityUrl(projectId, kind, id), OkSchema, { method: 'DELETE' });
+const FORCE_QUERY = '?force=true';
+
+export const createEntityRequest = (projectId: string, kind: string, input: NewEntityRequest): Promise<CreatedEntity> =>
+  requestJson(kindUrl(projectId, kind), CreatedEntitySchema, { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify(input) });
+
+export const deleteEntityRequest = (projectId: string, kind: string, id: string, force = false) =>
+  requestJson(`${entityUrl(projectId, kind, id)}${force ? FORCE_QUERY : ''}`, OkSchema, { method: 'DELETE' });
 
 const viewsUrl = (projectId: string) => `${projectUrl(projectId)}/views`;
 

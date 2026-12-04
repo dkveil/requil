@@ -1,4 +1,4 @@
-export { buildStarterView, parentFieldsOf, type StarterView, type StarterViewInput, type StarterViewResult } from './starter-view';
+export { boardFieldOf, buildStarterView, parentFieldsOf, type StarterView, type StarterViewInput, type StarterViewResult } from './starter-view';
 export { checkProject, type CheckProjectOptions } from './check-project';
 export { getViewConfigCheck, registerViewConfigCheck, type ViewConfigCheck } from './view-config-checks';
 export { describeIssues, type SchemaIssue } from './describe-issues';
@@ -21,7 +21,9 @@ export type {
   RowsConfig,
 } from './graph-view.schema';
 export { parseGraphConfig, type ParsedGraphConfig } from './parse-graph-config';
-export { ListViewConfigSchema, parseListViewConfig } from './list-view.schema';
+export { CommonKeysSchema, ListFilterSchema, ListViewConfigSchema, parseListViewConfig } from './list-view.schema';
+export { checkKanbanView, KanbanViewConfigSchema, parseKanbanViewConfig, resolveKanbanField } from './kanban-view.schema';
+export type { KanbanColumnDef, KanbanField, KanbanLabels, KanbanViewConfig, ParsedKanbanConfig } from './kanban-view.schema';
 export type { ListColumn, ListFilter, ListLabels, ListViewConfig, ParsedListConfig, TemplateSource } from './list-view.schema';
 export { DocViewConfigSchema } from './doc-view.schema';
 export type {

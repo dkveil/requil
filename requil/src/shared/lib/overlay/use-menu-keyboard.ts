@@ -7,7 +7,7 @@ const STEP_BY_KEY: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 
 const menuItems = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLElement>(MENU_ITEM_SELECTOR)];
 
-const targetIndex = (key: string, current: number, count: number) => {
+export const menuStepIndex = (key: string, current: number, count: number): number | null => {
   if (key === 'Home') return 0;
   if (key === 'End') return count - 1;
   const step = STEP_BY_KEY[key];
@@ -28,7 +28,7 @@ export const useMenuKeyboard = (isOpen: boolean, menuRef: RefObject<HTMLElement 
       }
       const items = menuItems(menu);
       const active = document.activeElement;
-      const index = targetIndex(event.key, items.findIndex((item) => item === active), items.length);
+      const index = menuStepIndex(event.key, items.findIndex((item) => item === active), items.length);
       if (index == null) return;
       event.preventDefault();
       items[index]?.focus();

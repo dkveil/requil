@@ -22,6 +22,7 @@ export { switchReport, type SwitchReport, type SwitchReportGroup, type SwitchRep
 export { ancestorPath, subtreeLines, type TreeLine } from './queries/tree-queries';
 export { matchesKind, queryKinds } from './queries/query-kinds';
 export { conceptImpactIds, type ConceptScope } from './queries/concept-scope';
+export { referrersOf } from './queries/referrers';
 export { isVirtualNode } from './virtual-nodes';
 export { ALIASES_KEY } from './collect-mentions';
 export { EDGE_RELATIONS } from './index.types';

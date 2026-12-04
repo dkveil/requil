@@ -1,7 +1,7 @@
 import type { Bundle, StarterViewType } from '@core/model';
 import { parentFieldsOf } from '@core/views';
 
-export type ViewTypeNeeds = 'kinds' | 'source' | 'none';
+export type ViewTypeNeeds = 'kinds' | 'kind' | 'source' | 'none';
 
 export type ViewTypeOption = {
   type: StarterViewType;
@@ -15,6 +15,7 @@ const OPTIONS = [
   { type: 'graph', label: 'Board', description: 'Cards on a canvas, linked by their references.', needs: 'kinds' },
   { type: 'tree', label: 'Tree', description: 'A hierarchy that follows parent references, like a plan or a flow.', needs: 'kinds' },
   { type: 'list', label: 'List', description: 'A table with search, filters and details.', needs: 'kinds' },
+  { type: 'kanban', label: 'Status board', description: 'Columns by status; drag a card to change it.', needs: 'kind' },
   { type: 'doc', label: 'Document', description: 'A page generated from one entity and its lists.', needs: 'source' },
   { type: 'html', label: 'HTML page', description: 'A free-form page. Your agent can write any HTML into it.', needs: 'none' },
 ] as const satisfies readonly Omit<ViewTypeOption, 'unavailable'>[];

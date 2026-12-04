@@ -43,6 +43,8 @@ export const CreatedViewSchema = z.object({ id: z.string() });
 
 export const CreatedConceptSchema = z.object({ id: z.string() });
 
+export const CreatedEntitySchema = z.object({ kind: z.string(), id: z.string() });
+
 export const ConceptBriefSchema = z.object({ text: z.string() });
 
 export const ApiErrorSchema = z.object({ error: z.string() });

@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import type { Bundle, CreateViewInput, ViewDef } from '@core/model';
-import { tabGroupNames } from '@core/views';
+import { boardFieldOf, tabGroupNames } from '@core/views';
 import { useBundle, useProjectActions } from '@entities/project';
 import type { ViewTypeOption } from '../model/view-type-options';
 
@@ -45,24 +45,26 @@ export const useNewViewForm = ({ option, onDone }: UseNewViewFormParams) => {
   const groups = useMemo(() => tabGroupNames(bundle?.views ?? []), [bundle]);
   const [tabGroup, setTabGroup] = useState('');
   const [name, setName] = useState(() => defaultName(option.label, bundle?.views ?? []));
-  const [kindIds, setKindIds] = useState(() => kinds.map((kind) => kind.id));
+  const [kindIds, setKindIds] = useState(() => (option.needs === 'kind' ? [(kinds.find(boardFieldOf) ?? kinds[0])?.id ?? ''] : kinds.map((kind) => kind.id)));
   const [source, setSource] = useState(() => sources[0]?.value ?? '');
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const selectKind = (kindId: string) => setKindIds([kindId]);
 
   const toggleKind = (kindId: string) =>
     setKindIds((current) => (current.includes(kindId) ? current.filter((id) => id !== kindId) : [...current, kindId]));
 
   const buildInput = (): CreateViewInput => {
     const base = { type: option.type, name: name.trim(), ...(tabGroup.trim() ? { tabGroup: tabGroup.trim() } : {}) };
-    if (option.needs === 'kinds') return { ...base, kinds: kinds.map((kind) => kind.id).filter((id) => kindIds.includes(id)) };
+    if (option.needs === 'kinds' || option.needs === 'kind') return { ...base, kinds: kinds.map((kind) => kind.id).filter((id) => kindIds.includes(id)) };
     if (option.needs === 'source') return { ...base, source: toAddress(source) };
     return base;
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (option.needs === 'kinds' && !kindIds.length) {
+    if ((option.needs === 'kinds' || option.needs === 'kind') && !kindIds.filter(Boolean).length) {
       setError('Choose at least one kind.');
       return;
     }
@@ -77,5 +79,5 @@ export const useNewViewForm = ({ option, onDone }: UseNewViewFormParams) => {
     }
   };
 
-  return { name, kinds, kindIds, sources, source, groups, tabGroup, isPending, error, setName, toggleKind, setSource, setTabGroup, handleSubmit };
+  return { name, kinds, kindIds, sources, source, groups, tabGroup, isPending, error, setName, toggleKind, selectKind, setSource, setTabGroup, handleSubmit };
 };

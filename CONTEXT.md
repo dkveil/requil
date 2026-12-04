@@ -12,7 +12,7 @@ The words of the product, in the order you meet them. Use these terms in code, d
 
 **Reference.** A field that points to another entity. References form the edges of the graph and drive the queries `refs`, `card` and `path`.
 
-**View.** A tab that shows project data: board (graph of cards and edges), tree (hierarchy), list (filterable rows), document (page made of blocks) or HTML page (free-form content in a sandbox). Views are configured in `views/<id>.yaml`.
+**View.** A tab that shows project data: board (graph of cards and edges), tree (hierarchy), list (filterable rows), status board (columns by status), document (page made of blocks) or HTML page (free-form content in a sandbox). Views are configured in `views/<id>.yaml`.
 
 **Card and card template.** A card is how an entity is drawn on a board. A card template is an HTML file (`card.html`, with a `template.yaml`) that replaces the built-in card for a kind.
 
@@ -53,6 +53,12 @@ The words of the product, in the order you meet them. Use these terms in code, d
 **Body field.** A kind with `body: <field>` keeps the whole Markdown body of its files in one field, for notes and pages; it has no sections.
 
 **Page.** The full page reading view of one entity in the app (`?page=<kind>/<id>`): properties, texts rendered as Markdown and the relations as backlinks.
+
+**Status board.** A `kanban` view: one kind in columns by the value of one `enum` field (or the common `state`). Dragging a card to another column, or its "Move to" menu, changes that one key in the entity file; "New" in a column creates an entity with that value.
+
+**Create form.** The edit form in create mode, opened from a list, the command palette, a page or a board column. It writes a new entity file through the same validation as `check`; the CLI equivalent is `requil entity new`.
+
+**Link autocomplete.** Typing `[[` in a text field of the edit form opens a popup of link targets (entities, features, concepts, stages) that inserts the full wikilink.
 
 **Index.** What makes reading cheap for agents: the generated `INDEX.md` (project map), `FORMAT.md` and `index/*.tsv`, plus the CLI queries `find`, `list`, `show`, `card`, `refs`, `path`, `subtree` and `impact`. `check` refreshes them.
 

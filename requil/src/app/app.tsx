@@ -3,6 +3,7 @@ import { Workspace } from '@widgets/workspace';
 import { ScopePanel } from '@features/concepts';
 import { DetailsPanel } from '@features/details';
 import { PageHost } from '@features/entity-page';
+import { EntityLifecycleHost } from '@features/entity-lifecycle';
 import { useProjectBootstrap } from './hooks/use-project-bootstrap';
 import { useTestBridge } from './test-bridge/use-test-bridge';
 
@@ -12,6 +13,7 @@ const SHELL_PANELS: ShellPanel[] = [
   { id: 'switches', component: ScopePanel },
   { id: 'details', component: DetailsPanel },
   { id: 'page', component: PageHost },
+  { id: 'lifecycle', component: EntityLifecycleHost },
 ];
 
 export const App = () => {

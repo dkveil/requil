@@ -1,4 +1,4 @@
-import type { RegistryEntry, ViewDef } from '@core/model';
+import type { KindDef, RegistryEntry, ViewDef } from '@core/model';
 import { tabGroupOf, viewsInTabOrder } from '@core/views';
 import { THEMES, type Theme } from '@shared/lib/theme';
 import type { ShellOverlay } from '@features/shortcuts';
@@ -16,11 +16,13 @@ type ShellActions = {
   openProject: (projectId: string) => void;
   setTheme: (theme: Theme) => void;
   openOverlay: (overlay: ShellOverlay) => void;
+  createEntity: (kind: string) => void;
 };
 
 type BuildShellGroupsParams = {
   query: string;
   views: ViewDef[];
+  kinds: KindDef[];
   activeView: string;
   projects: RegistryEntry[];
   activeProject: string | null;
@@ -33,7 +35,7 @@ const filterItems = (query: string, items: PaletteItem[]) => items.filter((item)
 
 const toGroup = (id: string, title: string, items: PaletteItem[]): PaletteGroup[] => (items.length ? [{ id, title, items }] : []);
 
-export const buildShellGroups = ({ query, views, activeView, projects, activeProject, theme, findingsCount, actions }: BuildShellGroupsParams): PaletteGroup[] => {
+export const buildShellGroups = ({ query, views, kinds, activeView, projects, activeProject, theme, findingsCount, actions }: BuildShellGroupsParams): PaletteGroup[] => {
   const viewItems = viewsInTabOrder(views).map((view) => ({
     id: `view:${view.id}`,
     title: view.name,
@@ -47,6 +49,13 @@ export const buildShellGroups = ({ query, views, activeView, projects, activePro
     detail: project.description ?? '',
     meta: project.id === activeProject ? 'current project' : 'project',
     run: () => actions.openProject(project.id),
+  }));
+  const newItems = kinds.map((kind) => ({
+    id: `command:new:${kind.id}`,
+    title: `New ${kind.name}…`,
+    detail: kind.description ?? `Create an entity of kind ${kind.id}`,
+    meta: 'new',
+    run: () => actions.createEntity(kind.id),
   }));
   const commandItems: PaletteItem[] = [
     { id: 'command:new-project', title: 'New project…', detail: 'Create an empty project, from a template or as a copy', meta: 'command', run: () => actions.openOverlay('new-project') },
@@ -63,6 +72,7 @@ export const buildShellGroups = ({ query, views, activeView, projects, activePro
   return [
     ...toGroup('views', 'Views', filterItems(query, viewItems)),
     ...toGroup('projects', 'Projects', filterItems(query, projectItems)),
+    ...toGroup('new', 'New', filterItems(query, newItems)),
     ...toGroup('commands', 'Commands', filterItems(query, commandItems)),
   ];
 };

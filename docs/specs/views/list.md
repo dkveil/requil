@@ -34,9 +34,9 @@ sort: { column: 0, dir: asc }
 | `filters` | `[]` | Filters by field value: `field` (a dotted path) and `label`. The options are the values that occur in the entities; `enum` shows the label, `ref` the title of the entity pointed to, a list gives a separate option for every item. |
 | `sort` | none | The initial sorting: `column` (the column index from 0) and `dir` (`asc` or `desc`). |
 | `stateFilter` | `true` | A filter of the common field `state` (the values `built`, `planned`, `concept` and "None"). |
-| `editable` | `true` | The "Edit" button in the details. |
+| `editable` | `true` | The "Edit" and "Delete" buttons in the details and the "New" button in the toolbar. |
 | `common` | `{ state: state, evidence: evidence }` | The key names of the common fields. |
-| `labels` | shell texts | Interface texts: `kind`, `state`, `evidence`, `search`, `all`, `none`, `empty`, `pick`, `backrefs`, `edit`, `addedBy`, `readOnly`, `count`. |
+| `labels` | shell texts | Interface texts: `kind`, `state`, `evidence`, `search`, `all`, `none`, `empty`, `pick`, `backrefs`, `edit`, `delete`, `addedBy`, `readOnly`, `count`. |
 | `detailsWidth` | `380` | The width of the details panel in pixels. |
 
 A column has a `label` and one value source:
@@ -69,3 +69,13 @@ The form is built from the kind definition:
 - descriptive sections: `text` as a multiline field, `list` as one bullet per line.
 
 Compound fields (`list` without a section, `object`, `map`, `children`, `embed`) are not edited in the form. Saving sends only the changed fields (`set`, and a cleared field as `unset`) through the `patchEntity` action; the server changes the given keys through the Document API of the `yaml` library, so YAML comments, key order, free notes and sections outside the definition stay. Proof: `node tests/editor/run.mjs`.
+
+## Creating and deleting
+
+- The toolbar has a "New <kind name>" button when the view lists one kind, or "New…" with a small menu of the kinds when it lists several. The command palette has a "New <kind name>…" command for every kind of the project.
+- Both open the edit form in create mode in the shared dialog: the required fields first (and the title field), the rest under "More fields" when the kind has more than five fields, plus an optional "Id" whose placeholder is the id that will be derived from the title. Saving sends the filled fields to the create route ([../format.md](../format.md), "App API"); the server refuses invalid data with the `check` findings, which the form shows. After saving the list selects the new row; from the palette the first view that shows the kind selects it, and without such a view the page opens.
+- "Delete" in the details header opens a confirmation dialog that names the entities that still link to this one (from the project index, every relation except mentions). Without such links it says so and deletes; with them the button reads "Delete anyway" and the delete is forced, which leaves their links broken for `check` to report.
+
+## Link autocomplete
+
+In the multiline fields of the form (text fields, list sections, the body field) and in the single line text fields, typing `[[` opens a small popup at the caret with the link targets of the project index: entities grouped by kind, then features (inserted as `@feature/<id>`), concepts and stages. Typing filters them by id and title; every word must match. The arrow keys (the shared menu stepping), `Enter` or `Tab` insert the full link (`[[kind/id]]`, `[[@feature/id]]`, ...) through the browser's text insertion, so undo takes it back; `Escape` closes the popup, keeps the text and does not close the dialog or the page. A composition in progress (IME) never opens or drives the popup.

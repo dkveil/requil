@@ -4,24 +4,25 @@ import { isScalar, isSeq, parseDocument, type Document } from 'yaml';
 import { orderFilePath } from '@core/bundle';
 import { stringifyYaml, YAML_WRITE_OPTIONS } from '@core/format';
 
+const EMPTY_ORDER_TEXT = '[]\n';
+
+export const orderText = (ids: string[]) => (ids.length ? stringifyYaml(ids) : EMPTY_ORDER_TEXT);
+
 export const writeOrder = (dir: string, kind: string, ids: string[]) => {
-  writeFileSync(join(dir, orderFilePath(kind)), ids.length ? stringifyYaml(ids) : '[]\n', 'utf8');
+  writeFileSync(join(dir, orderFilePath(kind)), orderText(ids), 'utf8');
+};
+
+export const appendedOrderText = (text: string, id: string) => {
+  const document: Document = parseDocument(text);
+  const list = document.contents;
+  if (!isSeq(list)) return orderText([id]);
+  list.add(document.createNode(id));
+  return document.toString(YAML_WRITE_OPTIONS);
 };
 
 export const appendToOrder = (dir: string, kind: string, id: string) => {
   const path = join(dir, orderFilePath(kind));
-  if (!existsSync(path)) {
-    writeOrder(dir, kind, [id]);
-    return;
-  }
-  const document: Document = parseDocument(readFileSync(path, 'utf8'));
-  const list = document.contents;
-  if (!isSeq(list)) {
-    writeOrder(dir, kind, [id]);
-    return;
-  }
-  list.add(document.createNode(id));
-  writeFileSync(path, document.toString(YAML_WRITE_OPTIONS), 'utf8');
+  writeFileSync(path, existsSync(path) ? appendedOrderText(readFileSync(path, 'utf8'), id) : orderText([id]), 'utf8');
 };
 
 export const removeFromOrder = (dir: string, kind: string, id: string) => {

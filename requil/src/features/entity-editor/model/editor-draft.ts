@@ -1,4 +1,5 @@
 import type { EntityData, EntityPatch } from '@core/model';
+import { isRecord } from '@core/data';
 import { getPath } from '@core/format';
 import type { EditorField } from './editor-fields';
 
@@ -67,4 +68,33 @@ export const buildEntityPatch = ({ fields, data, initial, draft }: BuildEntityPa
     ...(unset.length ? { unset } : {}),
   };
   return { patch, errors, isEmpty: !patch.set && !patch.unset };
+};
+
+const PATH_SEPARATOR = '.';
+
+const assignPath = (data: EntityData, key: string, value: unknown) => {
+  const parts = key.split(PATH_SEPARATOR);
+  const last = parts.pop() ?? key;
+  let target: Record<string, unknown> = data;
+  for (const part of parts) {
+    const next = target[part];
+    const child: Record<string, unknown> = isRecord(next) ? next : {};
+    target[part] = child;
+    target = child;
+  }
+  target[last] = value;
+};
+
+export type BuiltData = { data: EntityData; errors: DraftErrors };
+
+export const buildEntityData = (fields: EditorField[], draft: Draft): BuiltData => {
+  const data: EntityData = {};
+  const errors: DraftErrors = {};
+  for (const field of fields) {
+    if (field.control === 'readonly') continue;
+    const parsed = parseDraftValue(field, draft[field.key] ?? '', null);
+    if (parsed.error != null) errors[field.key] = parsed.error;
+    else if (parsed.value != null) assignPath(data, field.key, parsed.value);
+  }
+  return { data, errors };
 };

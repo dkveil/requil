@@ -57,7 +57,9 @@ ul.bp-page-prose{padding-left:1.35em}
   .bp-page-properties{grid-template-columns:1fr;gap:0}
   .bp-page-property dt{padding-bottom:0}
 }
+.bp-page-action.bp-page-delete:hover{border-color:#fca5a5;color:#b91c1c}
 [data-bp-theme=minimal]{
+  .bp-page-action.bp-page-delete:hover{border-color:var(--m-red-line);background:var(--m-red-bg);color:var(--m-red-text)}
   .bp-page-layer{background:var(--m-bg);color:var(--m-text)}
   .bp-page-bar{background:color-mix(in srgb,var(--m-bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom-color:var(--m-line-soft)}
   .bp-page-crumbs{font-size:var(--m-fs-small);color:var(--m-text-3)}

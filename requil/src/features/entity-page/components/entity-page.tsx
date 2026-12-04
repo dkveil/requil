@@ -1,5 +1,6 @@
 import { RelationsBlock, useRelationsBlock } from '@features/details';
 import { EntityEditor } from '@features/entity-editor';
+import { requestEntityCreate, requestEntityDelete } from '@features/entity-lifecycle';
 import type { PageTarget } from '@entities/project';
 import { useModalFocus } from '@shared/lib/overlay';
 
@@ -30,6 +31,9 @@ export const EntityPage = ({ page }: EntityPageProps) => {
         isEditing={isEditing}
         onShowInView={showInView}
         onEdit={() => setIsEditing(true)}
+        onDelete={() => requestEntityDelete({ kind: page.kind, id: page.id })}
+        createLabel={model?.kindDef ? `New ${model.kindDef.name}` : null}
+        onCreate={() => requestEntityCreate({ kind: page.kind, preset: {}, viewId: null, openAs: 'page' })}
         onClose={close}
       />
       <article className="bp-page">

@@ -1,18 +1,36 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { readJsonBody, sendJson } from '@server/http';
 import { isEntityId } from '@core/bundle';
-import { createEntity, deleteEntity, entityFileOf, hasEntity, hasKind, orderFileOf, patchEntity } from '@server/project-fs';
+import {
+  deleteEntity,
+  entityFileOf,
+  entityReferrers,
+  hasEntity,
+  hasKind,
+  orderFileOf,
+  patchEntity,
+  planEntityCreate,
+  plannedPaths,
+  referencedError,
+  writePlannedEntity,
+  type NewEntityInput,
+} from '@server/project-fs';
 import type { ApiHost } from './api-host.types';
-import { EntityDataSchema, EntityPatchSchema } from './api-schemas';
+import { EntityDataSchema, EntityPatchSchema, NewEntityBodySchema } from './api-schemas';
 import { findRegistryProject, sendProjectNotFound } from './project-handlers';
 import { scheduleIndexRefresh } from './index-refresh';
 import { markServerWrite } from './server-writes';
 
-type EntityRouteParams = { host: ApiHost; projectId: string; kind: string; entityId: string };
+type KindRouteParams = { host: ApiHost; projectId: string; kind: string };
 
-const resolveEntityTarget = ({ host, projectId, kind, entityId }: EntityRouteParams, response: ServerResponse) => {
-  if (!isEntityId(kind) || !isEntityId(entityId)) {
-    sendJson(response, 400, { error: 'invalid kind or entity id' });
+type EntityRouteParams = KindRouteParams & { entityId: string };
+
+const FORCE_PARAM = 'force';
+const FORCE_VALUES = new Set(['', '1', 'true']);
+
+const resolveKindTarget = ({ host, projectId, kind }: KindRouteParams, response: ServerResponse) => {
+  if (!isEntityId(kind)) {
+    sendJson(response, 400, { error: 'invalid kind' });
     return null;
   }
   const project = findRegistryProject(host, projectId);
@@ -27,6 +45,14 @@ const resolveEntityTarget = ({ host, projectId, kind, entityId }: EntityRoutePar
   return project.dir;
 };
 
+const resolveEntityTarget = (params: EntityRouteParams, response: ServerResponse) => {
+  if (!isEntityId(params.entityId)) {
+    sendJson(response, 400, { error: 'invalid kind or entity id' });
+    return null;
+  }
+  return resolveKindTarget(params, response);
+};
+
 const markEntityWrite = (dir: string, { kind, entityId }: EntityRouteParams) => markServerWrite([entityFileOf(dir, kind, entityId)]);
 
 const markEntityAndOrderWrite = (dir: string, { kind, entityId }: EntityRouteParams) =>
@@ -34,6 +60,11 @@ const markEntityAndOrderWrite = (dir: string, { kind, entityId }: EntityRoutePar
 
 const sendEntityNotFound = (response: ServerResponse, { kind, entityId }: EntityRouteParams) =>
   sendJson(response, 404, { error: `there is no entity ${kind}/${entityId}` });
+
+const isForced = (request: IncomingMessage) => {
+  const value = new URL(request.url ?? '/', 'http://localhost').searchParams.get(FORCE_PARAM);
+  return value != null && FORCE_VALUES.has(value);
+};
 
 export const patchEntityRoute = async (params: EntityRouteParams, request: IncomingMessage, response: ServerResponse) => {
   const parsed = EntityPatchSchema.safeParse(await readJsonBody(request));
@@ -47,24 +78,40 @@ export const patchEntityRoute = async (params: EntityRouteParams, request: Incom
   return sendJson(response, 200, { ok: true });
 };
 
+const createChecked = (dir: string, input: NewEntityInput, response: ServerResponse) => {
+  const planned = planEntityCreate(dir, input);
+  if (planned.error != null) return sendJson(response, planned.status, { error: planned.error, findings: planned.findings });
+  markServerWrite(plannedPaths(dir, planned));
+  writePlannedEntity(dir, planned);
+  scheduleIndexRefresh(dir);
+  return sendJson(response, 201, { kind: input.kind, id: planned.id });
+};
+
+export const postEntitiesRoute = async (params: KindRouteParams, request: IncomingMessage, response: ServerResponse) => {
+  const parsed = NewEntityBodySchema.safeParse(await readJsonBody(request));
+  if (!parsed.success) return sendJson(response, 400, { error: parsed.error.message });
+  const dir = resolveKindTarget(params, response);
+  if (!dir) return;
+  return createChecked(dir, { kind: params.kind, id: parsed.data.id, data: parsed.data.data }, response);
+};
+
 export const createEntityRoute = async (params: EntityRouteParams, request: IncomingMessage, response: ServerResponse) => {
   const parsed = EntityDataSchema.safeParse(await readJsonBody(request));
   if (!parsed.success) return sendJson(response, 400, { error: parsed.error.message });
   const dir = resolveEntityTarget(params, response);
   if (!dir) return;
   if (hasEntity(dir, params.kind, params.entityId)) return sendJson(response, 409, { error: `entity ${params.kind}/${params.entityId} already exists` });
-  markEntityAndOrderWrite(dir, params);
-  createEntity(dir, params.kind, params.entityId, parsed.data);
-  scheduleIndexRefresh(dir);
-  return sendJson(response, 201, { ok: true });
+  return createChecked(dir, { kind: params.kind, id: params.entityId, data: parsed.data }, response);
 };
 
-export const deleteEntityRoute = (params: EntityRouteParams, response: ServerResponse) => {
+export const deleteEntityRoute = (params: EntityRouteParams, request: IncomingMessage, response: ServerResponse) => {
   const dir = resolveEntityTarget(params, response);
   if (!dir) return;
   if (!hasEntity(dir, params.kind, params.entityId)) return sendEntityNotFound(response, params);
+  const referrers = entityReferrers(dir, params.kind, params.entityId);
+  if (referrers.length && !isForced(request)) return sendJson(response, 409, { error: referencedError(params.kind, params.entityId, referrers), referrers });
   markEntityAndOrderWrite(dir, params);
   deleteEntity(dir, params.kind, params.entityId);
   scheduleIndexRefresh(dir);
-  return sendJson(response, 200, { ok: true });
+  return sendJson(response, 200, { ok: true, referrers });
 };

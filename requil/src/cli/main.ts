@@ -1,6 +1,7 @@
 import { runCard } from './commands/card';
 import { runCheck } from './commands/check';
 import { runConcept } from './commands/concept';
+import { runEntity } from './commands/entity';
 import { runExport } from './commands/export';
 import { runFind } from './commands/find';
 import { runHook } from './commands/hook';
@@ -36,6 +37,7 @@ const COMMANDS: Record<string, (parsed: ParsedArgs, runtime: CliRuntime | null) 
   new: runNewProject,
   'map-brief': runMapBrief,
   pack: runPack,
+  entity: runEntity,
   hook: runHook,
 };
 
@@ -67,6 +69,10 @@ const USAGE = [
   '  pack list | pack show <pack id>          kind packs from templates/packs: id, version, name, contents; show: manifest, README, files',
   '  pack add <project dir> <pack id> [--samples] [--skip-existing] [--dry-run]',
   '                                            adds a pack to an existing project; --dry-run prints the plan; a refusal (missing kinds, conflicts) exits with code 1',
+  '  entity new <project dir> <kind> [--id <id>] [--set key=value ...]',
+  '                                            creates an entity: validated like check (required fields, enums, refs), the id from --id or a slug of the title field,',
+  '                                            appended to _order.yaml; a list field takes comma-separated values; refused on errors or an existing id (exit code 1)',
+  '  entity rm <project dir> <kind/id> [--force]  deletes an entity and its _order.yaml line; refused while other entities still reference it, unless --force',
   'Address: kind/id, kind/id#list.key. Common query flags: --limit N (40; 0 = count only), --offset N, --budget CHARS (6000), --json (compact JSON). Unknown flag: exit code 1.',
 ].join('\n');
 

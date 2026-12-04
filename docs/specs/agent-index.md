@@ -111,6 +111,16 @@ node bin/requil.mjs new <target directory> --id <id> --name <name> [--template <
 - Registry: `--registry <file>` (created when it does not exist; the entry goes to its `.local` sibling when that exists) or the default one when one of its files exists (`REQUIL_REGISTRY`, or `examples/registry.yaml` plus `projects/registry.local.yaml` of the repository, where the entry goes to `projects/registry.local.yaml`). The entry is a path relative to the registry file it is written to. Without a registry the project is created but not registered.
 - At the end the command writes the index (`INDEX.md`, `FORMAT.md`, `index/`).
 
+The commands that create and delete one entity (the same planner and guard as the app's entity routes, [format.md](format.md) "App API"):
+
+```
+node bin/requil.mjs entity new <project dir> <kind> [--id <id>] [--set key=value ...]
+node bin/requil.mjs entity rm <project dir> <kind/id> [--force]
+```
+
+- `entity new`: the id from `--id` or a slug of the title field, made unique; `--set` may repeat, a list field takes comma-separated values. Validated like `check`: errors print the findings and end with exit code 1, as do an existing id and an unknown kind; nothing is written then. Otherwise the file and the `_order.yaml` line are written and the index is refreshed.
+- `entity rm`: refused with exit code 1 and the list of referrers while other entities point at the entity (any relation except `mention`), unless `--force`; an unknown entity is exit code 1. The index is refreshed after a delete.
+
 ## 8. Freshness
 
 - Fingerprint: sha256 of the sorted list `path + content` of all content files (the same files that project loading reads: without `ui/`, `plugins/`, `index/`, `INDEX.md`, `FORMAT.md`), the first 12 characters, in `INDEX.md`. Projects from `uses` do not go into the fingerprint.

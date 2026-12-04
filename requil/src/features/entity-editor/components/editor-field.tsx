@@ -1,24 +1,36 @@
 import type { DraftValue } from '../model/editor-draft';
 import type { EditorField as EditorFieldModel } from '../model/editor-fields';
+import { LinkTextControl } from './link-text-control';
 
-type EditorFieldProps = { field: EditorFieldModel; value: DraftValue; error?: string; conflict?: DraftValue; onChange: (value: DraftValue) => void };
+type EditorFieldProps = { field: EditorFieldModel; value: DraftValue; error?: string; conflict?: DraftValue; isAutoFocus?: boolean; onChange: (value: DraftValue) => void };
 
 const TEXT_ROWS = 3;
-
-const conflictText = (value: DraftValue) => (typeof value === 'boolean' ? (value ? 'checked' : 'odznaczone') : value || '(puste)');
 const LINES_ROWS = 4;
 
-const FieldControl = ({ field, value, onChange }: EditorFieldProps) => {
+const conflictText = (value: DraftValue) => (typeof value === 'boolean' ? (value ? 'checked' : 'unchecked') : value || '(empty)');
+
+const FieldControl = ({ field, value, isAutoFocus, onChange }: EditorFieldProps) => {
   const text = typeof value === 'string' ? value : '';
-  if (field.control === 'boolean') return <input type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} />;
+  const focusMark = isAutoFocus ? { 'data-autofocus': true } : {};
+  if (field.control === 'boolean') return <input {...focusMark} type="checkbox" checked={value === true} onChange={(event) => onChange(event.target.checked)} />;
   if (field.control === 'readonly') return <output>{text}</output>;
-  if (field.control === 'text' || field.control === 'lines') {
-    return <textarea rows={field.control === 'text' ? TEXT_ROWS : LINES_ROWS} value={text} onChange={(event) => onChange(event.target.value)} />;
+  if (field.control === 'text' || field.control === 'lines' || field.control === 'string') {
+    return (
+      <LinkTextControl
+        isMultiline={field.control !== 'string'}
+        rows={field.control === 'text' ? TEXT_ROWS : LINES_ROWS}
+        value={text}
+        placeholder={field.placeholder}
+        hasLinks={!!field.links}
+        isAutoFocus={isAutoFocus}
+        onChange={onChange}
+      />
+    );
   }
   if (field.control === 'select') {
     const isMissing = !!text && !field.options.some((option) => option.value === text);
     return (
-      <select value={text} onChange={(event) => onChange(event.target.value)}>
+      <select {...focusMark} value={text} onChange={(event) => onChange(event.target.value)}>
         <option value="">-</option>
         {isMissing && <option value={text}>{text}</option>}
         {field.options.map((option) => (
@@ -29,16 +41,16 @@ const FieldControl = ({ field, value, onChange }: EditorFieldProps) => {
       </select>
     );
   }
-  return <input type={field.control === 'number' ? 'number' : 'text'} value={text} onChange={(event) => onChange(event.target.value)} />;
+  return <input {...focusMark} type="number" value={text} placeholder={field.placeholder} onChange={(event) => onChange(event.target.value)} />;
 };
 
-export const EditorField = ({ field, value, error, conflict, onChange }: EditorFieldProps) => (
+export const EditorField = ({ field, value, error, conflict, isAutoFocus, onChange }: EditorFieldProps) => (
   <label className="bp-editor-field" data-field={field.key} data-control={field.control} data-conflict={conflict != null || undefined} title={field.description}>
     <span>
       {field.label}
       {field.required && <b>*</b>}
     </span>
-    <FieldControl field={field} value={value} onChange={onChange} />
+    <FieldControl field={field} value={value} isAutoFocus={isAutoFocus} onChange={onChange} />
     {!!error && <small>{error}</small>}
     {conflict != null && (
       <small className="bp-editor-conflict" role="status">

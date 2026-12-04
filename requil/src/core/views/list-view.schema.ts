@@ -12,11 +12,11 @@ const ColumnSchema = z.object({
   wide: z.boolean().default(false),
 });
 
-const FilterSchema = z.object({ field: z.string().min(1), label: z.string() });
+export const ListFilterSchema = z.object({ field: z.string().min(1), label: z.string() });
 
 const SortSchema = z.object({ column: z.number().int().min(0), dir: z.enum(['asc', 'desc']).default('asc') });
 
-const CommonKeysSchema = z.object({ state: z.string().default('state'), evidence: z.string().default('evidence') });
+export const CommonKeysSchema = z.object({ state: z.string().default('state'), evidence: z.string().default('evidence') });
 
 const LabelsSchema = z.object({
   kind: z.string().default('Kind'),
@@ -29,6 +29,7 @@ const LabelsSchema = z.object({
   pick: z.string().default('Select an item from the list to see its details.'),
   backrefs: z.string().default('Referenced by'),
   edit: z.string().default('Edit'),
+  delete: z.string().default('Delete'),
   addedBy: z.string().default('Added by'),
   readOnly: z.string().default('read-only'),
   count: z.string().default('items'),
@@ -39,7 +40,7 @@ export const ListViewConfigSchema = z.object({
   columns: z.array(ColumnSchema).default([{ label: 'Id', source: 'id', mono: true, wide: false }]),
   title: TemplateSourceSchema.default('{id}'),
   subtitle: TemplateSourceSchema.optional(),
-  filters: z.array(FilterSchema).default([]),
+  filters: z.array(ListFilterSchema).default([]),
   sort: SortSchema.optional(),
   stateFilter: z.boolean().default(true),
   editable: z.boolean().default(true),
@@ -52,7 +53,7 @@ export type ListViewConfig = z.infer<typeof ListViewConfigSchema>;
 
 export type ListColumn = z.infer<typeof ColumnSchema>;
 
-export type ListFilter = z.infer<typeof FilterSchema>;
+export type ListFilter = z.infer<typeof ListFilterSchema>;
 
 export type ListLabels = z.infer<typeof LabelsSchema>;
 

@@ -6,6 +6,7 @@ A place for the decisions behind the product: what was asked, which options were
 
 - Kind `decision`: `title`, `status` (`open`, `decided`, `dropped`), `date`, `owner`, `features` (the switches it is about, a list of `@feature` references) and the sections Context, Options and Outcome.
 - View `decisions`: a list with status and owner filters.
+- View `decisions-board`: a status board with one column per status; drag a decision to another column to change its status.
 - A detail layout for `decision` in `details.yaml`.
 - Three sample decisions (only with samples on).
 

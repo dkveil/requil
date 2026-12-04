@@ -11,6 +11,8 @@ export type EditorField = {
   control: EditorControl;
   required: boolean;
   description?: string;
+  placeholder?: string;
+  links?: boolean;
   options: EditorOption[];
 };
 
@@ -54,7 +56,8 @@ const scalarField = (bundle: Bundle, key: string, def: FieldDef, optionLabel: Op
   const control = controlFor(def);
   if (!control || !isEditableRef(def)) return null;
   const options = control === 'select' ? optionsFor(bundle, def, optionLabel) : [];
-  return { key, label: key, control, required: !!def.required, description: def.description, options };
+  const links = def.type === 'string' || def.type === 'text';
+  return { key, label: key, control, required: !!def.required, description: def.description, links, options };
 };
 
 const stateField = (stateKey: string): EditorField => ({
@@ -77,6 +80,7 @@ export const buildEditorFields = ({ bundle, kind, stateKey, optionLabel }: Build
     label: section.heading,
     control: section.type === 'list' ? 'lines' : 'text',
     required: false,
+    links: true,
     options: [],
   }));
   return [...scalars, ...state, ...described];

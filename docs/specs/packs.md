@@ -128,7 +128,7 @@ A pack with `plugins/` brings code that runs in the app (the plugin module is lo
 
 | Pack | Adds |
 | --- | --- |
-| `decision-log` | Kind `decision` (title, status `open`, `decided`, `dropped`, date, owner, sections Context, Options, Outcome), the list view `decisions`, a detail layout, three samples. |
+| `decision-log` | Kind `decision` (title, status `open`, `decided`, `dropped`, date, owner, sections Context, Options, Outcome), the list view `decisions`, the status board `decisions-board` (columns by `status`), a detail layout, three samples. |
 | `data-model` | Kind `table` with a `fields` list (name, type, pk, fk to `table`, note), the board `data-model` with record cards and foreign key edges, four samples. |
 | `user-flows` | Kind `step` with a `parent` reference and `next` transitions, the tree `flows`, the board `flow-board` drawn with the card template `cards/step.html`, six samples. |
 | `release-notes` | Kind `release`, the plugin `release-timeline` with the view type `release-timeline` and the rule `release-date` (warning `release-date-missing`), the view `releases`, three samples. |

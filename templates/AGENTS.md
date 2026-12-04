@@ -77,7 +77,7 @@ license: MIT
 contents:
   kinds: [decision]
   cards: []
-  views: [decisions]
+  views: [decisions, decisions-board]
   details: true
   plugins: []
   sample_entities: 3

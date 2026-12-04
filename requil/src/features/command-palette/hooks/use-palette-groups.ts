@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { useActiveViewId, useBundle, useFindings, useProjectActions, useProjectId, useProjectIndex, useRegistry } from '@entities/project';
 import { isConceptKind, showDetails } from '@features/details';
+import { requestEntityCreate } from '@features/entity-lifecycle';
 import { useShellOverlays } from '@features/shortcuts';
 import { useTheme } from '@shared/lib/theme';
 import { buildEntityGroups } from '../model/build-entity-groups';
@@ -32,6 +33,7 @@ export const usePaletteGroups = (query: string): PaletteGroup[] => {
     const shellGroups = buildShellGroups({
       query,
       views: bundle?.views ?? [],
+      kinds: Object.values(bundle?.kinds ?? {}),
       activeView,
       projects: registry.projects,
       activeProject: projectId,
@@ -44,6 +46,7 @@ export const usePaletteGroups = (query: string): PaletteGroup[] => {
         },
         setTheme,
         openOverlay,
+        createEntity: (kind) => requestEntityCreate({ kind, preset: {}, viewId: null, openAs: 'select' }),
       },
     });
     return [...entityGroups, ...shellGroups];

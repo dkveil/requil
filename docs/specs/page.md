@@ -23,13 +23,13 @@ The store keeps the target in `page` (`{ kind, id }` or `null`, action `openPage
 
 A fixed layer (`.bp-page-layer`, above the panels, below dialogs and the palette) with:
 
-1. a sticky bar: the breadcrumb (project name, the plural of the kind, the title) and the actions `Show in view` (only when some view shows the kind; it closes the page and calls `navigate`), `Edit` (only for an entity with its own file) and close,
+1. a sticky bar: the breadcrumb (project name, the plural of the kind, the title) and the actions `Show in view` (only when some view shows the kind; it closes the page and calls `navigate`), `New` (opens the create form for another entity of the same kind; after saving the new entity's page opens), `Edit` and `Delete` (only for an entity with its own file; `Delete` asks for confirmation and names the entities that still link to it, see [views/list.md](views/list.md)) and close,
 2. a centered reading column (`.bp-page`, about 720 px of text): the kind name, the title (`{name}`, `{title}` or the id),
 3. properties (`.bp-page-properties`): the fields that are not text, in file order, with a readable label (`plannedBy` becomes `Planned by`). A `ref` (also to `@feature`, `@concept` and `@stage`) and `children` are link chips, `enum` values and `boolean` values quiet tags, `state` a tag with a colored dot, lists of texts chips, lists of objects a count. The title field, the id field, the text fields, the section fields, the body field and `evidence` are not repeated here,
 4. the texts as Markdown: the free notes, the body field, the sections of the kind in their order (a `## heading` each, `list` sections as bullets) and the remaining `text` fields (with their label as heading),
 5. the shared relations block (outgoing, incoming and mentions) as the backlinks of the page.
 
-`Edit` swaps the properties and texts for the existing edit form (`EntityEditor`); the body field is a multiline field that grows with its content.
+`Edit` swaps the properties and texts for the existing edit form (`EntityEditor`); the body field is a multiline field that grows with its content. Typing `[[` in a text field of the form opens the link autocomplete ([views/list.md](views/list.md), "Link autocomplete").
 
 ## Links on a page
 

@@ -11,13 +11,14 @@ export const createEntityActions = (get: StoreGet): EntityActions => ({
     await get().reloadProject();
   },
 
-  createEntity: async (kind, id, data) => {
-    await createEntityRequest(requireProjectId(get), kind, id, data);
+  createEntity: async (kind, input) => {
+    const created = await createEntityRequest(requireProjectId(get), kind, input);
     await get().reloadProject();
+    return created.id;
   },
 
-  deleteEntity: async (kind, id) => {
-    await deleteEntityRequest(requireProjectId(get), kind, id);
+  deleteEntity: async (kind, id, { force = false } = {}) => {
+    await deleteEntityRequest(requireProjectId(get), kind, id, force);
     await get().reloadProject();
   },
 });

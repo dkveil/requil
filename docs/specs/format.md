@@ -173,6 +173,19 @@ ids: {}
 
 `assemble` builds the document, `disassemble` splits it back into entities and orders. The key order of every object passes both ways unchanged.
 
+## App API: entity routes
+
+The dev server serves the app's API under `/api/projects/<project id>/`. The entity routes:
+
+| Route | Body | Result |
+| --- | --- | --- |
+| `POST entities/<kind>` | `{ id?, data }` | Creates an entity. Without `id` the id is a slug of the kind's title field (`name`, `title`, otherwise the first required or first `string` field; the kind id when it is empty), made unique with `-2`, `-3`. Blank values are dropped, the keys go in the order of the kind's fields, and the file is written by `serializeEntityFile` (front matter, sections or the body field). The id is appended to `_order.yaml` through the Document API; a kind without the file gets one only when it already has entities (otherwise `check` would warn `order-missing`). The project is validated with the new file the way `check` does it, and the errors of the new entity refuse the write: `400 { error, findings }`. An invalid id is `400` (`id-invalid`), an existing one `409`, an unknown kind `404`. Success: `201 { kind, id }` and the generated index is refreshed. |
+| `POST entities/<kind>/<id>` | the data | The same create with an explicit id (the older form). |
+| `PATCH entities/<kind>/<id>` | `{ set?, unset?, sections? }` | `patchEntity`: only the given keys change (comments, key order, notes and other sections stay). The status board uses it with one key. |
+| `DELETE entities/<kind>/<id>[?force=true]` | none | Deletes the file and its `_order.yaml` line. While other entities point at it (any index relation except `mention`) it refuses with `409 { error, referrers }` unless `force` is given. |
+
+The CLI mirrors the first and the last: `entity new` and `entity rm` (below).
+
 ## CLI
 
 `node bin/requil.mjs <command>` or `npm run requil -- <command>`:
@@ -184,6 +197,7 @@ ids: {}
 - `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`: queries for agents, `new`: a new project; described in [agent-index.md](agent-index.md).
 - `concept <project dir> [concept id] [--features a,b,c | --selected]`: the list of concepts or the brief of one concept; see [concepts.md](concepts.md).
 - `map-brief <project dir> [--repo <id>] [--since <rev>]` and `hook <project dir> --repo <id> [--format skill|agents] [--out <file>] [--force]`: the brief for updating the map after changes landed on the main branch and the instructions for application repositories; see [mapping.md](mapping.md).
+- `entity new <project dir> <kind> [--id <id>] [--set key=value ...]`: creates an entity through the same planner as the create route (a list field takes comma-separated values, `number` and `boolean` fields are converted); validation errors print the findings, an existing id or an unknown kind refuses; exit code 1 and nothing written in every refusal. `entity rm <project dir> <kind/id> [--force]`: deletes it, refused with the list of referrers while others point at it. Both refresh the index.
 - `pack list`, `pack show <pack id>`, `pack add <project dir> <pack id> [--samples] [--skip-existing] [--dry-run]`: kind packs from `templates/packs/` added to an existing project, with a plan, refusal on missing kinds or conflicts, and the `packs` record in `project.yaml`; see [packs.md](packs.md).
 - Every command has a list of allowed flags (`src/cli/command-flags.ts`); an unknown flag ends with exit code 1 and suggests the closest one.
 

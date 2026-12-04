@@ -94,7 +94,11 @@
 .bp-list-details header .bp-list-details-nav button:disabled{opacity:.4;cursor:default}
 .bp-list-details header .bp-list-details-nav .bp-list-copy{margin-right:auto}
 
+.bp-list-details header .bp-list-edit.bp-list-delete:hover{border-color:#fca5a5;background:#fef2f2;color:#b91c1c}
+.bp-list-toolbar .bp-new-entity{margin-left:4px}
+
 [data-bp-theme=minimal]{
+  .bp-list-details header .bp-list-edit.bp-list-delete:hover{border-color:var(--m-red-line);background:var(--m-red-bg);color:var(--m-red-text)}
   .bp-list-main,.bp-list-details{border-color:var(--m-line);border-radius:var(--m-radius-lg)}
   .bp-list-toolbar{gap:var(--m-space-2) var(--m-space-3);padding:10px 14px;border-bottom-color:var(--m-line)}
   .bp-list-search{padding:5px 10px;border-color:var(--m-line);border-radius:var(--m-radius);color:var(--m-text);background:var(--m-bg)}

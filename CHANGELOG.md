@@ -4,7 +4,8 @@
 
 ### Map and views
 - Local web app (React, Vite dev server with an API plugin) that renders a project folder as views and writes edits back to the files.
-- View types: board (cards and edges on a pannable, zoomable canvas), tree (compact and full mode), list, document (blocks) and HTML page (sandboxed iframe).
+- View types: board (cards and edges on a pannable, zoomable canvas), tree (compact and full mode), list, status board (`kanban`), document (blocks) and HTML page (sandboxed iframe).
+- Status board (`kanban`): one kind in columns by an `enum` field or the common `state`, with a "No status" column when needed, quiet filled columns and cards, the list search and quick filters, drag and drop or a keyboard "Move to" menu that changes one key in the file (optimistic, rolled back on a refused write), "New" per column with the status preset, and a starter in the add view menu. The `decision-log` pack ships `decisions-board`.
 - Views are managed from the tab bar; the details panel, command palette, shortcuts dialog and the theme switch (light, dark, system) are in the shell.
 - Custom HTML card templates for kinds on boards.
 - Draggable panels, with the legend in its own panel.
@@ -19,6 +20,8 @@
 - A `body` field for kinds of notes and pages: the whole Markdown body of the file is one field, read and written byte for byte.
 - The entity page: a full page reading view with properties, Markdown texts and backlinks, opened from the details panel, a list row, the command palette or the URL, with page to page navigation, browser back and a hover preview for every wikilink.
 - The details of a feature always show the documents that point at it; a link to a concept or stage reveals it in the concepts panel.
+- Writing in the app: "New" in the list toolbar, the command palette, the entity page and every status board column opens the edit form in create mode (required fields first, the rest under "More fields", an optional id derived from the title), validated like `check` before anything is written; "Delete" in the page and the list details asks for confirmation and names what still links to the entity.
+- Link autocomplete: `[[` in a text field of the edit form opens a popup of entities, features, concepts and stages that inserts the full wikilink, with keyboard control, undo and IME safety.
 
 ### Concepts and stages
 - Concepts: named sets of features stored in `concepts/<id>.yaml`, with status, color and group; a concepts panel on the left and per-concept hiding of features in every view.
@@ -27,7 +30,7 @@
 
 ### Agent index and CLI
 - Generated `INDEX.md`, `FORMAT.md` and `index/*.tsv` that let an agent read a project in a few thousand characters.
-- CLI: `check`, `index`, `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`, `concept`, `export`, `import-json`, `new`, `map-brief`, `hook` and `pack`.
+- CLI: `check`, `index`, `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`, `concept`, `export`, `import-json`, `new`, `map-brief`, `hook`, `pack` and `entity new` / `entity rm` (create with validation and a derived id; delete guarded by the entities that still point at it).
 - `check` validates entities, references, switches, concepts, views, tracked repositories and project plugin rules, and exits with code 1 on errors.
 
 ### Repository support
