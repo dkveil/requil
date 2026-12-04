@@ -2,8 +2,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runTypeScript } from '../../bin/run-ts.mjs';
-import { launchBrowser, openPage } from '../parity/browser.mjs';
-import { TEMPLATES_DIR } from '../parity/paths.mjs';
+import { launchBrowser, openPage } from '../support/browser.mjs';
+import { TEMPLATES_DIR } from '../support/paths.mjs';
 import { startLibServer } from './lib-server.mjs';
 
 const suite = fileURLToPath(new URL('./templates-test.ts', import.meta.url));

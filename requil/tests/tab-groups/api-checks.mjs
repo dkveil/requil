@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { TOOL_ROOT } from '../parity/paths.mjs';
+import { TOOL_ROOT } from '../support/paths.mjs';
 import { FLOW_VIEW, GROUPS_PROJECT, PLAIN_PROJECT } from './fixture-projects.mjs';
 import { check, readView } from './page-helpers.mjs';
 

@@ -51,4 +51,4 @@ A change in behavior also changes the matching document in `docs/specs/` in the 
 
 ## Tests without local fixtures
 
-Some tests compare against private local material (the reference page and private projects). On a machine without it they skip and report that they skipped; they do not fail. Public tests use `examples/demo`.
+Some tests use private local material (the reference page for the round-trip and engine tests, and private projects). On a machine without it they skip and report that they skipped; they do not fail. Public tests use `examples/demo`.

@@ -5,13 +5,13 @@
 ### Map and views
 - Local web app (React, Vite dev server with an API plugin) that renders a project folder as views and writes edits back to the files.
 - View types: board (cards and edges on a pannable, zoomable canvas), tree (compact and full mode), list, document (blocks) and HTML page (sandboxed iframe).
-- Views are managed from the tab bar; the details panel, command palette, shortcuts dialog and light, dark and minimal themes are in the shell.
+- Views are managed from the tab bar; the details panel, command palette, shortcuts dialog and the theme switch (light, dark, system) are in the shell.
 - Custom HTML card templates for kinds on boards.
 - Draggable panels, with the legend in its own panel.
-- Tree view outside the classic theme: a click in the screen map focuses the entry (smooth zoom to its subtree, the rest dimmed) instead of filtering, an eye button per entry hides its subtree from the diagram, the legend is a collapsible island in the bottom right corner and the `auto` card mode is not offered.
-- The closed features button is draggable and shares its position with the features panel; the closed panel buttons look like one set of islands in the minimal themes.
+- Tree view: a click in the screen map focuses the entry (smooth zoom to its subtree, the rest dimmed) instead of filtering, an eye button per entry hides its subtree from the diagram, the legend is a collapsible island in the bottom right corner and the card mode offers compact and full.
+- The closed features button is draggable and shares its position with the features panel; the closed panel buttons look like one set of islands.
 - Tab groups: views with the same `tabGroup` share one tab with a list of them; move a view to a group, rename a group or ungroup from the tab menus, or pick a group in the new view dialog. Edits change only the touched lines of the view files.
-- The zoom bar uses icon buttons outside the classic theme, and the project menu is shorter: the current project on top, one line per other project, a compact section for search, findings and shortcuts, and the theme as one segmented control.
+- The zoom bar uses icon buttons, and the project menu is shorter: the current project on top, one line per other project, a compact section for search, findings and shortcuts, and the theme as one segmented control.
 
 ### Concepts and stages
 - Concepts: named sets of features stored in `concepts/<id>.yaml`, with status, color and group; a concepts panel on the left and per-concept hiding of features in every view.
@@ -36,3 +36,6 @@
 - Kind packs in `templates/packs/` that add kinds, views, card templates, detail layouts, samples and plugins to an existing project: `requil pack list | show | add`, `GET /api/packs`, `POST /api/projects/:id/packs` and "Add from a pack…" in the tab bar, with a plan shown before anything is written, refusal on missing kinds or conflicts, `--skip-existing` and a `packs` record in `project.yaml`. Shipped packs: `decision-log`, `data-model`, `user-flows` and `release-notes` (a plugin with a timeline view type and a check rule).
 - Agent skills `requil-read`, `requil-edit`, `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code` and the contributor skill `requil-dev`.
 - Repository layout with `templates/`, `skills/`, `examples/`, a git-ignored `projects/` workspace and documents for contributors.
+
+### Removed
+- The classic theme (the 1:1 reproduction of the reference page), its reference mode and the reference comparison suite (`test:parity`, `test:screenshots`) were retired. The look is now `base.css` plus the minimal layer, with three color schemes: light, dark and system (the default). Old `?theme=` values and saved preferences (`minimal`, `minimal-dark`, `minimal-system`, `classic`) still work. A saved tree `focus` and the `auto` card mode are still read and ignored.

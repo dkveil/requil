@@ -9,7 +9,7 @@ import { checkDeterminism, checkFreshnessAndLinks, checkLinkedProject } from './
 import { copyProjects } from './project-copy';
 import { checkReviewFindings, checkReviewHierarchy, checkReviewQueries } from './checks-review';
 import { checkTypedRefs } from './checks-typed-refs';
-import { PROJECTS_DIR } from '../parity/paths.mjs';
+import { PROJECTS_DIR } from '../support/paths.mjs';
 
 const PANEL = 'reference-project';
 const MODEL = 'product-model';

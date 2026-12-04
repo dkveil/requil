@@ -1,4 +1,4 @@
-import { TOOL_ROOT } from '../parity/paths.mjs';
+import { TOOL_ROOT } from '../support/paths.mjs';
 import { findFreePort } from '../views/views-server.mjs';
 
 const LOCALHOST = '127.0.0.1';

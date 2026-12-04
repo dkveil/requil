@@ -21,7 +21,7 @@ import {
   stableJson,
 } from './normalize';
 import { buildPatternBundle } from './pattern-bundle';
-import { localProjectDir, REFERENCE_HTML } from '../parity/paths.mjs';
+import { localProjectDir, REFERENCE_HTML } from '../support/paths.mjs';
 
 type Json = Record<string, unknown>;
 

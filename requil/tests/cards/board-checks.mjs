@@ -84,7 +84,7 @@ const cardCenter = async (page, id) => {
 
 export const interactionChecks = async ({ page, errors, url }) => {
   const before = errors.length;
-  await openBoard(page, url, 'demo', 'classic');
+  await openBoard(page, url, 'demo', 'light');
   const start = await page.evaluate(readBoard, TEMPLATE_KEY);
   const card = start.cards.find((candidate) => candidate.template === TEMPLATE_KEY);
   const center = card ? await cardCenter(page, card.id) : null;
@@ -128,7 +128,7 @@ export const wideCardCheck = async ({ page, errors, url, projects, screenshot })
   await writeFile(file, original.replace('width: 300', 'width: 460'), 'utf8');
   try {
     await page.waitForTimeout(SETTLE_MS * 2);
-    await openBoard(page, url, 'demo', 'classic');
+    await openBoard(page, url, 'demo', 'light');
     await page.click('#bp-auto-layout');
     await page.waitForTimeout(SETTLE_MS);
     const board = await page.evaluate(readBoard, TEMPLATE_KEY);

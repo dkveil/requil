@@ -4,16 +4,16 @@ import { LegendSections } from './legend-sections';
 import { useTreeViewContext } from './tree-view-context';
 import '../flow-legend.css';
 
-type FlowLegendProps = { isOpen: boolean; reservesSpace: boolean };
+type FlowLegendProps = { isOpen: boolean };
 
 const LEGEND_PANEL_ID = 'flow-legend';
 const LEGEND_ID = 'bp-flow-legend';
 
-export const FlowLegend = ({ isOpen, reservesSpace }: FlowLegendProps) => {
+export const FlowLegend = ({ isOpen }: FlowLegendProps) => {
   const { model, actions } = useTreeViewContext();
   const { panelRef, handleProps } = useFloatingPanel(LEGEND_PANEL_ID);
   const hasLegend = !!model.config.variant || !!model.config.group;
-  useLegendSpace(LEGEND_ID, hasLegend && reservesSpace);
+  useLegendSpace(LEGEND_ID, hasLegend);
   if (!hasLegend) return null;
   return (
     <aside id={LEGEND_ID} aria-labelledby="bp-flow-legend-title" ref={panelRef}>

@@ -65,26 +65,13 @@ export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, 
     return switchValues[alias.switch] ? alias.on : alias.off;
   };
 
-  const findAnchor = (target: string): TreeNode | null => {
-    const anchor = resolveAnchor(target);
-    if (!anchor) return null;
-    const search = (node: TreeNode): TreeNode | undefined =>
-      texts.anchorOf(node) === anchor ? node : visibleChildren(node).map(search).find(Boolean);
-    return allRoots.map(search).find(Boolean) ?? null;
-  };
-
-  const visibleRoots = (focus: string) => {
-    const focused = focus ? findAnchor(focus) : null;
-    return focused ? [focused] : allRoots;
-  };
-
-  const visibleNodes = (focus: string) => {
+  const visibleNodes = () => {
     const entries: VisibleEntry[] = [];
     const collect = (node: TreeNode, parent: TreeNode | null) => {
       entries.push({ node, parent });
       for (const child of visibleChildren(node)) collect(child, node);
     };
-    for (const root of visibleRoots(focus)) collect(root, null);
+    for (const root of allRoots) collect(root, null);
     return entries;
   };
 
@@ -109,8 +96,6 @@ export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, 
     ancestorsOf,
     isRef,
     resolveAnchor,
-    findAnchor,
-    visibleRoots,
     visibleNodes,
     isShown,
     anchorName,

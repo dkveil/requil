@@ -26,7 +26,7 @@ export const copyWorkspace = async (target) => {
 };
 
 const copyProjects = async () => {
-  const root = await mkdtemp(join(tmpdir(), 'blueprint-parity-'));
+  const root = await mkdtemp(join(tmpdir(), 'requil-tests-'));
   const registry = await copyWorkspace(join(root, 'projects'));
   return { root, registry };
 };

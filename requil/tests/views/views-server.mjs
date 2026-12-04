@@ -2,8 +2,8 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer as createNetServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TOOL_ROOT } from '../parity/paths.mjs';
-import { copyWorkspace } from '../parity/tool-server.mjs';
+import { TOOL_ROOT } from '../support/paths.mjs';
+import { copyWorkspace } from '../support/tool-server.mjs';
 import { writeMinimalProject } from './minimal-project.mjs';
 
 const LOCALHOST = '127.0.0.1';

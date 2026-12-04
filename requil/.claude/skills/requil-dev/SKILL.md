@@ -1,6 +1,6 @@
 ---
 name: requil-dev
-description: Develops the Requil tool itself (code in requil/src, tests in tests/). Covers layers and aliases, code conventions (zero comments, kebab-case, arrow functions, type, no any, a core with no domain knowledge), recipes for a new view type, a new details block type and a new CLI command, the test gate and the 1:1 rule with the reference page (DOM contract, classic theme untouchable). Use for any change to the tool code, for example "add a view type", "add a CLI command", "fix a bug in the tool", "fix the Requil tool", "change the core".
+description: Develops the Requil tool itself (code in requil/src, tests in tests/). Covers layers and aliases, code conventions (zero comments, kebab-case, arrow functions, type, no any, a core with no domain knowledge), recipes for a new view type, a new details block type and a new CLI command, the look (base.css plus the minimal layer) and the test gate. Use for any change to the tool code, for example "add a view type", "add a CLI command", "fix a bug in the tool", "fix the Requil tool", "change the core".
 ---
 
 # requil-dev: developing the tool
@@ -35,12 +35,12 @@ Imports go down the layers, between folders through the barrel `index.ts` (an ex
 - No new dependencies and no `package.json` changes without the owner's consent.
 - All code, UI text, documents, agent instructions and commit messages are in English. Documents contain no em dashes or en dashes.
 
-## The 1:1 rule with the reference page
+## Look and fixtures
 
-- `reference/reference-project/db-playground.html` (path from the repository root) is the reference page: the project `reference-project` must give the same DOM, texts and geometry. The directories `reference/` and `legacy/` are read-only.
-- DOM contract: the classes and ids of the reference page with the `bp-` prefix, `data-*` attributes unchanged, `data-bp-*` free for the tool.
-- `src/app/styles/classic.css` (the classic theme) must not be touched. New styles go into separate files; the minimal theme only under `[data-bp-theme=minimal]` (`docs/specs/ui-theme.md`).
-- Do not change the content of `projects/reference-project/`: it is the fixture of the lossless round trip and comparison tests.
+- The look is `src/app/styles/base.css` (the base stylesheet) plus `src/app/styles/theme-minimal.css` (the minimal layer on top, all rules under `[data-bp-theme=minimal]`, the dark values under `[data-bp-scheme=dark]`). Both are ordinary code. Keep the layering: do not flatten selectors or move layer rules into the base. Feature styles live next to the feature, with their minimal rules under the same attribute. `index.html` sets `data-bp-theme="minimal"`; the color scheme is `light`, `dark` or `system` (`docs/specs/ui-theme.md`).
+- Class and id names use the `bp-` prefix; `data-bp-*` attributes are free for the tool.
+- The directories `reference/` and `legacy/` (paths from the repository root) are read-only.
+- Do not change the content of `projects/reference-project/`: it is the fixture of the lossless round trip and the engine tests.
 
 ## Test gate (before handing over)
 
@@ -52,14 +52,16 @@ npm run test:engine      # switch engine against the reference code
 npm run test:core        # the core on a sample project
 npm run test:index       # index budgets, determinism, freshness
 npm run test:editor      # editing through the server and patchEntity keeps comments and order
-npm run test:parity      # Playwright: reference page against the tool (long; narrow it: node tests/parity/run.mjs --only=model)
 npm run test:views       # views on a minimal project and on product-model, plugin rules in the UI, boards without positions
 npm run test:templates   # templates/ (projects, cards, packs) and examples/: template.yaml, declared contents, check on a copy, card sanitizer, pack install
 npm run test:packs       # pack plan and install, conflicts, YAML merges, CLI exit codes, API routes
+npm run test:cards       # HTML cards on the board in every color scheme, the card sanitizer
+npm run test:tree-focus  # tree view focus, layer visibility, legend island, features button drag
+npm run test:tab-groups  # tab groups, project menu, zoom bar, theme switch and ?theme= links
 npm run check -- ../projects/reference-project   # 0 errors, 0 warnings
 ```
 
-The suites that need local-only fixtures (`../projects/reference-project`, `../projects/product-model`, `../reference/`) print `SKIPPED: local fixture <path> is not present` and exit 0 when one is missing; `REQUIL_LOCAL_FIXTURES=<dir>` replaces the repository root for that lookup. Public fixtures are `../examples/demo` and `../examples/sandbox`; tests copy projects to a temporary directory.
+The suites that need local-only fixtures (`../projects/reference-project`, `../projects/product-model`, `../reference/`) print `SKIPPED: local fixture <path> is not present` and exit 0 when one is missing; `REQUIL_LOCAL_FIXTURES=<dir>` replaces the repository root for that lookup. Public fixtures are `../examples/demo` and `../examples/sandbox`; tests copy projects to a temporary directory. Shared helpers (paths, browser launch, a server on a copy of the projects) are in `tests/support/`; screenshots go to the git-ignored `tests/out/`.
 
 Run the tests that concern your change while you work, and the whole gate before handing over. Report the result with numbers from the output, not with the word "works". A change to the index generator changes the `INDEX.md`/`index/` of the projects: refresh them with `npm run check -- ../projects/<id>` (and `../examples/<id>` for the tracked examples) and describe it in the report.
 

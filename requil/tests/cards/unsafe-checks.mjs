@@ -66,7 +66,7 @@ export const unsafeTemplateCheck = async ({ browser, openPage, url, screenshot }
     dialog.dismiss().catch(() => {});
   });
   try {
-    await openBoard(page, url, UNSAFE_PROJECT_ID, 'classic');
+    await openBoard(page, url, UNSAFE_PROJECT_ID, 'light');
     const card = page.locator('#bp-tables > [data-id="evil"]');
     await card.locator('h2').hover();
     await card.locator('h2').click();

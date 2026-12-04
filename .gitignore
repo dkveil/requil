@@ -8,11 +8,6 @@ dist/
 /legacy/
 /conventions/
 /projects/
-/docs/parity/reference/
-/docs/parity/tool/
-/docs/parity/minimal/
-/docs/parity/minimal-dark/
-/docs/parity/pixel-diff.json
 /GOAL.md
 /GOAL.adapted.md
 /01-spec-and-core.md

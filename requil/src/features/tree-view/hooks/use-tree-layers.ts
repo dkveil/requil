@@ -7,7 +7,6 @@ type UseTreeLayersParams = {
   model: TreeModel | null;
   state: UseTreeViewStateResult;
   spot: Spotlight;
-  isVisible: (id: string) => boolean;
   request: (request: ViewRequest) => void;
   clearSelection: () => void;
 };
@@ -20,8 +19,8 @@ export type TreeLayerActions = {
   showAll: () => void;
 };
 
-export const useTreeLayers = ({ model, state, spot, isVisible, request, clearSelection }: UseTreeLayersParams): TreeLayerActions => {
-  const { focus, spotlight, hidden } = state;
+export const useTreeLayers = ({ model, state, spot, request, clearSelection }: UseTreeLayersParams): TreeLayerActions => {
+  const { spotlight, hidden } = state;
   const pathOf = (id: string) => [id, ...(model?.ancestorsOf(id) ?? [])];
   const unhidden = (id: string) => {
     const path = pathOf(id);
@@ -33,7 +32,6 @@ export const useTreeLayers = ({ model, state, spot, isVisible, request, clearSel
 
   const reveal = (id: string) =>
     apply({
-      ...(!!focus && !isVisible(id) && { focus: '' }),
       ...(!!spot && !spot.has(id) && { spotlight: '' }),
       ...unhidden(id),
     });

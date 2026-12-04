@@ -114,9 +114,9 @@ An agent reads a project cheaply: `INDEX.md` first (it gives the `requil` shorth
 
 Addresses, index files (`edges.tsv` with the `condition` column), condition notation, relations, token budgets and freshness: `../docs/specs/agent-index.md`.
 
-## Themes
+## Look and color schemes
 
-Two themes with the same DOM: classic (the default, the 1:1 style of the reference page, `src/app/styles/classic.css`) and minimal (the overlay `src/app/styles/theme-minimal.css`) in a light and a dark variant. Pick one in the project menu (section "Theme"); the choice is remembered in the browser's `localStorage` (`blueprint.theme`); the parameter `?theme=minimal|minimal-dark|minimal-system|classic` takes precedence. Description: `../docs/specs/ui-theme.md`.
+One look, defined by `src/app/styles/base.css` plus the minimal layer `src/app/styles/theme-minimal.css`, with three color schemes: light, dark and system (the default, follows the operating system). Pick one in the project menu (section "Theme"); the choice is remembered in the browser's `localStorage` (`blueprint.theme`); the parameter `?theme=light|dark|system` takes precedence (the old values `minimal`, `minimal-dark`, `minimal-system` and `classic` still work). Description: `../docs/specs/ui-theme.md`.
 
 ## Command palette and shortcuts
 
@@ -147,11 +147,12 @@ Code: `src/features/command-palette/`, `src/features/shortcuts/` (state of the s
 | `npm run test:views` | Playwright: a tree from a children field and from a reference to the parent, the `product-model` tree, a plugin with only `rules.ts` in the CLI, plugin rules on the findings list in the app, `product-model` boards without `ui/` (placing nodes that have no position, 0 overlaps, saving the layout) |
 | `npm run test:concepts` | concepts: loading and checking `concepts/<id>.yaml`, masking the switch state, the concept brief, creating and updating concepts through the server |
 | `npm run test:templates` | the templates in `../templates/` and the examples in `../examples/`: `template.yaml` against `../docs/schemas/template.v1.json`, declared `contents` against the files, `check` on a temporary copy, the committed index of the examples, the HTML card sanitizer on every card template |
-| `npm run test:parity` | Playwright: the reference page and the tool side by side in 23 states (content, geometry, console errors, node overlaps); `--theme=minimal|minimal-dark` for the minimal theme. Description: `../docs/parity/README.md` |
-| `npm run test:screenshots` | screenshots to `../docs/parity/` and a pixel comparison of the reference page with the tool |
-| `npm test` | all the `test:*` scripts above except the screenshots, in sequence |
+| `npm run test:cards` | HTML card templates on the board in every color scheme, drag, click, "Arrange" without overlaps, the sanitizer against a malicious template |
+| `npm run test:tree-focus` | Playwright: the tree view focus, layer visibility, the legend island and the draggable closed features button |
+| `npm run test:tab-groups` | Playwright: tab groups, the project menu, the zoom bar, the theme switch and every `?theme=` value |
+| `npm test` | every `test:*` script in sequence (also `test:repo`, `test:mapping`, `test:packs`) |
 
-Tests work on copies of the projects in a temporary directory: they do not change `../projects/` or `../examples/` and do not create `ui/` there. The public tests use `../examples/`. The suites that need the local-only fixtures (`../projects/reference-project`, `../projects/product-model`, `../reference/`) print `SKIPPED: local fixture <path> is not present` and exit with code 0 when one is missing; the `REQUIL_LOCAL_FIXTURES` variable replaces the repository root for that lookup (point it at a directory that does not exist to see the skips).
+Tests work on copies of the projects in a temporary directory: they do not change `../projects/` or `../examples/` and do not create `ui/` there. The public tests use `../examples/`. The suites that need the local-only fixtures (`../projects/reference-project`, `../projects/product-model`, `../reference/`) print `SKIPPED: local fixture <path> is not present` and exit with code 0 when one is missing; the `REQUIL_LOCAL_FIXTURES` variable replaces the repository root for that lookup (point it at a directory that does not exist to see the skips). Screenshots that the suites take go to the git-ignored `tests/out/`. Shared test helpers (paths, browser launch, a server on a copy of the projects) live in `tests/support/`.
 
 ## Skills and `AGENTS.md`
 

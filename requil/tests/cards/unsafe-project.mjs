@@ -12,7 +12,8 @@ const TEMPLATE = `<style>
 .expr { width: expression(alert(1)); }
 </style>
 <script>window.${PWNED_KEY} = 'script';</script>
-<h2 class="safe" onclick="window.${PWNED_KEY}='onclick'" onmouseover="window.${PWNED_KEY}='hover'">{name}</h2>
+<h2 onclick="window.${PWNED_KEY}='onclick'" onmouseover="window.${PWNED_KEY}='hover'">{name}</h2>
+<div class="safe">template color</div>
 <a class="js-link" href="javascript:window.${PWNED_KEY}='href'">js link</a>
 <a class="data-link" href="{link}">data link</a>
 <img src="${TRAP_ORIGIN}/pixel.png" onerror="window.${PWNED_KEY}='img'">

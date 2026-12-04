@@ -1,6 +1,6 @@
 import { cp, mkdir, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import { EXAMPLES_DIR } from '../parity/paths.mjs';
+import { EXAMPLES_DIR } from '../support/paths.mjs';
 
 export const PLAIN_PROJECT = { id: 'tabs-plain', name: 'Plain tabs', views: [['home', 'Home'], ['notes', 'Notes'], ['guide', 'Guide']] };
 export const GROUPS_PROJECT = { id: 'tabs-groups', name: 'Grouped tabs' };

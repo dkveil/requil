@@ -105,4 +105,4 @@ Output: lines `ERROR <file>: <path>: <message>. [code]` and `warning ... [code]`
 
 ## Note about the `reference-project` project
 
-It reproduces the reference page byte for byte: every content change breaks `npm run test:roundtrip` and `test:parity` in the tool. Practice and test on a copy of the directory (for example in a temporary directory), unless the user explicitly wants to change this project.
+It reproduces the reference page byte for byte: every content change breaks `npm run test:roundtrip` and `test:engine` in the tool. Practice and test on a copy of the directory (for example in a temporary directory), unless the user explicitly wants to change this project.

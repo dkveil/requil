@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { registerBuiltInViews } from '@features/views';
 import { applyTheme, resolveInitialTheme } from '@shared/lib/theme';
 import { App } from './app';
-import './styles/classic.css';
+import './styles/base.css';
 import './styles/shell.css';
 import './styles/theme-minimal.css';
 

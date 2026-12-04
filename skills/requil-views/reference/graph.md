@@ -71,7 +71,7 @@ Template language:
 
 Rules that keep a card consistent with the built-in ones:
 
-- Build from `header` > `h2` + `p`, `ul` > `li` > `b`, `span`, `em` (badge), `footer`: the themes already style them inside a card (classic, minimal, minimal-dark).
+- Build from `header` > `h2` + `p`, `ul` > `li` > `b`, `span`, `em` (badge), `footer`: the look already styles them inside a card (`base.css` plus `theme-minimal.css`, in the light and the dark scheme).
 - Colors: `currentColor`, `var(--bp-accent)` (the node `accent`), `color-mix(... transparent)`. No fixed colors, they break the dark theme.
 - Do not print the kind in the template when the node has `label` (the kind strip already shows it).
 - Classes are used as written (no `bp-` prefix). Card size: `width` in the node config or `& { width: ... }` in the style; edges and "Arrange" use the measured width.

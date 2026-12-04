@@ -6,11 +6,11 @@ import { FlowIndexBody } from './flow-index-body';
 import { useTreeViewContext } from './tree-view-context';
 import '../flow-index.css';
 
-type FlowIndexProps = { state: UseTreeViewStateResult; isFull: boolean; hasLegend: boolean };
+type FlowIndexProps = { state: UseTreeViewStateResult; isFull: boolean };
 
 const INDEX_PANEL_ID = 'flow-index';
 
-export const FlowIndex = ({ state, isFull, hasLegend }: FlowIndexProps) => {
+export const FlowIndex = ({ state, isFull }: FlowIndexProps) => {
   const { model, actions } = useTreeViewContext();
   const { panelRef, handleProps } = useFloatingPanel(INDEX_PANEL_ID);
   const entries = useMemo(
@@ -30,7 +30,7 @@ export const FlowIndex = ({ state, isFull, hasLegend }: FlowIndexProps) => {
         {model.config.labels.index}
         <span>{entries.length}</span>
       </button>
-      {state.indexOpen && <FlowIndexBody state={state} isFull={isFull} hasLegend={hasLegend} entries={entries} />}
+      {state.indexOpen && <FlowIndexBody state={state} isFull={isFull} entries={entries} />}
     </aside>
   );
 };

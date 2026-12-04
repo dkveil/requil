@@ -76,7 +76,7 @@ Creating from a repository clones into the directory where new projects go (`pro
   - Errors of the dialogs show inside the dialog; errors of the menu actions in the error line at the bottom of the app (`reportSaveError`).
 - Project switcher button: next to the error badge a quiet `↓N` badge when there is something to pull and a small dot when the project directory has uncommitted changes.
 - Notice: when the open project has commits to pull, a small notice at the bottom right says "The map changed in the repository: N new commits" with a "Pull" button and a dismiss button. A dismissed notice comes back only when more commits arrive.
-- None of this renders when `isRepo` is false, so the 1:1 tests (run on copies outside any repository) see the same DOM as before. Styles: `requil/src/features/repository/repository.css`, the minimal theme under `[data-bp-theme=minimal]` with `--m-*` variables.
+- None of this renders when `isRepo` is false, so the browser tests (run on copies outside any repository) see no repository parts. Styles: `requil/src/features/repository/repository.css`, the minimal layer under `[data-bp-theme=minimal]` with `--m-*` variables.
 
 ## Monitor
 

@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { TOOL_ROOT } from '../parity/paths.mjs';
+import { TOOL_ROOT } from '../support/paths.mjs';
 import { findFreePort } from '../views/views-server.mjs';
 import { writeFixtureProject } from './fixture-project.mjs';
 

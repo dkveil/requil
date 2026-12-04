@@ -12,11 +12,10 @@ type FullTreeProps = {
   roots: TreeNode[];
   entries: VisibleEntry[];
   layout: FullTreeLayout | null;
-  headingOf: (root: TreeNode) => string;
 };
 
-export const FullTree = ({ treeRef, roots, entries, layout, headingOf }: FullTreeProps) => {
-  const { spot } = useTreeViewContext();
+export const FullTree = ({ treeRef, roots, entries, layout }: FullTreeProps) => {
+  const { model, spot } = useTreeViewContext();
   return (
     <div className="bp-tree" ref={treeRef} style={layout ? { width: layout.width, height: layout.height } : undefined}>
       <svg>
@@ -41,7 +40,7 @@ export const FullTree = ({ treeRef, roots, entries, layout, headingOf }: FullTre
         const top = layout?.headings.get(root.id);
         return (
           <h1 key={root.id} className="bp-group" data-heading={root.id} style={top != null ? { top } : undefined} {...outsideProps(spot, root.id)}>
-            {headingOf(root)}
+            {model.heading(root)}
           </h1>
         );
       })}

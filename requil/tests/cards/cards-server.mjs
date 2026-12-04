@@ -1,7 +1,7 @@
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { EXAMPLES_DIR, TOOL_ROOT } from '../parity/paths.mjs';
+import { EXAMPLES_DIR, TOOL_ROOT } from '../support/paths.mjs';
 import { findFreePort } from '../views/views-server.mjs';
 import { UNSAFE_PROJECT_ID, writeUnsafeProject } from './unsafe-project.mjs';
 

@@ -14,7 +14,7 @@ Skills in the Agent Skills format (`SKILL.md` with the frontmatter `name` and `d
 | `requil-views` | the views `list`, `graph`, `tree`, `doc`, `details.yaml`, `switches.yaml` on verified examples | 84 |
 | `requil-plugin` | a project plugin: renderer, view with context, rules (with a trial that gives a warning), the importer interface, plugin or core | 75 |
 | `requil-map-code` | mapping code and production onto entities with `state: built` and `evidence`, in portions, without guessing | 66 |
-| `requil-dev` | developing the tool: layers, conventions, recipes (view type, block, command), the test gate, the 1:1 rule | 67 |
+| `requil-dev` | developing the tool: layers, conventions, recipes (view type, block, command), the look, the test gate | 74 |
 
 Standing instructions:
 

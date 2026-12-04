@@ -1,12 +1,9 @@
 import { useMemo } from 'react';
 import { useProjectActions, useRenderer } from '@entities/project';
-import { useHasConcepts } from '@features/concepts';
 import type { TreeChipLink, TreeViewConfig } from '@core/views/tree-view.schema';
 import { Canvas } from '@shared/components';
 import { useHoverHighlight } from '../hooks/use-hover-highlight';
 import { useTreeView } from '../hooks/use-tree-view';
-import type { TreeNode } from '../model/build-tree-nodes';
-import type { TreeModel } from '../model/tree-model';
 import { CompactDiagram } from './compact-diagram';
 import { FlowIndex } from './flow-index';
 import { FlowLegend } from './flow-legend';
@@ -16,14 +13,10 @@ import { TreeViewContext, type TreeViewContextValue } from './tree-view-context'
 
 type TreeViewCanvasProps = { viewId: string; config: TreeViewConfig };
 
-const headingFor = (model: TreeModel, focus: string) => (root: TreeNode) =>
-  focus ? model.renderText(model.config.labels.focusHeading, model.nodeScope(root)) : model.heading(root);
-
 export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
   const tree = useTreeView(viewId, config);
   useHoverHighlight(tree.layerRef);
   const { navigate } = useProjectActions();
-  const hasConcepts = useHasConcepts();
   const screenRenderer = useRenderer(config.screen?.renderer ?? '');
   const { model, state, isFull, actions, roots, entries, spot } = tree;
   const context = useMemo<TreeViewContextValue | null>(
@@ -34,8 +27,6 @@ export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
     [model, actions, screenRenderer, spot, navigate],
   );
   if (!model || !context) return null;
-  const headingOf = headingFor(model, state.focus);
-  const hasLegendIsland = hasConcepts || !state.isReference;
   return (
     <TreeViewContext value={context}>
       <Canvas
@@ -46,17 +37,17 @@ export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
         onPress={actions.handlePress}
         overlay={
           <>
-            <FlowIndex state={state} isFull={isFull} hasLegend={!hasLegendIsland} />
-            {hasLegendIsland && <FlowLegend isOpen={state.legendOpen} reservesSpace={!state.isReference} />}
+            <FlowIndex state={state} isFull={isFull} />
+            <FlowLegend isOpen={state.legendOpen} />
             <NodeDetail entry={tree.detailEntry} />
           </>
         }
       >
         <div id="bp-flows-layer" ref={tree.layerRef}>
           {isFull ? (
-            <FullTree treeRef={tree.treeRef} roots={roots} entries={entries} layout={tree.fullLayout} headingOf={headingOf} />
+            <FullTree treeRef={tree.treeRef} roots={roots} entries={entries} layout={tree.fullLayout} />
           ) : (
-            <CompactDiagram roots={roots} entries={entries} selected={tree.selected} showThumbs={state.showThumbs} headingOf={headingOf} />
+            <CompactDiagram roots={roots} entries={entries} selected={tree.selected} showThumbs={state.showThumbs} />
           )}
         </div>
       </Canvas>

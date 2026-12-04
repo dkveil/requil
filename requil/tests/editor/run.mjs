@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { runTypeScript } from '../../bin/run-ts.mjs';
-import { localProjectDir, skipWithoutLocalFixtures } from '../parity/paths.mjs';
-import { startToolServer } from '../parity/tool-server.mjs';
+import { localProjectDir, skipWithoutLocalFixtures } from '../support/paths.mjs';
+import { startToolServer } from '../support/tool-server.mjs';
 
 const suite = fileURLToPath(new URL('./editor-test.ts', import.meta.url));
 const LOCAL_FIXTURES = [localProjectDir('product-model')];

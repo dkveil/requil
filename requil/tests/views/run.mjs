@@ -2,8 +2,8 @@ import { execFile } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { launchBrowser, openPage } from '../parity/browser.mjs';
-import { localProjectDir, PARITY_DOCS_DIR, skipWithoutLocalFixtures, TOOL_ROOT } from '../parity/paths.mjs';
+import { launchBrowser, openPage } from '../support/browser.mjs';
+import { localProjectDir, SCREENSHOTS_DIR, skipWithoutLocalFixtures, TOOL_ROOT } from '../support/paths.mjs';
 import { checkGraphPlacement, openGraphView, removeProjectUi } from './graph-placement.mjs';
 import { MINIMAL_NODE_COUNT, MINIMAL_PROJECT_ID, MINIMAL_VIEWS, RULES_ONLY_FINDING } from './minimal-project.mjs';
 import { checkPluginRulesInUi } from './plugin-rules-ui.mjs';
@@ -13,8 +13,8 @@ import { startViewsServer } from './views-server.mjs';
 const OPEN_TIMEOUT_MS = 30000;
 const MODES = ['compact', 'full'];
 const PRODUCT_MODEL = { project: 'product-model', view: 'plan', nodes: 27 };
-const SCREENSHOT = join(PARITY_DOCS_DIR, 'tool', 'product-model-tree.png');
-const GRAPH_SCREENSHOT = join(PARITY_DOCS_DIR, 'tool', 'product-model-fundament.png');
+const SCREENSHOT = join(SCREENSHOTS_DIR, 'views', 'product-model-tree.png');
+const GRAPH_SCREENSHOT = join(SCREENSHOTS_DIR, 'views', 'product-model-fundament.png');
 const LAYOUT_OUT = process.env.BLUEPRINT_LAYOUT_OUT ?? '';
 const LOCAL_FIXTURES = [localProjectDir(PRODUCT_MODEL.project)];
 
@@ -92,7 +92,7 @@ const run = async () => {
     }
     failed += await checkShellUi(page, errors);
     await openView(page, PRODUCT_MODEL, 'compact');
-    await mkdir(join(PARITY_DOCS_DIR, 'tool'), { recursive: true });
+    await mkdir(join(SCREENSHOTS_DIR, 'views'), { recursive: true });
     await page.screenshot({ path: SCREENSHOT });
     console.log(`screenshot: ${SCREENSHOT}`);
     await removeProjectUi(server.projects);

@@ -19,12 +19,12 @@ const NODE_OPEN_CLASS = 'bp-node-open';
 const FIT_SELECTOR = '.bp-diagram, .bp-tree';
 const PRESSABLE_SELECTOR = '.bp-node, .bp-step.bp-ref';
 const NODE_CLASS = 'bp-node';
+const NO_ROOTS: TreeNode[] = [];
 
 export type TreeActions = Omit<TreeLayerActions, 'reveal'> & {
   selectNode: (id: string) => void;
   forceSelect: (id: string) => void;
   showAnchor: (target: string) => void;
-  setFocus: (anchor: string) => void;
   setMode: (mode: TreeCardMode) => void;
   toggleIndex: () => void;
   toggleLegend: () => void;
@@ -58,10 +58,10 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
   const layerRef = useRef<HTMLDivElement>(null);
   const treeRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useRememberedSelection(viewId);
-  const { focus, spotlight, cardMode, indexOpen, legendOpen } = state;
-  const isFull = cardMode === 'full' || (cardMode === 'auto' && !!focus);
-  const roots = useMemo(() => model?.visibleRoots(focus) ?? [], [model, focus]);
-  const entries = useMemo(() => model?.visibleNodes(focus) ?? [], [model, focus]);
+  const { spotlight, cardMode, indexOpen, legendOpen } = state;
+  const isFull = cardMode === 'full';
+  const roots = model?.allRoots ?? NO_ROOTS;
+  const entries = useMemo(() => model?.visibleNodes() ?? [], [model]);
   const spot = useMemo(() => (model ? collectSpotlight(entries, model.visibleChildren, spotlight) : null), [model, entries, spotlight]);
   const found = entries.find((entry) => entry.node.id === selected) ?? null;
   const detailEntry = found && !isFull ? found : null;
@@ -79,8 +79,7 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
 
   const request = useViewRequests({ config, canvasRef, layerRef, settledRef, isFull, indexOpen, fitOptions: fit, onJumped: setSelected });
 
-  const isVisible = (id: string) => entries.some((entry) => entry.node.id === id);
-  const { reveal, ...layers } = useTreeLayers({ model, state, spot, isVisible, request, clearSelection: () => setSelected('') });
+  const { reveal, ...layers } = useTreeLayers({ model, state, spot, request, clearSelection: () => setSelected('') });
   useEscapeKey(!!spot, layers.clearSpotlight);
 
   const showNode = (id: string) => {
@@ -115,11 +114,6 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
     selectNode,
     forceSelect: setSelected,
     showAnchor,
-    setFocus: (anchor) => {
-      state.update({ focus: anchor });
-      setSelected('');
-      request({ type: 'fit' });
-    },
     setMode: (mode) => {
       state.update({ cardMode: mode });
       setSelected('');

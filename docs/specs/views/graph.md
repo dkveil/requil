@@ -2,7 +2,7 @@
 
 A board with entity cards and edges from `ref` fields. Pan, zoom, "Fit" and "Reset" come from the shared canvas of the shell. The view adds cards, SVG edges, card dragging with grid snapping, auto layout in columns by links, highlighting of the elements brought in by the switch pointed at in the panel, and a jump to a card (`navigate`). Code: `requil/src/features/graph-view/`, schema: `requil/src/core/views/graph-view.schema.ts`.
 
-The component knows no domain: kinds, fields, labels, colors and layout constants come from the view file. The DOM structure matches the board of the reference page: `#bp-model-layer > svg#bp-edges + div#bp-tables`, a card is `article.bp-table` with `data-id`.
+The component knows no domain: kinds, fields, labels, colors and layout constants come from the view file. The DOM structure of the board: `#bp-model-layer > svg#bp-edges + div#bp-tables`, a card is `article.bp-table` with `data-id`.
 
 ## Top-level keys
 
@@ -15,7 +15,7 @@ The component knows no domain: kinds, fields, labels, colors and layout constant
 | `edge` | `{ sameColumnBend: 70, minBend: 40, dotRadius: 3 }` | The bend of the curve when both cards are in the same column, the minimal bend in the other cases, the radius of the dot at the end of an edge. |
 | `focus` | `{ zoom: 1, screenY: 140 }` | Jump to a card: the zoom and the position of the top edge of the card on the screen. The card is centered horizontally. |
 | `autoLayout` | none | When present, the button `#bp-auto-layout` appears in the canvas bar. Fields: `mode` (`tree` or `kinds`: columns in the order of `nodes`, the cards in a column placed by their neighbors from earlier columns), `label` ("Arrange"), `title`, `left` (60), `top` (100), `columnWidth` (360), `gap` (40). It also enables the placement of nodes without a position on the first render (below). |
-| `onCardClick` | none | `details`: a click on a card (without dragging) opens the details panel of the entity (`showDetails`). Without the key a click opens nothing (as in the reference page). |
+| `onCardClick` | none | `details`: a click on a card (without dragging) opens the details panel of the entity (`showDetails`). Without the key a click opens nothing. |
 | `nodes` | required | The list of node definitions. The order of the definitions is the order of the cards in the DOM. |
 | `edges` | `[]` | The list of edge definitions. |
 
@@ -67,7 +67,7 @@ Template language (`src/shared/lib/html-card/`, the scopes in `src/features/grap
 - `data-each="<list path>"` repeats the element for every item of the list; the scope becomes the item and `{^path}` reads the entity. Items of the entity lists come from the switch engine like in `list` cards: hidden items are skipped, items added or removed by a switch get `bp-feature` or `bp-removed` (and `bp-lit` for the switch pointed at in the panel) and `data-feature`. Nested `data-each` reads lists of the item.
 - `data-if="<path>"` keeps the element only when the value is present: not missing, not empty text, not an empty list and not `false`. On an element with `data-each` it is evaluated for every item.
 - `<style>` elements of the template are collected (wherever they are) into one stylesheet per template. The CSS is wrapped with native CSS nesting in `[data-bp-card-template="<key>"]{ ... }`, so it applies only to the cards of that template (`&` is the article itself, which lets a template change the card size or background). The board renders one `style[data-bp-card-style="<key>"]` element per template, not one per card.
-- Classes in a template are used as written, with no `bp-` prefix. The elements of the built-in cards (`header`, `h2`, `p`, `ul`, `li`, `b`, `span`, `em`, `small`, `footer`) get the theme styles of `.bp-table`, so a template built from them matches the other cards in every theme. Use `currentColor` and `var(--bp-accent)` instead of fixed colors.
+- Classes in a template are used as written, with no `bp-` prefix. The elements of the built-in cards (`header`, `h2`, `p`, `ul`, `li`, `b`, `span`, `em`, `small`, `footer`) get the theme styles of `.bp-table`, so a template built from them matches the other cards in both color schemes. Use `currentColor` and `var(--bp-accent)` instead of fixed colors.
 
 Sanitizing (templates are untrusted, a project can come from someone else's repository). The template is parsed with `DOMParser` (no script runs and nothing loads while parsing) and rebuilt from an allowlist; the expander applies the same allowlist again and escapes every text and attribute value.
 
@@ -91,7 +91,7 @@ For every node of the kind `kind` and every item of the list `list`:
 - `className`: classes of the `<g>` group (without the prefix). An item from an overlay adds `bp-feature`.
 - `layout: true`: the edge builds the auto layout tree (the parent is the target, the child is the source; removed items and loops are skipped).
 
-An edge is drawn only when both cards are on the board. The geometry is computed after render from the `offsetLeft`/`offsetTop` of the cards and the row, as in the reference page. The width of a card is `card.width`, except for HTML cards (`data-bp-card-template`), whose measured `offsetWidth` is used, so edges attach to their real edge whatever `width` or template CSS sets. Two cards are in the same column when they overlap horizontally.
+An edge is drawn only when both cards are on the board. The geometry is computed after render from the `offsetLeft`/`offsetTop` of the cards and the row. The width of a card is `card.width`, except for HTML cards (`data-bp-card-template`), whose measured `offsetWidth` is used, so edges attach to their real edge whatever `width` or template CSS sets. Two cards are in the same column when they overlap horizontally.
 
 ## Auto layout
 
@@ -106,7 +106,7 @@ A node has no position when it has no entry in `ui/layout.json` and no numeric p
 - The rest go in columns by kind (the order of the `nodes` definitions), one card below another with the spacing `gap`; a column wraps when it exceeds the height of the arranged tree, but not less than 900 px.
 - Cards do not overlap each other or the cards already arranged. Nodes that appear later (for example after a switch is turned on) are not placed automatically: the "Arrange" button is for that.
 
-In `reference-project` every node has a position from the entity fields, so nothing changes there. The check: `npm run test:views` (the `product-model` boards without `ui/`: 0 overlaps, the layout saved and the same after reloading), the screenshot `docs/parity/tool/product-model-fundament.png`.
+In `reference-project` every node has a position from the entity fields, so nothing changes there. The check: `npm run test:views` (the `product-model` boards without `ui/`: 0 overlaps, the layout saved and the same after reloading), the screenshot `requil/tests/out/views/product-model-fundament.png`.
 
 ## Example
 

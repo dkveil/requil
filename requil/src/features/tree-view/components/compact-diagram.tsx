@@ -13,10 +13,9 @@ type CompactDiagramProps = {
   entries: VisibleEntry[];
   selected: string;
   showThumbs: boolean;
-  headingOf: (root: TreeNode) => string;
 };
 
-export const CompactDiagram = ({ roots, entries, selected, showThumbs, headingOf }: CompactDiagramProps) => {
+export const CompactDiagram = ({ roots, entries, selected, showThumbs }: CompactDiagramProps) => {
   const { model, spot } = useTreeViewContext();
   const { config } = model;
   const screenField = config.screen?.field;
@@ -42,7 +41,7 @@ export const CompactDiagram = ({ roots, entries, selected, showThumbs, headingOf
         const position = layout.positionOf(root);
         return (
           <h1 key={root.id} style={{ left: position.x, top: position.y - config.compact.headingLift }} {...outsideProps(spot, root.id)}>
-            {headingOf(root)}
+            {model.heading(root)}
           </h1>
         );
       })}

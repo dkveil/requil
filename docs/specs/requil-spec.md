@@ -8,7 +8,7 @@ Paths are relative to the bundle directory (the one that holds `GOAL.md`).
 
 ## 1. Goal and scope
 
-`requil/` is a local tool for mapping products. The files are for agents (readable without running the app, clean diffs), the UI is for people (boards, trees, lists, switches, details). The tool knows no domain: entity kinds, views, switches and texts come from the project data. Completion criterion: `reference/reference-project/db-playground.html` reproduced 1:1 as the project `projects/reference-project/`, where the only custom code of that project is the screen mockup renderer.
+`requil/` is a local tool for mapping products. The files are for agents (readable without running the app, clean diffs), the UI is for people (boards, trees, lists, switches, details). The tool knows no domain: entity kinds, views, switches and texts come from the project data. The data model is proven on the local project `projects/reference-project/`: its JSON export matches the page it was exported from byte for byte (`npm run test:roundtrip`), and the only custom code of that project is the screen mockup renderer.
 
 Out of scope: a query language, an editor of entity kinds in the UI, accounts, several people working at once, cloud, MCP, Electron, importer implementations, project diff, concept promotion (section 11).
 
@@ -181,11 +181,11 @@ Text templates: `"{title} ({lane.name})"`. A path in braces walks through fields
 
 Common to all views: the switches panel, the details panel, links from the details to an entity in another view (the view centers and highlights the entity), view state in `ui/state.json`.
 
-Look: the style of the reference page carried over 1:1 as the core stylesheet (`src/app/styles/classic.css`, classes with the `bp-` prefix). The DOM structure of the views matches the reference page, so the parity tests read both screens with the same extractor.
+Look: `src/app/styles/base.css` (the base stylesheet, classes with the `bp-` prefix) plus `src/app/styles/theme-minimal.css` (the minimal layer on top, under the attribute `data-bp-theme="minimal"`). The tool started as a 1:1 reproduction of one reference HTML page; that classic look, its reference mode and the comparison suite were retired, and only the minimal look remains.
 
-Themes ([ui-theme.md](ui-theme.md)): classic (default, 1:1 with the reference page) and minimal (the overlay `src/app/styles/theme-minimal.css` under the attribute `data-bp-theme="minimal"`) in a light variant, a dark variant and one that follows the system. The same DOM and the same texts; the choice is in the project menu and is remembered in the browser.
+Color schemes ([ui-theme.md](ui-theme.md)): light, dark and system (the default, follows the operating system). The same DOM and the same texts; the choice is in the project menu and is remembered in the browser.
 
-Relations block: the details panel (and the details of the `list` view) can show a "Relations" section (the `relations` block in `details.yaml`, described in [details.md](details.md)): outgoing references ("Points to") and incoming ones ("Referenced by") from the core index, grouped by kind and relation, with counters and buttons that lead to the entity. Style: `src/features/details/details-relations.css` and the `.bp-list-relations` classes in `src/features/list-view/list-view.css`, in both themes.
+Relations block: the details panel (and the details of the `list` view) can show a "Relations" section (the `relations` block in `details.yaml`, described in [details.md](details.md)): outgoing references ("Points to") and incoming ones ("Referenced by") from the core index, grouped by kind and relation, with counters and buttons that lead to the entity. Style: `src/features/details/details-relations.css` and the `.bp-list-relations` classes in `src/features/list-view/list-view.css`.
 
 ## 8. Plugins
 
@@ -302,22 +302,22 @@ Details of the layer (addresses, index files, relations, query commands, token b
 ## 12. Decisions made without the user (for review)
 
 1. Format: Markdown with YAML frontmatter for entities, YAML for configuration (section 3).
-2. Zero new runtime dependencies. The only new dependency is `playwright` as a devDependency for the parity tests: it does not go into the app and has no runtime cost.
-3. The board and the tree are drawn on an own canvas (pan, zoom, HTML cards, SVG edges) as in the reference page, not through `@xyflow/react`. Reason: 1:1 with the reference page and a shared test extractor. Tailwind is not used by the new UI: the style of the reference page is plain CSS with the `bp-` prefix. Both dependencies stayed in `package.json` for the user to decide.
+2. Zero new runtime dependencies. The only new dependency is `playwright` as a devDependency for the browser tests: it does not go into the app and has no runtime cost.
+3. The board and the tree are drawn on an own canvas (pan, zoom, HTML cards, SVG edges), not through `@xyflow/react`. Reason: full control over the DOM and the geometry that the layouts measure. Tailwind is not used by the new UI: the style is plain CSS with the `bp-` prefix. Both dependencies stayed in `package.json` for the user to decide.
 4. The previous SPA code with fixed kinds (boards, catalog, concepts, stages) was replaced. The previous data from `requil/model/` was moved to the project `projects/product-model/`, and its kinds and views are the `product-model` template.
 5. A new layer `src/core` (alias `@core`) next to the app layers: code shared by the browser, the server and the CLI.
 6. UI state and layout are in project files (`ui/`), not in localStorage, so that an agent sees them too.
 7. Constants of the reference page that were written in its HTML code (colors and names of systems, labels of node kinds, labels of migration statuses) became project data (the kind `system`, value lists in the definitions, view configuration). They do not go into the JSON export.
 8. The spec did not wait for approval.
-9. DOM contract: the views render the structure of the reference page with classes and ids prefixed with `bp-` and with the `data-*` attributes of the reference page (for example `data-table`, `data-feature`). These names sound domain-specific, but they are only style names and test anchors: the behavior is driven by project data. Renaming them is a mechanical replacement in `classic.css`, the components and the test extractor.
-10. The reference page keeps all three tabs in the DOM and hides the inactive ones, the tool mounts only the active view. The parity test treats an unmounted element the same as a hidden one (the same goes for the selection and the filter read from a hidden layer). This is the only normalization in the test besides the class prefix.
-11. The project picker button is the first element of the tab bar. This is the only visible difference from the reference page (the tabs are shifted to the right).
+9. Naming: the views use classes and ids prefixed with `bp-` and `data-*` attributes (for example `data-table`, `data-feature`). These names sound domain-specific, but they are only style names and test anchors: the behavior is driven by project data. Renaming them is a mechanical replacement in `base.css`, `theme-minimal.css`, the components and the tests.
+10. The tool mounts only the active view; inactive tabs are not in the DOM.
+11. The project picker button is the first element of the tab bar.
 12. The style of the screen mockups (`.bp-screen`, `.bp-si`) lives in the project's plugin, not in the core stylesheet.
 13. The checks from `lint_schema.py` that cannot be derived from the kind definitions were not carried over, because they would require a second code file in the project: tables of the panel database must point to a table, use of a table from a feature without its switch, column names in `removes`, a decision not pinned to anything, text hygiene. The mechanism is ready: `check` runs the plugin rules (`rules`). A transition that points to an anchor instead of an id (`ref` with `by` and `also`) and migration column targets in the form `table.column` (`ref` with `separator`, `item` and `loose`) are already checked by the kind definitions.
 14. The old SPA code lives in `legacy/` next to the tool (outside the tool's repo), to be removed after review.
 15. `playwright` 1.65.2 downloaded its own Chromium browser (revision 1255) into the Playwright cache.
-16. The minimal theme is a CSS overlay on the same DOM, switched in the project menu and remembered in the browser (`localStorage`, key `blueprint.theme`), not in the project files: it is a preference of the viewer. The classic theme stays the default and the only one compared with the reference page pixel by pixel.
-17. Dark mode only for the minimal theme (other values of the same tokens); the classic theme has no dark mode.
+16. The color scheme (light, dark, system; default system) is switched in the project menu and remembered in the browser (`localStorage`, key `blueprint.theme`), not in the project files: it is a preference of the viewer.
+17. Dark mode is other values of the same tokens of the minimal layer; it changes no measure.
 18. The agent index is TSV files (one fact per line, grep) instead of Markdown tables: the cheapest format in the measurement (`agent-index.md`, section 2). `INDEX.md` stays a short map in Markdown.
 19. Wikilinks `[[kind/id]]` are optional: they work in prose and `check` verifies them, but the existing prose of `reference-project` was not rewritten (that would change the JSON export and the round-trip test).
 20. Mentions of ids in text (the `mention` relation) are off by default and enabled per project (`index.mentions` in `project.yaml`), because in the measurement most hits were ordinary words.
@@ -327,10 +327,10 @@ Details of the layer (addresses, index files, relations, query commands, token b
 24. The template filter `|label` for a reference gives the summary of the target entity from the `summary` template of its kind (in line with the index contract), not the `name` field, because the core does not know field names. The default `{field}` is unchanged.
 25. The board places nodes without a position only on the first render and only with `autoLayout` in the view; nodes added later (for example by a switch) wait for "Arrange", so that the layout does not change by itself during work.
 26. The projects to be released start in the default state: `reference-project` without `ui/` (like the reference page), `product-model` with only `ui/layout.json` (a readable layout of the three boards). The tests work on copies of the projects.
-27. UI improvements after the review of patterns on Mobbin ([../research/ui-mobbin.md](../research/ui-mobbin.md)): a command palette (Ctrl+K or `/`), a shortcuts dialog (`?`), findings split into errors and warnings, new project modes as cards, a list with visible active filters and a details panel in a grid. The new shell elements are mounted outside the containers compared with the reference page and appear only when invoked. Toggles instead of checkboxes and the remaining polish apply only to the minimal theme.
+27. UI improvements after the review of patterns on Mobbin ([../research/ui-mobbin.md](../research/ui-mobbin.md)): a command palette (Ctrl+K or `/`), a shortcuts dialog (`?`), findings split into errors and warnings, new project modes as cards, a list with visible active filters and a details panel in a grid. The new shell elements are mounted outside the view containers and appear only when invoked. Toggles instead of checkboxes and the remaining polish are part of the minimal layer.
 28. The index after the second review: a fifth column `condition` in `edges.tsv`, the condition of an entity as a conjunction with its ancestors and an alternative of embeddings, the `item` relation for every target with `#`, an unknown command flag ends with exit code 1, the hierarchy also from a `ref` field with the option `parent: true`, warnings about summaries (`summary-short`, `summary-long`, `summary-duplicate`).
 29. The user-facing agent skills live in the root `skills/` directory (`requil-dev` in `requil/.claude/skills/`) and were not installed in the user's home directory. Installation instructions: [../agents/README.md](../agents/README.md).
-30. The language of the tool is English (the user's decision of 2026-12-03, for the open source release). The texts of the UI shell and the default labels of the views are in English, with no mechanism for several languages: a project that wants other labels sets them in `details.yaml` and `views/*.yaml`. The project `reference-project` has Polish labels written out explicitly, so the 1:1 match with the reference page stays. The values of the `state` field are `built`, `planned`, `concept` (previously Polish); the `product-model` data was converted. Validation messages, CLI output, the generated `INDEX.md` and `FORMAT.md`, the skills and the documents are in English as well.
+30. The language of the tool is English (the user's decision of 2026-12-03, for the open source release). The texts of the UI shell and the default labels of the views are in English, with no mechanism for several languages: a project that wants other labels sets them in `details.yaml` and `views/*.yaml`. The project `reference-project` has Polish labels written out explicitly. The values of the `state` field are `built`, `planned`, `concept` (previously Polish); the `product-model` data was converted. Validation messages, CLI output, the generated `INDEX.md` and `FORMAT.md`, the skills and the documents are in English as well.
 
 ## 13. Stage plan
 
@@ -339,11 +339,11 @@ Details of the layer (addresses, index files, relations, query commands, token b
 3. Server, registry, UI shell, plugins.
 4. The views `graph`, `tree`, `doc`, `list`, the switches panel and the details panel.
 5. Export of the reference page to `projects/reference-project/` and a byte-exact round-trip test.
-6. The mockup renderer and Playwright tests comparing with the reference page.
+6. The mockup renderer and Playwright tests (the comparison with the reference page was retired later together with the classic look).
 
 ## 14. Tests and results (2026-12-03)
 
-All commands run in `requil/`. The tests work on copies of the projects in a temporary directory (they do not create `ui/` in `projects/` or `examples/`). `npm test` runs `test:roundtrip`, `test:engine`, `test:core`, `test:index`, `test:editor`, `test:views`, `test:concepts`, `test:repo`, `test:cards`, `test:mapping`, `test:templates`, `test:packs` and `test:parity` in turn. The suites that need the local-only fixtures (`projects/reference-project`, `projects/product-model`, `reference/`: `test:roundtrip`, `test:engine`, `test:core`, `test:index`, `test:editor`, `test:views`, `test:parity`) print `SKIPPED: local fixture <path> is not present` and exit with code 0 when a fixture is missing. The `REQUIL_LOCAL_FIXTURES` variable replaces the repository root when looking up those fixtures (for example a directory that does not exist, to see the skips).
+All commands run in `requil/`. The tests work on copies of the projects in a temporary directory (they do not create `ui/` in `projects/` or `examples/`). `npm test` runs `test:roundtrip`, `test:engine`, `test:core`, `test:index`, `test:editor`, `test:views`, `test:concepts`, `test:repo`, `test:cards`, `test:mapping`, `test:templates`, `test:packs`, `test:tree-focus` and `test:tab-groups` in turn. The suites that need the local-only fixtures (`projects/reference-project`, `projects/product-model`, `reference/`: `test:roundtrip`, `test:engine`, `test:core`, `test:index`, `test:editor`, `test:views`) print `SKIPPED: local fixture <path> is not present` and exit with code 0 when a fixture is missing. The `REQUIL_LOCAL_FIXTURES` variable replaces the repository root when looking up those fixtures (for example a directory that does not exist, to see the skips).
 
 | Command | What it checks | Result |
 | --- | --- | --- |
@@ -354,14 +354,11 @@ All commands run in `requil/`. The tests work on copies of the projects in a tem
 | `npm run test:index` | token budgets (table below), typed references, determinism (19 files, 0 differences after the second run), detection of a stale index, edge consistency (878 edges, 0 `ref` without a target), commands on `product-model`, `list` (17/17 `table` entities, paging, unknown kind exit code 1), `new` (template, copy with `AGENTS.md`, registry, duplicate id exit code 1), wikilinks and mentions | OK |
 | `npm run test:editor` | editing an entity through the server and through `patchEntity`: comments, key order and notes stay; a change on disk during the edit | 25/25 |
 | `npm run test:views` | Playwright: a tree from a children field and from a reference to the parent (both modes), the `product-model` tree (27 nodes), a plugin with only `rules.ts` in the CLI, a plugin rule on the findings list in the app (1 entry, 1 run), the `product-model` boards without `ui/` (10, 21 and 4 cards, 0 overlaps, the layout saved and the same after reloading) | 12/12 checks OK |
-| `npm run test:parity` | Playwright: the reference page and the tool side by side, 23 states (default, everything off, everything on, 20 random), scopes: switches, database model, details, flows (both modes, every branch filter, mockups), migration, navigation between views, node overlaps | 1513171 comparisons, 0 differences in content and geometry, 0 console errors, 0 overlaps (296 s) |
-| `node tests/parity/run.mjs --only=overlaps --theme=minimal` and `--theme=minimal-dark` | node overlaps in the minimal theme, 23 states | 0 overlaps, 0 console errors in both variants |
 | `npm run test:packs` | plan and install of every shipped pack into a temporary project (0 errors after install, index refreshed); refusal for a missing required kind and for conflicts with nothing written; `skipExisting`; samples on and off; comments and key order of `project.yaml` and `details.yaml` kept; the `packs` record; dry run writes nothing; the plugin rule of a pack runs after install; CLI exit codes; API routes | 56/56 |
 | `npm run test:templates` | every `templates/projects/*`, `templates/cards/*` and `templates/packs/*` has a `template.yaml` valid against `docs/schemas/template.v1.json` and the tool's zod schema, with `id` and `type` matching the folder; declared `contents` match the files; no generated files in templates; `.gitignore` in every template and example; `check` on a temporary copy of every project template and example gives 0 errors and 0 warnings; the committed index of every example is current; every card template passes the HTML card sanitizer without losing an element, attribute or style rule | 37/37 |
 | `npm run check -- ../projects/reference-project` | validation, lint, configuration, plugins, index | 0 errors, 0 warnings |
 | `npm run check -- ../projects/product-model` | as above | 0 errors, 8 warnings (external systems `built` without `evidence`, known) |
 | `node bin/requil.mjs index ../projects/reference-project --verify` | the index is up to date | exit code 0 |
-| `node tests/parity/screenshots.mjs` (three themes), `node tests/parity/pixel-diff.mjs` | screenshots to `docs/parity/{reference,tool,minimal,minimal-dark}/` and a pixel comparison of the reference page with the tool | a difference of 0.24-0.33% of pixels, outside the tab bar at most 129 pixels out of 1.7 million |
 
 Token budgets (`npm run test:index`, `reference-project`, tokens = characters / 3.5):
 
@@ -375,5 +372,3 @@ Token budgets (`npm run test:index`, `reference-project`, tokens = characters / 
 | branch to `step/bulk-summary`: `path` | 13700 (90 files) | 186 | 200 |
 
 `INDEX.md` of the project `product-model`: 686 tokens.
-
-The parity test detects real differences: changing one word in the description of one table of the project gives 2 differences and exit code 1.

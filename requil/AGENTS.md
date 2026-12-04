@@ -21,7 +21,8 @@ npm run typecheck && npm run build
 npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views && npm run test:concepts
 npm run test:templates                       # templates, packs and examples: template.yaml, contents, check, card sanitizer
 npm run test:packs                           # pack planning and install, CLI and API
-npm run test:parity                          # Playwright, reference page against the tool (long)
+npm run test:cards && npm run test:tree-focus && npm run test:tab-groups   # Playwright: cards, tree focus, tabs, menu and themes
+npm test                                     # every suite
 ```
 
 ## Hard rules
@@ -29,7 +30,7 @@ npm run test:parity                          # Playwright, reference page agains
 - Zero comments in code. Kebab-case files, named exports, arrow functions, `type`, no `enum` and no `any`, no `=== undefined`. External data goes through zod from `@shared/lib/zod-setup`. Import through the layer aliases (`@core`, `@server`, `@cli`, `@widgets`, `@features`, `@entities`, `@shared`).
 - Reusable components live in `src/shared/components` and are reused, not copied: dialogs through `Dialog`, `DialogActions`, `DialogError`, `NameDialog`, menus through `PopoverMenu`, canvases through `Canvas`, overlay behavior through the hooks from `@shared/lib/overlay`. Before you write a new shell component, check whether one already exists; when you need the same layout a second time, move it to `shared` and use it in both places.
 - `src/core` is pure functions with no React and no DOM. `src/` contains no words from any project domain.
-- `src/app/styles/classic.css` and `../reference/` must not be touched. `projects/reference-project` is the fixture of the 1:1 tests: do not change its content.
+- The look is `src/app/styles/base.css` plus the minimal layer `src/app/styles/theme-minimal.css` (rules under `[data-bp-theme=minimal]`, schemes through `data-bp-scheme`); both are ordinary code, keep their layering (`../docs/specs/ui-theme.md`). `../reference/` must not be touched, and the content of `projects/reference-project` must not change: it is the fixture of the round-trip and engine tests.
 - No new dependencies and no `package.json` changes without the owner's consent. Git: commit straight to `main` often, without asking (conventional commit messages in English, no AI footers), no pull requests; push only when the owner asks.
 - All code, UI text, documents, agent instructions and commit messages are in English. Documents contain no em dashes or en dashes. A project overrides view labels in its own YAML.
 - Report the result of your work with numbers from the commands you ran.

@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 
 import { runTypeScript } from '../../bin/run-ts.mjs';
-import { localProjectDir, REFERENCE_HTML, skipWithoutLocalFixtures } from '../parity/paths.mjs';
+import { localProjectDir, REFERENCE_HTML, skipWithoutLocalFixtures } from '../support/paths.mjs';
 
 const entry = fileURLToPath(new URL('./engine-test.ts', import.meta.url));
 const LOCAL_FIXTURES = [REFERENCE_HTML, localProjectDir('reference-project')];

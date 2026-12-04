@@ -1,7 +1,7 @@
-import { launchBrowser, openPage } from '../parity/browser.mjs';
+import { launchBrowser, openPage } from '../support/browser.mjs';
 import { apiChecks } from './api-checks.mjs';
 import { check } from './page-helpers.mjs';
-import { projectMenuChecks, zoomBarChecks } from './menu-checks.mjs';
+import { projectMenuChecks, themeLinkChecks, zoomBarChecks } from './menu-checks.mjs';
 import { startTabGroupsServer } from './tab-groups-server.mjs';
 import { groupEditChecks, groupListChecks, moveToNewGroupChecks, paletteChecks, plainTabsChecks } from './tabs-checks.mjs';
 
@@ -18,6 +18,7 @@ const run = async () => {
       ...(await groupEditChecks(page, server.projects)),
       ...(await zoomBarChecks(page, server.url)),
       ...(await projectMenuChecks(page, server.url)),
+      ...(await themeLinkChecks(page, server.url)),
     ];
     const pageErrors = [...errors];
     checks.push(...(await apiChecks(server.url, server.projects)));

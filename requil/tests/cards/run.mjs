@@ -2,16 +2,16 @@ import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runTypeScript } from '../../bin/run-ts.mjs';
-import { launchBrowser, openPage } from '../parity/browser.mjs';
-import { PARITY_DOCS_DIR } from '../parity/paths.mjs';
+import { launchBrowser, openPage } from '../support/browser.mjs';
+import { SCREENSHOTS_DIR } from '../support/paths.mjs';
 import { interactionChecks, themeCheck, wideCardCheck } from './board-checks.mjs';
 import { startCardsServer } from './cards-server.mjs';
 import { sanitizerChecks } from './sanitizer-checks.mjs';
 import { unsafeTemplateCheck } from './unsafe-checks.mjs';
 
 const suite = fileURLToPath(new URL('./cards-test.ts', import.meta.url));
-const SCREENSHOT_DIR = process.env.CARDS_SCREENSHOTS ?? join(PARITY_DOCS_DIR, 'tool');
-const THEMES = ['classic', 'minimal', 'minimal-dark'];
+const SCREENSHOT_DIR = process.env.CARDS_SCREENSHOTS ?? join(SCREENSHOTS_DIR, 'cards');
+const THEMES = ['light', 'dark', 'system'];
 
 const shot = (name) => join(SCREENSHOT_DIR, `cards-${name}.png`);
 

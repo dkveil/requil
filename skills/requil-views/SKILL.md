@@ -50,7 +50,7 @@ title: "{name}"
 ```
 
 - `graph`: `examples/views/map.yaml` (`list` cards). Edges (`edges`) require a `list` field with a list of objects: `{ kind: service, list: links, target: to, layout: true }`, where `links: [{ to: id }]`. A single `ref` field or a list of bare ids does not give an edge. A record card with rows and foreign keys: `projects/product-model/views/schemat-bazy.yaml`. Description: `reference/graph.md`.
-- `doc`: `examples/views/page.yaml`. `layer: migration-layer` and `page: mig` are ready-made styles from `classic.css`. Description: `reference/doc.md`.
+- `doc`: `examples/views/page.yaml`. `layer: migration-layer` and `page: mig` are ready-made styles from `base.css`. Description: `reference/doc.md`.
 - `tree` with a children field: `children: kids` instead of `parent`. Groups, variants, anchors, mockups, chips: `docs/specs/views/tree.md` (the schema changes; read the document, do not copy old files). A view with `parent: <field>`: also set `parent: true` on that field in `kinds/<kind>.yaml`, so that the index (`requil path`, `requil subtree`, `index/tree.tsv`) sees the same tree. Short version: `reference/tree.md`, `reference/list.md`.
 
 ## Tab groups

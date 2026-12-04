@@ -11,8 +11,8 @@ The `doc` view is a plain scrollable page (no canvas, the zoom bar hidden) made 
 | `source` | yes | `{ kind, id }`: the entity from which the block paths are resolved. |
 | `blocks` | no | The list of page blocks when the source entity exists. |
 | `empty` | no | The list of blocks when there is no source entity. |
-| `layer` | yes | The id of the page layer (in the DOM with the `bp-` prefix). The ready-made style in `classic.css` has `migration-layer`. |
-| `page` | yes | The class of the page container (in `classic.css`: `mig`). |
+| `layer` | yes | The id of the page layer (in the DOM with the `bp-` prefix). The ready-made style in `base.css` has `migration-layer`. |
+| `page` | yes | The class of the page container (in `base.css`: `mig`). |
 | `link` | no | Links to entities in another view (below). |
 
 DOM: `<section id="bp-<layer>"><div class="bp-<page>">blocks</div></section>` and a hidden `<div id="bp-bar" hidden>` (the view has no canvas, so the zoom bar is hidden).

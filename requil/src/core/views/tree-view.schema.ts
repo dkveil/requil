@@ -213,9 +213,7 @@ export type TreeFullLayout = z.infer<typeof FullLayoutSchema>;
 
 export type TreeIndexConfig = z.infer<typeof IndexSchema>;
 
-export const TREE_CARD_MODES: TreeCardMode[] = ['auto', 'compact', 'full'];
-
-export const TREE_FIXED_CARD_MODES: TreeCardMode[] = ['compact', 'full'];
+export const TREE_CARD_MODES: TreeCardMode[] = ['compact', 'full'];
 
 export const TREE_FALLBACK_CARD_MODE: TreeCardMode = 'compact';
 

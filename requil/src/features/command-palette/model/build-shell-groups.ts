@@ -6,10 +6,9 @@ import { matchesQuery } from './matches-query';
 import type { PaletteGroup, PaletteItem } from './palette-item.types';
 
 const THEME_TITLES: Record<Theme, string> = {
-  classic: 'Theme: classic',
-  minimal: 'Theme: minimal light',
-  'minimal-dark': 'Theme: minimal dark',
-  'minimal-system': 'Theme: minimal, follow system',
+  light: 'Theme: light',
+  dark: 'Theme: dark',
+  system: 'Theme: follow system',
 };
 
 type ShellActions = {

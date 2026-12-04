@@ -27,4 +27,4 @@ Then open http://127.0.0.1:4310.
 
 ## Local-only material
 
-The reference page, the local projects (`reference-project`, `reference-concepts`, `product-model`) and the comparison screenshots contain company data and are ignored by git. The byte-for-byte and 1:1 comparison tests need them, so those tests only run on a machine that has them.
+The reference page and the local projects (`reference-project`, `reference-concepts`, `product-model`) contain company data and are ignored by git. The byte-for-byte round-trip and engine tests need them, so those tests only run on a machine that has them.

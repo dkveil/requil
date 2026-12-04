@@ -48,6 +48,8 @@ The words of the product, in the order you meet them. Use these terms in code, d
 
 **Index.** What makes reading cheap for agents: the generated `INDEX.md` (project map), `FORMAT.md` and `index/*.tsv`, plus the CLI queries `find`, `list`, `show`, `card`, `refs`, `path`, `subtree` and `impact`. `check` refreshes them.
 
+**Look and color scheme.** The app has one look, defined by `base.css` plus the minimal layer `theme-minimal.css`, and three color schemes: light, dark and system (follows the operating system, the default). The scheme is a preference of the viewer, kept in the browser, not in the project.
+
 ## How the pieces fit
 
 A project holds entities of the kinds it defines. Views draw those entities, using card templates for boards. Features, choices and overlays let the same map show different variants of the product; concepts group features and stages break a concept into work. Entities carry a state and evidence, so the map can say what is built and where. Agents read the map through the index and the CLI, and edit the files guided by skills. Project templates and examples give new projects a start, and packs add ready-made kinds and views to a project later; the tool in `requil/` knows none of the domain words, they all come from project data.

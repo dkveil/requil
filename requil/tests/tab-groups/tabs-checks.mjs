@@ -11,7 +11,7 @@ const hasNoGroup = (page, group) => waitFor(page, (name) => !document.querySelec
 
 export const plainTabsChecks = async (page, url) => {
   const checks = [];
-  for (const theme of ['classic', 'minimal-dark']) {
+  for (const theme of ['light', 'dark']) {
     await openProject(page, url, PLAIN_PROJECT.id, theme);
     const active = await activeView(page);
     const tabs = await tabButtons(page);
@@ -33,7 +33,7 @@ const submitNameDialog = async (page, name) => {
 };
 
 export const moveToNewGroupChecks = async (page, url, projects) => {
-  await openProject(page, url, PLAIN_PROJECT.id, 'minimal');
+  await openProject(page, url, PLAIN_PROJECT.id, 'light');
   await openTabMenu(page, '#bp-tabs [data-tab="guide"]');
   await page.click('[data-bp-action="move-to-group"]');
   await page.click('[data-bp-action="new-group"]');
@@ -48,7 +48,7 @@ export const moveToNewGroupChecks = async (page, url, projects) => {
 };
 
 export const groupListChecks = async (page, url) => {
-  await openProject(page, url, GROUPS_PROJECT.id, 'minimal');
+  await openProject(page, url, GROUPS_PROJECT.id, 'light');
   await page.evaluate(() => window.blueprint.applyState({ activeView: 'home' }));
   const order = (await tabButtons(page)).map((tab) => tab.group ?? tab.html.match(/data-tab="([^"]+)"/)?.[1]);
   await page.click('#bp-tabs [data-bp-group="Docs"]');
