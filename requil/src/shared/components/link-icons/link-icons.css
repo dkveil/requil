@@ -1,0 +1,12 @@
+.bp-link-icons{display:inline-flex;align-items:center;gap:2px;flex:none}
+.bp-link-icon{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;color:#52525b;text-decoration:none;cursor:pointer}
+.bp-link-icon:hover{background:#f4f4f5;color:#18181b}
+.bp-link-icon:focus-visible{outline:2px solid #18181b;outline-offset:1px}
+.bp-link-icon svg{display:block}
+[data-bp-theme=minimal] .bp-link-icon{color:var(--m-text-3);border-radius:var(--m-radius-sm)}
+[data-bp-theme=minimal] .bp-link-icon:hover{background:var(--m-surface-hover);color:var(--m-text)}
+[data-bp-theme=minimal] .bp-link-icon:focus-visible{outline-color:var(--m-focus)}
+.bp-card-links{position:absolute;top:6px;right:6px;z-index:1}
+.bp-list-links{margin-left:4px;vertical-align:middle}
+.bp-list-links .bp-link-icon{width:18px;height:18px}
+.bp-table:has(> .bp-card-links) > :first-child{padding-right:26px}

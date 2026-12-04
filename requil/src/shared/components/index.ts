@@ -27,5 +27,6 @@ export {
 export { Dialog, DialogActions, DialogError, NameDialog } from './dialog';
 export { anchorBelow, PopoverMenu, type MenuAnchor } from './menu';
 export { Icon, type IconName } from './icon';
+export { LinkIcons, linkTitle } from './link-icons';
 export { LegendIsland } from './legend-island';
 export { Segments, type SegmentOption } from './segments';

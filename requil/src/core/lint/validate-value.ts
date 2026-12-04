@@ -1,5 +1,5 @@
 import type { FieldDef } from '@core/model';
-import { isRecord } from '@core/data';
+import { isRecord, isWebUrl } from '@core/data';
 import { checkCommonKeys, commonKeys } from './check-common-keys';
 import { checkRef, checkRefValue, type Siblings } from './check-ref';
 import { joinPath, report, type LintContext } from './lint-context';
@@ -58,6 +58,9 @@ export const validateValue = (context: LintContext, def: FieldDef, value: unknow
       return;
     case 'boolean':
       if (typeof value !== 'boolean') typeError(context, path, 'true or false');
+      return;
+    case 'url':
+      if (!isWebUrl(value)) report(context, 'error', 'url-invalid', path, `expected an absolute http or https URL, got “${String(value)}”.`);
       return;
     case 'any':
       return;

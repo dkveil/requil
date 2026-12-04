@@ -17,6 +17,7 @@ type UseDetailsPanelResult = {
   handleGo: (go: DetailsGo) => void;
   handleOpenEntity: (kind: string, id: string) => void;
   handleOpenPage: (() => void) | null;
+  entityTarget: { kind: string; id: string } | null;
 };
 
 export const useDetailsPanel = (): UseDetailsPanelResult => {
@@ -48,5 +49,6 @@ export const useDetailsPanel = (): UseDetailsPanelResult => {
     handleGo: ({ view, kind, id }) => navigate({ view, kind, id }),
     handleOpenEntity: (kind, id) => showDetails({ kind, id }),
     handleOpenPage: pageTarget ? () => openPage({ kind: pageTarget.kind, id: pageTarget.id }) : null,
+    entityTarget: pageTarget ? { kind: pageTarget.kind, id: pageTarget.id } : null,
   };
 };

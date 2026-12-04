@@ -43,7 +43,7 @@ const buildProperties = (input: PageModelInput, kind: KindDef | null, data: Enti
   const skipped = new Set([...proseKeys(kind), ...(kind?.idField ? [kind.idField] : []), titleField(data) ?? '', input.evidenceKey]);
   return Object.entries(data).flatMap(([key, value]): PageProperty[] => {
     const def = kind?.fields[key];
-    if (skipped.has(key) || isTextDef(def)) return [];
+    if (skipped.has(key) || isTextDef(def) || def?.type === 'url') return [];
     if (key === input.stateKey && typeof value === 'string' && value) return [{ key, label: fieldLabel(key), value: { type: 'tag', text: value, state: value } }];
     const shown = pageValue(input.index, def, value);
     return shown ? [{ key, label: fieldLabel(key), description: def?.description, value: shown }] : [];

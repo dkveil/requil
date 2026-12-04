@@ -47,6 +47,12 @@ Evidence names the repository: `{ repo: web, file: src/cart/pay-button.tsx }`. W
 6. **Roll up.** A feature whose planned elements are all built can be reported as built. A stage or a concept is done only when all its features are. Set `status: done` on a concept only when the person confirms. Never infer done from a branch name or a commit message alone.
 7. **Finish.** Set `mapped` of the repository in `project.yaml` to the tip commit the brief printed, run `requil check <project>` (0 errors required, no new `state-without-evidence` or `evidence-file-missing`), and report the map changes as a short list of addresses (`screen/cart`, `table/order#columns.paid_at`, `checkout/payment`).
 
+**Design links.** When the project keeps design links in `url` fields (the brief lists them under "Design links"), connecting the Figma MCP server is the recommended setup:
+
+1. Connect the Figma MCP server if it is not connected. With it you can open the linked frame and compare the mockup with the code you map.
+2. When you map a screen or route that has a design frame, write the frame URL into its field: `requil entity set <project> <kind/id> --set <field>=<frame URL>`. Never invent a URL.
+3. When the server is not available, carry on without it and say in your report that the designs were not checked.
+
 `map-brief --since <rev>` maps from another commit (for example when `mapped` is missing); without `mapped` and `--since` the brief shows the last 20 commits. The brief changes nothing.
 
 ## Every application repository gets the hook

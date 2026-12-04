@@ -1,6 +1,6 @@
 import type { HTMLAttributes, KeyboardEvent, MouseEvent } from 'react';
 import { PageValue } from '@features/entity-page';
-import { Icon } from '@shared/components';
+import { Icon, LinkIcons } from '@shared/components';
 import { cn } from '@shared/lib/cn';
 import { useMoveMenu } from '../hooks/use-move-menu';
 import { kanbanCardDomId } from '../model/kanban-card-dom-id';
@@ -71,6 +71,7 @@ export const KanbanCard = ({ card, isSelected, isDragging, moveLabel, targets, d
     >
       <div className="bp-kanban-card-head">
         <h4>{card.title}</h4>
+        <LinkIcons links={card.links} />
         {!card.isLocked && (
           <button ref={menu.triggerRef} type="button" className="bp-kanban-move" title={`${moveLabel}… (M)`} aria-label={`${moveLabel}…`} aria-haspopup="menu" onClick={menu.openMenu}>
             <Icon name="move" size={13} />

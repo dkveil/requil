@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { LinkIcons } from '@shared/components';
 import { cn } from '@shared/lib/cn';
 import type { TreeNode } from '../model/build-tree-nodes';
 import type { DiagramPosition } from '../model/layout-diagram';
@@ -34,12 +35,21 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
       </button>
     );
   }
+  const links = model.linksOf(node);
+  const linkIcons = links.length ? (
+    <span className="bp-node-links" style={{ left: position.x + config.compact.nodeWidth, top: position.y }} {...outside}>
+      <LinkIcons links={links} />
+    </span>
+  ) : null;
   if (config.variant?.diamond.includes(variant)) {
     return (
-      <button className={className} data-node={node.id} data-feature={condition || undefined} style={style} {...outside}>
-        <span className="bp-diamond" />
-        <span className="bp-label">{model.title(node)}</span>
-      </button>
+      <>
+        <button className={className} data-node={node.id} data-feature={condition || undefined} style={style} {...outside}>
+          <span className="bp-diamond" />
+          <span className="bp-label">{model.title(node)}</span>
+        </button>
+        {linkIcons}
+      </>
     );
   }
   const screen = config.screen ? readValue(node.data, config.screen.field) : null;
@@ -57,6 +67,7 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
           {!!screen && <small>{screenTitle}</small>}
         </span>
       </button>
+      {linkIcons}
       <DiagramAttachments node={node} position={position} hasThumb={showThumbs && !!screen} isOutside={isOutside} />
     </>
   );

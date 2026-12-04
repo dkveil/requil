@@ -19,13 +19,14 @@ Schema in the code: `src/core/schema/kind-def.schema.ts`, `field-def.schema.ts`.
 
 ## Field types
 
-Every field can have `required: true` and `description`.
+Every field can have `required: true`, `description` and `export: false` (a top-level field left out of the JSON export).
 
 | `type` | Additional keys | Value in the entity |
 | --- | --- | --- |
 | `string` | | text on one line |
 | `text` | | longer text; wikilinks work |
 | `number`, `boolean` | | a number, `true`/`false` |
+| `url` | | one absolute http or https URL; cards show it as an icon (a Figma mark for figma.com) |
 | `enum` | `values: [{ value, label }]` | one of the `value`s |
 | `ref` | `kind` or `kinds: [..]`, options below | `id`, `alias:id` |
 | `list` | `of: <field>` | a YAML list |

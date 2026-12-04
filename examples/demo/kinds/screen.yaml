@@ -8,6 +8,7 @@ fields:
   name: { type: string, required: true }
   summary: { type: text }
   route: { type: string, description: "Frontend route, for example /login." }
+  figma: { type: url, description: "Link to the design frame of the screen." }
   feature: { type: ref, kind: feature, parent: true, description: "Feature this screen belongs to." }
   calls:
     type: list

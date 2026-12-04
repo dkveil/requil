@@ -2,7 +2,6 @@ import { cn } from '@shared/lib/cn';
 import type { LinkShape } from '../model/route-links';
 import { outsideProps } from '../model/spotlight';
 import { useTreeViewContext } from './tree-view-context';
-import '../flow-links.css';
 
 type LinkEdgeProps = { shape: LinkShape; selected: string };
 

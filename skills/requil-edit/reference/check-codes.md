@@ -14,6 +14,7 @@ Line format: `ERROR <file>: <field path>: <message>. [code]` or `warning ...`. A
 | `required` | a required field is missing | add the field (required fields: `index/format/<kind>.md`) |
 | `type` | wrong value type (`expected: ...`) | fix the value, for example a list instead of text |
 | `enum-value` | a value outside the list | one of the values given in the message |
+| `url-invalid` | a `url` field that is not an absolute http or https URL | paste the whole link, starting with `https://` |
 | `ref-missing` | no entity with that `id` (or with the `by` field equal to the value) in the given kind | a typo in the id, the wrong kind, or a missing entity to add |
 | `ref-by-ambiguous` | a reference with `by` uses a value that repeats in the `by` field of several entities | change the value of the `by` field in one of the entities (for example the anchor) so that it is unique |
 | `ref-type` | an empty or non-text reference | write the `id` |

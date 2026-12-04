@@ -4,7 +4,7 @@ User journeys broken into steps. The same steps show as a tree (each step under 
 
 ## What it adds
 
-- Kind `step`: `name`, `summary`, `actor`, `parent` (the flow or step it belongs to), `label` (the edge from the parent), `goto` (makes the step a transition to another step), `scope` (starts its own area for the focus), `next` (transitions with a `label`) and a Notes section.
+- Kind `step`: `name`, `summary`, `actor`, `parent` (the flow or step it belongs to), `label` (the edge from the parent), `goto` (makes the step a transition to another step), `scope` (starts its own area for the focus), `figma` (a link to the design frame, shown as a Figma icon on the cards), `next` (transitions with a `label`) and a Notes section.
 - View `flows`: a tree that follows `parent`, with joined paths on (a `goto` step is drawn as an edge to its target, so every path into a step converges on it) and scope boundaries from `scope`.
 - View `flow-board`: a board that draws every step with the HTML card template `cards/step.html` and an edge for every transition.
 - Card template `cards/step.html`: the name, a short summary and the outgoing transitions.

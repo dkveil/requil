@@ -1,6 +1,7 @@
 import { code } from '@core/agent-docs/markdown-table';
 import { PROJECT_FILE, REPOS_LOCAL_FILE } from '@core/bundle/bundle-paths';
 
+import { designLinkLines } from './design-links';
 import { bulleted, mappingLimits, mappingSteps, numbered } from './mapping-rules';
 import type { MapBriefInput, RangeStart, RepoBriefEntry, RepoChanges } from './mapping.types';
 import { plannedScopeSection } from './planned-scope';
@@ -64,6 +65,11 @@ const changesSection = (entry: RepoBriefEntry) => {
   return [head, ...changesBody(entry.changes)].join(BLOCK_SEPARATOR);
 };
 
+const designSection = (input: MapBriefInput) => {
+  const lines = designLinkLines(input.bundle, input.commands);
+  return lines.length ? ['## Design links', ...lines] : [];
+};
+
 const rulesSection = (input: MapBriefInput) => {
   const [onlySelected] = input.selected;
   const repoId = input.selected.length === 1 && onlySelected ? onlySelected : null;
@@ -83,6 +89,7 @@ export const buildMapBrief = (input: MapBriefInput): string => {
     reposSection(input),
     ...repos.filter((entry) => input.selected.includes(entry.repo.id)).map(changesSection),
     plannedScopeSection(bundle),
+    ...designSection(input),
     rulesSection(input),
   ];
   return `${blocks.join(BLOCK_SEPARATOR)}\n`;

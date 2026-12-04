@@ -1,6 +1,7 @@
 import { code } from '@core/agent-docs/markdown-table';
 import { PROJECT_FILE } from '@core/bundle/bundle-paths';
 
+import { designLinkLines } from './design-links';
 import { bulleted, mappingLimits, mappingSteps, numbered } from './mapping-rules';
 import type { MappingCommands, SyncHookInput } from './mapping.types';
 
@@ -21,6 +22,7 @@ export const mappingCommands = (toolPath: string, projectPath: string, repoId: s
   return {
     mapBrief: `${cli} map-brief ${project}${repoId ? ` --repo ${repoId}` : ''}`,
     check: `${cli} check ${project}`,
+    entitySet: `${cli} entity set ${project}`,
     projectFile: `${projectPath}/${PROJECT_FILE}`,
   };
 };
@@ -44,6 +46,11 @@ const whenItems = ({ branch }: SyncHookInput) => [
   'Not for work that only exists on a feature branch, and not in CI: the map follows the main branch and lives on the machine of the person.',
 ];
 
+const designSection = (input: SyncHookInput, commands: MappingCommands, level: string) => {
+  const lines = designLinkLines(input.bundle, commands);
+  return lines.length ? [`${level} Design links`, ...lines] : [];
+};
+
 const sections = (input: SyncHookInput, level: string) => {
   const tool = input.toolPath ?? TOOL_PLACEHOLDER;
   const project = input.projectPath ?? PROJECT_PLACEHOLDER;
@@ -56,6 +63,7 @@ const sections = (input: SyncHookInput, level: string) => {
     ['```sh', commands.mapBrief, commands.check, '```'].join('\n'),
     `${level} Procedure`,
     numbered(mappingSteps({ commands, repoId: input.repo.id })),
+    ...designSection(input, commands, level),
     `${level} Limits`,
     bulleted(mappingLimits()),
     `${level} More`,

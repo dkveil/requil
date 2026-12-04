@@ -1,4 +1,4 @@
-import { defAtPath, kindObjectDef, readPath } from '@core/data';
+import { defAtPath, kindObjectDef, readPath, type LinkField } from '@core/data';
 import { formatAddress, type ProjectIndex } from '@core/index';
 import { render } from '@core/template';
 import type { KanbanColumnDef, KanbanField, KanbanViewConfig } from '@core/views';
@@ -19,6 +19,7 @@ export type KanbanCard = {
   column: string;
   addedBy: string | null;
   isLocked: boolean;
+  links: LinkField[];
 };
 
 export type KanbanColumn = KanbanColumnDef & { cards: KanbanCard[]; isNoStatus: boolean };
@@ -57,6 +58,7 @@ export const buildCards = ({ rows, config, index, overrides }: BuildCardsParams)
     column: columnOf(row, config.field, overrides),
     addedBy: row.addedBy ? switchTitle(index, row.addedBy) : null,
     isLocked: !row.entity || !!row.entity.origin || !!row.addedBy || !config.editable,
+    links: row.links,
   }));
 
 export const groupColumns = (cards: KanbanCard[], field: KanbanField, noStatusLabel: string): KanbanColumn[] => {

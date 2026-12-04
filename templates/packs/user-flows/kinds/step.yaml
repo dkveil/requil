@@ -12,6 +12,7 @@ fields:
   label: { type: string, description: "What leads from the parent step to this step, shown on the edge in the tree." }
   goto: { type: ref, kind: step, description: "Makes the step a transition: the tree draws an edge to this step instead of a separate node." }
   scope: { type: boolean, description: "Starts its own area: a click on an index entry above it lights the tree only down to this step." }
+  figma: { type: url, description: "Link to the design frame of the step, for example a Figma frame." }
   next:
     type: list
     description: Where the user can go from this step.

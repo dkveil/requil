@@ -5,6 +5,12 @@ export const FIXTURE_PROJECT_ID = 'flow-graph';
 
 export const FIXTURE_VIEW_ID = 'map';
 
+export const FIGMA_URL = 'https://www.figma.com/design/AbC123/Shop?node-id=1-2';
+
+export const PASTED_URL = 'https://example.com/specs/catalog';
+
+export const BOARD_VIEW_ID = 'board';
+
 const STEPS = [
   { id: 'home', name: 'Home', anchor: 'home', children: ['login', 'catalog'] },
   { id: 'login', name: 'Login', anchor: 'login', children: ['reset', 'panel'] },
@@ -15,7 +21,7 @@ const STEPS = [
   { id: 'dashboard', name: 'Dashboard', anchor: 'dashboard', children: ['to-orders'] },
   { id: 'to-orders', name: 'To orders', goto: 'orders', label: 'open orders' },
   { id: 'orders', name: 'Orders', anchor: 'orders', children: ['order-detail'] },
-  { id: 'order-detail', name: 'Order detail' },
+  { id: 'order-detail', name: 'Order detail', figma: FIGMA_URL },
   { id: 'catalog', name: 'Catalog', anchor: 'catalog', children: ['product'] },
   { id: 'product', name: 'Product', children: ['to-landing'] },
   { id: 'to-landing', name: 'To landing', goto: 'landing', label: 'sign in' },
@@ -40,6 +46,7 @@ const STEP_KIND = [
   '  goto: { type: string }',
   '  label: { type: string }',
   '  scope: { type: boolean }',
+  '  figma: { type: url }',
   '  children: { type: children, kind: step }',
   '',
 ].join('\n');
@@ -65,6 +72,7 @@ const MAP_VIEW = [
   '',
 ].join('\n');
 
+const BOARD_VIEW = [`id: ${BOARD_VIEW_ID}`, 'name: Board', 'type: graph', 'onCardClick: details', 'autoLayout: { mode: kinds }', 'nodes:', '  - kind: step', '    card: { type: note, title: "{name}", items: tags }', ''].join('\n');
 
 const line = (key, value) => (value == null ? [] : [`${key}: ${value}`]);
 
@@ -84,11 +92,12 @@ const stepFile = ({ id, name, anchor, goto, label, scope, figma, children }) =>
   ].join('\n');
 
 const FILES = {
-  'project.yaml': `id: ${FIXTURE_PROJECT_ID}\nname: Flow graph\nviews: [${FIXTURE_VIEW_ID}]\n`,
+  'project.yaml': `id: ${FIXTURE_PROJECT_ID}\nname: Flow graph\nviews: [${FIXTURE_VIEW_ID}, ${BOARD_VIEW_ID}]\n`,
   'switches.yaml': 'kind: toggle\n',
   'kinds/step.yaml': STEP_KIND,
   'kinds/toggle.yaml': TOGGLE_KIND,
   [`views/${FIXTURE_VIEW_ID}.yaml`]: MAP_VIEW,
+  [`views/${BOARD_VIEW_ID}.yaml`]: BOARD_VIEW,
   'entities/toggle/beta.md': '---\nid: beta\nname: Beta\n---\n',
   'entities/step/_order.yaml': STEPS.map((step) => `- ${step.id}\n`).join(''),
   ...Object.fromEntries(STEPS.map((step) => [`entities/step/${step.id}.md`, stepFile(step)])),

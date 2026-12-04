@@ -1,4 +1,4 @@
-import { defAtPath, entityKey, kindObjectDef, readPath } from '@core/data';
+import { defAtPath, entityKey, kindObjectDef, linkFieldsOf, readPath, type LinkField } from '@core/data';
 import type { Bundle, Entity, EntityData, FieldDef } from '@core/model';
 import type { EffectiveItem, SwitchEngine, SwitchState } from '@core/switches';
 import { render } from '@core/template';
@@ -15,6 +15,7 @@ export type ListRow = {
   lists: Record<string, EffectiveItem[]>;
   title: string;
   cells: string[];
+  links: LinkField[];
   state: string;
   search: string;
   filterValues: string[][];
@@ -57,6 +58,7 @@ export const buildRows = ({ bundle, engine, switchState, config }: BuildRowsPara
           lists: item.lists,
           title: cellText(context, { label: '', template: config.title, mono: false, wide: false }, kind, item.id, item.data) || item.id,
           cells,
+          links: linkFieldsOf(bundle.kinds[kind], item.data),
           state: typeof state === 'string' ? state : '',
           search: [item.id, ...cells].join(' ').toLocaleLowerCase(),
           filterValues: config.filters.map((filter) => rawValues(readPath(item.data, filter.field))),

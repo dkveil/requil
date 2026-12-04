@@ -13,3 +13,6 @@
 [data-bp-theme=minimal] :is(.bp-diagram,.bp-tree) .bp-link:is(.bp-hi,.bp-link-hover) text{fill:var(--m-link)}
 [data-bp-theme=minimal] #bp-flows-layer .bp-link{transition:opacity .18s ease-out}
 [data-bp-theme=minimal] :is(.bp-node,.bp-step)[data-bp-exit]{outline-color:color-mix(in srgb,var(--m-link) 30%,var(--m-surface))}
+.bp-diagram > .bp-node-links{position:absolute;margin-left:3px}
+#bp-node-detail header .bp-link-icons{margin-top:1px}
+.bp-tree .bp-step:has(> .bp-card-links) > .bp-who{padding-right:24px}

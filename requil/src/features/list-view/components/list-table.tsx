@@ -84,7 +84,7 @@ export const ListTable = ({ config, rows, sort, selectedKey, hasFilters, onSort,
               onKeyDown={(event) => handleRowKeyDown(event, row, rowIndex)}
             >
               {row.cells.map((cell, index) => (
-                <ListCell key={index} column={config.columns[index]} text={cell} state={config.columns[index]?.field === config.common.state ? row.state : null} />
+                <ListCell key={index} column={config.columns[index]} text={cell} state={config.columns[index]?.field === config.common.state ? row.state : null} links={index ? undefined : row.links} />
               ))}
             </tr>
           ))}

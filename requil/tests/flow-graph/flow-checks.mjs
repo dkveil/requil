@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { entrySelector, eyeSelector, reload, rowAttribute, settle, settleAnimation } from '../tree-focus/page-helpers.mjs';
 import { TRANSITION_COUNT } from './fixture-project.mjs';
+import { linkChecks } from './link-checks.mjs';
 
 const WRITE_TIMEOUT_MS = 10000;
 const WRITE_POLL_MS = 100;
@@ -149,4 +150,5 @@ export const flowChecks = async (page, server) => [
   ...(await toggleChecks(page)),
   ...(await scopeChecks(page)),
   ...(await markChecks(page, server.projectDir)),
+  ...(await linkChecks(page, server.projectDir)),
 ];

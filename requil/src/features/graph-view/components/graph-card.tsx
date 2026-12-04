@@ -1,6 +1,7 @@
 import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import type { Position } from '@core/model';
-import { LIT_CLASS } from '@shared/components';
+import { linkFieldsOf } from '@core/data';
+import { LinkIcons, LIT_CLASS } from '@shared/components';
 import { CARD_CLASS, DRAGGING_CLASS, FEATURE_CLASS, joinClasses, prefixClasses } from '../model/graph-classes';
 import type { GraphEnv, GraphNode } from '../model/graph-model.types';
 import { cardTemplateKey, htmlCardOf } from '../model/card-templates';
@@ -70,6 +71,7 @@ export const GraphCard = ({ env, node, position, isDragging, isLinkTarget, linkL
   >
     <CardKindStrip env={env} node={node} />
     <CardBody env={env} node={node} />
+    <LinkIcons className="bp-card-links" links={linkFieldsOf(env.bundle.kinds[node.kind], node.data)} />
     {linkLabel && onLinkStart && (
       <button type="button" className="bp-link-handle" title={linkLabel} aria-label={linkLabel} onPointerDown={(event) => onLinkStart(node, event)} />
     )}

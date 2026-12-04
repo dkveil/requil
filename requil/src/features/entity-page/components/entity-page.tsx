@@ -1,5 +1,6 @@
 import { RelationsBlock, useRelationsBlock } from '@features/details';
 import { EntityEditor } from '@features/entity-editor';
+import { LinkFieldsEditor } from '@features/link-fields';
 import { LocalGraph } from '@features/links-view';
 import { requestEntityCreate, requestEntityDelete } from '@features/entity-lifecycle';
 import type { PageTarget } from '@entities/project';
@@ -48,6 +49,7 @@ export const EntityPage = ({ page }: EntityPageProps) => {
               <EntityEditor bundle={bundle} kind={model.kindDef} entity={model.entity} stateKey={STATE_KEY} optionLabel={optionLabel} onClose={() => setIsEditing(false)} />
             ) : (
               <>
+                <LinkFieldsEditor kind={page.kind} id={page.id} />
                 <PageProperties properties={model.properties} onOpen={openTarget} />
                 <PageTexts texts={model.texts} brokenTitle={brokenLinkTitle} onOpen={openTarget} />
               </>

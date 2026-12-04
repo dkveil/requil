@@ -1,4 +1,5 @@
 import { useFloatingPanel } from '@features/floating-panels';
+import { LinkFieldsEditor } from '@features/link-fields';
 import { Icon } from '@shared/components';
 import { useDetailsPanel } from '../hooks/use-details-panel';
 import { DetailsBlock } from './details-block';
@@ -9,7 +10,7 @@ const DETAILS_PANEL_ID = 'details';
 const OPEN_PAGE_LABEL = 'Open page';
 
 export const DetailsPanel = () => {
-  const { model, isVisible, brokenLinkTitle, handleClose, handleShowDetails, handleGo, handleOpenEntity, handleOpenPage } = useDetailsPanel();
+  const { model, isVisible, brokenLinkTitle, handleClose, handleShowDetails, handleGo, handleOpenEntity, handleOpenPage, entityTarget } = useDetailsPanel();
   const { panelRef, handleProps } = useFloatingPanel(DETAILS_PANEL_ID);
   const actions: DetailsActions = { onShowDetails: handleShowDetails, onGo: handleGo, onOpenEntity: handleOpenEntity, brokenLinkTitle };
   return (
@@ -31,6 +32,7 @@ export const DetailsPanel = () => {
             </button>
           </header>
           <div className="bp-body">
+            {entityTarget && <LinkFieldsEditor kind={entityTarget.kind} id={entityTarget.id} />}
             {model.blocks.map((block, index) => (
               <DetailsBlock key={index} block={block} actions={actions} />
             ))}

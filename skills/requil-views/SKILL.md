@@ -14,6 +14,10 @@ description: Configures the views of a Requil project (views/<id>.yaml of type g
 - Start from the minimum and add keys one at a time. After every change run `requil check .`: a bad key gives `view-config` with the key address (for example `edges.1.list: ... expected string`).
 - `check` checks the schema, not the look. Check the look in the app (`npm run dev` in the tool, `http://127.0.0.1:4310/?project=<id>`); a view error shows up in place of the view.
 
+## Link fields need no view configuration
+
+A kind field of type `url` (for example `figma: { type: url }`) shows as an icon button on the cards of every view (tree, board, status board, list rows, the entity page and the details panel), with a Figma mark for figma.com links. Do not add view keys for it.
+
 ## Which type
 
 | Need | Type | Minimum |

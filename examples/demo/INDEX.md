@@ -1,6 +1,6 @@
 # Demo product (`demo`)
 
-Source: sha256:56a35881504e. Entities: 25, edges: 66. Generated file, do not edit.
+Source: sha256:0a2a5f13e429. Entities: 25, edges: 66. Generated file, do not edit.
 
 ## Kinds
 
@@ -30,7 +30,7 @@ Filter: `requil list . decision --where status=<value>`; what documents an entit
 - `index/edges.tsv` (1067 tok.): from, path, relation, to, condition
 - `index/tree.tsv` (278 tok.): address, depth, ancestors
 - `index/docs.tsv` (284 tok.): address, status, targets (what a document points at)
-- `FORMAT.md` (1006 tok.): format, before the first edit
+- `FORMAT.md` (1067 tok.): format, before the first edit
 - `index/format/<kind>.md` (492 tok.): fields and an example of the kind
 
 Relations: link, ref. Address `kind/id`, item `kind/id#list.key`.

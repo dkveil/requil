@@ -28,7 +28,7 @@ export type RefOptions = {
 };
 
 export type FieldDef =
-  | (FieldBase & { type: 'string' | 'text' | 'number' | 'boolean' | 'any' })
+  | (FieldBase & { type: 'string' | 'text' | 'number' | 'boolean' | 'url' | 'any' })
   | (FieldBase & { type: 'enum'; values: EnumValue[] })
   | (FieldBase & { type: 'ref' } & RefOptions)
   | (FieldBase & { type: 'list'; of: FieldDef })

@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { LinkIcons } from '@shared/components';
 import { cn } from '@shared/lib/cn';
 import type { TreeNode } from '../model/build-tree-nodes';
 import type { CardPosition } from '../model/layout-full';
@@ -42,6 +43,7 @@ export const StepCard = ({ node, position }: StepCardProps) => {
         {isOutside && <b className="bp-app">{model.nodeGroup(node).name}</b>}
         {whoParts(model, node).join(WHO_SEPARATOR)}
       </div>
+      <LinkIcons className="bp-card-links" links={model.linksOf(node)} />
       <h3>{model.title(node)}</h3>
       <StepContent node={node} trigger="press" />
       <LinkHops node={node} trigger="press" />

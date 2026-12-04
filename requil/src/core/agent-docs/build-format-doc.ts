@@ -1,4 +1,4 @@
-import { featureKindsOf } from '@core/data';
+import { featureKindsOf, urlFieldsOfBundle } from '@core/data';
 import { compareText, type IndexSettings } from '@core/index';
 import type { Bundle } from '@core/model';
 
@@ -47,6 +47,11 @@ const commonFields = (bundle: Bundle) => {
   ];
 };
 
+const urlLines = (bundle: Bundle) => {
+  const fields = urlFieldsOfBundle(bundle).map(({ kind, field }) => code(`${kind}.${field}`));
+  return fields.length ? [`- A ${code('url')} field (${fields.join(', ')}) holds one absolute http or https URL, for example a link to a design frame; the app shows it as an icon on the cards of the entity. ${code('check')} reports any other value as ${code('url-invalid')}.`] : [];
+};
+
 const referenceRules = (bundle: Bundle) => {
   const aliases = (bundle.project.uses ?? []).map((use) => `${code(use.as)} (${use.path})`);
   return [
@@ -54,6 +59,7 @@ const referenceRules = (bundle: Bundle) => {
     [
       `- A ${code('ref')} field holds the id of an entity of the given kind; ${code('alias:id')} points to an entity of a project from ${code('uses')}${aliases.length ? `: ${aliases.join(', ')}` : ''}.`,
       `- A ${code('children')} field is a list of child ids, and a ${code('ref')} field with ${code('parent: true')} points to the parent (hierarchy). A map with ${code('keys')} has entity ids as its keys. A ${code('ref')} with ${code('item')} points to a list item in the entity from the sibling ${code('ref')} field; with ${code('separator')} the value is ${code('id.item')} in one text. ${code('by')} points to an entity by the value of its field instead of ${code('id')}, ${code('also')} lists allowed values that are not entities.`,
+      ...urlLines(bundle),
       `- An ${code('embed')} field holds a whole entity of another kind; the index shows it under the address of that kind.`,
       `- Address in the index and the CLI: ${code('kind/id')}; list item ${code('kind/id#list.key')}; entity of a linked project ${code('alias:kind/id')}.`,
       ...(hasTargets(bundle) ? [`- Features, concepts and stages are targets too: ${code('@feature/<id>')} (the switch entity), ${code('@concept/<id>')}, ${code('@stage/<concept>/<stage>')}; a ${code('ref')} field points to them with ${code('kind: "@feature"')}, ${code('"@concept"')} or ${code('"@stage"')} (value ${code('<concept>/<stage>')}).`] : []),

@@ -90,7 +90,30 @@ const checkHookOut = () =>
     ];
   });
 
+const DESIGN_ADVICE = 'Figma MCP server';
+const SCREEN_WITH_LINK = ['id: screen', 'name: Screen', 'idField: id', 'fields:', '  name: { type: string }', '  actions: { type: list, of: { type: string } }', '  figma: { type: url }', ''].join('\n');
+
+const designOutputs = async (project: string) => ({
+  brief: (await runCli(['map-brief', project, '--repo', REPO_ID])).out,
+  skill: (await runCli(['hook', project, '--repo', REPO_ID])).out,
+  agents: (await runCli(['hook', project, '--repo', REPO_ID, '--format', 'agents'])).out,
+});
+
+const checkDesignAdvice = () =>
+  withSample(async ({ project }): Promise<Check[]> => {
+    const without = await designOutputs(project);
+    writeFiles(project, { 'kinds/screen.yaml': SCREEN_WITH_LINK });
+    const withLink = await designOutputs(project);
+    const advised = (text: string) => text.includes(DESIGN_ADVICE) && text.includes('`screen.figma`') &&text.includes('entity set') && text.includes('designs were not checked');
+    return [
+      { label: 'design links: the brief advises the design server for a project with a url field', ok: advised(withLink.brief) && withLink.brief.includes('## Design links'), detail: withLink.brief },
+      { label: 'design links: both hook formats carry the advice', ok: advised(withLink.skill) && advised(withLink.agents) && withLink.agents.includes('### Design links'), detail: withLink.agents },
+      { label: 'design links: no advice without a url field', ok: ![without.brief, without.skill, without.agents].some((text) => text.includes(DESIGN_ADVICE)), detail: without.brief },
+    ];
+  });
+
 export const commandChecks = async (): Promise<Check[]> => [
+  ...(await checkDesignAdvice()),
   ...(await checkBriefSinceMapped()),
   ...(await checkBriefRecentAndSince()),
   ...(await checkBriefWithoutRepos()),

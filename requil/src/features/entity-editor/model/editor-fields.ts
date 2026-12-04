@@ -25,6 +25,7 @@ const SCALAR_CONTROLS: Partial<Record<FieldDef['type'], EditorControl>> = {
   text: 'text',
   number: 'number',
   boolean: 'boolean',
+  url: 'string',
   enum: 'select',
   ref: 'select',
 };

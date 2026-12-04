@@ -7,7 +7,7 @@ const EnumValueSchema = z.object({ value: z.string(), label: z.string().optional
 
 export const FieldDefSchema: z.ZodType<FieldDef> = z.lazy(() =>
   z.discriminatedUnion('type', [
-    z.object({ ...FIELD_BASE, type: z.enum(['string', 'text', 'number', 'boolean', 'any']) }),
+    z.object({ ...FIELD_BASE, type: z.enum(['string', 'text', 'number', 'boolean', 'url', 'any']) }),
     z.object({ ...FIELD_BASE, type: z.literal('enum'), values: z.array(EnumValueSchema).min(1) }),
     z.object({
       ...FIELD_BASE,

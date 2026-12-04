@@ -1,3 +1,5 @@
+import { isWebUrl, linkFieldsOf } from '@core/data';
+import type { KindDef } from '@core/model';
 import type { TreeNode } from '@features/tree-view/model/build-tree-nodes';
 import { buildIndexEntries } from '@features/tree-view/model/index-entries';
 import { entryLayers } from '@features/tree-view/model/index-layers';
@@ -93,8 +95,19 @@ const channelChecks = (): Check[] => {
   ];
 };
 
+const LINK_KIND: KindDef = { id: 'screen', name: 'Screen', idField: 'id', fields: { name: { type: 'string' }, figma: { type: 'url' }, spec: { type: 'url' }, note: { type: 'string' } } };
+
+const linkChecks = (): Check[] => {
+  const links = linkFieldsOf(LINK_KIND, { name: 'A', figma: 'https://www.figma.com/design/x/y', spec: 'https://example.com/a', note: 'https://example.com/b' });
+  const bad = linkFieldsOf(LINK_KIND, { figma: 'ftp://example.com', spec: '/relative' });
+  return [
+    { label: 'url: absolute http and https only', ok: isWebUrl('https://a.example/x') && isWebUrl('http://a.example') && !isWebUrl('ftp://a.example') && !isWebUrl('/x') && !isWebUrl(' https://a.example') },
+    { label: 'url: link fields come from the kind, with the host and the design mark', ok: links.length === 2 && links[0]?.isDesign === true && links[0]?.host === 'figma.com' && links[1]?.host === 'example.com' && !links[1]?.isDesign && !bad.length, detail: JSON.stringify(links) },
+  ];
+};
+
 export const main = async (): Promise<number> => {
-  const checks = [...rankChecks(), ...graphChecks(), ...scopeChecks(), ...channelChecks()];
+  const checks = [...rankChecks(), ...graphChecks(), ...scopeChecks(), ...channelChecks(), ...linkChecks()];
   for (const check of checks) console.log(`${check.ok ? 'OK  ' : 'FAIL'} ${check.label}${check.ok || !check.detail ? '' : ` (${check.detail})`}`);
   const failed = checks.filter((check) => !check.ok).length;
   console.log(`CORE: ${checks.length - failed}/${checks.length}`);

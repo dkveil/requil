@@ -27,7 +27,7 @@ export type RepoBriefEntry = {
   changes: RepoChanges | null;
 };
 
-export type MappingCommands = { mapBrief: string; check: string; projectFile: string };
+export type MappingCommands = { mapBrief: string; check: string; entitySet: string; projectFile: string };
 
 export type MapBriefInput = { bundle: Bundle; repos: RepoBriefEntry[]; selected: string[]; commands: MappingCommands };
 

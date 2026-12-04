@@ -50,3 +50,4 @@ export {
   virtualEntities,
 } from './virtual-kinds';
 export { orderEntityData, parseFieldInput, titleFieldOf } from './new-entity';
+export { isDesignHost, isWebUrl, linkFieldsOf, urlFieldsOfBundle, urlFieldsOfKind, urlHost, type LinkField, type UrlFieldRef } from './link-fields';

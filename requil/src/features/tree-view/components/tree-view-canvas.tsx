@@ -11,6 +11,7 @@ import { FlowLegend } from './flow-legend';
 import { FullTree } from './full-tree';
 import { NodeDetail } from './node-detail';
 import { TreeViewContext, type TreeViewContextValue } from './tree-view-context';
+import '../flow-links.css';
 
 type TreeViewCanvasProps = { viewId: string; config: TreeViewConfig };
 

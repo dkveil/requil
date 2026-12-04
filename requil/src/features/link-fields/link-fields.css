@@ -1,0 +1,13 @@
+.bp-link-fields{display:flex;flex-direction:column;gap:4px;margin:0 0 10px}
+.bp-link-field{display:flex;align-items:center;gap:6px;min-height:22px;font-size:12px;color:#3f3f46}
+.bp-link-field-name{min-width:56px;color:#71717a}
+.bp-link-field-host{color:#1f5fbf;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bp-link-field-host:hover{text-decoration:underline}
+.bp-link-field-action{border:0;background:transparent;padding:2px 6px;border-radius:4px;font:inherit;font-size:11.5px;color:#71717a;cursor:pointer}
+.bp-link-field-action:hover{background:#f4f4f5;color:#18181b}
+.bp-link-field-action.bp-add-link{padding-left:0;color:#71717a}
+[data-bp-theme=minimal] .bp-link-field{font-size:var(--m-fs-small);color:var(--m-text-2)}
+[data-bp-theme=minimal] .bp-link-field-name{color:var(--m-text-3)}
+[data-bp-theme=minimal] .bp-link-field-host{color:var(--m-link)}
+[data-bp-theme=minimal] .bp-link-field-action{color:var(--m-text-3);border-radius:var(--m-radius-sm)}
+[data-bp-theme=minimal] .bp-link-field-action:hover{background:var(--m-surface-hover);color:var(--m-text)}

@@ -1,5 +1,6 @@
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { useFloatingPanel } from '@features/floating-panels';
+import { LinkIcons } from '@shared/components';
 import type { TreeNode } from '../model/build-tree-nodes';
 import type { VisibleEntry } from '../model/tree-structure';
 import { WHO_SEPARATOR } from '../model/tree-who';
@@ -42,6 +43,7 @@ export const NodeDetail = ({ entry }: NodeDetailProps) => {
           <span className="bp-kind">{joinParts(kindParts)}</span>
           <h2>{model.title(node)}</h2>
         </div>
+        <LinkIcons links={model.linksOf(node)} size={14} />
         <button id="bp-node-detail-close" title={labels.close} aria-label={labels.closeAria} onClick={() => actions.selectNode(node.id)}>
           &times;
         </button>

@@ -88,6 +88,18 @@ stage: { type: ref, kind: "@stage" }
 - `check` validates such values like entity references (`ref-missing` for an unknown switch, concept or stage) and accepts the target kinds in `kind` and `kinds` of a `ref` field only (not in `children`, `map` keys or `embed`). Wikilinks to an unknown target are `link-missing`.
 - The edit form offers the switches, concepts or stages as options; the `list` view and the page show them as links.
 
+## Link fields (`url`)
+
+```yaml
+figma: { type: url, description: Link to the design frame. }
+```
+
+- Value: one absolute URL with the `http` or `https` scheme and a host, without spaces around it. Anything else is the error `url-invalid` in `check`, `entity new`, `entity set` and the edit form. The edit form shows the field as a one line text.
+- Display, with no view configuration: every card of an entity with a filled `url` field shows a small icon button per link (the shared `LinkIcons` component: `a.bp-link-icon` with `target="_blank"`, `rel="noopener noreferrer"`, `data-link-field` and `data-design` for figma.com). The icon is a Figma mark for `figma.com` and its subdomains and a generic external link icon otherwise; its tooltip and accessible name are the field name and the host, for example `figma (figma.com)`. Pressing it opens the link and does not select, drag or open the card. It appears in the tree view (compact node, full card, node panel header), on board cards (`graph`), on status board cards (`kanban`), in the first cell of list rows and, with its host, on the entity page and in the details panel. HTML card templates (`templates/cards`) do not get the icon inside the sanitized template; the board draws it over the corner of the card instead.
+- Pasting: the details panel and the entity page list the `url` fields of the entity. An empty one offers "Add link", a filled one "Change" and "Clear"; the URL goes through the shared name dialog (an input of type `url`), is validated and saved through the entity patch path (the same as `entity set`). Entities that come from an overlay are read only.
+- Index and `FORMAT.md`: the field shows as `url` in `index/format/<kind>.md`, and `FORMAT.md` names the url fields of the project. The code reads link fields through `linkFieldsOf(kind, data)` from `@core/data`.
+- Mapping: when a project has `url` fields, `map-brief` and both formats of `hook` add a "Design links" section ([mapping.md](mapping.md)).
+
 ## Entity kind: extensions
 
 - `export: false` on a top-level field of a kind: the field stays in the entity file, the index and the UI, but the JSON export (`requil export`, `exports/<name>.yaml`) leaves it out. Meant for fields that only steer the tool, such as a tree view's scope marks or design links, in projects whose export must keep its shape. `FORMAT.md` shows it as `kept out of exports` next to the type.
