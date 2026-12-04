@@ -2,6 +2,7 @@ import { createContext, useContext } from 'react';
 import type { RendererComponent } from '@core/model';
 import type { TreeChipLink } from '@core/views/tree-view.schema';
 import type { TreeActions } from '../hooks/use-tree-view';
+import type { Spotlight } from '../model/spotlight';
 import type { TreeModel } from '../model/tree-model';
 
 export type ChipTrigger = 'press' | 'click';
@@ -10,6 +11,7 @@ export type TreeViewContextValue = {
   model: TreeModel;
   actions: TreeActions;
   screenRenderer: RendererComponent | null;
+  spot: Spotlight;
   openLink: (link: TreeChipLink, id: string) => void;
 };
 

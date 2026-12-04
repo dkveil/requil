@@ -4,7 +4,8 @@ export type Theme = (typeof THEMES)[number];
 
 type ThemeLook = { family: 'classic' | 'minimal'; scheme: 'light' | 'dark' | null };
 
-export const DEFAULT_THEME: Theme = 'classic';
+export const REFERENCE_THEME: Theme = 'classic';
+export const DEFAULT_THEME: Theme = REFERENCE_THEME;
 export const THEME_ATTRIBUTE = 'data-bp-theme';
 export const SCHEME_ATTRIBUTE = 'data-bp-scheme';
 export const THEME_QUERY_PARAM = 'theme';

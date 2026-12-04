@@ -10,6 +10,7 @@ type TreeStructureParams = {
   roots: TreeNode[];
   isOn: (item: unknown) => boolean;
   switchValues: Record<string, boolean>;
+  hidden?: ReadonlySet<string>;
 };
 
 export type TreeStructure = ReturnType<typeof createTreeStructure>;
@@ -27,10 +28,34 @@ const collectEvery = (roots: TreeNode[]) => {
   return nodes;
 };
 
-export const createTreeStructure = ({ config, texts, roots, isOn, switchValues }: TreeStructureParams) => {
+const NOTHING_HIDDEN: ReadonlySet<string> = new Set();
+
+const collectParents = (roots: TreeNode[], childrenOf: (node: TreeNode) => TreeNode[]) => {
+  const parents = new Map<string, string>();
+  const collect = (node: TreeNode) => {
+    for (const child of childrenOf(node)) {
+      if (parents.has(child.id)) continue;
+      parents.set(child.id, node.id);
+      collect(child);
+    }
+  };
+  for (const root of roots) collect(root);
+  return parents;
+};
+
+export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, hidden = NOTHING_HIDDEN }: TreeStructureParams) => {
   const everyNode = collectEvery(roots);
-  const allRoots = roots.filter((root) => isOn(root.data));
-  const visibleChildren = (node: TreeNode) => node.children.filter((child) => isOn(child.data));
+  const shownRoots = roots.filter((root) => isOn(root.data));
+  const shownChildren = (node: TreeNode) => node.children.filter((child) => isOn(child.data));
+  const isHidden = (node: TreeNode) => hidden.has(node.id);
+  const allRoots = shownRoots.filter((root) => !isHidden(root));
+  const visibleChildren = (node: TreeNode) => shownChildren(node).filter((child) => !isHidden(child));
+  const parents = collectParents(shownRoots, shownChildren);
+  const ancestorsOf = (id: string): string[] => {
+    const ancestors: string[] = [];
+    for (let parent = parents.get(id); parent && !ancestors.includes(parent); parent = parents.get(parent)) ancestors.push(parent);
+    return ancestors;
+  };
   const isRef = (node: TreeNode) => !!texts.gotoOf(node);
   const aliases = config.anchors?.aliases ?? [];
 
@@ -75,5 +100,19 @@ export const createTreeStructure = ({ config, texts, roots, isOn, switchValues }
     return texts.indexLabel(node) || texts.title(node) || anchor;
   };
 
-  return { everyNode, allRoots, visibleChildren, isRef, resolveAnchor, findAnchor, visibleRoots, visibleNodes, isShown, anchorName };
+  return {
+    everyNode,
+    shownRoots,
+    shownChildren,
+    allRoots,
+    visibleChildren,
+    ancestorsOf,
+    isRef,
+    resolveAnchor,
+    findAnchor,
+    visibleRoots,
+    visibleNodes,
+    isShown,
+    anchorName,
+  };
 };

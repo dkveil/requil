@@ -2,7 +2,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react';
 
 export type CanvasView = { x: number; y: number; z: number };
 
-export type FitOptions = { selector: string; padLeft?: number; padRight?: number };
+export type FitOptions = { selector: string; padLeft?: number; padRight?: number; maxZoom?: number; animate?: boolean };
 
 export type CenterOnOptions = {
   x: number;

@@ -3,13 +3,14 @@ import { cn } from '@shared/lib/cn';
 import type { TreeNode } from '../model/build-tree-nodes';
 import type { DiagramPosition } from '../model/layout-diagram';
 import { readText, readValue } from '../model/read-value';
+import { outsideProps } from '../model/spotlight';
 import { DiagramAttachments } from './diagram-attachments';
 import { useTreeViewContext } from './tree-view-context';
 
 type DiagramNodeProps = { node: TreeNode; position: DiagramPosition; isSelected: boolean; showThumbs: boolean };
 
 export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramNodeProps) => {
-  const { model } = useTreeViewContext();
+  const { model, spot } = useTreeViewContext();
   const { config } = model;
   const variant = model.variantOf(node);
   const isOutside = model.isOutside(node);
@@ -22,9 +23,10 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
     isSelected && 'bp-sel',
   );
   const style = { left: position.x, top: position.y, '--app': model.nodeColor(node) } as CSSProperties;
+  const outside = outsideProps(spot, node.id);
   if (model.isRef(node)) {
     return (
-      <button className={className} data-node={node.id} data-goto={model.gotoOf(node)} style={style}>
+      <button className={className} data-node={node.id} data-goto={model.gotoOf(node)} style={style} {...outside}>
         <span>
           <em>{config.labels.transition}</em>
           {model.anchorName(model.gotoOf(node))}
@@ -34,7 +36,7 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
   }
   if (config.variant?.diamond.includes(variant)) {
     return (
-      <button className={className} data-node={node.id} data-feature={condition || undefined} style={style}>
+      <button className={className} data-node={node.id} data-feature={condition || undefined} style={style} {...outside}>
         <span className="bp-diamond" />
         <span className="bp-label">{model.title(node)}</span>
       </button>
@@ -45,7 +47,7 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
   const label = config.variant ? model.variantLabel(variant) : model.caption(node);
   return (
     <>
-      <button className={className} data-node={node.id} data-feature={condition || undefined} style={style}>
+      <button className={className} data-node={node.id} data-feature={condition || undefined} style={style} {...outside}>
         <span>
           <em>
             {label}

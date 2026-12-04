@@ -8,6 +8,8 @@
 - Views are managed from the tab bar; the details panel, command palette, shortcuts dialog and light, dark and minimal themes are in the shell.
 - Custom HTML card templates for kinds on boards.
 - Draggable panels, with the legend in its own panel.
+- Tree view outside the classic theme: a click in the screen map focuses the entry (smooth zoom to its subtree, the rest dimmed) instead of filtering, an eye button per entry hides its subtree from the diagram, the legend is a collapsible island in the bottom right corner and the `auto` card mode is not offered.
+- The closed features button is draggable and shares its position with the features panel; the closed panel buttons look like one set of islands in the minimal themes.
 
 ### Concepts and stages
 - Concepts: named sets of features stored in `concepts/<id>.yaml`, with status, color and group; a concepts panel on the left and per-concept hiding of features in every view.

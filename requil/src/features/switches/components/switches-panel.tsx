@@ -1,5 +1,6 @@
 import { useFloatingPanel } from '@features/floating-panels';
 import { useBodyClass } from '@shared/lib/use-body-class';
+import { useReferenceMode } from '@shared/lib/theme';
 import { useSwitchesPanel } from '../hooks/use-switches-panel';
 import { FeatureList } from './feature-list';
 import { SwitchGroup } from './switch-group';
@@ -12,11 +13,21 @@ export const SwitchesPanel = () => {
   const panel = useSwitchesPanel();
   useBodyClass(PANEL_OPEN_CLASS, !!panel?.isOpen);
   const { panelRef, handleProps } = useFloatingPanel(FEATURES_PANEL_ID);
+  const toggle = useFloatingPanel(FEATURES_PANEL_ID);
+  const isReference = useReferenceMode();
   if (!panel) return null;
   const { view, texts, isOpen, handlers } = panel;
+  const { 'data-bp-drag-handle': toggleHandle, ...toggleDrag } = toggle.handleProps;
   return (
     <>
-      <button id="bp-features-toggle" hidden={isOpen} onClick={() => handlers.handleSetOpen(true)}>
+      <button
+        id="bp-features-toggle"
+        hidden={isOpen}
+        ref={toggle.panelRef}
+        onClick={() => handlers.handleSetOpen(true)}
+        data-bp-drag-handle={isReference ? undefined : toggleHandle}
+        {...toggleDrag}
+      >
         {texts.title}
         <span id="bp-features-count">{view.enabledCount ? String(view.enabledCount) : ''}</span>
       </button>

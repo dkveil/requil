@@ -5,6 +5,8 @@ import { roundPath } from './round-path';
 export type CardPosition = { left: number; top: number };
 
 export type FullEdge = {
+  fromId: string;
+  toId: string;
   isCrossing: boolean;
   isToRef: boolean;
   color: string;
@@ -45,6 +47,8 @@ const fullEdge = (params: FullLayoutParams, node: TreeNode, child: TreeNode, fro
   const isCrossing = !isToRef && params.groupIdOf(child) !== params.groupIdOf(node);
   const label = params.edgeLabelOf(child);
   return {
+    fromId: node.id,
+    toId: child.id,
     isCrossing,
     isToRef,
     color: isCrossing ? params.colorOf(child) : '',

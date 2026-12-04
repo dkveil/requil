@@ -96,6 +96,9 @@ const LabelsSchema = z.object({
   groupsLegend: z.string().default('Groups'),
   close: z.string().default('Close'),
   closeAria: z.string().default('Close details'),
+  hide: z.string().default('Hide'),
+  showAll: z.string().default('Show all'),
+  legend: z.string().default('Legend'),
 });
 
 const PositionSchema = z.object({ x: z.number(), y: z.number(), z: z.number().positive() });
@@ -211,6 +214,10 @@ export type TreeFullLayout = z.infer<typeof FullLayoutSchema>;
 export type TreeIndexConfig = z.infer<typeof IndexSchema>;
 
 export const TREE_CARD_MODES: TreeCardMode[] = ['auto', 'compact', 'full'];
+
+export const TREE_FIXED_CARD_MODES: TreeCardMode[] = ['compact', 'full'];
+
+export const TREE_FALLBACK_CARD_MODE: TreeCardMode = 'compact';
 
 export const isTreeCardMode = (value: unknown): value is TreeCardMode => ModeSchema.safeParse(value).success;
 

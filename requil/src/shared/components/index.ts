@@ -26,3 +26,4 @@ export {
 } from './canvas';
 export { Dialog, DialogActions, DialogError, NameDialog } from './dialog';
 export { anchorBelow, PopoverMenu, type MenuAnchor } from './menu';
+export { Icon, type IconName } from './icon';

@@ -1,0 +1,7 @@
+#bp-flow-index .bp-list .bp-index-row{display:flex;align-items:center;gap:2px}
+#bp-flow-index .bp-list .bp-index-row > button{width:auto;min-width:0}
+#bp-flow-index .bp-list .bp-index-row > button:first-child{flex:1 1 auto;overflow-wrap:anywhere}
+#bp-flow-index .bp-list .bp-index-row > :is(.bp-eye,.bp-show-all){flex:none}
+#bp-flow-index .bp-list .bp-index-row > .bp-eye{display:grid;place-items:center;width:24px;height:24px;padding:0}
+#bp-flow-index .bp-list .bp-index-row > .bp-eye svg{display:block}
+#bp-flow-index .bp-list .bp-index-row > .bp-show-all{padding:2px 8px;white-space:nowrap}

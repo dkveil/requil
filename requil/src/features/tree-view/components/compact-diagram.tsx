@@ -2,6 +2,7 @@ import { cn } from '@shared/lib/cn';
 import type { TreeNode } from '../model/build-tree-nodes';
 import { layoutDiagram } from '../model/layout-diagram';
 import { readValue } from '../model/read-value';
+import { outsideProps } from '../model/spotlight';
 import type { VisibleEntry } from '../model/tree-structure';
 import { DiagramEdge } from './diagram-edge';
 import { DiagramNode } from './diagram-node';
@@ -16,7 +17,7 @@ type CompactDiagramProps = {
 };
 
 export const CompactDiagram = ({ roots, entries, selected, showThumbs, headingOf }: CompactDiagramProps) => {
-  const { model } = useTreeViewContext();
+  const { model, spot } = useTreeViewContext();
   const { config } = model;
   const screenField = config.screen?.field;
   const hasThumb = (node: TreeNode) => showThumbs && !!screenField && !!readValue(node.data, screenField);
@@ -40,7 +41,7 @@ export const CompactDiagram = ({ roots, entries, selected, showThumbs, headingOf
       {roots.map((root) => {
         const position = layout.positionOf(root);
         return (
-          <h1 key={root.id} style={{ left: position.x, top: position.y - config.compact.headingLift }}>
+          <h1 key={root.id} style={{ left: position.x, top: position.y - config.compact.headingLift }} {...outsideProps(spot, root.id)}>
             {headingOf(root)}
           </h1>
         );

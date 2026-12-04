@@ -1,6 +1,13 @@
 import { GRID_SIZE } from '@shared/constants/grid';
-import { DEFAULT_FIT_SELECTOR, LOW_ZOOM_GRID_MULTIPLIER, LOW_ZOOM_THRESHOLD, ZOOM_STEP_FACTOR } from './canvas.constants';
-import { centerOnPoint, clampZoom, fitBounds, zoomAtPoint } from './canvas-math';
+import {
+  DEFAULT_FIT_SELECTOR,
+  LOW_ZOOM_GRID_MULTIPLIER,
+  LOW_ZOOM_THRESHOLD,
+  REDUCED_MOTION_QUERY,
+  VIEW_ANIMATION_MS,
+  ZOOM_STEP_FACTOR,
+} from './canvas.constants';
+import { centerOnPoint, clampZoom, easeOutCubic, fitBounds, interpolateView, zoomAtPoint } from './canvas-math';
 import { getRememberedView, rememberView } from './canvas-memory';
 import type { CanvasApi, CanvasPointerEvent, CanvasView, DragHandlers, FitOptions } from './canvas.types';
 
@@ -21,11 +28,14 @@ export type CanvasController = CanvasApi & {
   isClaimed: (event: Event) => boolean;
   defaultFit: () => FitOptions;
   setDefaultFit: (resolve: () => FitOptions) => void;
+  stopAnimation: () => void;
 };
 
 const nativeOf = (event: CanvasPointerEvent): PointerEvent => ('nativeEvent' in event ? event.nativeEvent : event);
 
 const windowSize = () => ({ width: window.innerWidth, height: window.innerHeight });
+
+const prefersReducedMotion = () => window.matchMedia(REDUCED_MOTION_QUERY).matches;
 
 export const formatZoom = (view: CanvasView) => `${Math.round(view.z * 100)}%`;
 
@@ -47,18 +57,43 @@ export const createCanvasController = (viewKey: string, home: CanvasView): Canva
     if (zoomValue) zoomValue.textContent = formatZoom(view);
   };
 
+  let frame = 0;
+
+  const stopAnimation = () => {
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+  };
+
   const update = (next: CanvasView) => {
+    stopAnimation();
     view = next;
     apply();
+  };
+
+  const animateTo = (target: CanvasView) => {
+    if (prefersReducedMotion()) return update(target);
+    stopAnimation();
+    const from = view;
+    const viewport = windowSize();
+    const started = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - started) / VIEW_ANIMATION_MS);
+      view = progress < 1 ? interpolateView(from, target, easeOutCubic(progress), viewport) : target;
+      apply();
+      frame = progress < 1 ? requestAnimationFrame(tick) : 0;
+    };
+    frame = requestAnimationFrame(tick);
   };
 
   const zoomAt = (clientX: number, clientY: number, zoom: number) => update(zoomAtPoint(view, clientX, clientY, zoom));
 
   const fit = (options?: FitOptions) => {
-    const { selector, padLeft, padRight } = options ?? resolveDefaultFit();
+    const { selector, padLeft, padRight, maxZoom, animate } = options ?? resolveDefaultFit();
     const items = elements.world ? [...elements.world.querySelectorAll(selector)] : [];
     if (!items.length) return;
-    update(fitBounds({ view, rects: items.map((item) => item.getBoundingClientRect()), viewport: windowSize(), padLeft, padRight }));
+    const target = fitBounds({ view, rects: items.map((item) => item.getBoundingClientRect()), viewport: windowSize(), padLeft, padRight, maxZoom });
+    if (animate) animateTo(target);
+    else update(target);
   };
 
   const startDrag = (event: CanvasPointerEvent, handlers: DragHandlers) => {
@@ -89,6 +124,7 @@ export const createCanvasController = (viewKey: string, home: CanvasView): Canva
     setDefaultFit: (resolve) => {
       resolveDefaultFit = resolve;
     },
+    stopAnimation,
   };
   return controller;
 };

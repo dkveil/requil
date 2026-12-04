@@ -25,16 +25,17 @@ export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
   const { navigate } = useProjectActions();
   const hasConcepts = useHasConcepts();
   const screenRenderer = useRenderer(config.screen?.renderer ?? '');
-  const { model, state, isFull, actions, roots, entries } = tree;
+  const { model, state, isFull, actions, roots, entries, spot } = tree;
   const context = useMemo<TreeViewContextValue | null>(
     () =>
       model
-        ? { model, actions, screenRenderer, openLink: (link: TreeChipLink, id: string) => navigate({ view: link.view, kind: link.kind, id }) }
+        ? { model, actions, screenRenderer, spot, openLink: (link: TreeChipLink, id: string) => navigate({ view: link.view, kind: link.kind, id }) }
         : null,
-    [model, actions, screenRenderer, navigate],
+    [model, actions, screenRenderer, spot, navigate],
   );
   if (!model || !context) return null;
   const headingOf = headingFor(model, state.focus);
+  const hasLegendIsland = hasConcepts || !state.isReference;
   return (
     <TreeViewContext value={context}>
       <Canvas
@@ -45,8 +46,8 @@ export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
         onPress={actions.handlePress}
         overlay={
           <>
-            <FlowIndex state={state} isFull={isFull} hasLegend={!hasConcepts} />
-            {hasConcepts && <FlowLegend />}
+            <FlowIndex state={state} isFull={isFull} hasLegend={!hasLegendIsland} />
+            {hasLegendIsland && <FlowLegend isOpen={state.legendOpen} reservesSpace={!state.isReference} />}
             <NodeDetail entry={tree.detailEntry} />
           </>
         }

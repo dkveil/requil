@@ -1,8 +1,9 @@
 import { useLayoutEffect, useState, type RefObject } from 'react';
 import { flashElement, type CanvasApi, type FitOptions } from '@shared/components';
 import type { TreeViewConfig } from '@core/views/tree-view.schema';
+import { SPOTLIGHT_FIT_SELECTOR, SPOTLIGHT_MAX_ZOOM } from '../model/spotlight';
 
-export type ViewRequest = { type: 'fit' } | { type: 'jump'; id: string };
+export type ViewRequest = { type: 'fit'; spot?: boolean; animate?: boolean } | { type: 'jump'; id: string };
 
 type UseViewRequestsParams = {
   config: TreeViewConfig;
@@ -39,7 +40,8 @@ export const useViewRequests = ({ config, canvasRef, layerRef, settledRef, isFul
     if (!request || !settledRef.current) return;
     setRequest(null);
     if (request.type === 'fit') {
-      canvasRef.current?.fit(fitOptions());
+      const options = { ...fitOptions(), ...(request.animate && { animate: true }) };
+      canvasRef.current?.fit(request.spot ? { ...options, selector: SPOTLIGHT_FIT_SELECTOR, maxZoom: SPOTLIGHT_MAX_ZOOM } : options);
       return;
     }
     jumpTo(request.id);

@@ -64,6 +64,7 @@ export const useCanvasEvents = (controller: CanvasController, onPress?: CanvasPr
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 && event.button !== 1) return;
     if (controller.isClaimed(event.nativeEvent)) return;
+    controller.stopAnimation();
     press.current = event.button === 0 && event.target instanceof Element ? { target: event.target, x: event.clientX, y: event.clientY } : null;
     if (!controller.gesture) {
       const view = controller.getView();

@@ -101,7 +101,6 @@ body.bp-sidebar-on :is(#bp-flow-index,#bp-node-detail,#bp-details){scrollbar-gut
   #bp-sidebar-toggle,#bp-concepts{background-color:var(--m-surface);border-radius:var(--m-radius-lg)}
   #bp-sidebar-toggle{color:var(--m-text)}
   #bp-sidebar-toggle:hover{background-color:var(--m-surface-hover)}
-  #bp-sidebar-toggle span{color:var(--m-accent);font-variant-numeric:tabular-nums}
   #bp-concepts > header{padding:10px 8px 10px 14px;border-bottom-color:var(--m-line-soft)}
   #bp-concepts h1{font-size:var(--m-fs-body);color:var(--m-text)}
   #bp-concepts > header button{color:var(--m-text-3);border-radius:var(--m-radius-sm);transition:background-color .1s,color .1s}

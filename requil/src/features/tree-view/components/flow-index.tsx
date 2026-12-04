@@ -4,6 +4,7 @@ import type { UseTreeViewStateResult } from '../hooks/use-tree-view-state';
 import { buildIndexEntries } from '../model/index-entries';
 import { FlowIndexBody } from './flow-index-body';
 import { useTreeViewContext } from './tree-view-context';
+import '../flow-index.css';
 
 type FlowIndexProps = { state: UseTreeViewStateResult; isFull: boolean; hasLegend: boolean };
 
@@ -15,8 +16,8 @@ export const FlowIndex = ({ state, isFull, hasLegend }: FlowIndexProps) => {
   const entries = useMemo(
     () =>
       buildIndexEntries({
-        roots: model.allRoots,
-        visibleChildren: model.visibleChildren,
+        roots: model.shownRoots,
+        visibleChildren: model.shownChildren,
         indexOf: model.indexLabel,
         anchorOf: model.anchorOf,
         layout: model.config.index,
