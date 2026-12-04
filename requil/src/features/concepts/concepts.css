@@ -122,6 +122,8 @@ body.bp-sidebar-on :is(#bp-flow-index,#bp-node-detail,#bp-details){scrollbar-gut
   .bp-concept-expand::before{border-color:var(--m-text-3)}
   .bp-concept-expand small{font-size:var(--m-fs-meta);color:var(--m-text-3)}
   #bp-feature-list input.bp-concept-switch{margin:0}
+  #bp-concepts #bp-feature-list .bp-choice-body > span{padding-right:24px}
+  #bp-concepts #bp-feature-list .bp-choice .bp-more{top:6px;right:6px}
   .bp-concept-more{color:var(--m-text-3);border-radius:var(--m-radius-sm);transition:background-color .1s,color .1s}
   .bp-concept-more:hover,.bp-concept-more[aria-expanded=true]{background:var(--m-surface-hover);color:var(--m-text)}
   .bp-concept-off .bp-concept-name{color:var(--m-text-3)}
