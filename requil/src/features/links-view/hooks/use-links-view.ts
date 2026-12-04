@@ -4,6 +4,7 @@ import { parseLinksViewConfig } from '@core/views';
 import type { CanvasApi } from '@shared/components';
 import { graphFocusOf } from '../model/focus-of';
 import { searchMatches } from '../model/graph-focus';
+import { tierScale } from '../model/label-tiers';
 import { computeVisibility } from '../model/visible-nodes';
 import { useLinksActions } from './use-links-actions';
 import { useLinksModel } from './use-links-model';
@@ -37,7 +38,7 @@ export const useLinksView = (view: ViewDef) => {
     [graph, visible, hovered, matches, selected, state.search],
   );
 
-  useZoomTier(canvas, svg, !!drawn);
+  const zoomTier = useZoomTier(canvas, svg, !!drawn);
   useViewFits({ canvas, viewId: view.id, isReady: !!drawn, depth: state.depth, selected, hidden: state.hidden, search: state.search, matchCount: matches.length });
 
   const visibleCount = visible.reduce((sum, value) => sum + value, 0);
@@ -56,6 +57,7 @@ export const useLinksView = (view: ViewDef) => {
     focus,
     drawn,
     filterKey,
+    labelUnit: 1 / tierScale(zoomTier),
     dragged: nodeDrag.drag?.position ?? null,
     setHovered,
     startDrag: nodeDrag.startDrag,

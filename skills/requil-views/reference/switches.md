@@ -1,6 +1,6 @@
 # `switches.yaml` in short
 
-Full description: `docs/specs/switches.md`. Schema: `src/core/switches/switches-config.schema.ts`. A full example: `projects/reference-project/switches.yaml`. A minimal working one: `../examples/switches.yaml`.
+Full description: `docs/specs/switches.md`. Schema: `src/core/switches/switches-config.schema.ts`. A minimal working one: `../examples/switches.yaml`.
 
 ## Keys
 
@@ -29,7 +29,7 @@ Every overlay can have `impact: { group, text, per: item | entity }`; in the tex
 
 ## The kind of the switches
 
-Fields that the engine reads: `name` (required), `group`, `default` (boolean), `requires` (a list of `ref` to the same kind), `choice` (a `ref` to the kind of the choices), `short`. You add the `source` fields of the overlays (for example `screens: { type: list, of: { type: embed, kind: screen } }` or `fields: { type: map, keys: { kind: table }, of: ... }`) to the kind yourself. Models: `../examples/kinds/option.yaml`, `projects/reference-project/kinds/feature.yaml`.
+Fields that the engine reads: `name` (required), `group`, `default` (boolean), `requires` (a list of `ref` to the same kind), `choice` (a `ref` to the kind of the choices), `short`. You add the `source` fields of the overlays (for example `screens: { type: list, of: { type: embed, kind: screen } }` or `fields: { type: map, keys: { kind: table }, of: ... }`) to the kind yourself. Models: `../examples/kinds/option.yaml`.
 
 ## Conditions on entities
 

@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Segments, type SegmentOption } from '@shared/components';
 import { useLocalGraph } from '../hooks/use-local-graph';
-import { sceneBox } from '../model/scene-box';
 import { LinkGraphScene } from './link-graph-scene';
 import '../links-view.css';
 
@@ -17,7 +16,7 @@ const DEPTH_OPTIONS: SegmentOption<'1' | '2'>[] = [
 
 export const LocalGraph = ({ kind, id, onOpen }: LocalGraphProps) => {
   const local = useLocalGraph(kind, id);
-  const box = local.local ? sceneBox(local.local.graph, local.local.positions) : null;
+  const { box } = local;
   return (
     <section ref={local.setElement} className="bp-local-graph" data-open={local.isOpen ? '' : undefined} aria-label={TITLE}>
       <header>
@@ -42,6 +41,8 @@ export const LocalGraph = ({ kind, id, onOpen }: LocalGraphProps) => {
               selected={0}
               dragged={null}
               filterKey={String(local.depth)}
+              labelUnit={local.labelUnit}
+              baseLabels={local.baseLabels}
               viewBox={box.viewBox}
               style={{ '--bp-lg-font': `${box.font}px` } as CSSProperties}
               onHover={local.setHovered}

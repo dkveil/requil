@@ -6,6 +6,7 @@ import { joinBodyFile, readBodyValue } from './body-field';
 import { joinFile, splitFrontMatter } from './front-matter';
 import { canMoveGroup, canWriteSection, groupSections, renderSection, sectionLeaf, sectionRoot, type SectionGroup } from './sections';
 import { createYamlNode, YAML_WRITE_OPTIONS } from './yaml-style';
+import { prefersTightFlow } from './yaml-flow-padding';
 
 type SectionUpdates = Map<string, unknown>;
 
@@ -147,6 +148,8 @@ const applyUnset = (state: PatchState, path: string) => {
   state.document.deleteIn(splitPath(path));
 };
 
+const writeOptionsFor = (frontMatter: string) => ({ ...YAML_WRITE_OPTIONS, flowCollectionPadding: !prefersTightFlow(frontMatter) });
+
 const patchBodyKind = (frontMatter: string | null, body: string, field: string, patch: EntityPatch) => {
   const document = openDocument(frontMatter);
   const front = document.get(field);
@@ -160,7 +163,7 @@ const patchBodyKind = (frontMatter: string | null, body: string, field: string, 
     else document.deleteIn(splitPath(path));
   }
   if (document.has(field)) document.delete(field);
-  return joinBodyFile(document.toString(YAML_WRITE_OPTIONS), value);
+  return joinBodyFile(document.toString(writeOptionsFor(frontMatter ?? '')), value);
 };
 
 export const patchEntityFile = (text: string, kind: KindDef, patch: EntityPatch) => {
@@ -177,5 +180,5 @@ export const patchEntityFile = (text: string, kind: KindDef, patch: EntityPatch)
     writeSection(state, section, value);
   }
   dropEmptyPlaceholders(state);
-  return joinFile(state.document.toString(YAML_WRITE_OPTIONS), state.blocks.map(blockText));
+  return joinFile(state.document.toString(writeOptionsFor(frontMatter ?? '')), state.blocks.map(blockText));
 };

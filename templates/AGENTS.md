@@ -22,6 +22,8 @@ Required files:
 
 Optional: `cards/<kind>.html` card templates used by the project, `switches.yaml`, `details.yaml`, `plugins/`, `entities/` with sample entities.
 
+A project template may ship a pack already in place: the files an install of the pack writes (kinds, views, cards, plugins, the detail layouts of its kinds), its views in `views` of `project.yaml` and its record under `packs`. `product` and `product-model` ship the `docs` pack this way, with a few sample documents of their own; a new project from a template gets its sample entities. To embed a pack, install it into a copy of the template without `template.yaml` (`requil pack add <copy> <pack id>`) and copy the written files back. The validator checks that the embedded files equal what an install writes. The `empty` template stays empty; its `AGENTS.md` says how to add the pack.
+
 `template.yaml` for a project template:
 
 ```yaml
@@ -87,6 +89,7 @@ requires:
 
 - `contents.views` is also the order in which the views are appended to the project; the first one opens after an install in the app.
 - `requires.kinds` lists kinds the pack's fields or views reference and that the project must already have; the install is refused without them.
+- `includes` (optional) lists packs installed together with this one, for example `includes: [decision-log]` in the `docs` pack. An included pack that the project already records is left as it is.
 - A pack with `plugins/` runs code in the app and in `check`. Follow `skills/requil-plugin/SKILL.md` and keep the plugin small; review any pack from outside this repository before adding it here.
 
 ## Fields
@@ -102,6 +105,7 @@ requires:
 | `tags`, `license` | Free tags and an SPDX license id. |
 | `contents` | Project templates and packs. Must match the real files: kinds in `kinds/`, views in `views/`, `switches` (projects only) true when `switches.yaml` exists, `cards` (packs only) the names in `cards/`, `details` true when `details.yaml` exists, plugins in `plugins/`, `sample_entities` the number of entity files. |
 | `requires` | Packs only: `kinds` that must already exist in the target project. |
+| `includes` | Packs only, optional: ids of packs installed together with this one. |
 
 The schema is `docs/schemas/template.v1.json`.
 
@@ -122,4 +126,4 @@ cd requil
 npm run test:templates
 ```
 
-The validator checks that `id` equals the folder name, that the declared `contents` match the files, that a project template passes `check`, that every card template (also those in packs) passes the card sanitizer, and that every pack installs with its samples into a copy of the `empty` template (plus stub kinds for `requires`) after which `check` gives 0 errors.
+The validator checks that `id` equals the folder name, that the declared `contents` match the files, that a project template passes `check`, that every card template (also those in packs) passes the card sanitizer, and that every pack installs with its samples into a copy of the `empty` template (plus stub kinds for `requires`) after which `check` gives 0 errors, and that the packs a project template records are embedded byte for byte as an install would write them.

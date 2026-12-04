@@ -1,0 +1,19 @@
+schema: 1
+id: docs
+type: pack
+name: Documentation
+description: The documentation folder of a project. Decisions, milestones and notes that link to features, concepts and stages, with boards, lists and a map of links in the Docs tab group.
+version: 0.1.0
+requil: ">=0.1.0"
+tags: [docs, decisions, milestones, notes, kanban, links]
+license: MIT
+contents:
+  kinds: [milestone, note]
+  cards: []
+  views: [milestones-board, milestones, notes, docs-map]
+  details: true
+  plugins: []
+  sample_entities: 4
+requires:
+  kinds: []
+includes: [decision-log]

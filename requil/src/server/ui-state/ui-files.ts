@@ -32,8 +32,15 @@ export const UI_FILE_SCHEMAS: Record<UiFileKind, ZodType<unknown>> = { state: Ui
 
 export const writeUiFile = (projectDir: string, kind: UiFileKind, data: unknown) => {
   const file = uiFilePath(projectDir, kind);
+  const temporary = `${file}.${process.pid}.tmp`;
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, `${JSON.stringify(data, null, JSON_INDENT_SPACES)}\n`);
+  try {
+    fs.writeFileSync(temporary, `${JSON.stringify(data, null, JSON_INDENT_SPACES)}\n`);
+    fs.renameSync(temporary, file);
+  } catch (error) {
+    fs.rmSync(temporary, { force: true });
+    throw error;
+  }
 };
 
 export const isUiFileKind = (value: string): value is UiFileKind => Object.hasOwn(UI_FILES, value);

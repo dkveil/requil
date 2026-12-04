@@ -14,6 +14,8 @@ export { resolveIndexLink, type IndexLinkResolution } from './queries/resolve-in
 export { buildEntityCard, CARD_GROUP_LIMIT, formatEntityCard, type CardDirection, type CardGroup, type EntityCard } from './queries/entity-card';
 export { findEntities, type FindHit } from './queries/find-entities';
 export { listEntities, type ListEntitiesResult, type ListedEntity } from './queries/list-entities';
+export { entityChanges, type EntityChange, type FileChange } from './queries/entity-changes';
+export { entityDataOf, fieldTexts, matchesWhere, parseWhere, unknownWhereFields, type WhereCondition, type WhereParse } from './queries/filter-entities';
 export { foldText } from './queries/fold-text';
 export { lookupAddress, suggestAddresses, type AddressLookup } from './queries/lookup-address';
 export { lookupItem, type ItemLookup } from './queries/lookup-item';

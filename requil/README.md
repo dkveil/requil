@@ -23,7 +23,7 @@ projects:
   - path: ../../other-repo/docs/production-map
 ```
 
-Create a new project in the UI: the button with the project name in the top bar, then "New project…". The choices are: empty, from a template (`../templates/projects/<id>/`, without its `template.yaml`), or a copy of the kinds, views, `switches.yaml`, `details.yaml`, `exports/` and `plugins/` of another project, without entities and without UI state (with `AGENTS.md`, `CLAUDE.md` and `.gitignore` from the `empty` template). By default the directory is created in `../projects/` and the entry is added to `../projects/registry.local.yaml` (created on demand); with `REQUIL_REGISTRY` the directory goes next to that registry file. Without the UI the same is done by `node bin/requil.mjs new <dir> --id <id> --name <name> [--template <id> | --copy <project dir>] [--registry <file>]` (any directory; the entry goes to the given registry or to the default one when it exists).
+Create a new project in the UI: the button with the project name in the top bar, then "New project…". The choices are: empty, from a template (`../templates/projects/<id>/` with its sample entities, without its `template.yaml`), or a copy of the kinds, views, `switches.yaml`, `details.yaml`, `exports/` and `plugins/` of another project, without entities and without UI state (with `AGENTS.md`, `CLAUDE.md` and `.gitignore` from the `empty` template). By default the directory is created in `../projects/` and the entry is added to `../projects/registry.local.yaml` (created on demand); with `REQUIL_REGISTRY` the directory goes next to that registry file. Without the UI the same is done by `node bin/requil.mjs new <dir> --id <id> --name <name> [--template <id> | --copy <project dir>] [--registry <file>]` (any directory; the entry goes to the given registry or to the default one when it exists).
 
 ## Project structure
 
@@ -93,12 +93,15 @@ Every command has a list of allowed flags; an unknown flag ends with exit code 1
 
 | Command | What it does |
 | --- | --- |
-| `check <dir> [--no-write]` | loads the project, checks kinds, references (also `ref-by-ambiguous`, `ref-loose-suspect`), wikilinks, summaries, view configuration and `switches.yaml`, plugin rules (`plugin-rule-error` when a rule throws) and `importers` entries; without `--no-write` it refreshes `INDEX.md`, `FORMAT.md` and the whole `index/`, with `--no-write` it reports `index-stale`. Exit code 1 on errors |
+| `check <dir> [--no-write] [--json]` | loads the project, checks kinds, references (also `ref-by-ambiguous`, `ref-loose-suspect`), wikilinks, summaries, view configuration and `switches.yaml`, plugin rules (`plugin-rule-error` when a rule throws) and `importers` entries; without `--no-write` it refreshes `INDEX.md`, `FORMAT.md` and the whole `index/`, with `--no-write` it reports `index-stale`; `--json` prints the counts and findings as one JSON object. Exit code 1 on errors |
 | `index <dir> [--verify]` | only writes the index; `--verify` writes nothing, exit code 1 when the index is stale |
 | `export <dir> <name> [--out file]` | a JSON document according to `exports/<name>.yaml` |
 | `import-json <dir> <name> <file.json \| file.html#id>` | splits a document into entity files |
 | `new <dir> --id <id> --name <name> [--template <id> \| --copy <dir>] [--registry <file>]` | a new project (see above) |
-| `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact` | queries for agents (see below) |
+| `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`, `changes` | queries for agents (see below) |
+| `pack list \| show <id> \| add <dir> <id> [--samples] [--skip-existing] [--dry-run]` | packs from `../templates/packs/` (`../docs/specs/packs.md`) |
+| `entity new <dir> <kind> [--id id] [--set key=value ...]`, `entity set <dir> <kind/id> [--set key=value ...] [--unset key ...]`, `entity rm <dir> <kind/id> [--force]` | create, change or delete one entity with the validation of `check` |
+| `skills list`, `skills install [--project <dir> \| --user] [--agent claude\|codex\|all] [--link] [--force] [--dry-run] [names...]`, `skills status` | install the skills of `../skills/` for Claude Code (`.claude/skills`) or Codex (`.agents/skills`); `REQUIL_HOME` replaces the home directory for `--user` |
 | `concept <project dir> [concept id] [--features a,b,c \| --selected]` | the list of concepts or the brief of one concept for a coding agent (`../docs/specs/concepts.md`) |
 
 ## Query commands for agents
@@ -106,13 +109,20 @@ Every command has a list of allowed flags; an unknown flag ends with exit code 1
 An agent reads a project cheaply: `INDEX.md` first (it gives the `requil` shorthand with the tool path), then one command or a grep in `index/*.tsv`, and the entity file last. Commands (`node bin/requil.mjs <command> <dir> ...`, flags `--limit` (`0` = count only), `--offset`, `--budget`, `--json` (compact JSON, also subject to the limit and budget)):
 
 - `find <text> [--kind kind]`: entities by id, alias, summary or field content (the place of the hit with the key of the list item).
-- `list <kind>`: all entities of a kind (address and summary).
+- `list <kind[,kind...]> [--where field=value ...] [--fields a,b]`: the entities of the kinds (address and summary), filtered by field values (`status=open,decided`, `status!=done`, `supersedes=` for empty, `decisions=decision/x` on a list field), with field values as extra columns.
 - `card <address>`: summary, condition, embeddings, hierarchy, references grouped (a cut group suggests `refs`).
 - `refs <address> [--in|--out] [--rel r] [--kind kind]`: edges with their condition; the address `kind/id#list.key` narrows to one list item.
 - `path <address>`, `subtree <address> [--depth N]`: the hierarchy from `children` fields and `ref` fields with `parent: true`.
 - `impact <switch id>`, `show <address> [--brief] [--sections a,b]`.
+- `changes [--since <revision | YYYY-MM-DD>] [--kind kind[,kind...]]`: the entities changed since a revision or a day (14 days by default), uncommitted ones first; file times outside git.
+
+Timings on this machine, with the cached CLI bundle: about 0.2 to 0.3 s per query on `../examples/demo` and on a private project of 234 entities. The CLI runs from a bundle in `node_modules/.cache/requil-cli/`, rebuilt when a file under `src/`, `bin/`, `package.json`, `package-lock.json` or `tsconfig.json` changes (`REQUIL_CLI_CACHE=off` runs from source).
 
 Addresses, index files (`edges.tsv` with the `condition` column), condition notation, relations, token budgets and freshness: `../docs/specs/agent-index.md`.
+
+## Documentation in Requil
+
+The `docs` pack (`node bin/requil.mjs pack add <dir> docs --samples`, already in the `product` and `product-model` templates) adds decisions, milestones and notes in the `Docs` tab group. They link to features, concepts and stages through `ref` fields (`@feature`, `@concept`, `@stage`) and wikilinks. The index lists them in `INDEX.md` (Documents) and `index/docs.tsv`; `list --where`, `refs --in --kind` and `changes` answer the usual questions in one command. Writing them: `../skills/requil-docs/SKILL.md`.
 
 ## Look and color schemes
 
@@ -142,21 +152,23 @@ Code: `src/features/command-palette/`, `src/features/shortcuts/` (state of the s
 | `npm run test:roundtrip` | the JSON assembled from `projects/reference-project/` against the JSON of the reference page, byte for byte; `parse -> serialize` of every entity file; comments kept on edit |
 | `npm run test:engine` | the engine of switches, overlays, cost and impact against the reference code in 51 states plus deliberate mutations |
 | `npm run test:core` | a `requires` cycle, a broken `switches.yaml`, id validation, `unset`, typed references, the `|label` template filter, `importers` entries, API protection (Content-Type, Origin), `fs.allow`, index refresh by the server |
-| `npm run test:index` | token budgets, typed references, index determinism, detection of a stale index, edge consistency, commands on `product-model`, `list` and `new`, wikilinks and mentions |
+| `npm run test:index` | token budgets, typed references, index determinism, detection of a stale index, edge consistency, commands on `product-model`, `list` and `new`, wikilinks and mentions, the documents of the demo (`list --where`, `--fields`, `check --json`, `index/docs.tsv`, `changes`) |
 | `npm run test:editor` | editing an entity through the server and `patchEntity`: comments, key order and notes stay |
 | `npm run test:views` | Playwright: a tree from a children field and from a reference to the parent, the `product-model` tree, a plugin with only `rules.ts` in the CLI, plugin rules on the findings list in the app, `product-model` boards without `ui/` (placing nodes that have no position, 0 overlaps, saving the layout) |
 | `npm run test:concepts` | concepts: loading and checking `concepts/<id>.yaml`, masking the switch state, the concept brief, creating and updating concepts through the server |
-| `npm run test:templates` | the templates in `../templates/` and the examples in `../examples/`: `template.yaml` against `../docs/schemas/template.v1.json`, declared `contents` against the files, `check` on a temporary copy, the committed index of the examples, the HTML card sanitizer on every card template |
+| `npm run test:templates` | the templates in `../templates/` and the examples in `../examples/`: `template.yaml` against `../docs/schemas/template.v1.json`, declared `contents` against the files, packs embedded in project templates equal to what an install writes, `check` on a temporary copy, the committed index of the examples, the HTML card sanitizer on every card template |
+| `npm run test:packs` | pack planning and install through the core, the CLI and the API, included packs, tab groups in the plan, empty `@` targets |
+| `npm run test:skills` | `requil skills list`, `install` and `status` in temporary directories (never the real home), and the CLI cache key |
 | `npm run test:cards` | HTML card templates on the board in every color scheme, drag, click, "Arrange" without overlaps, the sanitizer against a malicious template |
 | `npm run test:tree-focus` | Playwright: the tree view focus, layer visibility, the legend island and the draggable closed features button |
 | `npm run test:tab-groups` | Playwright: tab groups, the project menu, the zoom bar, the theme switch and every `?theme=` value |
-| `npm test` | every `test:*` script in sequence (also `test:repo`, `test:mapping`, `test:packs`) |
+| `npm test` | every `test:*` script in sequence (also `test:repo`, `test:mapping`, `test:docs-core`, `test:docs-edit`, `test:link-graph`) |
 
 Tests work on copies of the projects in a temporary directory: they do not change `../projects/` or `../examples/` and do not create `ui/` there. The public tests use `../examples/`. The suites that need the local-only fixtures (`../projects/reference-project`, `../projects/product-model`, `../reference/`) print `SKIPPED: local fixture <path> is not present` and exit with code 0 when one is missing; the `REQUIL_LOCAL_FIXTURES` variable replaces the repository root for that lookup (point it at a directory that does not exist to see the skips). Screenshots that the suites take go to the git-ignored `tests/out/`. Shared test helpers (paths, browser launch, a server on a copy of the projects) live in `tests/support/`.
 
 ## Skills and `AGENTS.md`
 
 - `AGENTS.md` (and `CLAUDE.md` with the line `@AGENTS.md`): instructions for an agent developing the tool.
-- `../skills/requil-*/SKILL.md`: `requil-read` (reading), `requil-edit` (changing entities), `requil-new-project` (new project and kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`. Installing them: `../docs/agents/README.md`.
+- `../skills/requil-*/SKILL.md`: `requil-read` (reading and the fast queries), `requil-edit` (changing entities), `requil-docs` (decisions, milestones and notes), `requil-new-project` (new project and kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`. Installing them: `node bin/requil.mjs skills install --project <dir>` (or `--user`), details in `../docs/agents/README.md`.
 - `.claude/skills/requil-dev/SKILL.md`: developing the tool.
 - Every project (and every template in `../templates/projects/`) has its own short `AGENTS.md` and `CLAUDE.md` for an agent working on the data.

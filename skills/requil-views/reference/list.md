@@ -27,4 +27,4 @@ sort: { column: 0, dir: asc }
 | `sort` | `{ column, dir: asc | desc }` |
 | `stateFilter`, `editable`, `common`, `labels`, `detailsWidth` | the `state` filter, the edit button, names of the shared fields, texts, panel width |
 
-The view shows the effective state (without the entities turned off by conditions) and an edit form for simple fields and sections. Working examples: `requil-new-project/examples/starter/views/catalog.yaml`, `projects/product-model/views/katalog.yaml`.
+The view shows the effective state (without the entities turned off by conditions) and an edit form for simple fields and sections. Working examples: `requil-new-project/examples/starter/views/catalog.yaml`, `templates/projects/product/views/catalog.yaml`.

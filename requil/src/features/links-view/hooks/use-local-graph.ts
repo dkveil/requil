@@ -3,10 +3,13 @@ import { formatAddress, type ProjectIndex } from '@core/index';
 import { LinksViewConfigSchema } from '@core/views';
 import { useProjectActions, useProjectIndex, useSwitchEngine, useSwitchState, useViewState } from '@entities/project';
 import { buildLinkGraph } from '../model/build-link-graph';
+import { focusLabels } from '../model/focus-labels';
 import { computeForceLayout } from '../model/force-layout';
-import { neighbourhoodFocus } from '../model/graph-focus';
+import { neighbourhoodFocus, wholeGraphFocus } from '../model/graph-focus';
+import { LABEL_FONT_PX } from '../model/label-tiers';
 import type { LinkGraph } from '../model/link-graph.types';
 import { localSubgraph } from '../model/local-subgraph';
+import { sceneBox } from '../model/scene-box';
 import { computeVisibility } from '../model/visible-nodes';
 import { useInView } from './use-in-view';
 
@@ -57,10 +60,13 @@ export const useLocalGraph = (kind: string, id: string) => {
     return { graph: sub, positions, visible: new Uint8Array(sub.nodes.length).fill(1) };
   }, [isActive, index, address, depth, engine, switchState]);
 
+  const box = useMemo(() => (local ? sceneBox(local.graph, local.positions) : null), [local]);
+  const labelUnit = box ? box.font / LABEL_FONT_PX : 1;
+  const baseLabels = useMemo(() => (local ? focusLabels(local.graph, local.positions, wholeGraphFocus(local.graph, 0), labelUnit) : null), [local, labelUnit]);
   const focus = useMemo(() => (local && hovered != null ? neighbourhoodFocus(local.graph, hovered, local.visible, true) : null), [local, hovered]);
 
   const setOpen = useCallback((open: boolean) => setViewState(LOCAL_GRAPH_STATE_KEY, { localGraph: open }), [setViewState]);
   const setDepth = useCallback((next: number) => setViewState(LOCAL_GRAPH_STATE_KEY, { localGraphDepth: next }), [setViewState]);
 
-  return { isOpen, depth, local, focus, setElement, setHovered, setOpen, setDepth, neighbourCount: local ? local.graph.nodes.length - 1 : 0 };
+  return { isOpen, depth, local, box, labelUnit, baseLabels, focus, setElement, setHovered, setOpen, setDepth, neighbourCount: local ? local.graph.nodes.length - 1 : 0 };
 };

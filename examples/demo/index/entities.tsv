@@ -1,4 +1,8 @@
 address	summary	state	condition
+decision/sign-in-method	Sign-in with e-mail and password: E-mail and password with a server-side session in table/sessions, created by endpoint/post-sessions. Single sign-on can...		
+decision/reset-by-sms	Password reset by text message: Dropped: the product does not store phone numbers, and a text message provider adds cost for a rare flow.		
+decision/reset-by-email	Password reset link by e-mail: A one-time link by e-mail. endpoint/post-password-resets stores a token in table/password-resets that expires after one...		
+decision/remember-me	Remember me on the login screen (Open)		
 endpoint/post-sessions	POST /sessions: Checks the credentials and creates a session.	built	
 endpoint/get-me	GET /me: Returns the signed-in user.	built	
 endpoint/delete-sessions	DELETE /sessions/current: Ends the current session.	planned	
@@ -7,6 +11,10 @@ endpoint/put-password	PUT /password-resets/:token: Sets a new password and uses 
 feature/sign-in	Sign in: E-mail and password sign in with a server-side session.	built	
 feature/dashboard-home	Dashboard home: The first screen after signing in.	planned	
 feature/password-reset	Password reset: Reset link by e-mail, then a new password.	concept	
+milestone/sign-in-release	Sign-in release: Ship stage/sign-in-stage: users sign in with feature/sign-in and land on feature/dashboard-home. Notes from the start...		
+milestone/recovery-release	Account recovery release: Ship stage/recovery-stage: feature/password-reset lets a user who forgot the password back in without support. Starts...		
+note/kickoff	Kickoff meeting (meeting)		
+note/security-review	Security review of sessions (security, review)		
 screen/login	Login: E-mail and password form.	built	
 screen/dashboard	Dashboard: Greets the signed-in user.	planned	
 screen/forgot-password	Forgot password: Asks for the e-mail and sends the reset link.	concept	

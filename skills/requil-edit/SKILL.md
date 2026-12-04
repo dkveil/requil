@@ -1,6 +1,6 @@
 ---
 name: requil-edit
-description: Adds, changes, renames and deletes entities in a Requil project (files entities/<kind>/<id>.md with YAML front matter and ## Heading sections), keeps _order.yaml, references, the shared fields state/evidence/aliases, the when/unless conditions and wikilinks correct, and after every edit runs check and reads the findings. Use for every change to project content, for example "add a table", "add a decision", "change an entity", "add an entity", "rename an entity", "delete a step", "fix a reference", "edit the Requil project", "fix check errors".
+description: Adds, changes, renames and deletes entities in a Requil project (files entities/<kind>/<id>.md with YAML front matter and sections under headings), keeps _order.yaml, references, link targets, the shared fields state/evidence/aliases, the when/unless conditions and wikilinks correct, and after every edit runs check and reads the findings. Use for every change to project content, for example "add a table", "add a decision", "change an entity", "add an entity", "rename an entity", "delete a step", "fix a reference", "edit the Requil project", "fix check errors". Documents (decisions, milestones, notes) have their own skill, requil-docs.
 ---
 
 # requil-edit: changing entities
@@ -67,12 +67,13 @@ Wikilink in a section, the body field, a free note or a `text` field: `[[kind/id
 - `state`: `built`, `planned` or `concept`. `built` requires `evidence`.
 - `evidence`: a list of `{ file: ... }`, `{ commit: ... }` or `{ endpoint: ... }`, optionally with `note`.
 - `aliases`: a list of additional names (for `find` and mentions).
-- Presence condition: `when: <switch id>` / `unless: <id>`. A project can rename them (`conditions` in `project.yaml`; in `reference-project` they are `feature` and `hiddenBy`). The switch must exist (`condition-unknown`).
+- Presence condition: `when: <switch id>` / `unless: <id>`. A project can rename them (`conditions` in `project.yaml`). The switch must exist (`condition-unknown`).
 
 ## Recipes
 
-- Add: `requil entity new . <kind> --set title=... --set status=...` writes the file in the tool's style, appends the id to `_order.yaml` and refuses invalid data with the `check` findings (exit code 1, nothing written). Add sections or long text afterwards with Edit. By hand: the file, the entry in `_order.yaml`, references to existing entities, `requil check .`.
-- Change: edit only the indicated keys or sections. Do not rewrite the whole file with the Write tool when Edit is enough.
+- Add: `requil entity new . <kind> --set title=... --set status=...` writes the file in the tool's style, appends the id to `_order.yaml` and refuses invalid data with the `check` findings (exit code 1, nothing written). `--set` also fills section fields (`--set goal="..." --set done="a,b"` becomes `## Goal` and `## Done when`), the body field of a note (`--set content="..."`) and list fields (comma-separated). Add longer text afterwards with Edit. By hand: the file, the entry in `_order.yaml`, references to existing entities, `requil check .`.
+- Documents (decisions, milestones, notes) and how they link to features, concepts and stages: skill `requil-docs`.
+- Change: `requil entity set . <kind/id> --set key=value [--unset key]` changes only those keys or sections (a section field or the body field by its name), keeps comments, key order and the rest of the body, validates like `entity new` and refuses invalid data (exit code 1, nothing written). By hand: edit only the indicated keys or sections. Do not rewrite the whole file with the Write tool when Edit is enough.
 - Rename an id: first `requil refs . <address> --in`, then the file name, the `id` field, `_order.yaml`, every reference from the list and the wikilinks, `requil check .`.
 - Delete: `requil entity rm . <kind/id>` refuses while other entities still point at it and lists them; show the user which references will lose their target, fix or remove them, then run it again (or with `--force` when the user accepts broken links), `requil check .`. By hand: `requil refs . <address> --in`, delete the file and the entry in `_order.yaml`.
 - A change to a kind (`kinds/<kind>.yaml`) revalidates all entities of that kind: after it run `requil check .` and review the `unknown-key` and `required` findings.
@@ -83,30 +84,35 @@ A concept (`concepts/<id>.yaml`) is a named set of switches with a `status` (`dr
 
 ```yaml
 stages:
-  - id: basics            # path safe, unique in the concept; address: <concept id>/basics
+  - id: basics
     name: Basics
-    summary: What this stage delivers.   # optional
+    summary: What this stage delivers.
     features: [search, loans]
   - id: reminders
     name: Reminders
     features: [reminders]
 ```
 
+- A stage `id` is path safe and unique in its concept; its address is `<concept id>/<stage id>`. `summary` is optional.
 - Every stage feature must be in the concept's `features`, and a feature goes into at most one stage. Features in no stage are simply not planned yet.
 - Dependency order: when a switch in a stage `requires` another switch of the same concept, that switch must be in the same or an earlier stage (`concept-stage-order`, error). A required switch in no stage gives the warning `concept-stage-unplanned-dependency`.
-- Do not invent stages: propose the split, agree it with the user, then write the list with Edit (keep the comments in the file) and run `requil check .` until it reports no stage errors.
+- Do not invent stages: propose the split, agree it with the user, then write the list with Edit and run `requil check .` until it reports no stage errors.
 - `requil concept . <id> --stages` lists the plan, `requil concept . <id> --stage <stage id>` prints the brief of one stage for the coding agent.
 
 ## After an edit
 
 ```
-requil check .            # exit code 0 = no errors; refreshes INDEX.md, FORMAT.md, index/
-requil check . --no-write # check only; a stale index gives the index-stale error
-requil index . --verify   # exit code 1 when the index is stale
+requil check .
+requil check . --no-write
+requil index . --verify
 ```
+
+`check .` exits with 0 when there are no errors and refreshes `INDEX.md`, `FORMAT.md` and `index/`. `--no-write` only checks; a stale index then gives the `index-stale` error. `index . --verify` exits with 1 when the index is stale.
 
 Output: lines `ERROR <file>: <path>: <message>. [code]` and `warning ... [code]`, ending with `Errors: N, warnings: M.` Fix all errors that concern your files. Do not touch warnings that existed before your change unless asked. Table of codes and fixes: `reference/check-codes.md`. Field types and the kind schema: `../requil-new-project/reference/kinds.md`.
 
-## Note about the `reference-project` project
+`requil check . --no-write --json` gives the counts and every finding on one line (`level`, `code`, `message`, `kind`, `id`, `file`) when you want to process them.
 
-It reproduces the reference page byte for byte: every content change breaks `npm run test:roundtrip` and `test:engine` in the tool. Practice and test on a copy of the directory (for example in a temporary directory), unless the user explicitly wants to change this project.
+## Practice on a copy
+
+The tracked examples (`examples/demo`, `examples/sandbox`) are test fixtures that must keep passing `check` with no findings. Practise and test on a copy in a temporary directory, unless the user explicitly wants to change the example.

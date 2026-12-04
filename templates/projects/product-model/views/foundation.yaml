@@ -5,13 +5,6 @@ onCardClick: details
 home: { x: 20, y: 80, z: 1 }
 autoLayout: { title: Arrange elements in columns by their links }
 nodes:
-  - kind: decision
-    card:
-      type: list
-      title: "{name}"
-      subtitle: "{summary}"
-      items: links
-      itemText: "{to.name}"
   - kind: table
     card:
       type: record
@@ -33,5 +26,4 @@ nodes:
       subtitle: "{summary}"
       items: notes
 edges:
-  - { kind: decision, list: links, target: to }
   - { kind: table, list: fields, target: fk, sourceRow: name, layout: true }

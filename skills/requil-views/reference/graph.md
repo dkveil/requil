@@ -16,10 +16,8 @@ nodes:
   - kind: external
     card: { type: list, title: "{name}", subtitle: "{summary}", items: notes }
 edges:
-  - { kind: service, list: links, target: to, layout: true }
 ```
 
-It works in `projects/product-model/views/architektura.yaml`.
 
 ## Cards (`nodes[].card.type`)
 

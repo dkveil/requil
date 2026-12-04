@@ -22,10 +22,24 @@ const CUT_FILTER = 'cut';
 const CUT_ELLIPSIS = '...';
 const CUT_TRAILING_PATTERN = /[\s,.;:-]+$/u;
 const WHITESPACE_PATTERN = /\s+/g;
+const WIKILINK_PATTERN = /\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g;
+const MARKDOWN_LINK_PATTERN = /\[([^\]]+)\]\([^)]*\)/g;
+const MARKDOWN_HEADING_PATTERN = /(^|\s)#{1,6}\s+/g;
+const MARKDOWN_MARK_PATTERN = /\*\*|`/g;
+
+const plainText = (value: unknown) =>
+  formatValue(value)
+    .replace(WIKILINK_PATTERN, (_match, target: string, text?: string) => (text ?? target).trim())
+    .replace(MARKDOWN_LINK_PATTERN, '$1')
+    .replace(MARKDOWN_HEADING_PATTERN, '$1')
+    .replace(MARKDOWN_MARK_PATTERN, '')
+    .replace(WHITESPACE_PATTERN, ' ')
+    .trim();
 
 const FILTERS: Record<string, (value: unknown) => unknown> = {
   join: (value) => (Array.isArray(value) ? value.map(formatValue).join(JOIN_SEPARATOR) : value),
   count: (value) => (Array.isArray(value) ? value.length : 0),
+  plain: plainText,
 };
 
 const formatValue = (value: unknown): string => {

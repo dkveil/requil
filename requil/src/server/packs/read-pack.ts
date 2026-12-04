@@ -23,7 +23,7 @@ export const readPackFiles = (dir: string): PackFiles =>
       .map((file) => [file, fs.readFileSync(path.join(dir, file), 'utf8')]),
   );
 
-export const toPackEntry = ({ id, name, description, version, tags, contents, requires }: PackManifest): PackEntry => ({
+export const toPackEntry = ({ id, name, description, version, tags, contents, requires, includes }: PackManifest): PackEntry => ({
   id,
   name,
   description,
@@ -31,18 +31,35 @@ export const toPackEntry = ({ id, name, description, version, tags, contents, re
   tags,
   contents,
   requires,
+  includes,
 });
 
 export const resolvePackDir = (packsRoot: string, packId: string) => (isPackId(packId) ? path.join(packsRoot, packId) : null);
 
 export type LoadedPack = { dir: string; manifest: PackManifest; source: PackSource };
 
-export const loadPack = (packsRoot: string, packId: string): LoadedPack | null => {
+const loadIncludes = (packsRoot: string, manifest: PackManifest, seen: string[]): PackSource[] | null => {
+  const includes: PackSource[] = [];
+  for (const includeId of manifest.includes) {
+    if (seen.includes(includeId)) return null;
+    const included = loadPackChain(packsRoot, includeId, [...seen, includeId]);
+    if (!included) return null;
+    includes.push(...(included.source.includes ?? []), { ...included.source, includes: [] });
+  }
+  return includes;
+};
+
+const loadPackChain = (packsRoot: string, packId: string, seen: string[]): LoadedPack | null => {
   const dir = resolvePackDir(packsRoot, packId);
   const manifest = dir ? readPackManifest(dir) : null;
   if (!dir || !manifest || manifest.id !== packId) return null;
-  return { dir, manifest, source: { id: manifest.id, version: manifest.version, requires: manifest.requires, files: readPackFiles(dir), viewOrder: manifest.contents.views } };
+  const includes = loadIncludes(packsRoot, manifest, seen);
+  if (!includes) return null;
+  const source = { id: manifest.id, version: manifest.version, requires: manifest.requires, files: readPackFiles(dir), viewOrder: manifest.contents.views, includes };
+  return { dir, manifest, source };
 };
+
+export const loadPack = (packsRoot: string, packId: string): LoadedPack | null => loadPackChain(packsRoot, packId, [packId]);
 
 export const listPacks = (packsRoot: string): PackEntry[] => {
   if (!fs.existsSync(packsRoot)) return [];

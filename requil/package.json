@@ -12,7 +12,7 @@
     "check": "node bin/requil.mjs check",
     "test:roundtrip": "node tests/roundtrip/run.mjs",
     "test:engine": "node tests/engine/run.mjs",
-    "test": "npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views && npm run test:concepts && npm run test:repo && npm run test:cards && npm run test:mapping && npm run test:templates && npm run test:packs && npm run test:tree-focus && npm run test:tab-groups && npm run test:docs-core && npm run test:docs-edit && npm run test:link-graph",
+    "test": "npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views && npm run test:concepts && npm run test:repo && npm run test:cards && npm run test:mapping && npm run test:templates && npm run test:packs && npm run test:tree-focus && npm run test:tab-groups && npm run test:docs-core && npm run test:docs-edit && npm run test:link-graph && npm run test:skills",
     "test:editor": "node tests/editor/run.mjs",
     "test:index": "node tests/index/run.mjs",
     "test:core": "node tests/core/run.mjs",
@@ -27,7 +27,8 @@
     "test:tab-groups": "node tests/tab-groups/run.mjs",
     "test:docs-core": "node tests/docs-core/run.mjs",
     "test:docs-edit": "node tests/docs-edit/run.mjs",
-    "test:link-graph": "node tests/link-graph/run.mjs"
+    "test:link-graph": "node tests/link-graph/run.mjs",
+    "test:skills": "node tests/skills/run.mjs"
   },
   "dependencies": {
     "@xyflow/react": "13.0.3",

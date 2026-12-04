@@ -21,6 +21,11 @@ export const ICON_PATHS = {
   move: ['M2.5 8h10', 'M9.5 4.5 13 8l-3.5 3.5'],
   'card-plus': ['M2.5 4.5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1h-9a1 1 0 0 1-1-1v-7Z', 'M8 6v4', 'M6 8h4'],
   page: ['M4 1.5h5.5L12.5 4.5v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-11a1 1 0 0 1 1-1Z', 'M9.5 1.5v3h3', 'M5.5 8h5', 'M5.5 10.5h5'],
+  branch: ['M4.5 2.5v11', 'M6 4a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z', 'M13 5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0Z', 'M11.5 6.5c0 3-7 2.5-7 5.5'],
+  refresh: ['M13.5 8a5.5 5.5 0 0 1-9.9 3.3', 'M2.5 8a5.5 5.5 0 0 1 9.9-3.3', 'M12.5 1.5v3.3H9.2', 'M3.5 14.5v-3.3h3.3'],
+  'arrow-down': ['M8 2.5v8.5', 'M4.5 7.5 8 11l3.5-3.5', 'M3 13.5h10'],
+  'arrow-up': ['M8 13.5V5', 'M4.5 8.5 8 5l3.5 3.5', 'M3 2.5h10'],
+  commit: ['M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z', 'M1.5 8h4', 'M10.5 8h4'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type IconName = keyof typeof ICON_PATHS;

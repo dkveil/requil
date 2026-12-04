@@ -1,5 +1,5 @@
 import { Document, isMap, isScalar, parseDocument } from 'yaml';
-import { prefersFlowPadding } from './yaml-flow-padding';
+import { prefersFlowPadding } from '@core/format';
 
 export type MergedDetails = { text: string; kinds: string[] };
 
@@ -23,5 +23,5 @@ export const mergeDetails = (projectText: string | null, packText: string, kinds
   if (!target) return { text: projectText ?? '', kinds: [] };
   const merged = kinds.filter((kind) => source.has(kind) && !target.has(kind));
   for (const kind of merged) target.set(kind, source.get(kind, true));
-  return { text: document.toString({ flowCollectionPadding: prefersFlowPadding(projectText ?? packText) }), kinds: merged };
+  return { text: document.toString({ flowCollectionPadding: prefersFlowPadding(projectText ?? packText), lineWidth: 0 }), kinds: merged };
 };

@@ -3,14 +3,14 @@ id: product
 type: project
 name: Product map
 description: Screens, endpoints and tables grouped into features and stages. A board from frontend to backend, a plan by stage and a catalog.
-version: 0.1.0
+version: 0.2.0
 requil: ">=0.1.0"
 tags: [product, screens, plan, board]
 license: MIT
 contents:
-  kinds: [screen, endpoint, table, feature, stage]
-  views: [board, plan, catalog]
+  kinds: [screen, endpoint, table, feature, stage, decision, milestone, note]
+  views: [board, plan, catalog, milestones-board, milestones, notes, docs-map, decisions, decisions-board]
   switches: false
-  details: false
+  details: true
   plugins: []
-  sample_entities: 0
+  sample_entities: 3

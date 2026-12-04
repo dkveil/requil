@@ -1,4 +1,9 @@
 id: product
 name: Product map
 description: Screens, endpoints and tables grouped into features and stages. A board from frontend to backend, a plan by stage and a catalog.
-views: [board, plan, catalog]
+views: [board, plan, catalog, milestones-board, milestones, notes, docs-map, decisions, decisions-board]
+packs:
+  - id: decision-log
+    version: 0.2.0
+  - id: docs
+    version: 0.1.0

@@ -13,6 +13,10 @@ This directory holds the data of a Requil project. The tool is the `requil` dire
 - Before your first edit, read `FORMAT.md` and `index/format/<kind>.md`. Change only what was asked.
 - After every edit run `requil check .`: expect exit code 0, then read the warnings that concern your files. `check` refreshes the index (also after a change to this file).
 
+## Documentation
+
+Documents (decisions, milestones, notes) are entities of the kinds `decision`, `milestone` and `note`, in the tab group `Docs`, and link to features, concepts and stages. Questions about them: `requil list . decision --where status=open`, `requil refs . <address> --in --kind decision`, `requil changes .` (skill `requil-read`). A project without these kinds: `requil pack add . docs --samples` (a real map: without `--samples`). Writing them: skill `requil-docs`.
+
 ## Skills
 
-`skills/requil-*/SKILL.md` in the Requil repository (`<tool>/../skills/`), or the copies the user installed in `.claude/skills/`: `requil-read` (reading), `requil-edit` (changing entities), `requil-new-project` (kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`. An agent without skill support reads `SKILL.md` directly.
+`skills/requil-*/SKILL.md` in the Requil repository (`<tool>/../skills/`), or the copies the user installed in `.claude/skills/` or `.agents/skills/` (`requil skills install --project .`, see what is there with `requil skills list` and `requil skills status --project .`): `requil-read` (fast answers from the index), `requil-docs` (decisions, milestones, notes), `requil-edit` (changing entities), `requil-new-project` (kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`. An agent without skill support reads `SKILL.md` directly.

@@ -7,7 +7,7 @@ Use this when a project starts from existing code or a running production system
 - **One project** holds the built baseline and the plans: entities with `state: built` and `evidence`, switches with overlays, and `concepts/` with stages. This is the layout the sync procedure, `map-brief` and `plannedBy` assume.
 - **A separate production map** (for example `production-map`) holds only what exists in the code, every entity `state: built` with `evidence`. The concepts live in a second project with `uses: [{ as: prod, path: ../production-map }]` in `project.yaml`; a reference to a production entity is `prod:id` in a `ref` field. A project with `uses` reads the other directory read-only. Run the sync in the production map; `plannedBy` there is not checked because that project has no concepts.
 - The map can live in a code repository (for example `docs/production-map/`) and go into the registry with a relative path.
-- Design the kinds according to the skill `requil-new-project`; the model for a table with columns and foreign keys: `projects/reference-project/kinds/table.yaml`.
+- Design the kinds according to the skill `requil-new-project`; the model for a table with columns and foreign keys: `templates/packs/data-model/kinds/table.yaml`.
 
 ## Where to take facts from (most reliable first)
 

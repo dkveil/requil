@@ -45,7 +45,7 @@ const ProjectTemplateManifestSchema = z.strictObject({ ...COMMON_FIELDS, type: z
 
 const CardTemplateManifestSchema = z.strictObject({ ...COMMON_FIELDS, type: z.literal('card') });
 
-const PackManifestSchema = z.strictObject({ ...COMMON_FIELDS, type: z.literal('pack'), contents: PackContentsSchema, requires: PackRequiresSchema });
+const PackManifestSchema = z.strictObject({ ...COMMON_FIELDS, type: z.literal('pack'), contents: PackContentsSchema, requires: PackRequiresSchema, includes: z.array(z.string().regex(TEMPLATE_ID_PATTERN)).default([]) });
 
 export const TemplateManifestSchema = z.discriminatedUnion('type', [ProjectTemplateManifestSchema, CardTemplateManifestSchema, PackManifestSchema]);
 

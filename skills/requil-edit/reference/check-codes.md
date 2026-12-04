@@ -35,7 +35,13 @@ Line format: `ERROR <file>: <field path>: <message>. [code]` or `warning ...`. A
 | `kind-ref-unknown` | a kind field points to a kind that does not exist | fix `kind`/`kinds` |
 | `kind-ref-option` | a `ref` option names a field that the target kind does not have (`by`, the list from `item` when `separator` is set) | fix the field name in the definition |
 | `view-config` | the view configuration does not pass the schema | the message gives the key path; skill `requil-views` |
-| `view-type-unknown` | an unknown view `type` in a project without plugins | `graph`, `tree`, `doc`, `list`, or add a plugin |
+| `view-type-unknown` | an unknown view `type` in a project without plugins | `graph`, `tree`, `doc`, `list`, `html`, `kanban`, `links`, or add a plugin |
+| `card-template-missing` | a card template path in a `graph` view is not a file of the project | add the file (`cards/<name>.html`) or fix the path |
+| `concept-invalid` | `concepts/<id>.yaml` does not pass the schema | the message gives the key path; skill `requil-edit` ("Concepts and stages") |
+| `concept-feature-unknown` | a concept lists a feature that is not a switch | the id of an entity of the switch kind |
+| `concept-stage-id-invalid`, `concept-stage-duplicate` | a stage id with characters outside the id rules, or two stages with one id | one valid id per stage |
+| `concept-stage-feature-foreign`, `concept-stage-feature-twice` | a stage lists a feature the concept does not own, or a feature is in two stages | list each concept feature in at most one stage |
+| `concept-stage-order` | a switch in a stage `requires` a switch that comes in a later stage | move the required switch to the same or an earlier stage |
 | `switches-config`, `requires-cycle` | a bad `switches.yaml` or a cycle in `requires` | `docs/specs/switches.md` |
 | `details-config` | a bad `details.yaml` | `docs/specs/details.md` |
 | `plugin-not-found`, `plugin-load`, `plugin-invalid` | a path from `plugins`, a load error or a bad export of the plugin module | skill `requil-plugin` |
@@ -68,6 +74,10 @@ Line format: `ERROR <file>: <field path>: <message>. [code]` or `warning ...`. A
 | `summary-short` | a summary shorter than 20 characters | add context in the template (parent, lane, kind) |
 | `summary-long` | a summary longer than 160 characters | trim the field with the `cut` filter in the template (for example `{summary\|cut:120}`) |
 | `summary-duplicate` | two entities of one kind have the same summary | add to the template a field that tells them apart |
+| `concept-id-mismatch` | the `id` in `concepts/<x>.yaml` differs from the file name | make them the same |
+| `concept-without-switches` | the project has concepts but no `switches.yaml` | add `switches.yaml` or drop the concepts |
+| `concept-feature-shared` | a feature is in two concepts (the first owns it) | keep it in one concept |
+| `concept-stage-unplanned-dependency` | a switch in a stage requires a switch that is in no stage | put the required switch in a stage |
 | `switches-missing` | there are conditions but no `switches.yaml` with `kind` | add `switches.yaml` or remove the conditions |
 | `view-missing`, `view-id-mismatch` | `project.yaml` lists a missing view, or the id differs from the file name | fix it |
 | `importer-plugin-missing`, `importer-missing` | an `importers` entry points to a missing plugin or importer | fix `project.yaml` |

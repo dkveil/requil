@@ -1,6 +1,6 @@
 # AI agents in Requil
 
-Skills and instructions that let an agent (Claude Code, Codex and similar) read a project cheaply, change entities, create projects, configure views, write plugins, map code and develop the tool itself. All of them are in English, with field and command names as in the tool.
+Skills and instructions that let an agent (Claude Code, Codex and similar) read a project cheaply, write its documentation, change entities, create projects, configure views, write plugins, map code and develop the tool itself. All of them are in English, with field and command names as in the tool.
 
 ## What is there
 
@@ -8,27 +8,37 @@ Skills in the Agent Skills format (`SKILL.md` with the frontmatter `name` and `d
 
 | Skill | What for | `SKILL.md` lines |
 | --- | --- | --- |
-| `requil-read` | reading a project: `INDEX.md`, grep in `index/*.tsv` (without `grep -P`), the commands `find`/`list`/`card`/`refs`/`path`/`subtree`/`impact`/`show`, condition notation, budgets, starting the app | 89 |
-| `requil-edit` | adding, changing, renaming and deleting entities, `_order.yaml`, references, common fields, `check` and finding codes | 88 |
-| `requil-new-project` | a new project (template, copy, from scratch), designing kinds and summaries, the registry, the first view, when to use switches | 77 |
-| `requil-views` | the views `list`, `graph`, `tree`, `doc`, `details.yaml`, `switches.yaml` on verified examples | 84 |
+| `requil-read` | the fast index skill: `INDEX.md` first, then one command or a grep in `index/*.tsv`; recipes for "what decisions touch feature X", "what is planned in stage Y", "what links to this note", "what changed" (`refs --kind`, `list --where`, `changes`, `index/docs.tsv`); the commands `find`/`list`/`card`/`refs`/`path`/`subtree`/`impact`/`show`, condition notation, budgets, starting the app | 121 |
+| `requil-docs` | writing and maintaining the documentation of an application: when to record a decision, a milestone or a note, linking with reference fields and wikilinks (`@feature`, `@concept`, `@stage`, `supersedes`), `entity new`, keeping documents in step with code, reading `check`, adding the `docs` pack | 138 |
+| `requil-edit` | adding, changing, renaming and deleting entities, `_order.yaml`, references and link targets, common fields, concepts and stages, `check` and finding codes | 118 |
+| `requil-new-project` | a new project (template, copy, from scratch), designing kinds and summaries, packs instead of hand written kinds, the registry, the first view, when to use switches | 87 |
+| `requil-views` | the views `list`, `graph`, `tree`, `doc`, `kanban`, `links`, `html`, tab groups, `details.yaml`, `switches.yaml` on verified examples | 114 |
 | `requil-plugin` | a project plugin: renderer, view with context, rules (with a trial that gives a warning), the importer interface, plugin or core | 75 |
-| `requil-map-code` | mapping code and production onto entities with `state: built` and `evidence`, in portions, without guessing | 66 |
-| `requil-dev` | developing the tool: layers, conventions, recipes (view type, block, command), the look, the test gate | 74 |
+| `requil-map-code` | mapping code and production onto entities with `state: built` and `evidence`, in portions, without guessing; the documents that follow the code | 75 |
+| `requil-dev` | developing the tool: layers, conventions, recipes (view type, block, command), the look, the test gate | 78 |
 
 Standing instructions:
 
 - `requil/AGENTS.md` (and `CLAUDE.md` with the line `@AGENTS.md`): an agent developing the tool.
-- `examples/{demo,sandbox}/AGENTS.md`, `templates/projects/{empty,product,product-model}/AGENTS.md` and the `AGENTS.md` of every local project in `projects/` (and `CLAUDE.md` next to each): an agent working on project data. They are short, because the map and the recipes are carried by the generated `INDEX.md`. A project created from a template gets them automatically (a copy of the template). A project created as a copy of another project (the UI or `requil new --copy`) gets them from the `empty` template.
+- `examples/{demo,sandbox}/AGENTS.md`, `templates/projects/{empty,product,product-model}/AGENTS.md` and the `AGENTS.md` of every local project in `projects/` (and `CLAUDE.md` next to each): an agent working on project data. They are short, because the map and the recipes are carried by the generated `INDEX.md`. They name the documentation kinds, the command that adds them to a project without (`requil pack add . docs --samples`), the skills and the skills install command. The five copies in the repository are byte identical. A project created from a template gets them automatically (a copy of the template). A project created as a copy of another project (the UI or `requil new --copy`) gets them from the `empty` template.
 
 ## Installation
 
-The contributor skill `requil-dev` works right away when the agent works in the `requil/` directory (Claude Code reads the project's `.claude/skills/`). The user-facing skills in `skills/` are installed by copying or linking them (there is no install command):
+The contributor skill `requil-dev` works right away when the agent works in the `requil/` directory (Claude Code reads the project's `.claude/skills/`). The user-facing skills in `skills/` are installed with the CLI, from `requil/`:
 
-- Globally for Claude Code: copy or link the directories `skills/requil-*` into `~/.claude/skills/`.
-- In a repository with project data (or this repository): copy or link them into `<repo>/.claude/skills/`.
-- A link: `ln -s <repo>/skills/requil-read ~/.claude/skills/requil-read` (Linux, macOS, Git Bash with permission for symlinks). On Windows without administrator rights: `mklink /J %USERPROFILE%\.claude\skills\requil-read <repo>\skills\requil-read` (a junction).
-- Other agents (for example Codex): copy the directories into their skills directory, if they support one. Every `AGENTS.md` of a project and of the tool lists the `SKILL.md` paths, so an agent without skill support reads them directly.
+```
+node bin/requil.mjs skills list
+node bin/requil.mjs skills install --project <dir> --agent all --dry-run
+node bin/requil.mjs skills install --project <dir> --agent all
+node bin/requil.mjs skills install --user requil-read requil-docs
+node bin/requil.mjs skills status --project <dir> --agent all
+```
+
+- Targets: Claude Code reads `<dir>/.claude/skills/<name>` and `~/.claude/skills/<name>`; Codex reads `<dir>/.agents/skills/<name>` and `~/.agents/skills/<name>`. `--agent claude` is the default, `codex` writes the `.agents` folder, `all` both.
+- `--user` installs into the home directory; `REQUIL_HOME` replaces it (for example a temporary folder in tests).
+- `install` copies the folders, `--link` links them (a junction on Windows) so the installed skill follows the repository. Names after the options limit the run to those skills.
+- `status` prints `up to date`, `behind`, `differs` or `missing` per skill and target. `install` refuses a skill that `differs` (an edited copy) unless `--force`; `--dry-run` writes nothing.
+- Other agents: copy the directories into their skills directory, if they support one. Every `AGENTS.md` of a project and of the tool lists the `SKILL.md` paths, so an agent without skill support reads them directly. The details of the command are in `skills/AGENTS.md`.
 
 The skills contain no absolute paths and do not depend on their own location. The agent takes the tool path from the "Recipes" heading of the project's `INDEX.md` (from a project in `projects/` or `examples/` it is `../../requil`), or from the project's `AGENTS.md`, or asks the user.
 
@@ -38,28 +48,9 @@ Project loading skips `AGENTS.md` and `CLAUDE.md` in the project directory (`SKI
 
 ## How it was verified
 
-All commands, paths and field names in the skills were checked in the code (`src/cli/`, `src/core/model/*.types.ts`, the schemas in `src/core/schema/`, `src/core/views/`, `src/core/switches/`) and by running them on copies of the projects in a temporary directory. The YAML examples (`requil-new-project/examples/starter/`, `requil-views/examples/`, `requil-plugin/examples/`) give `check` with exit code 0. In addition the app (a Vite server with the registry in a temporary directory, Playwright) opened all views of the examples (`list`, `graph`, `tree`, `doc`, a view from a plugin, a `plugin` card) without console errors and without a view configuration error.
+Every command, path and field name in the skills was run or checked in the code (`src/cli/`, `src/core/model/*.types.ts`, the schemas in `src/core/schema/`, `src/core/views/`, `src/core/switches/`). Read-only commands ran on `examples/demo`; commands that write ran on copies in a temporary directory (a copy of the demo, and a starter project with switches, a concept and the `docs` pack for the `@feature`, `@concept` and `@stage` targets). The YAML examples (`requil-new-project/examples/starter/`, `requil-views/examples/`, `requil-plugin/examples/`) give `check` with exit code 0. The frontmatter of every skill parses as YAML and `name` equals the folder.
 
-### Trial 1: reading (`requil-read`) on a copy of `reference-project`
-
-| Step | Characters |
-| --- | --- |
-| `SKILL.md` | 6 003 |
-| `INDEX.md` | 3 898 |
-| "who points to `table/account`": `card . table/account` (entities grouped by relation and kind) | 1 081 |
-| the same scope edge by edge: `refs . table/account --in` (page of 40 out of 67) | 1 751 |
-| "what `self-signup` changes": `impact . self-signup` | 666 |
-| "the path to `step/bulk-summary`": `path . step/bulk-summary` | 408 |
-
-In total 6.1k characters from the project data (`INDEX.md`, `card`, `impact`, `path`), 6.7k with the full edge list. Previously the same three questions required about 150 entity files (about 140k characters) plus the old `INDEX.md` and `FORMAT.md`. The conclusion from the trial: for the question "who points to" `card` answers more cheaply than `refs` (edges to list items, for example `#fields.status`, multiply the `refs` lines); the skill now says so.
-
-### Trial 2: editing (`requil-edit`) on a copy of `reference-project`
-
-Added the table `table/invoice_export` with the foreign key `fk: workspace` and the decision `decision/invoice-export-format` with `tables: [invoice_export]` and a wikilink in a section, both ids added to `_order.yaml`. Read: `FORMAT.md` (3 558 characters), `index/format/table.md` (1 212), `index/format/decision.md` (1 539), the ends of `_order.yaml`. Result: `check` exit code 0, 0 errors, 0 warnings, `index --verify` exit code 0, `card` shows the `ref` and `link` edges from the decision. A gap found by the trial: a column list with one item with `values: [csv, pdf]` in flow style passes `check`, but the tool would write it in block style (the round-trip test counts the style). The skill now describes the style rule.
-
-### Trial 3: a new project (`requil-new-project`)
-
-A copy of the `empty` project template into a temporary directory, `project.yaml` with a new `id`, the kinds `author` and `book` (`book.author: ref`, `genre: enum`, sections), a `list` view with filters, one entity of each. Result: `check` exit code 0, 0 findings, the index written (6 files), the summaries in `entities.tsv` with the author through a reference. The view opens in the app without errors. A gap: the `summary` template gives the raw `enum` value (`novel`, not `Powieść`); the skill describes it.
+Typical costs on `examples/demo` (characters): `INDEX.md` 3.0k, `card feature/password-reset` 0.7k, `refs feature/password-reset --in --kind decision` 0.1k, `list decision` 0.6k, `changes . --kind decision` 0.8k; every query about 0.2 s. The four documentation questions of `requil-read` each take one or two commands.
 
 ## Known gaps of the tool (as of 2026-12-03, after the index fixes)
 

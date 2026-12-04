@@ -118,7 +118,7 @@ const checkProjectFiles = () =>
         { label: 'project.yaml: key order survives, new keys at the end', ok: keyOrder(text) === 'id,name,views,description,packs,plugins', detail: keyOrder(text) },
         { label: 'project.yaml: views appended in order', ok: project.views.join(',') === 'elements,decisions,decisions-board,releases', detail: project.views.join(',') },
         { label: 'project.yaml: plugin listed', ok: project.plugins.join(',') === 'plugins/release-timeline' },
-        { label: 'project.yaml: packs record with id and version', ok: JSON.stringify(project.packs) === JSON.stringify([{ id: 'decision-log', version: '0.1.0' }, { id: 'release-notes', version: '0.1.0' }]), detail: JSON.stringify(project.packs) },
+        { label: 'project.yaml: packs record with id and version', ok: JSON.stringify(project.packs) === JSON.stringify([{ id: 'decision-log', version: '0.2.0' }, { id: 'release-notes', version: '0.1.0' }]), detail: JSON.stringify(project.packs) },
         { label: 'details.yaml: existing comment, keys and layouts stay, the pack layout is added', ok: details.startsWith(DETAILS_COMMENT) && details.includes('scalarsTitle: Facts') && details.includes('element:') && details.includes('decision:'), detail: details },
       ];
     },

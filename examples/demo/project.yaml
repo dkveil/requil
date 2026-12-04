@@ -1,3 +1,8 @@
 id: demo
 name: Demo product
-views: [board, plan, catalog, glossary, links]
+views: [board, plan, milestones-board, milestones, decisions-board, decisions, notes, docs-map, catalog, glossary, links]
+packs:
+  - id: decision-log
+    version: 0.2.0
+  - id: docs
+    version: 0.1.0

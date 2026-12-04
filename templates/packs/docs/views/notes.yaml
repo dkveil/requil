@@ -1,0 +1,13 @@
+id: notes
+name: Notes
+type: list
+tabGroup: Docs
+kinds: [note]
+title: ["{title}", "{id}"]
+subtitle: "{id}"
+columns:
+  - { label: Note, template: ["{title}", "{id}"] }
+  - { label: Tags, field: tags }
+filters:
+  - { field: tags, label: Tag }
+stateFilter: false

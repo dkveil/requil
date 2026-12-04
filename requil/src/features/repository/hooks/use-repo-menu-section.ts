@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { reportSaveError, useProjectActions, useRepoInfo } from '@entities/project';
 import { useRepoDialogs, type RepoDialog } from '../model/repo-dialogs';
-import { repoItemStates } from '../model/repo-summary';
+import { REPO_ACTIONS, repoItemStates, type RepoAction } from '../model/repo-summary';
 
 type UseRepoMenuSectionParams = { onDone: () => void };
 
@@ -16,6 +16,7 @@ export const useRepoMenuSection = ({ onDone }: UseRepoMenuSectionParams) => {
   }, [loadRepoStatus]);
 
   const items = info ? repoItemStates(info) : null;
+  const actions = items ? REPO_ACTIONS.filter((action) => !items[action].isDisabled) : [];
 
   const handleCheck = () => {
     if (isChecking || items?.check.isDisabled) return;
@@ -37,5 +38,12 @@ export const useRepoMenuSection = ({ onDone }: UseRepoMenuSectionParams) => {
     openDialog(dialog);
   };
 
-  return { info, items, isChecking, handleCheck, handlePull, handleCommit: () => handleDialog('commit'), handlePush: () => handleDialog('push') };
+  const handlers: Record<RepoAction, () => void> = {
+    check: handleCheck,
+    pull: handlePull,
+    commit: () => handleDialog('commit'),
+    push: () => handleDialog('push'),
+  };
+
+  return { info, items, actions, isChecking, handlers };
 };

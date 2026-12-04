@@ -2,10 +2,10 @@ id: catalog
 name: Catalog
 type: list
 kinds: [module, service, external, decision, table, concept, stage]
-title: ["{name}", "{id}"]
+title: ["{name}", "{title}", "{id}"]
 subtitle: ["{summary}", "{goal}"]
 columns:
-  - { label: Name, template: ["{name}", "{id}"] }
+  - { label: Name, template: ["{name}", "{title}", "{id}"] }
   - { label: Kind, source: kind }
   - { label: State, field: state }
   - { label: Stage, field: stage }

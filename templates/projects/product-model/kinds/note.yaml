@@ -1,0 +1,11 @@
+id: note
+name: Note
+plural: Notes
+description: A free page of Markdown for meeting notes, research and explanations. Link it to anything with wikilinks.
+idField: id
+summary: ["{title} ({tags|join})", "{title}: {content|plain|cut:100}", "{title}"]
+body: content
+fields:
+  title: { type: string, required: true }
+  tags: { type: list, of: { type: string } }
+  content: { type: text, description: "The whole Markdown body of the file." }

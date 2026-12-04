@@ -1,0 +1,9 @@
+address	status	targets
+decision/sign-in-method	decided	feature/sign-in table/sessions endpoint/post-sessions
+decision/reset-by-sms	dropped	feature/password-reset
+decision/reset-by-email	decided	decision/reset-by-sms feature/password-reset endpoint/post-password-resets table/password-resets screen/new-password
+decision/remember-me	open	screen/login table/sessions
+milestone/sign-in-release	active	decision/sign-in-method decision/remember-me stage/sign-in-stage feature/sign-in feature/dashboard-home note/kickoff note/security-review
+milestone/recovery-release	planned	decision/reset-by-email stage/recovery-stage feature/password-reset milestone/sign-in-release screen/forgot-password screen/new-password
+note/kickoff	-	milestone/sign-in-release feature/sign-in feature/dashboard-home milestone/recovery-release decision/sign-in-method decision/remember-me
+note/security-review	-	milestone/sign-in-release endpoint/post-sessions endpoint/delete-sessions table/sessions table/password-resets

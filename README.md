@@ -8,7 +8,7 @@ Status: early, private, not yet ready for outside use.
 
 - `requil/` is the tool (Vite, React, TypeScript): `src/`, `bin/`, `tests/`. See `requil/README.md` and `requil/AGENTS.md`. `requil/.claude/skills/requil-dev/` is the contributor skill.
 - `templates/` holds project templates (`projects/<id>/`), HTML card templates (`cards/<id>/`) and kind packs that add kinds, views and plugins to an existing project (`packs/<id>/`), each with a `template.yaml`.
-- `skills/` holds the user-facing agent skills: `requil-read`, `requil-edit`, `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code`.
+- `skills/` holds the user-facing agent skills: `requil-read`, `requil-edit`, `requil-docs`, `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code`. Install them into a project or your home with `node requil/bin/requil.mjs skills install --project <dir>` (or `--user`, `--agent claude|codex|all`).
 - `examples/` holds tracked example projects (`demo`, `sandbox`) and `registry.yaml`.
 - `projects/` is the git-ignored local workspace: `registry.local.yaml` and private projects. Projects created in the app go here.
 - `docs/` holds `specs/`, `research/`, `agents/` and `schemas/`.
@@ -24,6 +24,10 @@ npm run dev
 ```
 
 Then open http://127.0.0.1:4310.
+
+## Documentation in Requil
+
+A project keeps the documentation of the application next to its map: decisions, milestones (stages of work as documents) and notes, each linked to the screens, features, concepts and stages it is about. The `docs` pack brings them (`node requil/bin/requil.mjs pack add <project dir> docs --samples`); the `product` and `product-model` templates already have it. In the app they form the `Docs` tab group: a milestones board, lists of milestones, decisions and notes, a decisions board and a map of links. Agents find them through `INDEX.md` (a Documents section and `index/docs.tsv`) and the CLI: `list <dir> decision --where status=open`, `refs <dir> <address> --in --kind decision`, `changes <dir>`. The skill `requil-docs` describes how to write and keep them.
 
 ## Local-only material
 

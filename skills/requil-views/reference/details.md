@@ -1,6 +1,6 @@
 # `details.yaml` in short
 
-Full description: `docs/specs/details.md`. Schema: `src/core/views/details-config.schema.ts` (the list of block types is in `DetailsBlockSchema`; when the document and the schema differ, the schema wins). A large example: `projects/reference-project/details.yaml`.
+Full description: `docs/specs/details.md`. Schema: `src/core/views/details-config.schema.ts` (the list of block types is in `DetailsBlockSchema`; when the document and the schema differ, the schema wins). A working example: `templates/packs/docs/details.yaml`.
 
 ## Top-level keys
 

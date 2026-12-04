@@ -1,11 +1,13 @@
 import { DETAILS_FILE, PLUGINS_DIR, PROJECT_FILE } from '@core/bundle';
-import type { PackInstallOptions, PackItem, PackItemType, PackPlan, PackRequires, ProjectPack } from '@core/model';
+import type { PackInclude, PackInstallOptions, PackItem, PackItemType, PackPlan, PackRequires, ProjectPack } from '@core/model';
+import { combinePackFiles, combineViewOrder } from './combine-pack-files';
 import { mergeDetails } from './merge-details';
 import { mergeProjectConfig } from './merge-project-config';
 import { describePackItems } from './pack-items';
 import { isSampleEntityFile, packLayoutOf, sampleEntityAddress, type PackFiles, type PackLayout } from './pack-layout';
+import { packTabGroups } from './pack-tab-groups';
 
-export type PackSource = { id: string; version: string; requires: PackRequires; files: PackFiles; viewOrder?: string[] };
+export type PackSource = { id: string; version: string; requires: PackRequires; files: PackFiles; viewOrder?: string[]; includes?: PackSource[] };
 
 export type ProjectSnapshot = {
   id: string;
@@ -44,12 +46,12 @@ const rankIn = (order: string[], id: string) => (order.includes(id) ? order.inde
 
 const orderedKeys = (keys: string[], order: string[]) => [...keys].sort((left, right) => rankIn(order, left) - rankIn(order, right));
 
-const offeredItems = (layout: PackLayout, packId: string, viewOrder: string[]): PackItem[] => [
+const offeredItems = (layout: PackLayout, packIds: string[], viewOrder: string[]): PackItem[] => [
   ...ITEM_GROUPS.flatMap(({ group, type }) => {
     const keys = [...layout[group].keys()];
     return (group === 'views' ? orderedKeys(keys, viewOrder) : keys).map((id) => ({ type, id }));
   }),
-  { type: 'pack', id: packId },
+  ...packIds.map((id): PackItem => ({ type: 'pack', id })),
 ];
 
 const idsOf = (items: PackItem[], type: PackItemType) => items.filter((item) => item.type === type).map((item) => item.id);
@@ -87,34 +89,51 @@ const refusalOf = (missing: string[], conflicts: PackItem[], options: PackInstal
   return null;
 };
 
+const includedPacks = (pack: PackSource, project: ProjectSnapshot): PackInclude[] =>
+  (pack.includes ?? []).map((include) => ({ id: include.id, version: include.version, installed: project.packs.some((recorded) => recorded.id === include.id) }));
+
+const sourcesToInstall = (pack: PackSource, includes: PackInclude[]) => [
+  ...(pack.includes ?? []).filter((include) => includes.some((entry) => entry.id === include.id && !entry.installed)),
+  pack,
+];
+
+const missingKinds = (sources: PackSource[], layout: PackLayout, project: ProjectSnapshot) => [
+  ...new Set(sources.flatMap((source) => source.requires.kinds).filter((kind) => !project.kinds.includes(kind) && !layout.kinds.has(kind))),
+];
+
 export const planPackInstall = (pack: PackSource, project: ProjectSnapshot, options: PackInstallOptions): PackInstallPlanning => {
-  const layout = packLayoutOf(pack.files);
-  const record = { id: pack.id, version: pack.version };
-  const missing = pack.requires.kinds.filter((kind) => !project.kinds.includes(kind));
-  const offered = offeredItems(layout, pack.id, pack.viewOrder ?? []);
+  const includes = includedPacks(pack, project);
+  const sources = sourcesToInstall(pack, includes);
+  const files = combinePackFiles(sources);
+  const viewOrder = combineViewOrder([...sources].reverse());
+  const layout = packLayoutOf(files);
+  const records = sources.map((source): ProjectPack => ({ id: source.id, version: source.version }));
+  const missing = missingKinds(sources, layout, project);
+  const offered = offeredItems(layout, records.map((record) => record.id), viewOrder);
   const conflicts = offered.filter((item) => existingIds(project, item.type).includes(item.id));
   const fresh = offered.filter((item) => !conflicts.includes(item));
   const addedKinds = idsOf(fresh, 'kind');
   const addedViews = idsOf(fresh, 'view');
   const addedPlugins = idsOf(fresh, 'plugin');
-  const entities = planEntities(pack.files, layout, addedKinds, options.samples);
-  const details = planDetails(pack.files, layout, project, addedKinds);
+  const entities = planEntities(files, layout, addedKinds, options.samples);
+  const details = planDetails(files, layout, project, addedKinds);
   const projectText = mergeProjectConfig(project.projectText, {
     views: addedViews,
     existingViews: project.views,
     plugins: addedPlugins.map((id) => `${PLUGINS_DIR}/${id}`),
-    pack: record,
+    packs: records,
   });
   const writes = [
-    ...ITEM_GROUPS.flatMap(({ group, type }) => groupWrites(pack.files, layout, group, idsOf(fresh, type))),
+    ...ITEM_GROUPS.flatMap(({ group, type }) => groupWrites(files, layout, group, idsOf(fresh, type))),
     ...details.writes,
     ...entities.writes,
     { path: PROJECT_FILE, text: projectText },
   ];
   const added = [...fresh.filter((item) => item.type !== 'pack'), ...details.added, ...entities.added, ...fresh.filter((item) => item.type === 'pack')];
   const refusal = refusalOf(missing, conflicts, options);
-  const base = { pack: record, project: project.id, missing, conflicts, added };
+  const tabGroups = packTabGroups(files, layout, orderedKeys(addedViews, viewOrder));
+  const base = { pack: { id: pack.id, version: pack.version }, project: project.id, missing, conflicts, added, includes, tabGroups };
   if (refusal) return { plan: { ...base, ready: false, refusal, skipped: [], files: [] }, writes: [] };
-  const files = writes.map((write) => write.path).sort();
-  return { plan: { ...base, ready: true, refusal: null, skipped: [...conflicts, ...entities.skipped], files }, writes };
+  const paths = writes.map((write) => write.path).sort();
+  return { plan: { ...base, ready: true, refusal: null, skipped: [...conflicts, ...entities.skipped], files: paths }, writes };
 };

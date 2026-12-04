@@ -5,6 +5,7 @@ import { buildFormatDoc } from './build-format-doc';
 import { buildIndexDoc } from './build-index-doc';
 import { buildIndexTables, INDEX_TABLE_FILES } from './build-index-tables';
 import { buildKindFormat, kindFormatFile } from './build-kind-format';
+import { documentEntities } from './document-kinds';
 import { approxTokens } from './tsv';
 
 export const INDEX_DOC_FILE = 'INDEX.md';
@@ -18,6 +19,7 @@ const optionalTables = (index: ProjectIndex) => {
   const tables = buildIndexTables(index);
   if (!index.switchKind) delete tables[INDEX_TABLE_FILES.impact];
   if (!index.tree.length) delete tables[INDEX_TABLE_FILES.tree];
+  if (!documentEntities(index.bundle, index).length) delete tables[INDEX_TABLE_FILES.docs];
   return tables;
 };
 

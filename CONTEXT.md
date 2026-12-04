@@ -40,6 +40,10 @@ The words of the product, in the order you meet them. Use these terms in code, d
 
 **Pack.** A reusable piece added to a project that already exists, stored in `templates/packs/<id>/`: kinds, their views, card templates, detail layouts, sample entities and, when the tool lacks something, a plugin that brings it. Installing a pack never overwrites what the project has; it is recorded under `packs` in `project.yaml`.
 
+**Included pack.** A pack named in another pack's `includes`, installed together with it; one the project already has is left as it is. The `docs` pack includes `decision-log`.
+
+**Document.** An entity of a kind that holds prose about the product rather than a part of it: a decision, a milestone (a stage of work as a document) or a note, from the `docs` pack. The index treats a kind with a body field or a `ref` field to `@feature`, `@concept` or `@stage` as a document kind and lists its entities in `index/docs.tsv` and the Documents section of `INDEX.md`.
+
 **Example.** A tracked, neutral project in `examples/` that passes `check` with no findings and serves as a demo and a test fixture.
 
 **Skill.** A folder with `SKILL.md` that teaches an agent one task with Requil (reading, editing, creating projects, views, plugins, mapping). User-facing skills live in `skills/`; the contributor skill `requil-dev` lives in `requil/.claude/skills/`.

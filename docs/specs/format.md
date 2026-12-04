@@ -48,7 +48,7 @@ Reading rules (`parseEntityFile`):
 - A section heading is a line `## Text`. A section declared in the kind is read according to its type: `list` (every non-empty line `- text` is one string; a line without `- ` is taken too, with a warning) or `text` (non-empty lines joined with a space).
 - Text before the first heading and sections outside the definition are free notes (`notes`). They do not go into the data or the export, and a write preserves them.
 
-Editing (`patchEntityFile`, `patchEntity`): `set` (a dotted path, for example `screen.title` or `fields.2.name`), `unset`, `sections` (`field: value` or `null` to remove the section). It changes only the given keys through the Document API of the `yaml` library: YAML comments, key order, free notes and the other sections stay. Exactly one empty line stays between the blocks of the body.
+Editing (`patchEntityFile`, `patchEntity`): `set` (a dotted path, for example `screen.title` or `fields.2.name`), `unset`, `sections` (`field: value` or `null` to remove the section). It changes only the given keys through the Document API of the `yaml` library: YAML comments, key order, free notes and the other sections stay. Exactly one empty line stays between the blocks of the body. Flow collections keep the padding style the front matter uses most (`[a, b]` or `[ a, b ]`). The CLI command `entity set` applies the same patch.
 
 ## Body field (`body`)
 
@@ -91,7 +91,7 @@ stage: { type: ref, kind: "@stage" }
 ## Entity kind: extensions
 
 - `idFrom`: an id template for a kind with `idField: false`, used by the JSON import, for example `"{source}-{table}"`. The result goes through slugify (up to 48 characters), and repeats get `-2`, `-3`.
-- `summary`: the template of the entity summary in `index/entities.tsv` (the `core/template` engine): a string or a list of variants (the first variant with filled fields wins). It substitutes `{field}` and `{field.subfield}`, walks through references (`{lane.name}`), and knows the filters `|join`, `|count`, `|label` and `|cut:N` (cuts the text to N characters at a word boundary and appends `...`; filters can be chained, for example `{areas|join|cut:130}`). An empty result is the warning `summary-empty`, a summary shorter than 20 characters `summary-short`, longer than 160 `summary-long`, the same summary in two entities of one kind `summary-duplicate`.
+- `summary`: the template of the entity summary in `index/entities.tsv` (the `core/template` engine): a string or a list of variants (the first variant with filled fields wins). It substitutes `{field}` and `{field.subfield}`, walks through references (`{lane.name}`), and knows the filters `|join`, `|count`, `|label`, `|plain` (drops the markup of wikilinks, which become their text or target, of Markdown links, headings, bold and code, and folds whitespace) and `|cut:N` (cuts the text to N characters at a word boundary and appends `...`; filters can be chained, for example `{areas|join|cut:130}` or `{goal|plain|cut:120}`). An empty result is the warning `summary-empty`, a summary shorter than 20 characters `summary-short`, longer than 160 `summary-long`, the same summary in two entities of one kind `summary-duplicate`.
 
 ## Hierarchy through a reference to the parent (`ref` with `parent: true`)
 

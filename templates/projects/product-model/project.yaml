@@ -1,4 +1,9 @@
 id: product-model
 name: Product model
 description: Modules, services, external systems, decisions, tables, stages and concepts, with a catalog, a stage list and boards.
-views: [catalog, stages, plan, architecture, foundation, db-schema]
+views: [catalog, stages, plan, architecture, foundation, db-schema, milestones-board, milestones, notes, docs-map, decisions, decisions-board]
+packs:
+  - id: decision-log
+    version: 0.2.0
+  - id: docs
+    version: 0.1.0

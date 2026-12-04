@@ -17,6 +17,13 @@ export const neighbourhoodFocus = (graph: LinkGraph, center: number, visible: Ui
   return { nodes: [...members], edges: edgesBetween(graph, members, centers, visible), primary: centers, isDimming };
 };
 
+export const wholeGraphFocus = (graph: LinkGraph, center: number): GraphFocus => ({
+  nodes: graph.nodes.map((_, position) => position),
+  edges: [],
+  primary: new Set([center]),
+  isDimming: false,
+});
+
 export const searchMatches = (graph: LinkGraph, query: string, visible: Uint8Array): number[] => {
   const words = foldText(query.trim()).split(WORD_PATTERN).filter(Boolean);
   if (!words.length) return [];

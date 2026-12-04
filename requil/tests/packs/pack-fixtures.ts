@@ -9,7 +9,7 @@ export type ModuleRuntime = { loadModule: (file: string) => Promise<unknown> };
 export const REPO_ROOT = resolve(import.meta.dirname, '../../..');
 export const PACKS_ROOT = join(REPO_ROOT, 'templates/packs');
 export const EMPTY_TEMPLATE = join(REPO_ROOT, 'templates/projects/empty');
-export const SHIPPED_PACKS = ['data-model', 'decision-log', 'release-notes', 'user-flows'];
+export const SHIPPED_PACKS = ['data-model', 'decision-log', 'docs', 'release-notes', 'user-flows'];
 export const PROJECT_COMMENT = '# the starter project, kept by pack installs';
 export const VIEWS_COMMENT = '# tabs in order';
 

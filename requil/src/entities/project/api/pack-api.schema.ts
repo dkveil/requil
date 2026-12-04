@@ -19,6 +19,7 @@ const PackEntrySchema = z.object({
     sample_entities: z.number(),
   }),
   requires: z.object({ kinds: IdListSchema }),
+  includes: IdListSchema,
 });
 
 export const PackListSchema = z.object({ packs: z.array(PackEntrySchema) });
@@ -35,6 +36,8 @@ const PackPlanSchema = z.object({
   skipped: z.array(PackItemSchema),
   added: z.array(PackItemSchema),
   files: IdListSchema,
+  includes: z.array(z.object({ id: z.string(), version: z.string(), installed: z.boolean() })),
+  tabGroups: z.array(z.object({ name: z.string(), views: IdListSchema })),
 });
 
 export const PackInstallResponseSchema = z.object({

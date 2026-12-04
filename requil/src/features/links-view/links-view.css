@@ -27,6 +27,7 @@
 .bp-lg[data-zt="4"]:not(.bp-lg-few) .bp-lg-base .bp-lg-label:not([data-tier="0"],[data-tier="1"],[data-tier="2"],[data-tier="3"],[data-tier="4"]){display:none}
 .bp-lg[data-zt="5"]:not(.bp-lg-few) .bp-lg-base .bp-lg-label:not([data-tier="0"],[data-tier="1"],[data-tier="2"],[data-tier="3"],[data-tier="4"],[data-tier="5"]){display:none}
 .bp-lg[data-zt="-1"]:not(.bp-lg-few) .bp-lg-base .bp-lg-label{display:none}
+.bp-lg .bp-lg-base .bp-lg-node[data-focused] .bp-lg-label{display:none}
 .bp-lg[data-zt="0"]{--bp-lg-font:24.44px}
 .bp-lg[data-zt="1"]{--bp-lg-font:16.92px}
 .bp-lg[data-zt="2"]{--bp-lg-font:12.22px}

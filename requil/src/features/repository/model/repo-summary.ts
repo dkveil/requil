@@ -2,15 +2,41 @@ import type { RepoInfo } from '@core/model';
 
 export type RepoItemState = { isDisabled: boolean; hint: string };
 
-export type RepoItemStates = { check: RepoItemState; pull: RepoItemState; commit: RepoItemState; push: RepoItemState };
+export type RepoAction = 'check' | 'pull' | 'commit' | 'push';
+
+export type RepoItemStates = Record<RepoAction, RepoItemState>;
+
+export type RepoStatePart = { key: string; text: string; title: string };
+
+export type RepoDetail = { text: string; isError: boolean };
+
+export const REPO_ACTIONS: readonly RepoAction[] = ['check', 'pull', 'commit', 'push'];
 
 const DETACHED_LABEL = 'detached HEAD';
 const NO_UPSTREAM_HINT = 'The branch has no upstream branch';
 
 export const countLabel = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
-export const repoStatusLine = (info: RepoInfo) =>
-  [info.branch ?? DETACHED_LABEL, `${info.changedTotal} changed`, `${info.behind} to pull`, `${info.ahead} to push`].join(' · ');
+export const repoBranchLabel = (info: RepoInfo) => info.branch ?? DETACHED_LABEL;
+
+export const repoStateParts = (info: RepoInfo): RepoStatePart[] => {
+  const parts: RepoStatePart[] = [
+    ...(info.changedTotal > 0
+      ? [{ key: 'changed', text: `${info.changedTotal} changed`, title: `${countLabel(info.changedTotal, 'changed file', 'changed files')}, not committed` }]
+      : []),
+    ...(info.behind > 0 ? [{ key: 'behind', text: `↓${info.behind}`, title: `${countLabel(info.behind, 'commit', 'commits')} to pull` }] : []),
+    ...(info.ahead > 0 ? [{ key: 'ahead', text: `↑${info.ahead}`, title: `${countLabel(info.ahead, 'commit', 'commits')} to push` }] : []),
+  ];
+  return parts.length ? parts : [{ key: 'clean', text: 'clean', title: 'No changes, nothing to pull or push' }];
+};
+
+export const repoDetail = (info: RepoInfo): RepoDetail | null => {
+  if (info.fetchError) return { text: info.fetchError, isError: true };
+  if (!info.remoteUrl && !info.upstream) return { text: 'Local repository with no remote', isError: false };
+  if (!info.upstream) return { text: NO_UPSTREAM_HINT, isError: false };
+  if (info.behind && info.ahead) return { text: 'Pull before pushing', isError: false };
+  return null;
+};
 
 const enabled = (hint: string): RepoItemState => ({ isDisabled: false, hint });
 

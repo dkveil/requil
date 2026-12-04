@@ -24,13 +24,14 @@ description: Configures the views of a Requil project (views/<id>.yaml of type g
 | A page from one entity and its lists | `doc` | `source`, `layer`, `page`, `blocks` |
 | Columns by status, drag a card to change it | `kanban` | `kind`, `field` (an `enum` field or the common `state`) |
 | Everything that links to everything, no layout to write | `links` | nothing: `id`, `name`, `type: links` |
+| Free HTML in a sandbox (a glossary, a diagram) | `html` | `id`, `name`, `type: html` and the file `views/<id>.html` |
 
 ## Minimal examples (verified with `check`, exit code 0)
 
 The files in `examples/` work on the project from `requil-new-project/examples/starter/` (kinds `area`, `screen`).
 
 ```yaml
-id: catalog          # list
+id: catalog
 name: Catalog
 type: list
 kinds: [area, screen]
@@ -43,7 +44,7 @@ filters:
 ```
 
 ```yaml
-id: board            # kanban: one column per value of an enum field
+id: board
 name: Board
 type: kanban
 kind: screen
@@ -54,7 +55,7 @@ card:
 ```
 
 ```yaml
-id: tree             # tree: hierarchy from a reference to the parent
+id: tree
 name: Tree
 type: tree
 kinds: [area, screen]
@@ -64,7 +65,8 @@ title: "{name}"
 
 - `kanban`: optional `columns` (a subset or order of the values), `card.meta` (a template under the title), `filters` and `stateFilter` as in `list`, `labels`. Entities with an empty field go to a first "No status" column; dragging a card or its "Move to" menu changes that one key in the file. `check` reports a field that is not an `enum` of the kind and unknown column values (`view-config`). Description: `docs/specs/views/kanban.md`.
 - `links`: optional `kinds` (kind ids or `@feature`, `@concept`, `@stage`), `relations` (`references`, `links`, `hierarchy`, `mentions`; the default leaves out mentions), `hideOrphans`, `labels`. The layout is computed in the app and kept in `ui/state.json`; there are no positions to write. Description: `docs/specs/views/links.md`.
-- `graph`: `refEdges: true` also draws an edge for every top level `ref` field between two cards, and people can then link cards by hand. `examples/views/map.yaml` (`list` cards). Edges (`edges`) require a `list` field with a list of objects: `{ kind: service, list: links, target: to, layout: true }`, where `links: [{ to: id }]`. A single `ref` field or a list of bare ids does not give an edge. A record card with rows and foreign keys: `projects/product-model/views/schemat-bazy.yaml`. Description: `reference/graph.md`.
+- Documentation views to copy: `templates/packs/docs/views/` (`milestones-board`, `milestones`, `notes`, `docs-map`) and `templates/packs/decision-log/views/`, all in the tab group `Docs`. In a project whose features and stages are entity kinds (not switches and concepts) list those kinds in `docs-map` (`kinds: [decision, milestone, note, feature, stage]`, as `examples/demo/views/docs-map.yaml` does); the `@feature`, `@concept` and `@stage` entries only match projects with switches and concepts. Install them with `requil pack add . docs` (skill `requil-docs`).
+- `graph`: `refEdges: true` also draws an edge for every top level `ref` field between two cards, and people can then link cards by hand. `examples/views/map.yaml` (`list` cards). Edges (`edges`) require a `list` field with a list of objects: `{ kind: service, list: links, target: to, layout: true }`, where `links: [{ to: id }]`. A single `ref` field or a list of bare ids does not give an edge. A record card with rows and foreign keys: `templates/packs/data-model/views/data-model.yaml`. Description: `reference/graph.md`.
 - `doc`: `examples/views/page.yaml`. `layer: migration-layer` and `page: mig` are ready-made styles from `base.css`. Description: `reference/doc.md`.
 - `tree` with a children field: `children: kids` instead of `parent`. Groups, variants, anchors, mockups, chips: `docs/specs/views/tree.md` (the schema changes; read the document, do not copy old files). A view with `parent: <field>`: also set `parent: true` on that field in `kinds/<kind>.yaml`, so that the index (`requil path`, `requil subtree`, `index/tree.tsv`) sees the same tree. Short version: `reference/tree.md`, `reference/list.md`.
 

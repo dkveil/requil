@@ -55,10 +55,14 @@ So that every agent working in the application keeps the map current, generate t
 
 ```sh
 requil hook <project> --repo web --out <web-app>/.claude/skills/requil-sync/SKILL.md
-requil hook <project> --repo web --format agents        # a section to paste into AGENTS.md
+requil hook <project> --repo web --format agents
 ```
 
 The text carries the project, the repository id, the paths from the application repository to the map and the tool (placeholders when the repository has no local path), the commands and the procedure above. `--out` refuses to overwrite an existing file without `--force`. Regenerate it when paths or the procedure change.
+
+## Documents follow the code too
+
+When the project has documents (decisions, milestones, notes; skill `requil-docs`), step 6 of the sync also covers them: `requil list . milestone --where status=active` and `requil refs . <feature address> --in --kind milestone` show which milestones deliver what you just marked built. Set a milestone to `done` only when every point of its Done when list holds and you have seen the evidence; close a decision as `decided` only on an outcome the person gave. `requil changes . --since <mapped commit>` lists the entities that changed since the last sync. Procedure: `requil-docs`.
 
 ## Limits
 

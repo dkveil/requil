@@ -25,11 +25,16 @@ export type PackEntry = {
   tags: string[];
   contents: PackContents;
   requires: PackRequires;
+  includes: string[];
 };
 
 export type PackInstallOptions = { samples: boolean; skipExisting: boolean };
 
 export type PackInstallInput = { pack: string; samples?: boolean; skipExisting?: boolean; dryRun?: boolean };
+
+export type PackTabGroup = { name: string; views: string[] };
+
+export type PackInclude = ProjectPack & { installed: boolean };
 
 export type PackPlan = {
   pack: ProjectPack;
@@ -41,6 +46,8 @@ export type PackPlan = {
   skipped: PackItem[];
   added: PackItem[];
   files: string[];
+  includes: PackInclude[];
+  tabGroups: PackTabGroup[];
 };
 
 export type PackInstallResult = { files: string[]; views: string[]; findings: Finding[] };

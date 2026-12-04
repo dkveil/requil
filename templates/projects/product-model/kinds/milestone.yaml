@@ -1,0 +1,26 @@
+id: milestone
+name: Milestone
+plural: Milestones
+description: A stage of work as a document. What it delivers, when it is done and which features, decisions and stage it touches.
+idField: id
+summary: ["{title}: {goal|plain|cut:120}", "{title} ({status|label})"]
+fields:
+  title: { type: string, required: true }
+  status:
+    type: enum
+    required: true
+    description: planned before the work starts, active while it runs, done once every point of Done when holds.
+    values:
+      - { value: planned, label: Planned }
+      - { value: active, label: Active }
+      - { value: done, label: Done }
+  start: { type: string, description: "First day, YYYY-MM-DD." }
+  due: { type: string, description: "Target day, YYYY-MM-DD." }
+  stage: { type: ref, kind: "@stage", description: "The concept stage this milestone delivers, as concept/stage." }
+  features: { type: list, of: { type: ref, kind: "@feature" }, description: "Features (switches) the milestone delivers, by switch id." }
+  decisions: { type: list, of: { type: ref, kind: decision }, description: "Decisions the milestone depends on." }
+  goal: { type: text }
+  done: { type: list, of: { type: string } }
+sections:
+  - { field: goal, heading: Goal, type: text }
+  - { field: done, heading: Done when, type: list }

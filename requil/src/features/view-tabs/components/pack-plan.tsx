@@ -1,5 +1,7 @@
 import type { PackItem, PackPlan as PackPlanData } from '@core/model';
+import { describePackIncludes, describePackTabGroups } from '@core/packs';
 import { PackPlanGroup } from './pack-plan-group';
+import { PackPlanLines } from './pack-plan-lines';
 
 type PackPlanProps = { plan: PackPlanData | null };
 
@@ -16,7 +18,9 @@ export const PackPlan = ({ plan }: PackPlanProps) => {
     <section className="bp-pack-plan" aria-live="polite" data-bp-pack-ready={plan.ready}>
       <PackPlanGroup title="Missing in the project" items={missing} tone="problem" />
       <PackPlanGroup title={plan.ready ? 'Skipped, already in the project' : 'Already in the project'} items={plan.conflicts} tone={plan.ready ? undefined : 'problem'} />
+      <PackPlanLines title="Includes" lines={describePackIncludes(plan)} />
       <PackPlanGroup title={plan.ready ? 'Will add' : 'Would add'} items={plan.added} />
+      <PackPlanLines title="Tab groups" lines={describePackTabGroups(plan)} />
       <p className={plan.ready ? 'bp-pack-plan-files' : 'bp-pack-plan-refusal'}>{planNote(plan)}</p>
     </section>
   );

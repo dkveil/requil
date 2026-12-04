@@ -1,8 +1,8 @@
 import { isMap, isSeq, parseDocument, type Document } from 'yaml';
 import type { ProjectPack } from '@core/model';
-import { prefersFlowPadding } from './yaml-flow-padding';
+import { prefersFlowPadding } from '@core/format';
 
-export type ProjectConfigAdditions = { views: string[]; existingViews: string[]; plugins: string[]; pack: ProjectPack };
+export type ProjectConfigAdditions = { views: string[]; existingViews: string[]; plugins: string[]; packs: ProjectPack[] };
 
 const appendToList = (document: Document, key: string, values: string[], fallback: string[]) => {
   if (!values.length) return;
@@ -27,10 +27,10 @@ const recordPack = (document: Document, pack: ProjectPack) => {
   else node.items.push(document.createNode(pack));
 };
 
-export const mergeProjectConfig = (text: string, { views, existingViews, plugins, pack }: ProjectConfigAdditions) => {
+export const mergeProjectConfig = (text: string, { views, existingViews, plugins, packs }: ProjectConfigAdditions) => {
   const document = parseDocument(text);
   appendToList(document, 'views', views, existingViews);
   appendToList(document, 'plugins', plugins, []);
-  recordPack(document, pack);
-  return document.toString({ flowCollectionPadding: prefersFlowPadding(text) });
+  for (const pack of packs) recordPack(document, pack);
+  return document.toString({ flowCollectionPadding: prefersFlowPadding(text), lineWidth: 0 });
 };

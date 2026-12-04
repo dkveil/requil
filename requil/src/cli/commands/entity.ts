@@ -8,6 +8,7 @@ import {
   hasEntity,
   hasKind,
   planEntityCreate,
+  planEntityPatch,
   readKind,
   referencedError,
   writeAgentDocs,
@@ -16,7 +17,8 @@ import {
 import { flagString, flagValues, type ParsedArgs } from '../parse-args';
 import { printFindings } from '../print-findings';
 
-const USAGE = 'Usage: entity new <project dir> <kind> [--id <id>] [--set key=value ...] | entity rm <project dir> <kind/id> [--force]';
+const USAGE =
+  'Usage: entity new <project dir> <kind> [--id <id>] [--set key=value ...] | entity set <project dir> <kind/id> [--set key=value ...] [--unset key ...] | entity rm <project dir> <kind/id> [--force]';
 const ASSIGNMENT_SEPARATOR = '=';
 
 const parseAssignments = (kind: KindDef, assignments: string[]): EntityData => {
@@ -50,6 +52,28 @@ const runNew = (parsed: ParsedArgs) => {
   return 0;
 };
 
+const runSet = (parsed: ParsedArgs) => {
+  const [, dir, address] = parsed.positional;
+  const { kind, id } = parseAddress(address ?? '');
+  const unset = flagValues(parsed, 'unset');
+  const assignments = flagValues(parsed, 'set');
+  if (!dir || !kind || !id || (!assignments.length && !unset.length)) throw new Error(USAGE);
+  if (!hasKind(dir, kind) || !hasEntity(dir, kind, id)) {
+    console.error(`ERROR there is no entity ${kind}/${id}`);
+    return 1;
+  }
+  const planned = planEntityPatch(dir, kind, id, { set: parseAssignments(readKind(dir, kind), assignments), unset });
+  if (planned.error != null) {
+    if (planned.findings.length) printFindings(planned.findings);
+    else console.error(`ERROR ${planned.error}`);
+    return 1;
+  }
+  writePlannedEntity(dir, planned);
+  writeAgentDocs(dir);
+  console.log(`Changed ${kind}/${id}: ${[...Object.keys(parseAssignments(readKind(dir, kind), assignments)).map((key) => `set ${key}`), ...unset.map((key) => `unset ${key}`)].join(', ')}`);
+  return 0;
+};
+
 const runRemove = (parsed: ParsedArgs) => {
   const [, dir, address] = parsed.positional;
   const { kind, id } = parseAddress(address ?? '');
@@ -72,6 +96,7 @@ const runRemove = (parsed: ParsedArgs) => {
 export const runEntity = (parsed: ParsedArgs) => {
   const [action] = parsed.positional;
   if (action === 'new') return runNew(parsed);
+  if (action === 'set') return runSet(parsed);
   if (action === 'rm') return runRemove(parsed);
   throw new Error(USAGE);
 };

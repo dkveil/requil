@@ -1,6 +1,7 @@
 id: decisions-board
 name: Decisions board
 type: kanban
+tabGroup: Docs
 kind: decision
 field: status
 card:

@@ -5,6 +5,7 @@ import { parse } from 'yaml';
 import { parseTemplateManifest, TEMPLATE_MANIFEST_FILE, type TemplateManifest } from '@server/registry';
 import { runCli } from '../index/run-cli';
 import { validateJsonSchema } from './json-schema';
+import { templatePackChecks } from './embedded-pack-checks';
 import { packChecks, type ModuleLoader } from './pack-checks';
 
 type Check = { label: string; ok: boolean; detail?: string };
@@ -109,6 +110,7 @@ const projectTemplateChecks = async (id: string, schema: Record<string, unknown>
     { label: `${label}: declared contents match the files`, ok: JSON.stringify(declared) === JSON.stringify(real), detail: `declared ${JSON.stringify(declared)}, real ${JSON.stringify(real)}` },
     { label: `${label}: no generated files or UI state`, ok: !generated.length, detail: generated.join(', ') },
     gitignoreCheck(dir, label),
+    ...templatePackChecks(dir, label, PACKS_DIR),
     await checkOnCopy(dir, label),
   ];
 };

@@ -5,7 +5,6 @@ kinds:
   - { kind: stage, title: "{name}", text: "{goal}", index: "{id}: {name}" }
   - module
   - service
-  - decision
   - table
 parent: stage
 title: ["{name}", "{id}"]

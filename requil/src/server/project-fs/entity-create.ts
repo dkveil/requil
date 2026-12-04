@@ -2,8 +2,8 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { buildBundle, ENTITY_ID_RULE, entityFilePath, isEntityId, orderFilePath } from '@core/bundle';
 import { orderEntityData, readPath, titleFieldOf } from '@core/data';
-import { serializeEntityFile } from '@core/format';
-import type { Bundle, EntityData, Finding, KindDef, ProjectFiles } from '@core/model';
+import { patchEntityFile, serializeEntityFile } from '@core/format';
+import type { Bundle, EntityData, EntityPatch, Finding, KindDef, ProjectFiles } from '@core/model';
 import { checkProject } from '@core/views';
 import { uniqueSlug } from '@shared/lib/slugify';
 import { hasKind } from './entity-files';
@@ -73,6 +73,18 @@ export const planEntityCreate = (dir: string, input: NewEntityInput): NewEntityR
   if (existsSync(join(dir, entityFilePath(kindDef.id, planned.id)))) return refuse(409, `entity ${kindDef.id}/${planned.id} already exists`);
   const errors = entityErrors(files, bundle, kindDef.id, planned);
   return errors.length ? refuse(400, describeErrors(errors), errors) : planned;
+};
+
+export const planEntityPatch = (dir: string, kind: string, id: string, patch: EntityPatch): NewEntityResult => {
+  if (!hasKind(dir, kind)) return refuse(404, `unknown kind "${kind}"`);
+  if (!isEntityId(id)) return refuse(400, `id-invalid: invalid id “${id}” (${ENTITY_ID_RULE}).`);
+  const files = readProjectFiles(dir);
+  const path = entityFilePath(kind, id);
+  const current = files[path];
+  if (current == null) return refuse(404, `there is no entity ${kind}/${id}`);
+  const planned = { id, files: { [path]: patchEntityFile(current, readKind(dir, kind), patch) } };
+  const errors = entityErrors(files, loadProject(dir), kind, planned);
+  return errors.length ? refuse(400, describeErrors(errors), errors) : { ...planned, error: null };
 };
 
 export const plannedPaths = (dir: string, planned: PlannedEntity) => Object.keys(planned.files).map((path) => join(dir, path));

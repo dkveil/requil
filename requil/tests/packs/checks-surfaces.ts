@@ -26,7 +26,7 @@ const cliChecks = () =>
     const badFlag = await runCli(['pack', 'add', dir, 'decision-log', '--force']);
     const noAction = await runCli(['pack']);
     return [
-      { label: 'CLI pack list: exit 0, one line per shipped pack', ok: list.code === 0 && SHIPPED_PACKS.every((id) => list.out.includes(`${id}\t0.1.0\t`)), detail: list.out },
+      { label: 'CLI pack list: exit 0, one line per shipped pack', ok: list.code === 0 && SHIPPED_PACKS.every((id) => new RegExp(`^${id}\\t\\d+\\.\\d+\\.\\d+\\t`, 'm').test(list.out)), detail: list.out },
       { label: 'CLI pack show: manifest, README and files', ok: show.code === 0 && show.out.includes('# Release notes') && show.out.includes('plugins/release-timeline/rules.ts'), detail: show.out },
       { label: 'CLI pack show unknown: exit 1', ok: showUnknown.code === 1 },
       { label: 'CLI pack add --dry-run: exit 0, plan printed, nothing written', ok: dry.code === 0 && dry.out.includes('ready') && dry.out.includes('entities/decision/export-format.md') && dryUnchanged, detail: dry.out },

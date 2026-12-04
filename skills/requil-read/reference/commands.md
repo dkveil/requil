@@ -16,7 +16,10 @@
 | Command | Result (line) |
 | --- | --- |
 | `find . <text> [--kind k]` | `address<TAB>summary<TAB>place of the hit` (id, alias, summary or field; a list item by its key, for example `columns.id.note`); unknown kind: exit code 1 |
-| `list . <kind>` | `address<TAB>summary` of every entity of the kind in collection order; unknown kind: exit code 1 and the list of kinds |
+| `list . <kind[,kind...]>` | `address<TAB>summary` of every entity of the kinds in collection order (kinds in the order given); unknown kind: exit code 1 and the list of kinds |
+| `list . <kinds> --where field=value [--where ...]` | only entities whose field holds the value. Repeat `--where` for and; comma-separated values are or (`status=open,decided`); `field!=value` keeps entities without any of the values; `field=` keeps entities where the field is empty; a value is a bare id or an address (`stage=recovery-stage` and `stage=stage/recovery-stage`, `features=sign-in` and `features=@feature/sign-in`); a list field matches when one item does. an unknown field of the kind: exit code 1 |
+| `list . <kinds> --fields a,b` | adds the values of those fields (a list joined with a comma, empty as `-`) as columns between the address and the summary; combines with `--where` |
+| `changes . [--since <rev or YYYY-MM-DD>] [--kind k[,k]]` | header `since <date or revision> (git history and uncommitted files)` (`file times, no git repository` outside git), then `address<TAB>status<TAB>date<TAB>commit<TAB>summary`; status `untracked`, `modified`, `added`, `deleted` or `renamed`; uncommitted entities come first with commit `uncommitted`; 14 days by default; `--kind` limits the kinds; `--since` takes a date or a revision that exists in the repository (an unknown word is not reported: only the uncommitted entities are listed) |
 | `card . <address>` | `address:`, `summary:`, `condition:`, `file:` (or `embeddings`/`overlays` with the file and condition of each), `points to:`, `referenced by:` (groups `relation kind (count): addresses`; a cut group hints `rest: requil refs ...`), hierarchy, impact for a switch |
 | `card . <kind/id#list.key>` | the item's card: only the edges to this item and from its fields |
 | `refs . <address> --in` | header `to: <address>`, then `from<TAB>path<TAB>relation[<TAB>#item][<TAB>[condition]]` |
@@ -37,14 +40,19 @@
 | `show . <address> --sections "Question,Context"` | only the chosen sections (by heading) |
 | `show . <kind/id#list.key>` | just the list item (also `#list.N` by number) |
 | `index . --verify` | `Index is up to date (...)`, exit code 0, or `ERROR the index is stale ...`, exit code 1 |
-| `check . [--no-write]` | validation and findings; without the flag it refreshes `INDEX.md`, `FORMAT.md` and `index/` |
+| `check . [--no-write]` | validation and findings; without the flag it refreshes `INDEX.md`, `FORMAT.md` and `index/`; exit code 1 when there are errors |
+| `check . --json [--no-write]` | the same as one line of JSON: `{ project, entities: { kind: count }, errors, warnings, findings: [{ level, code, message, kind, id, file }], index }`; for scripts and for reading the findings without parsing text |
 | `new <dir> --id <id> --name <name> [--template t \| --copy <project>] [--registry file]` | creates a project (skill `requil-new-project`) |
 | `entity new . <kind> [--id <id>] [--set key=value ...]` | creates `entities/<kind>/<id>.md` the way the format writer does (front matter in field order, sections or body) and appends the id to `_order.yaml`; without `--id` the id is a slug of the title field (`name`, `title` or the first string field), made unique with `-2`, `-3`; a list field takes comma-separated values, `number` and `boolean` fields are converted; validated like `check` (required fields, enums, references): errors print the findings and exit with code 1 and nothing is written, an existing id is exit code 1; success prints `Created <kind>/<id>: <files>` and refreshes the index |
+| `entity set . <kind/id> [--set key=value ...] [--unset key ...]` | changes fields of an entity in place through the format writer: only the named keys and sections (a section field or the body field by its name) change, comments, key order and the rest stay; values parse like `entity new`; validated like `check` for that entity: errors print the findings, exit with code 1 and nothing is written; success prints `Changed <kind>/<id>: set a, unset b` and refreshes the index |
 | `entity rm . <kind/id> [--force]` | deletes the file and its `_order.yaml` line and refreshes the index; while other entities still point at it (any relation except `mention`) it refuses with exit code 1 and lists them, unless `--force`; an unknown entity is exit code 1 |
 | `pack list` | the packs of `templates/packs/`: `id<TAB>version<TAB>name<TAB>contents` |
 | `pack show <pack id>` | the manifest, the first lines of its `README.md` and its files; unknown pack: exit code 1 |
 | `pack add . <pack id> [--samples] [--skip-existing] [--dry-run]` | adds a pack to the project and prints the plan (`adds`, `skips`, `conflicts`, `missing kinds`, files) and the `check` findings; `--dry-run` writes nothing; a missing required kind or a conflict (kind, card, view, plugin or the pack itself already there) refuses with exit code 1 and writes nothing, unless `--skip-existing` skips the conflicts (`docs/specs/packs.md`) |
 | `map-brief . [--repo <id>] [--since <rev>]` | read-only Markdown brief for updating the map after changes landed on the main branch: tracked repositories (`repos` in `project.yaml`), commits and changed files since `mapped` (or `--since`, or the last 20), planned scope of `accepted`/`in-progress` concepts with built marks, the mapping rules (skill `requil-map-code`); unknown repository or revision: exit code 1 |
+| `skills list` | `name<TAB>first sentence of the description` of every skill folder of the repository's `skills/`; no project directory |
+| `skills install [--project <dir> \| --user] [--agent claude\|codex\|all] [--link] [--force] [--dry-run] [names...]` | copies (or with `--link` links) skills into `<dir>/.claude/skills` (`claude`, the default) or `<dir>/.agents/skills` (`codex`); `--user` writes under the home directory (`REQUIL_HOME` overrides it); a skill whose installed copy was edited is refused with exit code 1 unless `--force`; `--dry-run` prints the plan and writes nothing |
+| `skills status [--project <dir> \| --user] [--agent claude\|codex\|all] [names...]` | per skill and target: `up to date`, `behind` (an older install that was not edited), `differs` or `missing` |
 | `hook . --repo <id> [--format skill\|agents] [--out <file>] [--force]` | instructions for the application repository that keep the map current: a `requil-sync` `SKILL.md` (default) or an `AGENTS.md` section; `--out` writes the file and refuses to overwrite it without `--force` (exit code 1) |
 
 ## Index files (generated, do not edit)
@@ -54,6 +62,7 @@
 | `index/entities.tsv` | `address`, `summary`, `state`, `condition` |
 | `index/edges.tsv` | `from`, `path`, `relation`, `to`, `condition` (empty = unconditional edge) |
 | `index/tree.tsv` | `address`, `depth` (root 0), `ancestors` (` > `) |
+| `index/docs.tsv` | `address`, `status` (the kind's `status` enum, else its first enum, else `state`, `-` when empty), `targets` (what the document points at through `ref`, `link` and `child`: up to 8 addresses, then `+N`); one line per document (an entity of a kind with a body field or a `ref` field to `@feature`, `@concept` or `@stage`); no file without documents |
 | `index/impact.tsv` | `switch`, `area` (a group of impact lines, for example database or paths; it is not a switch group from `switches.yaml`), `target`, `text` |
 | `index/format/<kind>.md` | the fields of the kind, one per line, and a trimmed example |
 
@@ -80,6 +89,8 @@ The `path` column is the field path in the source entity with the natural key of
 - `awk -F'\t' '$5!=""' index/edges.tsv`: edges that exist only with a switch.
 - `grep $'^feature/self-signup\t' index/impact.tsv`: the impact of a switch.
 - `grep -c '^step/' index/entities.tsv`: how many entities of a kind.
-- `grep -E $'	@concept/lending	' index/edges.tsv`: documents that point at a concept (also `@stage/...`).
+- `grep -E $'\t@concept/lending\t' index/edges.tsv`: documents that point at a concept (also `@stage/...`).
+- `grep -w 'feature/password-reset' index/docs.tsv`: the documents that point at a feature, with their status and targets.
+- `grep $'\topen\t' index/docs.tsv`: the open documents.
 - `grep -E $'[+-]feature/self-signup\\^?([ |]|$)' index/entities.tsv`: entities that depend on a switch.
 - In PowerShell: `Select-String -Path index/edges.tsv -Pattern "\ttable/account(#[^\t]*)?\t"`.

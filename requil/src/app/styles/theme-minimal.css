@@ -487,7 +487,6 @@
   .bp-project-menu button[aria-checked=true][role=menuitemradio]:hover{background:var(--m-surface-hover)}
   .bp-menu .bp-project-current b{font-size:var(--m-fs-body);color:var(--m-text)}
   .bp-menu .bp-project-row{color:var(--m-text-2)}
-  .bp-menu .bp-repo-menu-status{margin:2px 8px 4px}
   .bp-project-menu-theme{padding:4px 4px 4px 8px}
   .bp-project-menu-theme > span{font-size:var(--m-fs-micro);color:var(--m-text-3)}
   .bp-menu .bp-segments button{height:24px;border-radius:var(--m-radius-sm)}

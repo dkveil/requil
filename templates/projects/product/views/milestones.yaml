@@ -1,0 +1,17 @@
+id: milestones
+name: Milestones
+type: list
+tabGroup: Docs
+kinds: [milestone]
+title: ["{title}", "{id}"]
+subtitle: ["{status|label} · {due}", "{status|label}"]
+columns:
+  - { label: Milestone, template: ["{title}", "{id}"] }
+  - { label: Status, template: "{status|label}" }
+  - { label: Stage, field: stage }
+  - { label: Due, field: due, mono: true }
+  - { label: Goal, template: "{goal}", wide: true }
+filters:
+  - { field: status, label: Status }
+  - { field: stage, label: Stage }
+stateFilter: false

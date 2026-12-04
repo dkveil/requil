@@ -1,0 +1,10 @@
+id: milestones-board
+name: Milestones board
+type: kanban
+tabGroup: Docs
+kind: milestone
+field: status
+card:
+  title: ["{title}", "{id}"]
+  fields: [stage, features, decisions]
+  meta: "{due}"

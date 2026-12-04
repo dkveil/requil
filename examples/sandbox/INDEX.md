@@ -19,6 +19,7 @@ Relations: none. Address `kind/id`, item `kind/id#list.key`.
 
 ## Recipes (`requil` = `node ../../requil/bin/requil.mjs`, `.` = this directory, grep in bash)
 
+- Start with `requil find . <word>`, `requil card . <address>` and `requil list . <kind> --where <field>=<value>`; recent edits: `requil changes .`
 - What an entity is: `requil card . <address>` or `grep $'^<address>\t' index/entities.tsv`
 - Search: `requil find . word [--kind kind]`; entities of a kind: `requil list . <kind>`
 - What points to it: `requil refs . <address> --in` or `grep -E $'\t<address>(#[^\t]*)?\t' index/edges.tsv`

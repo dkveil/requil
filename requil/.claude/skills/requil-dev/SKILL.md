@@ -73,4 +73,6 @@ New view type, new details block, new CLI command, new kind field option, new li
 
 ## Running TS code in Node
 
-`node bin/run-ts.mjs <file.ts> [arguments]` loads the module through Vite SSR (aliases work) and calls the export `main(args): Promise<number>`. This is how `bin/requil.mjs` and the tests in `tests/*/run.mjs` work.
+`node bin/run-ts.mjs <file.ts> [arguments]` loads the module through Vite SSR (aliases work) and calls the export `main(args): Promise<number>`. This is how the tests in `tests/*/run.mjs` work.
+
+`bin/requil.mjs` runs a cached bundle of `src/cli/main.ts` from `node_modules/.cache/requil-cli/cli-<key>.mjs` (`bin/cli-cache.mjs`, built by `bin/build-cli.mjs`). The key is a hash of the content of every file under `src/` and `bin/` plus `package.json`, `package-lock.json` and `tsconfig.json`, so any edit rebuilds it on the next call (about 0.2 s). Project plugins still load through Vite, started only when a plugin is loaded. `REQUIL_CLI_CACHE=off` runs the CLI through Vite SSR as before.

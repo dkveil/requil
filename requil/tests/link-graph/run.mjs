@@ -16,6 +16,7 @@ import { panelChecks } from './panel-checks.mjs';
 const LOCALHOST = '127.0.0.1';
 const REFUSED_WRITE_ERROR = 'status of 409 (Conflict)';
 const layoutSuite = fileURLToPath(new URL('./layout-checks.ts', import.meta.url));
+const labelSuite = fileURLToPath(new URL('./label-checks.ts', import.meta.url));
 
 const startServer = async (registry) => {
   process.env.REQUIL_REGISTRY = registry;
@@ -36,7 +37,7 @@ const run = async () => {
   const projectsDir = join(root, 'projects');
   await mkdir(SCREENSHOTS_DIR, { recursive: true });
   try {
-    const checks = [...(await runTypeScript(layoutSuite, []))];
+    const checks = [...(await runTypeScript(layoutSuite, [])), ...(await runTypeScript(labelSuite, []))];
     const dir = await writeProject(projectsDir);
     const server = await startServer(await writeRegistry(projectsDir, [PROJECT_ID]));
     const { browser } = await launchBrowser();

@@ -16,6 +16,9 @@
 - Tree view: a click in the screen map focuses the entry (smooth zoom to its subtree, the rest dimmed) instead of filtering, an eye button per entry hides its subtree from the diagram, the legend is a collapsible island in the bottom right corner and the card mode offers compact and full.
 - The closed features button is draggable and shares its position with the features panel; the closed panel buttons look like one set of islands.
 - Tab groups: views with the same `tabGroup` share one tab with a list of them; move a view to a group, rename a group or ungroup from the tab menus, or pick a group in the new view dialog. Edits change only the touched lines of the view files.
+- The Repository section of the project menu is one row: the branch, a short state and icon buttons for the actions that apply, with details or errors in a quiet second line.
+- Link graph labels avoid each other around the hovered or selected node: placed by priority, shortened or skipped when they would overlap, the hovered label always in full; the same on the local graph.
+- The entity page and the relations block use filled chips and buttons without borders in both schemes.
 - The zoom bar uses icon buttons, and the project menu is shorter: the current project on top, one line per other project, a compact section for search, findings and shortcuts, and the theme as one segmented control.
 
 ### Documentation
@@ -33,6 +36,10 @@
 - Features with overlays, choices, requirements, cost, balance and impact, computed by a domain-free engine from `switches.yaml`.
 
 ### Agent index and CLI
+- Documents are first class in the index: `index/docs.tsv` (address, status, targets) and a Documents section in `INDEX.md` with counts per status; `INDEX.md` names the three commands to start with.
+- `list` takes several kinds, `--where field=value` (alternatives, `!=`, empty, list fields, ids or addresses) and `--fields`; `changes` lists the entities changed since a git revision or a day, uncommitted ones first; `entity set` changes fields of an entity in place with the validation of `entity new`, keeping the flow style of the front matter (also for edits from the app); `check --json`; the template filter `|plain` keeps summaries of linked prose readable.
+- The CLI runs from a cached bundle rebuilt when its sources change: about 0.2 s per call instead of about 1 to 3.4 s.
+- `requil skills list | install | status`: installs the skills for Claude Code (`.claude/skills`) or Codex (`.agents/skills`) in a project or the home directory, copied or linked, refuses to overwrite edited copies without `--force`, and reports copies that are behind.
 - Generated `INDEX.md`, `FORMAT.md` and `index/*.tsv` that let an agent read a project in a few thousand characters.
 - CLI: `check`, `index`, `find`, `list`, `show`, `card`, `refs`, `path`, `subtree`, `impact`, `concept`, `export`, `import-json`, `new`, `map-brief`, `hook`, `pack` and `entity new` / `entity rm` (create with validation and a derived id; delete guarded by the entities that still point at it).
 - `check` validates entities, references, switches, concepts, views, tracked repositories and project plugin rules, and exits with code 1 on errors.
@@ -48,7 +55,8 @@
 ### Templates and skills
 - Project templates `empty`, `product` and `product-model`, a standard HTML card template, and project creation from a template or a copy.
 - Kind packs in `templates/packs/` that add kinds, views, card templates, detail layouts, samples and plugins to an existing project: `requil pack list | show | add`, `GET /api/packs`, `POST /api/projects/:id/packs` and "Add from a pack…" in the tab bar, with a plan shown before anything is written, refusal on missing kinds or conflicts, `--skip-existing` and a `packs` record in `project.yaml`. Shipped packs: `decision-log`, `data-model`, `user-flows` and `release-notes` (a plugin with a timeline view type and a check rule).
-- Agent skills `requil-read`, `requil-edit`, `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code` and the contributor skill `requil-dev`.
+- Agent skills `requil-read`, `requil-edit`, `requil-docs`, `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code` and the contributor skill `requil-dev`; `requil-read` is the fast index skill and `requil-docs` covers writing decisions, milestones and notes.
+- The `docs` pack: the documentation folder of a project (decisions through the included `decision-log`, milestones, notes and a map of links in the `Docs` tab group). Packs can include packs (`includes`), the install plan reports included packs and the tab groups of the added views, and `decision-log` 0.2.0 adds `concept` and `supersedes`. The `product` and `product-model` templates ship with the pack (the `product-model` decision kind is now the pack's), and `examples/demo` has documents linked to its screens, endpoints, tables, features and stages.
 - Repository layout with `templates/`, `skills/`, `examples/`, a git-ignored `projects/` workspace and documents for contributors.
 
 ### Removed

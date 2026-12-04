@@ -1,23 +1,28 @@
 id: decision
 name: Decision
 plural: Decisions
-description: An architecture decision with its rationale in the notes.
+description: A product or technical decision with its context, the options considered and the outcome.
 idField: id
-summary: ["{name}: {summary}", "{name}"]
+summary: ["{title}: {outcome|plain|cut:120}", "{title} ({status|label})"]
 fields:
-  name: { type: string, required: true }
-  summary: { type: text }
-  stage: { type: ref, kind: stage, parent: true, description: "Stage in which the element is built." }
-  concept: { type: ref, kind: concept, description: "Concept the element belongs to." }
-  module: { type: ref, kind: module, description: "Product area the element belongs to." }
-  links:
-    type: list
-    description: Where this element leads.
-    of:
-      type: object
-      fields:
-        to: { type: ref, kinds: [module, service, external, decision, table], required: true }
-        label: { type: string }
-  notes: { type: list, of: { type: string } }
+  title: { type: string, required: true }
+  status:
+    type: enum
+    required: true
+    description: open while it is discussed, decided once there is an outcome, dropped when it no longer matters.
+    values:
+      - { value: open, label: Open }
+      - { value: decided, label: Decided }
+      - { value: dropped, label: Dropped }
+  date: { type: string, description: "Day of the outcome, YYYY-MM-DD." }
+  owner: { type: string, description: "Who makes the call." }
+  features: { type: list, of: { type: ref, kind: "@feature" }, description: "Features (switches) the decision is about, by switch id." }
+  concept: { type: ref, kind: "@concept", description: "The concept the decision belongs to." }
+  supersedes: { type: ref, kind: decision, description: "An earlier decision this one replaces." }
+  context: { type: text }
+  options: { type: list, of: { type: string } }
+  outcome: { type: text }
 sections:
-  - { field: notes, heading: Notes, type: list }
+  - { field: context, heading: Context, type: text }
+  - { field: options, heading: Options, type: list }
+  - { field: outcome, heading: Outcome, type: text }

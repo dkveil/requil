@@ -1,6 +1,7 @@
 id: decisions
 name: Decisions
 type: list
+tabGroup: Docs
 kinds: [decision]
 title: ["{title}", "{id}"]
 subtitle: ["{status|label} · {date}", "{status|label}"]

@@ -1,0 +1,5 @@
+id: docs-map
+name: Map of links
+type: links
+tabGroup: Docs
+kinds: [decision, milestone, note, feature, stage]

@@ -61,10 +61,9 @@ The shared fields `state`, `evidence`, `aliases` and the `when`/`unless` conditi
 - The last variant without optional fields, so that every entity has a summary (otherwise `summary-empty`).
 - Do not put long sections in: the summary must fit in a line of `entities.tsv`.
 
-## Models from working projects
+## Models from the shipped packs and templates
 
-- Columns with a foreign key: `projects/reference-project/kinds/table.yaml` (a list of objects, `fk: { type: ref, kind: table }`).
-- A decision with sections: `projects/reference-project/kinds/decision.yaml`.
-- Hierarchy through `children`: `projects/reference-project/kinds/step.yaml` (`kids`).
-- Hierarchy through a reference to the parent (`stage: { type: ref, kind: stage, parent: true }`) and references to several kinds (`kinds`): `projects/product-model/kinds/*.yaml`.
-- Switches with overlays (`embed`, `map` with `keys`): `projects/reference-project/kinds/feature.yaml`.
+- Columns with a foreign key: `templates/packs/data-model/kinds/table.yaml` (a list of objects, `fk: { type: ref, kind: table }`).
+- A decision with sections: `templates/packs/decision-log/kinds/decision.yaml`.
+- Hierarchy through a reference to the parent (`parent: { type: ref, kind: step, parent: true }`, `stage: { type: ref, kind: stage, parent: true }`) and references to several kinds (`kinds`): `templates/packs/user-flows/kinds/step.yaml`, `templates/projects/product/kinds/*.yaml`, `templates/projects/product-model/kinds/module.yaml`.
+- Switches with overlays (`embed`, `map` with `keys`): `../requil-views/examples/kinds/option.yaml`.

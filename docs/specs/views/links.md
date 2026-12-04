@@ -10,7 +10,7 @@ name: Links
 type: links
 ```
 
-That is the whole starter ("Link graph" in the add view menu). A narrower graph:
+That is the whole starter ("Link graph" in the add view menu). The `docs` pack ships a narrower one, `docs-map` ("Map of links"), over its documents plus `@feature`, `@concept` and `@stage`. A narrower graph:
 
 ```yaml
 id: services-map

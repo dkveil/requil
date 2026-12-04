@@ -1,6 +1,6 @@
 # The `doc` view in short
 
-Full description: `docs/specs/views/doc.md`. Schema: `src/core/views/doc-view.schema.ts`. A large example: `projects/reference-project/views/migration.yaml`.
+Full description: `docs/specs/views/doc.md`. Schema: `src/core/views/doc-view.schema.ts`. A working example: `../examples/views/page.yaml`.
 
 ## Skeleton
 

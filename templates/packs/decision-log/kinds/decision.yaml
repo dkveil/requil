@@ -3,7 +3,7 @@ name: Decision
 plural: Decisions
 description: A product or technical decision with its context, the options considered and the outcome.
 idField: id
-summary: ["{title}: {outcome|cut:120}", "{title} ({status|label})"]
+summary: ["{title}: {outcome|plain|cut:120}", "{title} ({status|label})"]
 fields:
   title: { type: string, required: true }
   status:
@@ -17,6 +17,8 @@ fields:
   date: { type: string, description: "Day of the outcome, YYYY-MM-DD." }
   owner: { type: string, description: "Who makes the call." }
   features: { type: list, of: { type: ref, kind: "@feature" }, description: "Features (switches) the decision is about, by switch id." }
+  concept: { type: ref, kind: "@concept", description: "The concept the decision belongs to." }
+  supersedes: { type: ref, kind: decision, description: "An earlier decision this one replaces." }
   context: { type: text }
   options: { type: list, of: { type: string } }
   outcome: { type: text }

@@ -69,6 +69,7 @@ export const LinksView = ({ view }: ViewProps) => {
           selected={links.selected}
           dragged={links.dragged}
           filterKey={links.filterKey}
+          labelUnit={links.labelUnit}
           className={links.visibleCount <= SMALL_GRAPH_NODES ? 'bp-lg-few' : undefined}
           onHover={links.setHovered}
           onNodePointerDown={(position, event) => {

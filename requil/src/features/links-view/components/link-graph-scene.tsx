@@ -1,7 +1,9 @@
 import { useMemo, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type Ref } from 'react';
 import { cn } from '@shared/lib/cn';
+import { useFocusLabels } from '../hooks/use-focus-labels';
 import { buildEdgePaths, EDGE_TYPES, edgeSegment } from '../model/edge-paths';
 import type { LayoutPositions } from '../model/force-layout';
+import type { FocusLabel } from '../model/focus-labels';
 import type { GraphFocus } from '../model/graph-focus';
 import type { LinkGraph } from '../model/link-graph.types';
 import { LinkNodeMark } from './link-node-mark';
@@ -21,6 +23,8 @@ type LinkGraphSceneProps = SceneHandlers & {
   selected: number | null;
   dragged: number | null;
   filterKey: string;
+  labelUnit: number;
+  baseLabels?: Map<number, FocusLabel> | null;
   className?: string;
   viewBox?: string;
   style?: CSSProperties;
@@ -35,11 +39,12 @@ const nodeAt = (target: EventTarget | null): number | null => {
   return value == null ? null : Number(value);
 };
 
-export const LinkGraphScene = ({ graph, positions, visible, tiers, focus, selected, dragged, filterKey, className, viewBox, style, svgRef, ...handlers }: LinkGraphSceneProps) => {
+export const LinkGraphScene = ({ graph, positions, visible, tiers, focus, selected, dragged, filterKey, labelUnit, baseLabels, className, viewBox, style, svgRef, ...handlers }: LinkGraphSceneProps) => {
   const paths = useMemo(
     () => buildEdgePaths(graph, positions, (edge) => !!visible[edge.source] && !!visible[edge.target]),
     [graph, positions, visible],
   );
+  const { labels, members } = useFocusLabels(graph, positions, focus, labelUnit);
   const handleOver = (event: ReactPointerEvent<SVGSVGElement>) => handlers.onHover?.(nodeAt(event.target));
   const handleOut = (event: ReactPointerEvent<SVGSVGElement>) => {
     if (nodeAt(event.relatedTarget) == null) handlers.onHover?.(null);
@@ -87,6 +92,8 @@ export const LinkGraphScene = ({ graph, positions, visible, tiers, focus, select
                 isOff={!visible[position]}
                 isDragged={dragged === position}
                 isSelected={selected === position}
+                isFocused={members.has(position)}
+                label={baseLabels ? (baseLabels.get(position) ?? null) : undefined}
               />
             );
           })}
@@ -113,6 +120,7 @@ export const LinkGraphScene = ({ graph, positions, visible, tiers, focus, select
                 tier={null}
                 isDragged={dragged === position}
                 isSelected={selected === position || focus.primary.has(position)}
+                label={labels?.get(position) ?? null}
               />
             );
           })}

@@ -33,14 +33,23 @@ export const describePackContents = (contents: PackContents) =>
     ...(contents.sample_entities ? [`samples: ${contents.sample_entities}`] : []),
   ].join('; ');
 
-const itemLines =(title: string, items: PackItem[]) => (items.length ? [`${title}: ${describePackItems(items)}`] : []);
+const itemLines = (title: string, items: PackItem[]) => (items.length ? [`${title}: ${describePackItems(items)}`] : []);
+
+export const describePackIncludes = (plan: PackPlan): string[] =>
+  plan.includes.map((include) => `${include.id} ${include.version}${include.installed ? ', already installed: left as it is' : ''}`);
+
+export const describePackTabGroups = (plan: PackPlan): string[] => plan.tabGroups.map((group) => `${group.name}: ${group.views.join(', ')}`);
+
+const listLines = (title: string, lines: string[]) => (lines.length ? [`${title}: ${lines.join('; ')}`] : []);
 
 export const formatPackPlan = (plan: PackPlan): string[] => [
   `Pack ${plan.pack.id} ${plan.pack.version} into project ${plan.project}: ${plan.ready ? 'ready' : 'refused'}`,
+  ...listLines('includes', describePackIncludes(plan)),
   ...(plan.missing.length ? [`missing kinds: ${plan.missing.join(', ')}`] : []),
   ...itemLines('conflicts', plan.conflicts),
   ...(plan.refusal ? [`refused: ${plan.refusal}`] : []),
   ...itemLines(plan.ready ? 'adds' : 'would add', plan.added),
   ...itemLines('skips', plan.skipped),
+  ...listLines('tab groups', describePackTabGroups(plan)),
   ...(plan.files.length ? [`files (${plan.files.length}):`, ...plan.files.map((file) => `  ${file}`)] : []),
 ];

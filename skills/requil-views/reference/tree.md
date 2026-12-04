@@ -8,8 +8,8 @@ Full description: `docs/specs/views/tree.md`. Schema: `src/core/views/tree-view.
 id: tree
 name: Tree
 type: tree
-kind: node            # or kinds: [area, screen]
-children: children    # or parent: area (a ref field in the child)
+kind: node
+children: children
 title: "{name}"
 ```
 
@@ -32,4 +32,4 @@ Required: the kind (`kind` or `kinds`), the hierarchy source (`children` or `par
 
 The view and the index (`index/tree.tsv`, `requil path`, `requil subtree`) compute the hierarchy independently. The index sees `children` fields and `ref` fields with `parent: true` in the kind definition. When the view uses `parent: <field>`, also set `parent: true` on that field in `kinds/<kind>.yaml`, so that an agent sees the same tree.
 
-Working examples: `projects/reference-project/views/flows.yaml` (full configuration), `projects/product-model/views/plan.yaml` (several kinds, the parent through a `ref`), `examples/views/tree.yaml`.
+Working examples: `templates/packs/user-flows/views/flows.yaml` (a tree with anchors from a parent reference), `templates/projects/product/views/plan.yaml` (several kinds, the parent through a `ref`), `examples/views/tree.yaml`.

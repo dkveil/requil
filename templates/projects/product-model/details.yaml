@@ -1,0 +1,25 @@
+kinds:
+  decision:
+    title: [ "{title}", "{id}" ]
+    subtitle: [ "Decision · {status|label} · {date}", "Decision · {status|label}" ]
+    blocks:
+      - { type: text, text: "{context}", title: Context, hideEmpty: true }
+      - { type: list, field: options, title: Options, hideEmpty: true }
+      - { type: text, text: "{outcome}", title: Outcome, hideEmpty: true }
+      - { type: scalars, exclude: [ title, status, date, context, outcome ] }
+      - { type: relations }
+  milestone:
+    title: [ "{title}", "{id}" ]
+    subtitle: [ "Milestone · {status|label} · {due}", "Milestone · {status|label}" ]
+    blocks:
+      - { type: text, text: "{goal}", title: Goal, hideEmpty: true }
+      - { type: list, field: done, title: Done when, hideEmpty: true }
+      - { type: scalars, exclude: [ title, status, goal ] }
+      - { type: relations }
+  note:
+    title: [ "{title}", "{id}" ]
+    subtitle: "Note"
+    blocks:
+      - { type: text, text: "{content}", tag: div, hideEmpty: true }
+      - { type: scalars, exclude: [ title, content ] }
+      - { type: relations }
