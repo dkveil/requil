@@ -1,6 +1,7 @@
 import type { Bundle, Finding } from '@core/model';
 
 import { buildProjectIndex } from './build-project-index';
+import { isVirtualNode } from './virtual-nodes';
 import type { BrokenLink, IndexEntity, IndexSettings, ProjectIndex } from './index.types';
 
 export const SUMMARY_MIN_CHARS = 20;
@@ -54,10 +55,12 @@ const duplicateFindings = (entities: IndexEntity[]): Finding[] => {
     });
 };
 
+const documentEntities = (index: ProjectIndex) => index.entities.filter((entity) => !isVirtualNode(entity));
+
 export const findingsOfIndex = (index: ProjectIndex): Finding[] => [
   ...index.brokenLinks.map((link) => brokenLinkFinding(index, link)),
-  ...index.entities.flatMap(lengthFindings),
-  ...duplicateFindings(index.entities),
+  ...documentEntities(index).flatMap(lengthFindings),
+  ...duplicateFindings(documentEntities(index)),
 ];
 
 export const indexFindings = (bundle: Bundle, settings?: IndexSettings): Finding[] => findingsOfIndex(buildProjectIndex(bundle, settings));

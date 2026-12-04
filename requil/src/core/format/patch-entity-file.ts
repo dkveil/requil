@@ -2,6 +2,7 @@ import { isCollection, isMap, isNode, isScalar, parseDocument, type Document } f
 import type { EntityPatch, KindDef, SectionDef } from '@core/model';
 import { isRecord, splitPath } from '@core/data';
 import { blockText, splitBody, type BodyBlock } from './body-blocks';
+import { joinBodyFile, readBodyValue } from './body-field';
 import { joinFile, splitFrontMatter } from './front-matter';
 import { canMoveGroup, canWriteSection, groupSections, renderSection, sectionLeaf, sectionRoot, type SectionGroup } from './sections';
 import { createYamlNode, YAML_WRITE_OPTIONS } from './yaml-style';
@@ -146,8 +147,25 @@ const applyUnset = (state: PatchState, path: string) => {
   state.document.deleteIn(splitPath(path));
 };
 
+const patchBodyKind = (frontMatter: string | null, body: string, field: string, patch: EntityPatch) => {
+  const document = openDocument(frontMatter);
+  const front = document.get(field);
+  let value = readBodyValue(body) || (typeof front === 'string' ? front : '');
+  for (const [path, next] of Object.entries(patch.set ?? {})) {
+    if (path === field && (typeof next === 'string' || next == null)) value = next ?? '';
+    else setFrontValue(document, path, next);
+  }
+  for (const path of patch.unset ?? []) {
+    if (path === field) value = '';
+    else document.deleteIn(splitPath(path));
+  }
+  if (document.has(field)) document.delete(field);
+  return joinBodyFile(document.toString(YAML_WRITE_OPTIONS), value);
+};
+
 export const patchEntityFile = (text: string, kind: KindDef, patch: EntityPatch) => {
   const { frontMatter, body } = splitFrontMatter(text);
+  if (kind.body) return patchBodyKind(frontMatter, body, kind.body, patch);
   const state: PatchState = { document: openDocument(frontMatter), blocks: splitBody(body), kind, updates: new Map() };
   for (const [path, value] of Object.entries(patch.set ?? {})) applySet(state, path, value);
   for (const path of patch.unset ?? []) applyUnset(state, path);

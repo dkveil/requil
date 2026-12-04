@@ -16,6 +16,7 @@ type UseDetailsPanelResult = {
   handleShowDetails: (key: string) => void;
   handleGo: (go: DetailsGo) => void;
   handleOpenEntity: (kind: string, id: string) => void;
+  handleOpenPage: (() => void) | null;
 };
 
 export const useDetailsPanel = (): UseDetailsPanelResult => {
@@ -25,7 +26,7 @@ export const useDetailsPanel = (): UseDetailsPanelResult => {
   const details = useDetails();
   const index = useProjectIndex();
   const { panelOpen } = useShellUi();
-  const { openDetails, navigate } = useProjectActions();
+  const { openDetails, navigate, openPage } = useProjectActions();
   const config = useMemo(() => (bundle ? readDetailsConfig(bundle) : null), [bundle]);
 
   const model = useMemo(() => {
@@ -34,6 +35,7 @@ export const useDetailsPanel = (): UseDetailsPanelResult => {
   }, [bundle, engine, switchState, config, index, details]);
 
   const isVisible = !!model && !!engine && (!isPanelBound(engine, details) || panelOpen);
+  const pageTarget = details && 'kind' in details && bundle?.kinds[details.kind] ? details : null;
 
   return {
     model,
@@ -45,5 +47,6 @@ export const useDetailsPanel = (): UseDetailsPanelResult => {
     },
     handleGo: ({ view, kind, id }) => navigate({ view, kind, id }),
     handleOpenEntity: (kind, id) => showDetails({ kind, id }),
+    handleOpenPage: pageTarget ? () => openPage({ kind: pageTarget.kind, id: pageTarget.id }) : null,
   };
 };

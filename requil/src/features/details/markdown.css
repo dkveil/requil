@@ -1,0 +1,53 @@
+.bp-md{line-height:1.55;overflow-wrap:anywhere}
+.bp-md > :first-child{margin-top:0}
+.bp-md > :last-child{margin-bottom:0}
+.bp-md p{margin:0 0 .6em}
+.bp-md h1,.bp-md h2,.bp-md h3,.bp-md h4,.bp-md h5,.bp-md h6{margin:1.1em 0 .4em;font-weight:600;line-height:1.3;letter-spacing:0;text-transform:none;color:inherit}
+.bp-md h1{font-size:1.3em}
+.bp-md h2{font-size:1.16em}
+.bp-md h3{font-size:1.05em}
+.bp-md h4,.bp-md h5,.bp-md h6{font-size:1em}
+.bp-md ul,.bp-md ol{margin:0 0 .6em;padding-left:1.35em}
+.bp-md li{margin:.15em 0}
+.bp-md li > p{margin:0}
+.bp-md li:is(:has(> .bp-md-task),:has(> p:first-child > .bp-md-task:first-child)){list-style:none;margin-left:-1.35em}
+.bp-md-task{display:inline-block;width:.85em;height:.85em;margin:0 .45em -.08em 0;border:1px solid #a1a1aa;border-radius:3px;vertical-align:baseline;box-sizing:border-box}
+.bp-md-task[data-task=done]{background:#3f3f46 no-repeat center/80% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5 6.5 11.5 12.5 4.5'/%3E%3C/svg%3E");border-color:#3f3f46}
+.bp-md li:is(:has(> .bp-md-task[data-task=done]),:has(> p:first-child > .bp-md-task[data-task=done])){color:#71717a}
+.bp-md blockquote{margin:0 0 .6em;padding:.1em 0 .1em .85em;border-left:2px solid #d4d4d8;color:#52525b}
+.bp-md code{padding:.08em .3em;border-radius:3px;background:#f4f4f5;font:.9em/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+.bp-md pre{margin:0 0 .7em;padding:.65em .8em;border-radius:6px;background:#f4f4f5;overflow:auto}
+.bp-md pre code{padding:0;background:none;font-size:.88em;line-height:1.5}
+.bp-md table{width:100%;margin:0 0 .7em;border-collapse:collapse;font-size:.94em}
+.bp-md th,.bp-md td{padding:.35em .6em;border-bottom:1px solid #e4e4e7;text-align:left;vertical-align:top}
+.bp-md th{font-weight:600;border-bottom-color:#d4d4d8}
+.bp-md hr{margin:1em 0;border:0;border-top:1px solid #e4e4e7}
+.bp-md a{color:#1f5fbf;text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:1px}
+.bp-md img{max-width:100%}
+[data-bp-theme=minimal]{
+  .bp-md{color:inherit}
+  .bp-md-task{border-color:var(--m-line-strong);border-radius:var(--m-radius-sm)}
+  .bp-md-task[data-task=done]{background-color:var(--m-accent);border-color:var(--m-accent)}
+  .bp-md li:is(:has(> .bp-md-task[data-task=done]),:has(> p:first-child > .bp-md-task[data-task=done])){color:var(--m-text-3)}
+  .bp-md blockquote{border-left-color:var(--m-line-strong);color:var(--m-text-2)}
+  .bp-md code{background:var(--m-surface-hover);color:var(--m-text)}
+  .bp-md pre{background:var(--m-surface-hover);border:1px solid var(--m-line-soft);border-radius:var(--m-radius)}
+  .bp-md th,.bp-md td{border-bottom-color:var(--m-line-soft)}
+  .bp-md th{color:var(--m-text);border-bottom-color:var(--m-line)}
+  .bp-md hr{border-top-color:var(--m-line)}
+  .bp-md a{color:var(--m-link)}
+  .bp-md a:focus-visible{outline:2px solid var(--m-focus);outline-offset:1px}
+}
+.bp-link-preview{position:fixed;z-index:60;width:max-content;max-width:300px;padding:8px 10px;border:1px solid #e4e4e7;border-radius:6px;background:#fff;box-shadow:0 6px 20px rgba(0,0,0,.08);pointer-events:none;font-size:12px;line-height:1.45;color:#3f3f46}
+.bp-link-preview[data-placement=above]{transform:translateY(-100%)}
+.bp-link-preview-kind{display:block;margin:0 0 2px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#71717a}
+.bp-link-preview strong{display:block;font-size:13px;font-weight:600;color:#18181b}
+.bp-link-preview p{margin:3px 0 0;color:#52525b}
+[data-bp-theme=minimal]{
+  .bp-link-preview{border-color:var(--m-line);border-radius:var(--m-radius);background:var(--m-surface);box-shadow:var(--m-popover-shadow);color:var(--m-text-2);animation:bp-link-preview-in .12s ease-out}
+  .bp-link-preview-kind{font-size:var(--m-fs-micro);color:var(--m-text-3)}
+  .bp-link-preview strong{font-size:var(--m-fs-body);color:var(--m-text)}
+  .bp-link-preview p{font-size:var(--m-fs-small);color:var(--m-text-2)}
+}
+@keyframes bp-link-preview-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){[data-bp-theme=minimal] .bp-link-preview{animation:none}}

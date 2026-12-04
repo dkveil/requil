@@ -7,7 +7,7 @@ type PaletteOptionProps = {
   query: string;
   isActive: boolean;
   onHover: () => void;
-  onRun: () => void;
+  onRun: (asPage: boolean) => void;
 };
 
 export const PaletteOption = ({ item, query, isActive, onHover, onRun }: PaletteOptionProps) => (
@@ -18,7 +18,7 @@ export const PaletteOption = ({ item, query, isActive, onHover, onRun }: Palette
     className="bp-palette-option"
     data-bp-palette-item={item.id}
     onMouseMove={() => !isActive && onHover()}
-    onClick={onRun}
+    onClick={(event) => onRun(event.shiftKey)}
   >
     <span className="bp-palette-text">
       <b>

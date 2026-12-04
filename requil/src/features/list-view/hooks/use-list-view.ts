@@ -26,7 +26,7 @@ export const useListView = (view: ViewDef) => {
   const ui = useShellUi();
   const saved = useViewState(view.id);
   const focus = usePendingFocus(view.id);
-  const { setViewState, consumeFocus } = useProjectActions();
+  const { setViewState, consumeFocus, openPage } = useProjectActions();
   const parsed = useMemo(() => parseListViewConfig(view), [view]);
   const state = useMemo(() => parseListViewState(saved), [saved]);
   const { config } = parsed;
@@ -67,5 +67,5 @@ export const useListView = (view: ViewDef) => {
 
   const isPanelShifted = !!engine?.enabled && ui.panelOpen && !bundle?.concepts.length;
 
-  return { bundle, parsed, state, rows, visibleRows, selectedRow, sort, update, selectSibling, siblings, isPanelShifted };
+  return { bundle, parsed, state, rows, visibleRows, selectedRow, sort, update, selectSibling, siblings, isPanelShifted, openPage };
 };

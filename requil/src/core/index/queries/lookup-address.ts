@@ -1,4 +1,6 @@
 import { formatAddress, parseAddress } from '../address';
+import { canonicalKindId } from '../virtual-nodes';
+import { indexIds } from './index-ids';
 import type { IndexEntity, ProjectIndex } from '../index.types';
 import { compareText } from '../compare-text';
 import { editDistance } from './edit-distance';
@@ -33,7 +35,8 @@ export const lookupAddress = (index: ProjectIndex, text: string): AddressLookup 
   const { alias, kind, id, item } = parseAddress(text.trim());
   if (alias) return { error: `“${text}” is an entity of project “${alias}”: run the command on the directory of that project.`, suggestions: [] };
   if (kind) {
-    const entity = index.byAddress.get(formatAddress(kind, id));
+    const address = canonicalKindId(index.bundle, indexIds(index), kind, id);
+    const entity = address ? index.byAddress.get(address) : undefined;
     return entity ? { entity, item } : notFound(index, text, `There is no entity “${formatAddress(kind, id)}”.`);
   }
   const matches = index.entities.filter((entity) => entity.id === id);

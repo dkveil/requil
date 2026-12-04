@@ -32,6 +32,11 @@ const sectionsPart = (kind: KindDef) => {
   return `## Content sections\n\n${lines.join('\n')}`;
 };
 
+const bodyPart = (kind: KindDef) =>
+  kind.body ? `## Body
+
+The whole Markdown body after the frontmatter is the field ${code(kind.body)} (headings, lists and tables stay inside it; there are no sections and no free notes).` : '';
+
 const examplePart = (bundle: Bundle, kind: KindDef) => {
   const example = pickExample(kind, bundle.entities[kind.id] ?? []);
   if (!example) return '';
@@ -48,6 +53,7 @@ export const buildKindFormat = (bundle: Bundle, kind: KindDef) => {
     [`File: ${code(`entities/${kind.id}/<id>.md`)}. ${idLine(kind)}`, summaryLine(kind), kind.open ? 'Open kind: extra keys are allowed.' : ''].filter(Boolean).join('\n'),
     rows.length ? `## Fields\n\n${rows.map(fieldLine).join('\n')}` : '',
     sectionsPart(kind),
+    bodyPart(kind),
     examplePart(bundle, kind),
   ];
   return `${parts.filter(Boolean).join('\n\n')}\n`;

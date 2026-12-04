@@ -2,6 +2,7 @@ import { parseDocument } from 'yaml';
 import type { EntityData, Finding, KindDef, SectionDef } from '@core/model';
 import { isRecord } from '@core/data';
 import { blockText, splitBody, type BodyBlock } from './body-blocks';
+import { readBodyValue } from './body-field';
 import { splitFrontMatter } from './front-matter';
 import { yamlErrorMessage } from './yaml-error-message';
 import { groupSections, readSection, sectionLeaf, sectionRoot } from './sections';
@@ -45,10 +46,19 @@ const removeEmptyPlaceholders = (data: EntityData, kind: KindDef) => {
   for (const group of groupSections(kind)) if (group.root in data && data[group.root] == null) delete data[group.root];
 };
 
+const parseBodyKind = (data: EntityData, body: string, field: string, findings: Finding[]): ParsedEntityFile => {
+  const value = readBodyValue(body);
+  if (!value) return { data, findings };
+  if (data[field] != null) findings.push(finding('warning', 'body-duplicate', `Field “${field}” is both in the frontmatter and in the body; the body counts.`));
+  const front = Object.fromEntries(Object.entries(data).filter(([key]) => key !== field));
+  return { data: { ...front, [field]: value }, findings };
+};
+
 export const parseEntityFile = (text: string, kind: KindDef): ParsedEntityFile => {
   const findings: Finding[] = [];
   const { frontMatter, body } = splitFrontMatter(text);
   const data = readFrontMatter(frontMatter, findings);
+  if (kind.body) return parseBodyKind(data, body, kind.body, findings);
   const headings = new Map((kind.sections ?? []).map((section) => [section.heading, section]));
   const seen = new Set<string>();
   const freeBlocks: BodyBlock[] = [];

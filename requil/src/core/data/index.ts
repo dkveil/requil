@@ -32,3 +32,20 @@ export {
   type BackrefIndex,
   type BackrefSource,
 } from './backrefs';
+export {
+  CONCEPT_TARGET,
+  conceptFile,
+  entitiesOfKind,
+  expandRefKinds,
+  FEATURE_TARGET,
+  featureKindsOf,
+  isKnownTargetKind,
+  isVirtualKind,
+  splitStageTargetId,
+  STAGE_TARGET,
+  stageTargetId,
+  switchKindOfBundle,
+  VIRTUAL_KIND_LABELS,
+  VIRTUAL_KINDS,
+  virtualEntities,
+} from './virtual-kinds';

@@ -14,3 +14,4 @@ export {
 } from './concept-stages';
 export { loadConcepts, type LoadedConcepts } from './load-concepts';
 export { conceptOwners, maskSwitchState, type ConceptStageChoice } from './mask-switch-state';
+export { relatedDocuments, type RelatedDocument } from './related-documents';

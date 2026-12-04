@@ -58,7 +58,7 @@ export const createLoadActions = (set: StoreSet, get: StoreGet): LoadActions => 
     openProject: async (projectId) => {
       const token = ++loadToken;
       clearCanvasMemory();
-      set({ projectId, status: 'loading', error: null, details: null, hoveredSwitch: null, pendingFocus: null });
+      set({ projectId, status: 'loading', error: null, details: null, hoveredSwitch: null, pendingFocus: null, page: null, conceptReveal: null });
       try {
         const { payload, plugins } = await fetchLoaded(projectId, null);
         if (token !== loadToken) return;

@@ -2,7 +2,7 @@ import type { ProjectIndex } from '@core/index';
 import type { Bundle } from '@core/model';
 
 import { INDEX_TABLE_COLUMNS, INDEX_TABLE_FILES } from './build-index-tables';
-import { hierarchyLine, indexExamples, kindLines, switchesLine, usesLine, viewsLine } from './index-doc-parts';
+import { hierarchyLine, indexExamples, kindLines, switchesLine, targetsLine, usesLine, viewsLine } from './index-doc-parts';
 import { code } from './markdown-table';
 
 export const FINGERPRINT_PREFIX = 'Source: sha256:';
@@ -70,7 +70,7 @@ export const buildIndexDoc = ({ bundle, index, fingerprint, fileTokens, toolPath
     project.description ?? '',
     `${FINGERPRINT_PREFIX}${fingerprint}. Entities: ${index.entities.length}, edges: ${index.edges.length}. Generated file, do not edit.`,
     `## Kinds\n\n${kindLines(bundle).join('\n')}`,
-    [hierarchyLine(bundle), switchesLine(bundle, index.switchKind), viewsLine(bundle), usesLine(bundle)].filter(Boolean).join('\n'),
+    [hierarchyLine(bundle), switchesLine(bundle, index.switchKind), targetsLine(bundle, index), viewsLine(bundle), usesLine(bundle)].filter(Boolean).join('\n'),
     `## Index (TSV; grep, do not read in full)\n\n${fileLines(index, fileTokens).join('\n')}`,
     [
       `Relations: ${relations.length ? relations.join(', ') : 'none'}. Address ${code('kind/id')}, item ${code('kind/id#list.key')}.`,

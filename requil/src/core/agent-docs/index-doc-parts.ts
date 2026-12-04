@@ -1,4 +1,4 @@
-import { parentRefFields } from '@core/data';
+import { CONCEPT_TARGET, featureKindsOf, parentRefFields, STAGE_TARGET } from '@core/data';
 import { compareText, type IndexEdge, type ProjectIndex } from '@core/index';
 import type { Bundle } from '@core/model';
 import { createSwitchEngine } from '@core/switches';
@@ -25,6 +25,18 @@ export const hierarchyLine = (bundle: Bundle) => {
   );
   const pairs = [...children, ...parents].sort(compareText);
   return pairs.length ? `Hierarchies: ${pairs.join(', ')}.` : '';
+};
+
+export const targetsLine = (bundle: Bundle, index: ProjectIndex) => {
+  const [switchKind] = featureKindsOf(bundle);
+  const concepts = index.entities.filter((entity) => entity.kind === CONCEPT_TARGET).length;
+  const stages = index.entities.filter((entity) => entity.kind === STAGE_TARGET).length;
+  const parts = [
+    ...(switchKind ? [`features ${code('@feature/<id>')} (= ${code(`${switchKind}/<id>`)})`] : []),
+    ...(concepts ? [`concepts ${code('@concept/<id>')} (${concepts})`] : []),
+    ...(stages ? [`stages ${code('@stage/<concept>/<stage>')} (${stages})`] : []),
+  ];
+  return parts.length ? `Link targets beside entities: ${parts.join(', ')}; in wikilinks, ${code('ref')} fields (${code('kind: "@feature"')}) and every query.` : '';
 };
 
 export const viewsLine = (bundle: Bundle) =>

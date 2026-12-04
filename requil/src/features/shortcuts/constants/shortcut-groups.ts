@@ -19,6 +19,7 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
     entries: [
       { keys: [['↑'], ['↓']], label: 'Previous, next result' },
       { keys: [['Enter']], label: 'Open the selected result' },
+      { keys: [['Shift', 'Enter']], label: 'Open the selected entity as a page' },
       { keys: [['Esc']], label: 'Close and return focus' },
     ],
   },
@@ -36,7 +37,15 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
     entries: [
       { keys: [['J'], ['K']], label: 'Next, previous item' },
       { keys: [['↑'], ['↓']], label: 'Adjacent row (focus on a row)' },
-      { keys: [['Enter'], ['Space']], label: 'Select or deselect the row' },
+      { keys: [['Space']], label: 'Select or deselect the row' },
+      { keys: [['Enter']], label: 'Open the row as a page (or double click)' },
+    ],
+  },
+  {
+    title: 'Page',
+    entries: [
+      { keys: [['Esc']], label: 'Close the page (cancel editing first)' },
+      { keys: [['Alt', '←']], label: 'Previous page (browser back)' },
     ],
   },
   {

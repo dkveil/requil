@@ -1,5 +1,7 @@
+import { useCallback } from 'react';
 import { useFloatingPanel } from '@features/floating-panels';
 import { useBodyClass } from '@shared/lib/use-body-class';
+import { useRevealConcept } from '../hooks/use-concept-reveal';
 import { useConceptsPanel } from '../hooks/use-concepts-panel';
 import { ConceptColors } from './concept-colors';
 import { ConceptsPanel } from './concepts-panel';
@@ -15,6 +17,8 @@ export const ConceptsSidebar = () => {
   const { panelRef, handleProps } = useFloatingPanel(SIDEBAR_PANEL_ID);
   useBodyClass(SIDEBAR_CLASS, !!panel);
   useBodyClass(SIDEBAR_OPEN_CLASS, !!panel?.isOpen);
+  const handleSetExpanded = panel?.handleSetExpanded;
+  useRevealConcept(useCallback((conceptId: string) => handleSetExpanded?.(conceptId, true), [handleSetExpanded]));
   if (!panel) return null;
   const { summary, handlers } = panel;
   return (

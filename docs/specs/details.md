@@ -87,11 +87,13 @@ kinds:
 
 Classes (`className`) are given without the `bp-` prefix, the panel adds it. The structure of the panel (`header`, `div.body`, `ul.links`, `button.go`, `li.muted`) is fixed.
 
-When `kinds` does not describe a kind, the default layout applies: the title from `name`, `title` or `id`, the subtitle with the kind name, a lead paragraph from the `summary` template of the kind, the impact (for switches), the simple fields, the sections and the relations (`relations`). A layout described in `kinds` gets relations only when it has a `relations` block.
+When `kinds` does not describe a kind, the default layout applies: the title from `name`, `title` or `id`, the subtitle with the kind name, a lead paragraph from the `summary` template of the kind, the impact (for switches), the simple fields, the sections and the relations (`relations`). A layout described in `kinds` gets relations only when it has a `relations` block, except the layout of the switch kind: the details of a feature always end with the relations (the default block is appended when the layout has none), so a feature shows the decisions, stages and notes that point at it.
+
+Paragraphs and list items are rendered as Markdown (`MarkdownText`, [page.md](page.md)): a text with line breaks becomes a Markdown block, a single line keeps the old DOM unless it holds inline Markdown. The header of the details of an entity has an "Open page" icon button (`.bp-details-page`) that opens the entity page ([page.md](page.md)).
 
 ## Relations (the `relations` block)
 
-The source is the project index from `@core/index` (`buildProjectIndex`, the same one as in the CLI), computed once per project load and kept in the store (`projectIndex`, the hook `useProjectIndex()`). The block shows the edges of the entity in three parts: outgoing references, incoming references and mentions (`mention`, a weaker group, from both directions). In every part the groups are by relation and by the kind of the other end, with a counter; a group shows up to `limit` entities and the `more` text for the rest. Every entity is a link that opens its details; an entity of a project from `uses` is plain text. The target of a list item (`kind/id#list.key`) has the item key in an `<i>` tag. On an entity the relations do not depend on the switch state.
+The source is the project index from `@core/index` (`buildProjectIndex`, the same one as in the CLI), computed once per project load and kept in the store (`projectIndex`, the hook `useProjectIndex()`). Concepts and stages are ends of relations too (groups "Concepts" and "Stages"); a click on one reveals it in the concepts panel. The block shows the edges of the entity in three parts: outgoing references, incoming references and mentions (`mention`, a weaker group, from both directions). In every part the groups are by relation and by the kind of the other end, with a counter; a group shows up to `limit` entities and the `more` text for the rest. Every entity is a link that opens its details; an entity of a project from `uses` is plain text. The target of a list item (`kind/id#list.key`) has the item key in an `<i>` tag. On an entity the relations do not depend on the switch state.
 
 Texts (`relations` in `details.yaml`):
 
@@ -109,7 +111,9 @@ The details in the `list` view show the same block (instead of the former list o
 
 ## Wikilinks in texts
 
-The texts of paragraphs and lists of the details panel, and the field texts and the details subtitle in the `list` view, recognize `[[kind/id]]` and `[[kind/id|text]]` (`parseWikilinks`, resolved by `resolveIndexLink` from `@core/index`). A link to an existing entity is a `.bp-wikilink` button (the panel opens the details, the list leads to the entity), a link to a project from `uses` is the text `.bp-wikilink-foreign`, a broken link is the text `.bp-wikilink-broken` with the `broken` hint. Text without `[[` renders with no change in the DOM.
+The texts of paragraphs and lists of the details panel, the field texts and the details subtitle in the `list` view, and the texts of the page recognize `[[kind/id]]`, `[[@feature/id]]`, `[[@concept/id]]`, `[[@stage/concept/stage]]` and `[[target|text]]` with a label (`parseWikilinks`, resolved by `resolveIndexLink` from `@core/index`; the forms are in [format.md](format.md)). A link to an existing target is a `.bp-wikilink` button (`WikiLink`) with the label, or the title of the target when there is no label; a link to a project from `uses` is the text `.bp-wikilink-foreign`, a broken link is the text `.bp-wikilink-broken` with the `broken` hint. Text without `[[` renders with no change in the DOM.
+
+Where a link leads: a feature opens its details (and the switches panel), a concept or a stage is revealed in the concepts panel (opened when closed, the concept expanded, the stage scrolled into view and flashed through `revealConcept` in the store), any other entity opens its details in the panel, leads to it in the `list` view, or opens its page on a page (`openWikiTarget` in `@features/details`). Hovering over a link shows a preview with the kind, the title and the summary ([page.md](page.md)).
 
 ## Who opens the details
 

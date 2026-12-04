@@ -1,6 +1,6 @@
 import type { FieldDef } from '@core/model';
 import { childDef, isRecord, isSiblingItemRef } from '@core/data';
-import { WikiText } from '@features/details';
+import { isMultiline, MarkdownText, WikiText } from '@features/details';
 import { cn } from '@shared/lib/cn';
 import { displayValue, type DisplayContext } from '../model/display-value';
 import { RefLink } from './ref-link';
@@ -81,6 +81,14 @@ export const FieldValue = ({ context, def, value, marks, readOnlyLabel, onNaviga
     );
   }
   const text = displayValue(context, def, value);
+  if (def?.type === 'text' && typeof value === 'string') {
+    const Tag = isMultiline(text) ? 'div' : 'span';
+    return (
+      <Tag className="bp-list-text">
+        <MarkdownText text={text} onOpen={onNavigate} />
+      </Tag>
+    );
+  }
   return (
     <span className={cn(def?.type === 'text' && 'bp-list-text')}>
       {typeof value === 'string' ? <WikiText text={text} onOpen={onNavigate} /> : text}

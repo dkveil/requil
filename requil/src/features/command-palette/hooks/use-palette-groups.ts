@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useActiveViewId, useBundle, useFindings, useProjectActions, useProjectId, useProjectIndex, useRegistry } from '@entities/project';
-import { showDetails } from '@features/details';
+import { isConceptKind, showDetails } from '@features/details';
 import { useShellOverlays } from '@features/shortcuts';
 import { useTheme } from '@shared/lib/theme';
 import { buildEntityGroups } from '../model/build-entity-groups';
@@ -15,15 +15,20 @@ export const usePaletteGroups = (query: string): PaletteGroup[] => {
   const activeView = useActiveViewId();
   const findings = useFindings();
   const { theme, setTheme } = useTheme();
-  const { navigate, setActiveView, openProject } = useProjectActions();
+  const { navigate, setActiveView, openProject, openPage } = useProjectActions();
   const openOverlay = useShellOverlays((store) => store.openOverlay);
 
   return useMemo(() => {
     const openEntity = ({ kind, id }: { kind: string; id: string }) => {
+      openPage(null);
+      if (isConceptKind(kind)) {
+        showDetails({ kind, id });
+        return;
+      }
       navigate({ kind, id });
       if (index?.switchKind === kind) showDetails({ kind, id });
     };
-    const entityGroups = index && bundle && query.trim() ? buildEntityGroups({ index, bundle, query, onOpen: openEntity }) : [];
+    const entityGroups = index && bundle && query.trim() ? buildEntityGroups({ index, bundle, query, onOpen: openEntity, onOpenPage: openPage }) : [];
     const shellGroups = buildShellGroups({
       query,
       views: bundle?.views ?? [],
@@ -42,5 +47,5 @@ export const usePaletteGroups = (query: string): PaletteGroup[] => {
       },
     });
     return [...entityGroups, ...shellGroups];
-  }, [query, bundle, index, registry.projects, projectId, activeView, theme, findings.length, navigate, setActiveView, openProject, setTheme, openOverlay]);
+  }, [query, bundle, index, registry.projects, projectId, activeView, theme, findings.length, navigate, setActiveView, openProject, openPage, setTheme, openOverlay]);
 };

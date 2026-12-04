@@ -34,6 +34,11 @@ const toEnd = (bundle: Bundle, index: ProjectIndex, address: string, path: strin
   return { address, kind: kind ?? '', id, alias, element: item, path, title: titleOf(bundle, alias ? undefined : nodesOf(index).get(base), id) };
 };
 
+export const addressTitle = (bundle: Bundle, index: ProjectIndex, address: string): string => {
+  const { id } = parseAddress(address);
+  return titleOf(bundle, nodesOf(index).get(baseAddress(address)), id);
+};
+
 const otherEnd = (edge: IndexEdge, direction: RelationDirection) => (direction === 'out' ? edge.to : edge.from);
 
 const groupKey = (direction: RelationDirection, edge: IndexEdge, end: RelationEnd) => `${direction}\t${edge.rel}\t${end.alias ?? ''}\t${end.kind}`;

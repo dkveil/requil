@@ -3,6 +3,7 @@ import type { Bundle, Entity, FieldDef } from '@core/model';
 import { ALIAS_SEPARATOR } from './entities';
 import { refKinds } from './field-defs';
 import { readPath } from './path';
+import { entitiesOfKind } from './virtual-kinds';
 
 export type RefDef = Extract<FieldDef, { type: 'ref' }>;
 
@@ -47,10 +48,10 @@ export const matchesRefHead = (def: RefDef, id: string, data: unknown, head: str
 const findEntityWhere = (bundle: Bundle, kinds: string[], value: string, matches: (entity: Entity, local: string) => boolean): Entity | undefined => {
   const separator = value.indexOf(ALIAS_SEPARATOR);
   const linked = separator > 0 ? bundle.linked[value.slice(0, separator)] : undefined;
-  const source = linked ? linked.entities : bundle.entities;
   const local = linked ? value.slice(separator + 1) : value;
   for (const kind of kinds) {
-    const found = (source[kind] ?? []).find((entity) => matches(entity, local));
+    const candidates = linked ? (linked.entities[kind] ?? []) : entitiesOfKind(bundle, kind);
+    const found = candidates.find((entity) => matches(entity, local));
     if (found) return found;
   }
   return undefined;
@@ -77,7 +78,7 @@ export const findReferenced = (bundle: Bundle, def: FieldDef | undefined, id: un
 
 export const refOptionValues = (bundle: Bundle, def: RefDef): string[] => {
   const values = refKinds(def).flatMap((kind) =>
-    (bundle.entities[kind] ?? []).map((entity) => (def.by ? readPath(entity.data, def.by) : entity.id)).filter((value): value is string => typeof value === 'string' && !!value),
+    entitiesOfKind(bundle, kind).map((entity) => (def.by ? readPath(entity.data, def.by) : entity.id)).filter((value): value is string => typeof value === 'string' && !!value),
   );
   return [...new Set([...values, ...(def.also ?? [])])];
 };

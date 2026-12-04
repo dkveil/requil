@@ -1,5 +1,5 @@
 import { COMMON_STATES, type Bundle, type FieldDef, type KindDef } from '@core/model';
-import { isSiblingItemRef, readPath, refKinds, refOptionValues } from '@core/data';
+import { entitiesOfKind, isSiblingItemRef, readPath, refKinds, refOptionValues } from '@core/data';
 
 export type EditorOption = { value: string; label: string };
 
@@ -31,8 +31,8 @@ type RefFieldDef = Extract<FieldDef, { type: 'ref' }>;
 
 const refOptionLabel = (bundle: Bundle, def: RefFieldDef, optionLabel: OptionLabel, value: string) => {
   for (const kind of refKinds(def)) {
-    const entity = (bundle.entities[kind] ?? []).find((item) => (def.by ? readPath(item.data, def.by) : item.id) === value);
-    if (entity) return optionLabel(kind, entity.id, entity.data);
+    const entity = entitiesOfKind(bundle, kind).find((item) => (def.by ? readPath(item.data, def.by) : item.id) === value);
+    if (entity) return optionLabel(entity.kind, entity.id, entity.data);
   }
   return value;
 };

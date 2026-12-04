@@ -1,4 +1,4 @@
-import { referencedKinds, refKinds, splitItemPath, splitPath } from '@core/data';
+import { isVirtualKind, referencedKinds, refKinds, splitItemPath, splitPath } from '@core/data';
 import type { Bundle, FieldDef, Finding, KindDef } from '@core/model';
 
 const refDefsOf = (def: FieldDef): Extract<FieldDef, { type: 'ref' }>[] => {
@@ -31,12 +31,28 @@ const refOptionFindings = (bundle: Bundle, kind: KindDef, file: string): Finding
       return problems.map((message): Finding => ({ level: 'error', code: 'kind-ref-option', message: `Reference to ${refKinds(def).join(' | ')}: ${message}.`, file, kind: kind.id }));
     });
 
+const BODY_TYPES: FieldDef['type'][] = ['text', 'string'];
+
+const bodyFindings = (kind: KindDef, file: string): Finding[] => {
+  const { body } = kind;
+  if (!body) return [];
+  const error = (code: string, message: string): Finding => ({ level: 'error', code, message, file, kind: kind.id });
+  const def = kind.fields[body];
+  return [
+    ...(kind.sections?.length ? [error('kind-body-sections', `The kind has both body (${body}) and sections; use one of them.`)] : []),
+    ...(!def ? [error('kind-body-field', `The body field “${body}” is not among the fields.`)] : []),
+    ...(def && !BODY_TYPES.includes(def.type) ? [error('kind-body-field', `The body field “${body}” must be of type text or string, not ${def.type}.`)] : []),
+  ];
+};
+
 export const checkKinds = (bundle: Bundle): Finding[] =>
   Object.values(bundle.kinds).flatMap((kind) => {
     const file = `kinds/${kind.id}.yaml`;
-    const unknown = [...new Set(Object.values(kind.fields).flatMap(referencedKinds))].filter((id) => !bundle.kinds[id]);
+    const refTargets = new Set(Object.values(kind.fields).flatMap(refDefsOf).flatMap(refKinds));
+    const unknown = [...new Set(Object.values(kind.fields).flatMap(referencedKinds))].filter((id) => !bundle.kinds[id] && !(isVirtualKind(id) && refTargets.has(id)));
     return [
       ...unknown.map((id): Finding => ({ level: 'error', code: 'kind-ref-unknown', message: `The field references an unknown kind “${id}”.`, file, kind: kind.id })),
       ...refOptionFindings(bundle, kind, file),
+      ...bodyFindings(kind, file),
     ];
   });

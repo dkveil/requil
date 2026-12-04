@@ -1,9 +1,14 @@
 import type { EntityData, KindDef } from '@core/model';
+import { joinBodyFile, splitBodyField } from './body-field';
 import { joinFile } from './front-matter';
 import { canMoveGroup, groupSections, groupSectionsInDataOrder, renderSection } from './sections';
 import { stringifyYaml } from './yaml-style';
 
 export const serializeEntityFile = (data: EntityData, kind: KindDef, notes?: string) => {
+  if (kind.body) {
+    const { front, value } = splitBodyField(data, kind.body);
+    return joinBodyFile(stringifyYaml(front), value);
+  }
   const groups = new Map(groupSections(kind).map((group) => [group.root, group]));
   const frontData: EntityData = {};
   const sectionBlocks: string[] = [];

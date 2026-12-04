@@ -2,7 +2,7 @@
 
 Status: implemented. The spec did not wait for approval (the user's decision of 2026-12-02: continuous work until 2026-12-03 07:00). Decisions made without the user are collected in section 12 for review, and the test results are in section 14.
 
-Detailed documents: [format.md](format.md) (entity files, kinds, exports, CLI), [packs.md](packs.md) (kind packs added to an existing project), [switches.md](switches.md) (switches, overlays, cost, impact, templates), [details.md](details.md) (details panel), [agent-index.md](agent-index.md) (index and commands for agents), [ui-theme.md](ui-theme.md) (themes), [views/graph.md](views/graph.md), [views/tree.md](views/tree.md), [views/doc.md](views/doc.md), [views/list.md](views/list.md).
+Detailed documents: [format.md](format.md) (entity files, kinds, exports, CLI), [packs.md](packs.md) (kind packs added to an existing project), [switches.md](switches.md) (switches, overlays, cost, impact, templates), [details.md](details.md) (details panel), [page.md](page.md) (entity page, Markdown, hover preview), [agent-index.md](agent-index.md) (index and commands for agents), [ui-theme.md](ui-theme.md) (themes), [views/graph.md](views/graph.md), [views/tree.md](views/tree.md), [views/doc.md](views/doc.md), [views/list.md](views/list.md).
 
 Paths are relative to the bundle directory (the one that holds `GOAL.md`).
 

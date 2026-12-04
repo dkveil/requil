@@ -19,8 +19,10 @@ export { useRepoInfo } from './hooks/use-repo-info';
 export {
   useActiveView,
   useActiveViewId,
+  useConceptReveal,
   useDetails,
   useHoveredSwitch,
+  usePage,
   usePanelPosition,
   usePendingFocus,
   usePositions,
@@ -31,9 +33,11 @@ export {
 export { useProjectStore } from './model/project-store';
 export { reportSaveError } from './model/report-save-error';
 export type {
+  ConceptReveal,
   DetailsTarget,
   LoadStatus,
   NavigateTarget,
+  PageTarget,
   PendingFocus,
   ProjectActions,
   ProjectState,
@@ -42,4 +46,4 @@ export type {
   ShellUi,
 } from './model/project-store.types';
 export { toUiState } from './model/shell-ui';
-export { setViewKindMatcher, type ViewKindContext, type ViewKindMatcher } from './model/resolve-navigate-view';
+export { findViewForKind, setViewKindMatcher, type ViewKindContext, type ViewKindMatcher } from './model/resolve-navigate-view';

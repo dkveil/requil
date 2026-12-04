@@ -1,11 +1,11 @@
 import type { DetailsListItem as DetailsListItemModel } from '../model/details-model.types';
 import { type DetailsActions, DetailsLink } from './details-link';
-import { WikiText } from './wiki-text';
+import { MarkdownText } from './markdown-text';
 
 type DetailsListItemProps = { item: DetailsListItemModel; actions: DetailsActions };
 
 export const DetailsListItem = ({ item, actions }: DetailsListItemProps) => {
-  const wiki = (text: string) => <WikiText text={text} brokenTitle={actions.brokenLinkTitle} onOpen={actions.onOpenEntity} />;
+  const wiki = (text: string) => <MarkdownText text={text} brokenTitle={actions.brokenLinkTitle} onOpen={actions.onOpenEntity} />;
   if (item.type === 'text') return <li>{wiki(item.text)}</li>;
   if (item.type === 'pair') {
     return (

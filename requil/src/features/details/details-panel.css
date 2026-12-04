@@ -1,0 +1,7 @@
+#bp-details header .bp-details-page{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;padding:4px 5px}
+#bp-details header .bp-details-page + #bp-details-close{margin-left:-6px}
+[data-bp-theme=minimal]{
+  #bp-details header .bp-details-page{color:var(--m-text-3)}
+  #bp-details header .bp-details-page:hover{background:var(--m-surface-hover);color:var(--m-text)}
+  #bp-details header .bp-details-page:focus-visible{outline:2px solid var(--m-focus);outline-offset:-2px}
+}

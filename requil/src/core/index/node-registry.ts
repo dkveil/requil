@@ -1,4 +1,4 @@
-import { isAllowedRefValue, isRecord, matchesRefHead, refCandidates, refKinds, splitItemPath, type RefDef } from '@core/data';
+import { expandRefKinds, isAllowedRefValue, isRecord, matchesRefHead, refCandidates, refKinds, splitItemPath, type RefDef } from '@core/data';
 import type { Bundle } from '@core/model';
 
 import { formatAddress, formatItemAddress, formatLinkedAddress, splitAlias } from './address';
@@ -50,7 +50,7 @@ const linkedTarget = (registry: NodeRegistry, alias: string, kinds: string[], id
 export const resolveTarget = (registry: NodeRegistry, kinds: string[], value: string): string | null => {
   const { alias, id } = splitAlias(value);
   if (alias) return linkedTarget(registry, alias, kinds, id);
-  const kind = kinds.find((candidate) => registry.ids.get(candidate)?.has(id));
+  const kind = expandRefKinds(registry.bundle, kinds).find((candidate) => registry.ids.get(candidate)?.has(id));
   return kind ? formatAddress(kind, id) : null;
 };
 
@@ -64,7 +64,7 @@ const matchNode = (registry: NodeRegistry, def: RefDef, kinds: string[], head: s
     }
     return null;
   }
-  for (const kind of kinds) {
+  for (const kind of expandRefKinds(registry.bundle, kinds)) {
     const found = registry.nodesByKind.get(kind)?.find((node) => matchesRefHead(def, node.id, node.data, id));
     if (found) return found.address;
   }

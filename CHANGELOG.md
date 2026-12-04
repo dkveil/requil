@@ -13,6 +13,13 @@
 - Tab groups: views with the same `tabGroup` share one tab with a list of them; move a view to a group, rename a group or ungroup from the tab menus, or pick a group in the new view dialog. Edits change only the touched lines of the view files.
 - The zoom bar uses icon buttons, and the project menu is shorter: the current project on top, one line per other project, a compact section for search, findings and shortcuts, and the theme as one segmented control.
 
+### Documentation
+- Features, concepts and stages are link targets: wikilinks `[[@feature/<id>]]`, `[[@concept/<id>]]`, `[[@stage/<concept>/<stage>]]` and `ref` fields with `kind: "@feature"`, `"@concept"` or `"@stage"`, validated by `check`, in the index (concept and stage nodes, their stage and feature edges) and in every query; the concept brief lists the related documents.
+- Markdown in texts (headings, emphasis, lists, links, code, tables, block quotes, task items) in the details panel, the list details and the page, through `marked` and the card sanitizer, with wikilinks inside.
+- A `body` field for kinds of notes and pages: the whole Markdown body of the file is one field, read and written byte for byte.
+- The entity page: a full page reading view with properties, Markdown texts and backlinks, opened from the details panel, a list row, the command palette or the URL, with page to page navigation, browser back and a hover preview for every wikilink.
+- The details of a feature always show the documents that point at it; a link to a concept or stage reveals it in the concepts panel.
+
 ### Concepts and stages
 - Concepts: named sets of features stored in `concepts/<id>.yaml`, with status, color and group; a concepts panel on the left and per-concept hiding of features in every view.
 - Stages inside a concept: an ordered plan of features, with their own brief and addresses such as `<concept>/<stage>`.

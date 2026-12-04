@@ -1,3 +1,4 @@
+import { isVirtualKind } from '@core/data';
 import type { Bundle } from '@core/model';
 import type { SwitchEngine } from '@core/switches';
 import type { DetailsTarget } from '@entities/project';
@@ -18,7 +19,7 @@ export const encodeDetailsKey = (engine: SwitchEngine, kind: string, id: string)
 export const decodeDetailsKey = (bundle: Bundle, engine: SwitchEngine, key: string): DetailsTarget => {
   const separator = key.indexOf(KIND_SEPARATOR);
   const kind = separator > 0 ? key.slice(0, separator) : '';
-  if (kind && bundle.kinds[kind]) return { kind, id: key.slice(separator + 1) };
+  if (kind && (bundle.kinds[kind] || isVirtualKind(kind))) return { kind, id: key.slice(separator + 1) };
   const switchKind = switchKindOf(engine);
   return switchKind ? { kind: switchKind, id: key } : null;
 };

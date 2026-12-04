@@ -4,6 +4,7 @@ import { formatAddress } from '@core/index/address';
 import type { Bundle, ConceptDef, ConceptStage, ProjectFiles } from '@core/model';
 import { createSwitchEngine, type SwitchEngine } from '@core/switches';
 import { conceptStages, stageAddress, unplannedFeatures } from './concept-stages';
+import { relatedDocumentsBlocks } from './related-documents';
 
 export type ConceptBriefInput = { bundle: Bundle; files: ProjectFiles; concept: ConceptDef; featureIds: string[]; stage?: ConceptStage | null };
 
@@ -136,6 +137,7 @@ export const buildConceptBrief = (input: ConceptBriefInput): string => {
     `## Scope: ${selected.length} of ${all.length} features selected`,
     ...selected.map((id) => featureSection(context, id)),
     ...(rest.length ? [`## Not selected (${rest.length})`, rest.map((id) => `- ${nameOf(context, id)} (${code(addressOf(context, id))})`).join('\n')] : []),
+    ...relatedDocumentsBlocks(bundle, concept, stage),
     ...(toRead.length ? ['## Files to read', toRead.map((file) => `- ${code(file)}`).join('\n')] : []),
   ];
   return `${blocks.join(BLOCK_SEPARATOR)}\n`;

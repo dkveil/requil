@@ -5,6 +5,7 @@ import type { Bundle, SectionDef } from '@core/model';
 import type { IndexNode } from '../index.types';
 import { itemValue } from '../item-value';
 import { foldText } from './fold-text';
+import { isVirtualNode } from '../virtual-nodes';
 
 const BRIEF_VALUE_CHARS = 120;
 const ELLIPSIS = '…';
@@ -63,6 +64,8 @@ export const showEntity = (bundle: Bundle, node: IndexNode, { brief, sections, i
   if (sections?.length) return sectionsText(bundle, node, sections);
   if (brief) return { text: briefText(bundle, node) };
   const kind = bundle.kinds[node.kind];
+  if (isVirtualNode(node)) return { text: `${node.address} in ${node.file}
+${stringifyYaml(node.data).trimEnd()}` };
   if (node.owner || !kind) return { text: `embedded in ${node.owner ?? '?'} (${node.ownerPath ?? ''}), file ${node.file}\n${stringifyYaml(node.data).trimEnd()}` };
   return { text: serializeEntityFile(node.data, kind, node.notes).trimEnd() };
 };

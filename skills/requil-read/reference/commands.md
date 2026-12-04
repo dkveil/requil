@@ -1,6 +1,6 @@
 # Query commands and index files
 
-`requil` = `node <tool>/bin/requil.mjs` (the project's `INDEX.md` gives the path). All commands: `requil <command> <project dir> ...`. Queries do not read `index/`; they compute everything from the content. A flag outside the command's list ends with exit code 1 and a hint naming the closest one.
+`requil` = `node <tool>/bin/requil.mjs` (the project's `INDEX.md` gives the path). All commands: `requil <command> <project dir> ...`. An address is `kind/id`, `kind/id#list.key`, `@feature/<id>` (the switch entity), `@concept/<id>` or `@stage/<concept>/<stage>`; `list` and `find --kind` also take `@feature`, `@concept` and `@stage`. Queries do not read `index/`; they compute everything from the content. A flag outside the command's list ends with exit code 1 and a hint naming the closest one.
 
 ## Shared query flags
 
@@ -27,6 +27,8 @@
 | `path . <address>` | `depth<TAB>address<TAB>summary` from the root to the entity |
 | `subtree . <address> [--depth N]` | an indented list of descendants (3 levels by default); `[+N]` = the number of children hidden deeper |
 | `impact . <switch id>` | the name, `cost:`, then the non-empty groups `## Group (N)` and lines `text<TAB>target address` |
+| `impact . @concept/<id>` or `@stage/<c>/<s>` | a head line `<address>: <name> (N features)`, then the impact of each feature |
+| `refs . @feature/<id> --in` | everything that points at a feature: its concept and stages (`features ref`), decisions and notes (`ref`, `link`) |
 | `concept .` | concepts (`concepts/<id>.yaml`, named sets of switches): `id<TAB>status<TAB>switch count<TAB>stage count<TAB>name`; the shared query flags do not apply |
 | `concept . <concept id> [--features a,b,c \| --selected] [--stage <stage id>]` | brief of the concept (Markdown, printed whole, no `--budget`): scope, then per switch its cost, requirements, open questions, impact and its whole file, then the list of files to read; a concept with stages also gets the plan (all stages in order); `--features` narrows it to the given switches, `--selected` to the ones the user has switched on in the app (`ui/state.json`), `--stage` to one stage (address `<concept id>/<stage id>` in the heading, combines with the other two); unknown concept, unknown stage or an id outside it: exit code 1 |
 | `concept . <concept id> --stages` | the stages of the concept in order of work: `address<TAB>switch count<TAB>name` |
@@ -59,13 +61,13 @@ Condition: `+kind/id` (only with the switch), `-kind/id` (disappears with it), `
 
 | Relation | Where from |
 | --- | --- |
-| `ref` | a field of type `ref` to a whole entity (also in lists and objects, also with `by`) |
+| `ref` | a field of type `ref` to a whole entity (also in lists and objects, also with `by`); also `@concept/<id>` and `@stage/...` -> their features (path `features`) |
 | `item` | a reference to a list item: the target is always `kind/id#list.key` (`ref` with `item` or with `separator`) |
-| `child` | a `children` field (parent -> child) |
+| `child` | a `children` field (parent -> child); also `@concept/<id>` -> its stages |
 | `key` | a map key with `keys` (for example a switch adds fields to a table) |
 | `embed` | an entity embedded in an `embed` field (for example a table added by a switch) |
 | `when`, `unless` | a presence condition pointing to a switch (field names from `conditions` in `project.yaml`) |
-| `link` | a wikilink `[[kind/id]]` or `[[kind/id#list.key]]` in prose; from free notes the path is `(notes)` |
+| `link` | a wikilink `[[kind/id]]`, `[[kind/id#list.key]]`, `[[@feature/id]]`, `[[@concept/id]]` or `[[@stage/concept/stage]]` in prose; from free notes the path is `(notes)` |
 | `mention` | an unlinked id in text (prose, without lists of dictionary values), only when `project.yaml` has `index.mentions` |
 
 The `path` column is the field path in the source entity with the natural key of the list item (for example `fields.workspace_id.fk`). A list without a key adds no segment. References to entities that do not exist do not go into `edges.tsv` (`check` reports them).
@@ -76,5 +78,6 @@ The `path` column is the field path in the source entity with the natural key of
 - `awk -F'\t' '$5!=""' index/edges.tsv`: edges that exist only with a switch.
 - `grep $'^feature/self-signup\t' index/impact.tsv`: the impact of a switch.
 - `grep -c '^step/' index/entities.tsv`: how many entities of a kind.
+- `grep -E $'	@concept/lending	' index/edges.tsv`: documents that point at a concept (also `@stage/...`).
 - `grep -E $'[+-]feature/self-signup\\^?([ |]|$)' index/entities.tsv`: entities that depend on a switch.
 - In PowerShell: `Select-String -Path index/edges.tsv -Pattern "\ttable/account(#[^\t]*)?\t"`.

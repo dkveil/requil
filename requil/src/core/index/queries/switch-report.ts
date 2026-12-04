@@ -1,3 +1,4 @@
+import { FEATURE_TARGET } from '@core/data';
 import type { Bundle } from '@core/model';
 import { createSwitchEngine } from '@core/switches';
 
@@ -17,7 +18,7 @@ export const switchReport = (bundle: Bundle, index: ProjectIndex, text: string):
   const engine = createSwitchEngine(bundle);
   if (!switchKind || !engine.enabled) return { error: 'The project has no switches (switches.yaml).' };
   const { kind, id } = parseAddress(text.trim());
-  if (kind && kind !== switchKind) return { error: `Switches are entities of kind ${switchKind}, not ${kind}.` };
+  if (kind && kind !== switchKind && kind !== FEATURE_TARGET) return { error: `Switches are entities of kind ${switchKind}, not ${kind}.` };
   const view = engine.switchView(id);
   if (!view) {
     const known = engine.switches().map((item) => item.id).filter((item) => item.includes(id) || id.includes(item)).slice(0, 3);

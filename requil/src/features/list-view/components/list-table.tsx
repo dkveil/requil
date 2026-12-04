@@ -15,12 +15,14 @@ type ListTableProps = {
   hasFilters: boolean;
   onSort: (sort: ListSort | null) => void;
   onSelect: (key: string) => void;
+  onOpenPage: (row: ListRow) => void;
   onClearFilters: () => void;
 };
 
 const SORT_MARKS = { asc: '▲', desc: '▼' } as const;
 
-const ROW_ACTIVATION_KEYS = new Set(['Enter', ' ']);
+const ROW_SELECT_KEY = ' ';
+const ROW_PAGE_KEY = 'Enter';
 
 const ROW_STEP_BY_KEY: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 
@@ -29,10 +31,15 @@ const ariaSort = (sort: ListSort | null, column: number) => {
   return sort.dir === 'asc' ? 'ascending' : 'descending';
 };
 
-export const ListTable = ({ config, rows, sort, selectedKey, hasFilters, onSort, onSelect, onClearFilters }: ListTableProps) => {
+export const ListTable = ({ config, rows, sort, selectedKey, hasFilters, onSort, onSelect, onOpenPage, onClearFilters }: ListTableProps) => {
   const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, row: ListRow, index: number) => {
     if (event.target !== event.currentTarget) return;
-    if (ROW_ACTIVATION_KEYS.has(event.key)) {
+    if (event.key === ROW_PAGE_KEY) {
+      event.preventDefault();
+      onOpenPage(row);
+      return;
+    }
+    if (event.key === ROW_SELECT_KEY) {
       event.preventDefault();
       onSelect(row.key === selectedKey ? '' : row.key);
       return;
@@ -70,6 +77,10 @@ export const ListTable = ({ config, rows, sort, selectedKey, hasFilters, onSort,
               className={cn(!!row.addedBy && 'bp-list-added')}
               tabIndex={0}
               onClick={() => onSelect(row.key === selectedKey ? '' : row.key)}
+              onDoubleClick={() => {
+                onSelect(row.key);
+                onOpenPage(row);
+              }}
               onKeyDown={(event) => handleRowKeyDown(event, row, rowIndex)}
             >
               {row.cells.map((cell, index) => (

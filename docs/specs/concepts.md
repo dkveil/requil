@@ -55,6 +55,10 @@ An accepted concept can be planned, together with an agent, into stages (sprints
 
 The address of a stage is `<concept id>/<stage id>`, for example `lending/first-loans`. It names the stage in the brief and in the CLI, and later in tickets.
 
+## Concepts and stages as link targets
+
+Documents point at concepts and stages like at entities ([format.md](format.md), "Link targets"): a wikilink `[[@concept/lending]]` or `[[@stage/lending/first-loans]]`, or a `ref` field with `kind: "@concept"` (value `lending`) or `kind: "@stage"` (value `lending/first-loans`). The project index has a node for every concept and stage (`@concept/<id>`, `@stage/<concept>/<stage>`), with the edges the file already implies: `stages` (`child`, concept to stage) and `features` (`ref`, concept or stage to switch). So `requil refs <dir> @concept/lending --in` lists the documents about a concept, and `requil refs <dir> @feature/loans --in` the concept, stages and documents of a feature. In the app a link to a concept or stage reveals it in the concepts panel.
+
 `check` (`checkConcepts` in `@core/concepts`, the stage part is `checkConceptStages(concept, requiresOf)`) reports:
 
 | Code | Level | When |
@@ -144,7 +148,8 @@ The brief is deterministic Markdown in English, meant to be pasted into a coding
 3. Only for a concept with stages, with or without a chosen stage: `## Plan: <count> stages in order of work`, one numbered line per stage `<n>. <name> (<address>): <switch names>`, the chosen stage marked `(this brief)`, and a last line `- Not planned: <names>` when some switches are in no stage.
 4. `## Scope: N of M features selected` and a section for each selected switch in the order of the concept file: the heading `### <name> (kind/id)`, the bullets `Cost` (when the cost is not empty), `Requires` (when it requires anything), `Open questions` (the count), the non-empty impact groups with their lines and target addresses, and at the end the whole switch file in a code block (or a note that the file is missing).
 5. `## Not selected (K)`: the remaining switches of the concept (or of the stage), one line each with name and address, no content. The section is absent when everything is selected.
-6. `## Files to read`: a list without repeats: the files of the selected switches and the files of the entities that the impact lines point at. Entities without their own file (embedded in a switch) are skipped.
+6. `## Related documents (N)`: only when there are any: the entities (not switches) that link to or reference the concept, its stages or its features (with a stage: that stage, its features and the concept), one line each with the address and the one line summary from the index, up to 30, then a line with the `refs` command for the rest.
+7. `## Files to read`: a list without repeats: the files of the selected switches and the files of the entities that the impact lines point at. Entities without their own file (embedded in a switch) are skipped.
 
 The brief inlines only the files of the selected switches. The agent reads the rest from the file list.
 

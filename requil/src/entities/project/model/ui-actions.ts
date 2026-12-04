@@ -118,6 +118,18 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
       if (view !== ui.activeView) setUi({ activeView: view });
     },
 
+    openPage: (target) => set({ page: target }),
+
+    revealConcept: (conceptId, stageId) => {
+      focusSeq += 1;
+      set({ conceptReveal: { conceptId, stageId, seq: focusSeq } });
+      if (!get().ui.panelOpen) setUi({ panelOpen: true });
+    },
+
+    consumeConceptReveal: (seq) => {
+      if (get().conceptReveal?.seq === seq) set({ conceptReveal: null });
+    },
+
     consumeFocus: (seq) => {
       if (get().pendingFocus?.seq === seq) set({ pendingFocus: null });
     },

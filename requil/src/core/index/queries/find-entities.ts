@@ -7,6 +7,7 @@ import { listKeyOf } from '../natural-key';
 import { NOTES_PATH } from '../prose';
 import { joinPath } from '../walk-data';
 import { foldText } from './fold-text';
+import { matchesKind } from './query-kinds';
 
 export type FindHit = { address: string; summary: string; where: string };
 
@@ -59,7 +60,7 @@ export const findEntities = (index: ProjectIndex, text: string, kind?: string | 
   const hits: RankedHit[] = [];
   const seen = new Set<string>();
   index.nodes.forEach((node, order) => {
-    if ((kind && node.kind !== kind) || seen.has(node.address)) return;
+    if ((kind && !matchesKind(index.bundle, node.kind, kind)) || seen.has(node.address)) return;
     const entity = index.byAddress.get(node.address);
     const match = matchNode(index.bundle, node, entity?.summary ?? '', wanted);
     if (!match) return;

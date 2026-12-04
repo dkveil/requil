@@ -7,6 +7,7 @@ import { buildBackrefBlocks, buildLinkBlocks } from './build-reference-blocks';
 import { buildRelationsBlock } from './build-relations-block';
 import type { DetailsBlock, DetailsContext, DetailsModel } from './details-model.types';
 import { type DetailsSubject, findSubject, renderIn } from './details-subject';
+import { switchKindOf } from './details-target';
 
 const DEFAULT_TITLE = ['{name}', '{title}', '{id}'];
 const DEFAULT_SUBTITLE = '{$kind}';
@@ -36,10 +37,15 @@ const buildBlock = (context: DetailsContext, block: DetailsBlockConfig, subject:
   return buildLinkBlocks(context, block, subject);
 };
 
+const withSwitchRelations = (context: DetailsContext, kind: string, layout: KindLayoutConfig): KindLayoutConfig => {
+  if (kind !== switchKindOf(context.engine) || layout.blocks.some((block) => block.type === 'relations')) return layout;
+  return { ...layout, blocks: [...layout.blocks, DEFAULT_RELATIONS_BLOCK] };
+};
+
 export const buildEntityDetails = (context: DetailsContext, kind: string, id: string): DetailsModel | null => {
   const subject = findSubject(context, kind, id);
   if (!subject) return null;
-  const layout = context.config.kinds[kind] ?? defaultLayout(context, kind);
+  const layout = withSwitchRelations(context, kind, context.config.kinds[kind] ?? defaultLayout(context, kind));
   return {
     title: renderIn(context, layout.title, subject.scope),
     subtitle: layout.subtitle ? renderIn(context, layout.subtitle, subject.scope) : '',

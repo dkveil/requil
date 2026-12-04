@@ -1,4 +1,6 @@
-import { parseAddress, parseWikilinks, resolveIndexLink, type ProjectIndex } from '@core/index';
+import { baseAddress, parseAddress, parseWikilinks, resolveIndexLink, type ProjectIndex } from '@core/index';
+
+import { addressTitle } from './relation-groups';
 
 export type WikiSegment =
   | { type: 'text'; text: string }
@@ -8,11 +10,17 @@ export type WikiSegment =
 
 const WIKILINK_OPEN = '[[';
 
-const linkSegment = (index: ProjectIndex | null, target: string, text: string): WikiSegment => {
+const linkText = (index: ProjectIndex, address: string, item: string | null) => {
+  const title = addressTitle(index.bundle, index, baseAddress(address));
+  return item ? `${title} #${item}` : title;
+};
+
+export const linkSegment = (index: ProjectIndex | null, target: string, label: string | null): WikiSegment => {
   const resolved = index ? resolveIndexLink(index, target) : null;
-  if (!resolved || resolved.status === 'broken') return { type: 'broken', text, target };
-  if (resolved.status === 'foreign') return { type: 'foreign', text, alias: resolved.alias, target };
+  if (!index || !resolved || resolved.status === 'broken') return { type: 'broken', text: label || target, target };
+  if (resolved.status === 'foreign') return { type: 'foreign', text: label || target, alias: resolved.alias, target };
   const { kind, id } = parseAddress(resolved.address);
+  const text = label || linkText(index, resolved.address, resolved.item);
   return kind ? { type: 'link', text, kind, id, item: resolved.item, target: resolved.address } : { type: 'broken', text, target };
 };
 
@@ -24,7 +32,7 @@ export const wikiSegments = (index: ProjectIndex | null, text: string): WikiSegm
   let cursor = 0;
   for (const link of parseWikilinks(text)) {
     if (link.start > cursor) segments.push({ type: 'text', text: text.slice(cursor, link.start) });
-    segments.push(linkSegment(index, link.target, link.label || link.target));
+    segments.push(linkSegment(index, link.target, link.label));
     cursor = link.end;
   }
   if (cursor < text.length) segments.push({ type: 'text', text: text.slice(cursor) });

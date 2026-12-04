@@ -10,7 +10,7 @@ const SHELL_GUTTER_PX = 16;
 const SWITCH_PANEL_OFFSET_PX = 292;
 
 export const ListView = ({ view }: ViewProps) => {
-  const { bundle, parsed, state, rows, visibleRows, selectedRow, sort, update, selectSibling, siblings, isPanelShifted } = useListView(view);
+  const { bundle, parsed, state, rows, visibleRows, selectedRow, sort, update, selectSibling, siblings, isPanelShifted, openPage } = useListView(view);
   if (!parsed.config || !bundle) {
     return (
       <section className="bp-shell-message">
@@ -32,6 +32,7 @@ export const ListView = ({ view }: ViewProps) => {
           hasFilters={hasActiveFilters(state)}
           onSort={(next) => update({ sort: next })}
           onSelect={(selected) => update({ selected })}
+          onOpenPage={(row) => openPage({ kind: row.kind, id: row.id })}
           onClearFilters={() => update(CLEARED_FILTERS)}
         />
       </div>

@@ -4,6 +4,7 @@ import type { Bundle } from '@core/model';
 import { formatAddress } from './address';
 import { compareText } from './compare-text';
 import type { IndexNode } from './index.types';
+import { virtualNodes } from './virtual-nodes';
 import { walkObject } from './walk-data';
 
 export const sortedKindIds = (bundle: Bundle) => Object.keys(bundle.kinds).sort(compareText);
@@ -36,5 +37,5 @@ export const collectNodes = (bundle: Bundle): IndexNode[] => {
     })),
   );
   const embedded = base.flatMap((node) => embeddedNodes(bundle, node));
-  return sortedKindIds(bundle).flatMap((kind) => [...base, ...embedded].filter((node) => node.kind === kind));
+  return [...sortedKindIds(bundle).flatMap((kind) => [...base, ...embedded].filter((node) => node.kind === kind)), ...virtualNodes(bundle)];
 };

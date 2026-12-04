@@ -18,6 +18,7 @@ export const KindDefSchema = z.object({
   summary: z.union([z.string(), z.array(z.string()).min(1)]).optional(),
   fields: z.record(z.string(), FieldDefSchema).default({}),
   sections: z.array(SectionDefSchema).optional(),
+  body: z.string().min(1).optional(),
   open: z.boolean().optional(),
 });
 

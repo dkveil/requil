@@ -1,4 +1,4 @@
-import { ALIAS_SEPARATOR, isAllowedRefValue, resolveRefTarget } from '@core/data';
+import { ALIAS_SEPARATOR, isAllowedRefValue, resolveRefTarget, VIRTUAL_KIND_LABELS } from '@core/data';
 import type { FieldDef } from '@core/model';
 import { titleOf, type DisplayContext } from '../model/display-value';
 
@@ -24,7 +24,7 @@ export const RefLink = ({ context, def, value, readOnlyLabel, onNavigate }: RefL
       </span>
     );
   }
-  const kindName = context.bundle.kinds[target.kind]?.name ?? target.kind;
+  const kindName = context.bundle.kinds[target.kind]?.name ?? VIRTUAL_KIND_LABELS[target.kind]?.name ?? target.kind;
   return (
     <button type="button" className="bp-list-go" onClick={() => onNavigate(target.kind, target.id)}>
       <span>{resolved.element ? `${title} #${resolved.element}` : title}</span>

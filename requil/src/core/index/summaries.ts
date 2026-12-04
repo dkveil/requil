@@ -3,6 +3,7 @@ import type { Bundle, Entity, KindDef } from '@core/model';
 import { render, type TemplateScope, type TemplateSource } from '@core/template';
 
 import type { IndexNode } from './index.types';
+import { isVirtualNode, virtualSummary } from './virtual-nodes';
 
 const MEANINGFUL_PATTERN = /[\p{L}\p{N}]/u;
 
@@ -18,6 +19,7 @@ const nodeScope = (bundle: Bundle, node: IndexNode): TemplateScope => {
 };
 
 export const summarizeNode = (bundle: Bundle, node: IndexNode): string => {
+  if (isVirtualNode(node)) return virtualSummary(bundle, node);
   const template = summaryTemplateOf(bundle.kinds[node.kind]);
   if (!template) return '';
   const text = render(template, { bundle, scope: nodeScope(bundle, node) }).replace(/\s+/g, ' ').trim();

@@ -21,15 +21,16 @@ export const useCommandPalette = () => {
     setActiveIndex(0);
   };
 
-  const runItem = (item: PaletteItem) => {
+  const runItem = (item: PaletteItem, asPage = false) => {
     close();
-    item.run();
+    if (asPage && item.runAlt) item.runAlt();
+    else item.run();
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') {
       event.preventDefault();
-      if (active) runItem(active);
+      if (active) runItem(active, event.shiftKey);
       return;
     }
     const step = STEP_BY_KEY[event.key];

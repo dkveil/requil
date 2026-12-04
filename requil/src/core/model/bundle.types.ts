@@ -49,6 +49,7 @@ export type KindDef = {
   summary?: string | string[];
   fields: Record<string, FieldDef>;
   sections?: SectionDef[];
+  body?: string;
   open?: boolean;
 };
 

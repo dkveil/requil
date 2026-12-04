@@ -1,3 +1,4 @@
+import { isKnownTargetKind, VIRTUAL_KIND_LABELS } from '@core/data';
 import { render } from '@core/template';
 import { DEFAULT_RELATION_LABELS, type RelationsBlockConfig, type RelationsLabels } from '@core/views';
 
@@ -10,14 +11,14 @@ const LINK_CLASS = 'go';
 const kindLabel = (context: DetailsContext, group: RelationGroup): string => {
   const kinds = group.alias ? context.bundle.linked[group.alias]?.kinds : context.bundle.kinds;
   const kind = kinds?.[group.kind];
-  const label = kind?.plural ?? kind?.name ?? group.kind;
+  const label = kind?.plural ?? kind?.name ?? VIRTUAL_KIND_LABELS[group.kind]?.plural ?? group.kind;
   return group.alias ? `${group.alias}: ${label}` : label;
 };
 
 const relationLabel = (labels: RelationsLabels, rel: string) => labels.rels[rel] ?? DEFAULT_RELATION_LABELS[rel] ?? rel;
 
 const endLink = (context: DetailsContext, end: RelationEnd): DetailsLink | null => {
-  if (end.alias || !context.bundle.kinds[end.kind]) return null;
+  if (end.alias || !isKnownTargetKind(context.bundle, end.kind)) return null;
   return { text: end.title, label: end.element ?? undefined, className: LINK_CLASS, details: encodeDetailsKey(context.engine, end.kind, end.id) };
 };
 

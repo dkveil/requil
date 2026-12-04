@@ -31,6 +31,8 @@ const INITIAL_STATE: ProjectState = {
   details: null,
   hoveredSwitch: null,
   pendingFocus: null,
+  page: null,
+  conceptReveal: null,
   viewEpoch: 0,
   saveError: null,
   repo: null,

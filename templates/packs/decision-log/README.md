@@ -4,14 +4,14 @@ A place for the decisions behind the product: what was asked, which options were
 
 ## What it adds
 
-- Kind `decision`: `title`, `status` (`open`, `decided`, `dropped`), `date`, `owner`, and the sections Context, Options and Outcome.
+- Kind `decision`: `title`, `status` (`open`, `decided`, `dropped`), `date`, `owner`, `features` (the switches it is about, a list of `@feature` references) and the sections Context, Options and Outcome.
 - View `decisions`: a list with status and owner filters.
 - A detail layout for `decision` in `details.yaml`.
 - Three sample decisions (only with samples on).
 
 ## How to use it
 
-Add one file per decision in `entities/decision/`. Keep `status: open` until there is an outcome, then fill in the Outcome section and the `date`. Link a decision from other entities with `[[decision/<id>]]` in their text; the details panel shows those links under Relations.
+Add one file per decision in `entities/decision/`. Keep `status: open` until there is an outcome, then fill in the Outcome section and the `date`. Link a decision from other entities with `[[decision/<id>]]` in their text, and point it at the features it settles with `features: [<switch id>]` or `[[@feature/<id>]]`; the details panel of a feature and of the decision show those links under Relations.
 
 ## Install
 

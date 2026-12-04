@@ -45,7 +45,7 @@ export const PaletteDialog = () => {
                   query={query}
                   isActive={item === active}
                   onHover={() => setActiveIndex(items.indexOf(item))}
-                  onRun={() => runItem(item)}
+                  onRun={(asPage) => runItem(item, asPage)}
                 />
               ))}
             </div>
@@ -59,6 +59,11 @@ export const PaletteDialog = () => {
           <span>
             <ShortcutKeys keys={[['Enter']]} /> open
           </span>
+          {!!active?.runAlt && (
+            <span>
+              <ShortcutKeys keys={[['Shift', 'Enter']]} /> open page
+            </span>
+          )}
           <span>
             <ShortcutKeys keys={[['Esc']]} /> close
           </span>

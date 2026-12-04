@@ -1,37 +1,23 @@
-import { useMemo } from 'react';
-
 import type { Bundle } from '@core/model';
-import { readDetailsConfig, type RelationsBlockConfig } from '@core/views';
-import { useProjectActions, useProjectIndex, useSwitchEngine, useSwitchState } from '@entities/project';
-import { buildRelationsBlock, decodeDetailsKey, type DetailsActions, type DetailsBlock } from '@features/details';
-
-type RelationsModel = Extract<DetailsBlock, { type: 'relations' }>;
+import { useProjectActions, useSwitchEngine } from '@entities/project';
+import { decodeDetailsKey, type DetailsActions, openWikiTarget, type RelationsModel, useRelationsBlock } from '@features/details';
 
 type UseListRelationsResult = { relations: RelationsModel | null; actions: DetailsActions };
 
-const RELATIONS_BLOCK: RelationsBlockConfig = { type: 'relations', limit: 12, mentions: true };
-
 export const useListRelations = (bundle: Bundle, kind: string, id: string): UseListRelationsResult => {
   const engine = useSwitchEngine();
-  const switchState = useSwitchState();
-  const index = useProjectIndex();
   const { navigate } = useProjectActions();
-  const config = useMemo(() => readDetailsConfig(bundle), [bundle]);
-
-  const relations = useMemo(() => {
-    if (!engine) return null;
-    const [block] = buildRelationsBlock({ bundle, engine, switchState, config, index }, kind, id, RELATIONS_BLOCK);
-    return block?.type === 'relations' ? block : null;
-  }, [bundle, engine, switchState, config, index, kind, id]);
+  const { relations, brokenLinkTitle } = useRelationsBlock(kind, id);
+  const goTo = (targetKind: string, targetId: string) => openWikiTarget(targetKind, targetId, (nextKind, nextId) => navigate({ kind: nextKind, id: nextId }));
 
   const actions: DetailsActions = {
     onShowDetails: (key) => {
       const target = engine ? decodeDetailsKey(bundle, engine, key) : null;
-      if (target && 'kind' in target) navigate({ kind: target.kind, id: target.id });
+      if (target && 'kind' in target) goTo(target.kind, target.id);
     },
     onGo: ({ view, kind: targetKind, id: targetId }) => navigate({ view, kind: targetKind, id: targetId }),
-    onOpenEntity: (targetKind, targetId) => navigate({ kind: targetKind, id: targetId }),
-    brokenLinkTitle: config.relations.broken,
+    onOpenEntity: goTo,
+    brokenLinkTitle,
   };
 
   return { relations, actions };

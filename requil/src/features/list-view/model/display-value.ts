@@ -1,4 +1,4 @@
-import { ALIAS_SEPARATOR, findReferenced, isRecord, kindObjectDef } from '@core/data';
+import { ALIAS_SEPARATOR, findReferenced, isRecord, isVirtualKind, kindObjectDef } from '@core/data';
 import type { Bundle, EntityData, FieldDef } from '@core/model';
 import { render, type TemplateSource } from '@core/template';
 
@@ -8,6 +8,7 @@ const VALUE_SEPARATOR = ', ';
 const BOOLEAN_LABELS = { yes: 'yes', no: 'no' } as const;
 
 export const titleOf = (context: DisplayContext, kind: string, id: string, data: EntityData): string => {
+  if (isVirtualKind(kind) && typeof data.name === 'string' && data.name) return data.name;
   const scope = { value: data, def: kindObjectDef(context.bundle, kind) };
   return render(context.title, { bundle: context.bundle, scope }) || id;
 };

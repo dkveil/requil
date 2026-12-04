@@ -13,6 +13,7 @@ import type { IndexEdge, IndexEmbedding, IndexEntity, IndexNode, IndexSettings, 
 import { mergeEdges } from './merge-edges';
 import { createNodeRegistry, type NodeRegistry } from './node-registry';
 import { summarizeNode } from './summaries';
+import { virtualEdges } from './virtual-nodes';
 
 const STATE_KEY = 'state';
 
@@ -57,6 +58,7 @@ export const buildProjectIndex = (bundle: Bundle, settings: IndexSettings = reso
   const terms = settings.mentions ? buildMentionTerms(nodes, settings.mentions) : null;
   const rawEdges = [
     ...nodes.flatMap((node) => nodeEdges(registry, node)),
+    ...nodes.flatMap((node) => virtualEdges(registry, node)),
     ...links.flatMap((item) => item.edges),
     ...(terms ? nodes.flatMap((node) => nodeMentions(registry, terms, node)) : []),
   ];

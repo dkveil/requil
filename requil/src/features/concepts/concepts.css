@@ -149,3 +149,7 @@ body.bp-sidebar-on :is(#bp-flow-index,#bp-node-detail,#bp-details){scrollbar-gut
   .bp-stage-plan-findings .bp-finding-error{background:var(--m-red-bg);color:var(--m-red-text)}
   .bp-stage-plan-findings .bp-finding-warning{background:var(--m-amber-bg);color:var(--m-amber-text)}
 }
+.bp-concept.bp-lit,.bp-stage.bp-lit{background:#f5f3ff;transition:background-color .3s}
+[data-bp-theme=minimal]{
+  .bp-concept.bp-lit,.bp-stage.bp-lit{background:var(--m-accent-bg);border-radius:var(--m-radius)}
+}

@@ -1,3 +1,5 @@
+import { FEATURE_TARGET } from '@core/data';
+
 import { formatAddress, formatItemAddress, formatLinkedAddress, parseAddress } from './address';
 import type { RawEdge } from './collect-edges';
 import { compareText } from './compare-text';
@@ -5,6 +7,7 @@ import type { BrokenLink, IndexNode } from './index.types';
 import { hasListItem } from './item-value';
 import type { NodeRegistry } from './node-registry';
 import { parseWikilinks, proseTexts } from './prose';
+import { featureAddress } from './virtual-nodes';
 
 type LinkResolution = { address: string } | { reason: BrokenLink['reason']; candidates: string[] };
 
@@ -34,6 +37,10 @@ const localTarget = (registry: NodeRegistry, address: string, item: string | nul
 export const resolveLink = (registry: NodeRegistry, target: string): LinkResolution => {
   const { alias, kind, id, item } = parseAddress(target);
   if (alias) return resolveLinked(registry, alias, kind, id, item);
+  if (kind === FEATURE_TARGET) {
+    const address = featureAddress(registry.bundle, registry.ids, id);
+    return address ? localTarget(registry, address, item) : { reason: 'missing', candidates: [] };
+  }
   if (kind) {
     const address = formatAddress(kind, id);
     if (registry.addresses.has(address)) return localTarget(registry, address, item);

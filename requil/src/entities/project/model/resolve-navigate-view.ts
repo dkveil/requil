@@ -25,11 +25,13 @@ const configMentionsKind = ({ id: _id, name: _name, type: _type, ...config }: Vi
 
 export const resolveNavigateView = (views: ViewDef[], target: NavigateTarget, activeView: string, context: NavigateContext | null) => {
   if (target.view && views.some((view) => view.id === target.view)) return target.view;
-  const answers = views.map((view) => ({ view, shows: context ? viewKindMatcher({ ...context, view }, target.kind) : null }));
-  const shown = answers.find((answer) => answer.shows === true);
-  if (shown) return shown.view.id;
-  const guessed = answers.find((answer) => answer.shows == null && configMentionsKind(answer.view, target.kind));
-  return guessed?.view.id ?? activeView;
+  return findViewForKind(views, target.kind, context) ?? activeView;
+};
+
+export const findViewForKind = (views: ViewDef[], kind: string, context: NavigateContext | null): string | null => {
+  const answers = views.map((view) => ({ view, shows: context ? viewKindMatcher({ ...context, view }, kind) : null }));
+  const shown = answers.find((answer) => answer.shows === true) ?? answers.find((answer) => answer.shows == null && configMentionsKind(answer.view, kind));
+  return shown?.view.id ?? null;
 };
 
 export const sameDetails = (left: DetailsTarget, right: DetailsTarget) => {

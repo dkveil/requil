@@ -57,6 +57,7 @@ Column options: `mono: true` (a fixed-width font), `wide: true` (a wider column 
 - "Referenced by": the entities of the project whose `ref` fields, `children` fields or `map` keys point to this entity.
 - Common fields: `state` as a tag next to the heading, `evidence` as a list of entries.
 - The view state (filters, text, sorting, selected entity) is saved in `ui/state.json` under `views.<view id>`.
+- `Enter` on a focused row or a double click opens the entity page ([../page.md](../page.md)); `Space` selects or deselects the row. Fields of type `text` are rendered as Markdown in the details.
 - The DOM identifier of a row: `bp-list-row-<kind>-<id>` (characters other than letters, digits, `-` and `_` replaced with `_`). The view registers the capabilities `isEntityShown` and `domId` for the panels.
 
 ## Edit form

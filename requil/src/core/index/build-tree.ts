@@ -41,7 +41,7 @@ export const buildTree = (registry: NodeRegistry, nodes: IndexNode[], edges: Raw
   const known = new Set(nodes.map((node) => node.address));
   const nested = new Set([...children.values()].flat());
   const parents = parentKinds(bundle);
-  const members = [...new Set(nodes.filter((node) => isHierarchyKind(bundle, node.kind, parents) || nested.has(node.address)).map((node) => node.address))];
+  const members = [...new Set(nodes.filter((node) => isHierarchyKind(bundle, node.kind, parents) || nested.has(node.address) || children.has(node.address)).map((node) => node.address))];
   const rows: TreeRow[] = [];
   const seen = new Set<string>();
   const visit = (address: string, ancestors: string[]) => {

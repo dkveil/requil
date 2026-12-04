@@ -20,6 +20,9 @@ export { lookupItem, type ItemLookup } from './queries/lookup-item';
 export { showEntity, type ShowOptions, type ShowResult } from './queries/show-entity';
 export { switchReport, type SwitchReport, type SwitchReportGroup, type SwitchReportLine, type SwitchReportResult } from './queries/switch-report';
 export { ancestorPath, subtreeLines, type TreeLine } from './queries/tree-queries';
+export { matchesKind, queryKinds } from './queries/query-kinds';
+export { conceptImpactIds, type ConceptScope } from './queries/concept-scope';
+export { isVirtualNode } from './virtual-nodes';
 export { ALIASES_KEY } from './collect-mentions';
 export { EDGE_RELATIONS } from './index.types';
 export type {

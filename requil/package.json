@@ -12,7 +12,7 @@
     "check": "node bin/requil.mjs check",
     "test:roundtrip": "node tests/roundtrip/run.mjs",
     "test:engine": "node tests/engine/run.mjs",
-    "test": "npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views && npm run test:concepts && npm run test:repo && npm run test:cards && npm run test:mapping && npm run test:templates && npm run test:packs && npm run test:tree-focus && npm run test:tab-groups",
+    "test": "npm run test:roundtrip && npm run test:engine && npm run test:core && npm run test:index && npm run test:editor && npm run test:views && npm run test:concepts && npm run test:repo && npm run test:cards && npm run test:mapping && npm run test:templates && npm run test:packs && npm run test:tree-focus && npm run test:tab-groups && npm run test:docs-core",
     "test:editor": "node tests/editor/run.mjs",
     "test:index": "node tests/index/run.mjs",
     "test:core": "node tests/core/run.mjs",
@@ -24,10 +24,12 @@
     "test:templates": "node tests/templates/run.mjs",
     "test:packs": "node tests/packs/run.mjs",
     "test:tree-focus": "node tests/tree-focus/run.mjs",
-    "test:tab-groups": "node tests/tab-groups/run.mjs"
+    "test:tab-groups": "node tests/tab-groups/run.mjs",
+    "test:docs-core": "node tests/docs-core/run.mjs"
   },
   "dependencies": {
     "@xyflow/react": "13.0.3",
+    "marked": "18.2.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "yaml": "2.9.1",

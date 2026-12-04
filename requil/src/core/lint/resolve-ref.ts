@@ -1,4 +1,4 @@
-import { ALIAS_SEPARATOR } from '@core/data';
+import { ALIAS_SEPARATOR, expandRefKinds, isVirtualKind, virtualEntities } from '@core/data';
 import type { LintContext } from './lint-context';
 
 export type RefResolution =
@@ -11,8 +11,18 @@ export type RefMatcher = (id: string, data: Record<string, unknown>, value: stri
 
 const matchesId: RefMatcher = (id, _data, value) => id === value;
 
+const findVirtual = (context: LintContext, kind: string, value: string, matches: RefMatcher): RefResolution => {
+  const found = virtualEntities(context.bundle, kind).find((entity) => matches(entity.id, entity.data, value));
+  return found ? { status: 'found', kind, id: found.id, data: found.data } : { status: 'missing' };
+};
+
 const findLocal = (context: LintContext, kinds: string[], value: string, matches: RefMatcher): RefResolution => {
-  for (const kind of kinds) {
+  for (const kind of expandRefKinds(context.bundle, kinds)) {
+    if (isVirtualKind(kind)) {
+      const virtual = findVirtual(context, kind, value, matches);
+      if (virtual.status === 'found') return virtual;
+      continue;
+    }
     const byId = context.registry.get(kind);
     if (!byId) continue;
     const exact = matches === matchesId ? byId.get(value) : undefined;

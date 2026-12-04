@@ -16,6 +16,7 @@ fields:
       - { value: dropped, label: Dropped }
   date: { type: string, description: "Day of the outcome, YYYY-MM-DD." }
   owner: { type: string, description: "Who makes the call." }
+  features: { type: list, of: { type: ref, kind: "@feature" }, description: "Features (switches) the decision is about, by switch id." }
   context: { type: text }
   options: { type: list, of: { type: string } }
   outcome: { type: text }

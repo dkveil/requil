@@ -26,6 +26,10 @@ export type DetailsTarget = { kind: string; id: string } | { special: string } |
 
 export type NavigateTarget = { view?: string; kind: string; id: string };
 
+export type PageTarget = { kind: string; id: string };
+
+export type ConceptReveal = { conceptId: string; stageId: string | null; seq: number };
+
 export type PendingFocus = { view: string; kind: string; id: string; seq: number };
 
 export type SavedUiInput = Partial<UiState> & { positions?: Record<string, Position>; layout?: LayoutState };
@@ -53,6 +57,8 @@ export type ProjectState = {
   details: DetailsTarget;
   hoveredSwitch: string | null;
   pendingFocus: PendingFocus | null;
+  page: PageTarget | null;
+  conceptReveal: ConceptReveal | null;
   viewEpoch: number;
   saveError: string | null;
   repo: RepoSnapshot | null;
@@ -89,6 +95,9 @@ export type ProjectActions = {
   openDetails: (target: DetailsTarget) => void;
   setHoveredSwitch: (id: string | null) => void;
   navigate: (target: NavigateTarget) => void;
+  openPage: (target: PageTarget | null) => void;
+  revealConcept: (conceptId: string, stageId: string | null) => void;
+  consumeConceptReveal: (seq: number) => void;
   consumeFocus: (seq: number) => void;
   applySavedState: (saved: SavedUiInput) => void;
   loadRepoStatus: () => Promise<RepoStatus | null>;

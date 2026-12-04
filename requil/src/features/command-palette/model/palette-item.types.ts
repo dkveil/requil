@@ -4,6 +4,7 @@ export type PaletteItem = {
   detail: string;
   meta: string;
   run: () => void;
+  runAlt?: () => void;
 };
 
 export type PaletteGroup = { id: string; title: string; items: PaletteItem[] };

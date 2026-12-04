@@ -41,6 +41,7 @@ details:
 - The order of the front matter keys is significant (order in the data and in the export). Add a new key where it stands in the kind definition.
 - Fields with a section (`sections` in the kind) are written as `## Heading` in the body: `list` is bullet points `- text` (one point = one string, no wrapping), `text` is one paragraph. A key without a value in the front matter (`details:`) is a position placeholder. A nested field (`details.today`) goes into a section only when the whole object has sections.
 - Text before the first section and headings outside the kind are free notes: they do not go into the data. Do not put data there.
+- A kind with `body: <field>` (notes, pages) has no sections: the whole Markdown body after the front matter is that field. Write any Markdown there (headings, lists, tables, code); keep one empty line after the closing `---` and do not repeat the field in the front matter.
 - The tool's writing style (this is how the UI and `import-json` write): a list of small maps of scalars only in flow style, one map per line (`- { name: x, type: y }`, up to about 120 characters). When at least one list item has a nested list or map (for example `values: [a, b]`) or is too long, the whole list goes in block style (`- name: x` and indented keys). `check` accepts both styles, but in projects with the lossless round trip test the tool's style is what counts.
 - Order in the collection: add the id to `entities/<kind>/_order.yaml` (a list `- id`) at the place where the entity should show up. Without the entry you get the `order-missing` warning.
 
@@ -55,8 +56,11 @@ details:
 | `children` | a list of child `id`s (hierarchy); a child should have one parent |
 | `map` with `keys` | the map keys are `id`s of entities of the given kind |
 | `embed` | a whole entity of another kind written inside (for example a table brought in by a switch) |
+| `ref` (`kind: "@feature"`) | a switch id, for example `features: [loans, reminders]` |
+| `ref` (`kind: "@concept"`) | a concept id (`concepts/<id>.yaml`) |
+| `ref` (`kind: "@stage"`) | `<concept id>/<stage id>`, for example `stage: lending/first-loans` |
 
-Wikilink in a section, a free note or a `text` field: `[[kind/id]]` or `[[kind/id|text]]`. A bad link is the `link-missing` error.
+Wikilink in a section, the body field, a free note or a `text` field: `[[kind/id]]`, `[[@feature/<id>]]`, `[[@concept/<id>]]`, `[[@stage/<concept>/<stage>]]`, each optionally with `|text`. The `@` forms point at features, concepts and stages whatever the switch kind is called. A bad link is the `link-missing` error, a bad `ref` value `ref-missing`.
 
 ## Shared fields (every entity and every nested object)
 

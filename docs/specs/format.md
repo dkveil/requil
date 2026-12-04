@@ -50,6 +50,44 @@ Reading rules (`parseEntityFile`):
 
 Editing (`patchEntityFile`, `patchEntity`): `set` (a dotted path, for example `screen.title` or `fields.2.name`), `unset`, `sections` (`field: value` or `null` to remove the section). It changes only the given keys through the Document API of the `yaml` library: YAML comments, key order, free notes and the other sections stay. Exactly one empty line stays between the blocks of the body.
 
+## Body field (`body`)
+
+```yaml
+id: note
+name: Note
+body: content
+fields:
+  title: { type: string, required: true }
+  content: { type: text }
+```
+
+A kind with `body: <field>` keeps the whole Markdown body of the file in that field, for notes and pages: headings, lists, tables and code stay inside it, there are no sections and no free notes. `body` and `sections` exclude each other.
+
+- Reading: the text after the closing `---`, without one leading and one trailing newline, is the value. An empty body leaves the field out (or keeps a value from the frontmatter). A field both in the frontmatter and in a non-empty body is the warning `body-duplicate`; the body counts.
+- Writing (`serializeEntityFile`): the frontmatter without the field, an empty line, the value and a newline. A file in this form gives the same bytes after `parse -> serialize`.
+- Editing (`patchEntityFile`): `set` or `unset` of the field rewrites only the body; other keys change the frontmatter and keep the body. The edit form shows the field as a multiline text.
+- Lint: `kind-body-sections` (an error) when the kind also has `sections`, `kind-body-field` (an error) when the field is missing or is not `text` or `string`.
+- The body field is prose for the index: its wikilinks give `link` edges with the field name as the path.
+
+## Link targets: features, concepts and stages
+
+Beside entities a `ref` field and a wikilink can point to the parts of the product that are not entity files:
+
+| Target kind | Value in a `ref` | Wikilink | Index address |
+| --- | --- | --- | --- |
+| `@feature` | the switch id (or a choice id) | `[[@feature/<id>]]` | the switch entity, `<switch kind>/<id>` |
+| `@concept` | the concept id | `[[@concept/<id>]]` | `@concept/<id>` |
+| `@stage` | `<concept id>/<stage id>` | `[[@stage/<concept>/<stage>]]` | `@stage/<concept>/<stage>` |
+
+```yaml
+features: { type: list, of: { type: ref, kind: "@feature" } }
+stage: { type: ref, kind: "@stage" }
+```
+
+- The `@` prefix cannot collide with a kind id (a kind is a file name in `kinds/`), so a project may still have its own kind called `feature`. `@feature` always means the switches of `switches.yaml`, whatever the switch kind is called, which lets packs and templates point at features without knowing the project.
+- `check` validates such values like entity references (`ref-missing` for an unknown switch, concept or stage) and accepts the target kinds in `kind` and `kinds` of a `ref` field only (not in `children`, `map` keys or `embed`). Wikilinks to an unknown target are `link-missing`.
+- The edit form offers the switches, concepts or stages as options; the `list` view and the page show them as links.
+
 ## Entity kind: extensions
 
 - `idFrom`: an id template for a kind with `idField: false`, used by the JSON import, for example `"{source}-{table}"`. The result goes through slugify (up to 48 characters), and repeats get `-2`, `-3`.
@@ -104,11 +142,11 @@ Every `views/<id>.yaml` has `id` (equal to the file name), `name` and `type`, th
 
 `checkBundle` = the findings of loading (`bundle.findings`) and of lint. `checkProject` (`@core/views`) = `checkBundle` + validation of `switches.yaml` (the schema and cycles in `requires`: the error `requires-cycle`) + `details.yaml` + the configuration of every view. This one function is used by the CLI `check` and by the findings panel in the UI (computed once per project load). Lint checks:
 
-- YAML syntax, the schema of `project.yaml`, of kinds and of views; the id of a kind and of a view matching the file name,
+- YAML syntax, the schema of `project.yaml`, of kinds and of views; the id of a kind and of a view matching the file name; `body` of a kind (`kind-body-sections`, `kind-body-field`),
 - entity id: a valid file name (letters, digits, `-`, `_`, `.`, no leading dot, up to 96 characters), the `idField` field equal to the file name. The same pattern applies on write: creating an entity from the UI and `import-json` reject an invalid id with the error `id-invalid` and write nothing,
 - `_order.yaml`: unknown ids, repeats, entities outside the list (warnings),
 - field types, required fields, `enum` values, unknown keys (a warning, unless `open: true`),
-- every `ref` (also with `by`, `also`, `separator`, `loose`), `children` and `map` keys with `keys`; `alias:id` references to projects from `uses` (unknown alias: an error, project not loaded: a warning),
+- every `ref` (also with `by`, `also`, `separator`, `loose`, and to `@feature`, `@concept` and `@stage`), `children` and `map` keys with `keys`; `alias:id` references to projects from `uses` (unknown alias: an error, project not loaded: a warning),
 - `embed` entities are registered as entities of their kind, so they can be referenced; a repeated id warns, unless `switches.yaml` has a `merge` overlay for that kind,
 - a child pointed to by several parents (a warning),
 - tracked repositories: a repeated `id` in `repos` of `project.yaml` (the error `repo-duplicate`),
@@ -151,7 +189,7 @@ ids: {}
 
 The agent index ([agent-index.md](agent-index.md)): `INDEX.md` (the project map with recipes and the line `Source: sha256:<12>`), `FORMAT.md` (the common format rules), `index/format/<kind>.md` (the fields of the kind one per line and a trimmed example), `index/entities.tsv`, `index/edges.tsv`, `index/tree.tsv`, `index/impact.tsv`. All of them are deterministic (no dates), so a diff shows only real changes. Project loading and change watching skip `index/`, `INDEX.md` and `FORMAT.md`.
 
-`project.yaml` can enable mentions (unlinked ids in text, the `mention` relation): `index: { mentions: { kinds: [table], compoundOnly: true } }`. Wikilinks `[[kind/id]]` and `[[kind/id|text]]` in sections, free notes and `text` fields give the `link` relation.
+`project.yaml` can enable mentions (unlinked ids in text, the `mention` relation): `index: { mentions: { kinds: [table], compoundOnly: true } }`. Wikilinks `[[kind/id]]`, `[[@feature/id]]`, `[[@concept/id]]`, `[[@stage/concept/stage]]` and `[[target|text]]` in sections, free notes, the body field and `text` fields give the `link` relation.
 
 ## Round-trip test
 

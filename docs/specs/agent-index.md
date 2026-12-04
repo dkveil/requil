@@ -24,6 +24,8 @@ A measurement on `reference-project` (tokens counted as characters / 3.5):
 - `kind/id`: an entity. File: `entities/<kind>/<id>.md`. Always with the kind, because the same `id` can exist in several kinds.
 - `kind/id#list.key`: a list item in an entity, by natural key (for example `table/account#fields.email`), not by number.
 - `alias:kind/id`: an entity of a project named in `uses`.
+- `@feature/<id>`: a feature (switch) by its id, whatever the switch kind is called; it resolves to the switch entity `<switch kind>/<id>` (or the choice entity), so the index has one node per switch and every query, link and `ref` lands there.
+- `@concept/<id>` and `@stage/<concept>/<stage>`: a concept from `concepts/<id>.yaml` and one of its stages. They are nodes of the index (file `concepts/<id>.yaml`, summary from the name, the feature count and the concept summary), not entities: they have no kind file, no summary findings and no mentions. The `@` prefix cannot collide with a kind id.
 
 ## 4. Generated files
 
@@ -31,7 +33,7 @@ All of them are produced by `requil index <directory>` (`check` does it too, and
 
 | File | Content | How to use |
 | --- | --- | --- |
-| `INDEX.md` | The project map, under 200 lines (up to 1.2k tokens): description, kinds with entity counts and one sentence, hierarchies (`children` fields and `ref` with `parent: true`), switch groups, views (a line only when there are any), projects from `uses` (alias -> path), sizes of the index files in tokens, the relations present in `edges.tsv` ("none" when the project has no edges), the address scheme, the legend of conditions (only in projects with switches), recipes "question -> command or grep" with the shortcut `requil` = `node <tool path relative to the project>/bin/requil.mjs` (`<tool>` when the path cannot be computed, for example another drive), the line `Source: sha256:<12 characters>` | read in full, always first |
+| `INDEX.md` | The project map, under 200 lines (up to 1.2k tokens): description, kinds with entity counts and one sentence, hierarchies (`children` fields and `ref` with `parent: true`), switch groups, one line with the link targets beside entities (`@feature/<id>`, `@concept/<id>` with the count, `@stage/<concept>/<stage>` with the count; only when the project has switches or concepts), views (a line only when there are any), projects from `uses` (alias -> path), sizes of the index files in tokens, the relations present in `edges.tsv` ("none" when the project has no edges), the address scheme, the legend of conditions (only in projects with switches), recipes "question -> command or grep" with the shortcut `requil` = `node <tool path relative to the project>/bin/requil.mjs` (`<tool>` when the path cannot be computed, for example another drive), the line `Source: sha256:<12 characters>` | read in full, always first |
 | `FORMAT.md` | The common format rules (about 1.5k tokens): entity file, sections, common fields, addresses, wikilinks, order, what not to edit | read before the first edit |
 | `index/format/<kind>.md` | The format of one kind: fields one per line, references, list values, sections, one short example | read before editing an entity of that kind |
 | `index/entities.tsv` | `address`, `summary`, `state`, `condition`: one entity per line, in collection order | grep by id or word |
@@ -43,8 +45,8 @@ Relations in `edges.tsv`:
 
 | Relation | Meaning |
 | --- | --- |
-| `ref` | a field of type `ref` pointing to a whole entity; with `by` to the entity with the given field value; values from `also`, loose text (`loose`) and references to nonexistent entities give no edge (`check` reports the last ones) |
-| `child` | a field of type `children` (parent -> child) |
+| `ref` | a field of type `ref` pointing to a whole entity; with `by` to the entity with the given field value; values from `also`, loose text (`loose`) and references to nonexistent entities give no edge (`check` reports the last ones); also `@concept/<id> features ref <switch>` and `@stage/<concept>/<stage> features ref <switch>` (the features a concept owns and a stage plans) |
+| `child` | a field of type `children` (parent -> child); also `@concept/<id> stages child @stage/<concept>/<stage>`, so stages are in `tree.tsv` under their concept |
 | `key` | a map key with `keys` (for example a switch adds fields to a table) |
 | `item` | every reference to a list item, the target is always `kind/id#list.key`: `ref` with `item` without `separator` (an item of the entity from the neighboring field) and `ref` with `separator`, when the value points to an item |
 | `embed` | an entity embedded in an `embed` field; in `entities.tsv` it has the address of its kind and the condition of the switch that brings it in |
@@ -62,7 +64,7 @@ The condition in `edges.tsv`: the condition of the node the edge leaves from (fo
 
 ## 5. Links and mentions in prose
 
-- A wikilink `[[kind/id]]`, `[[kind/id#list.key]]` or `[[kind/id|text]]` in body sections, free notes and fields of type `text`. A wikilink in code (`` `...` `` and ```` ``` ```` blocks) is not a link. `check` reports a link to a nonexistent entity or list item (`link-missing`) and a link with an alias outside `uses` (`link-alias`). The UI shows a wikilink as a link to the entity (a link to an item opens the entity, the item is in the tooltip), and a link `alias:kind/id` as a non-clickable reference to another project with the alias name. Links go to `edges.tsv` as `link`.
+- A wikilink `[[kind/id]]`, `[[kind/id#list.key]]`, `[[@feature/id]]`, `[[@concept/id]]`, `[[@stage/concept/stage]]` or `[[target|text]]` in body sections, the body field, free notes and fields of type `text`. A wikilink in code (`` `...` `` and ```` ``` ```` blocks) is not a link. `check` reports a link to a nonexistent entity or list item (`link-missing`) and a link with an alias outside `uses` (`link-alias`). The UI shows a wikilink as a link to the entity (a link to an item opens the entity, the item is in the tooltip), and a link `alias:kind/id` as a non-clickable reference to another project with the alias name. Links go to `edges.tsv` as `link`.
 - We do not rewrite the existing prose of the project `reference-project` into wikilinks: it would change the JSON export and the round-trip test.
 - Mentions: `project.yaml` can enable searching for the ids of the given kinds as whole words in the texts of other entities:
 
@@ -82,7 +84,7 @@ The `summary` template in the kind definition gives the `summary` column. Rules:
 
 ## 7. Query commands
 
-All of them: `node bin/requil.mjs <command> <project directory> ...`. The output is concise by default, in TSV lines or short text. Every command has a list of allowed flags; an unknown flag ends with exit code 1 and a suggestion of the closest one. Shared query flags: `--limit N` (default 40; in `card` the limit of addresses per group, default 12; `0` = only the count `total: N`), `--offset N`, `--budget CHARACTERS` (default 6000), `--json` (compact JSON on one line, also cut to `--limit` and `--budget`). When the result is cut, the last line says `shown N of M; next: --offset N` or `truncated to B characters ...`; a cut `card` group hints `rest: requil refs <address> --in|--out --rel <relation> --kind <kind>`. Queries compute the index from the content live, they do not read the `index/` files. An unknown address ends with exit code 1 and suggests up to 3 addresses (the same id in other kinds, then the closest ids); a bare `id` without a kind works when it is unambiguous.
+All of them: `node bin/requil.mjs <command> <project directory> ...`. The output is concise by default, in TSV lines or short text. Every command has a list of allowed flags; an unknown flag ends with exit code 1 and a suggestion of the closest one. Shared query flags: `--limit N` (default 40; in `card` the limit of addresses per group, default 12; `0` = only the count `total: N`), `--offset N`, `--budget CHARACTERS` (default 6000), `--json` (compact JSON on one line, also cut to `--limit` and `--budget`). When the result is cut, the last line says `shown N of M; next: --offset N` or `truncated to B characters ...`; a cut `card` group hints `rest: requil refs <address> --in|--out --rel <relation> --kind <kind>`. Queries compute the index from the content live, they do not read the `index/` files. Every command that takes an address accepts `@feature/<id>`, `@concept/<id>` and `@stage/<concept>/<stage>`; `list` and `find --kind` accept `@feature`, `@concept` and `@stage` as kinds. An unknown address ends with exit code 1 and suggests up to 3 addresses (the same id in other kinds, then the closest ids); a bare `id` without a kind works when it is unambiguous.
 
 | Command | Result |
 | --- | --- |
@@ -94,7 +96,7 @@ All of them: `node bin/requil.mjs <command> <project directory> ...`. The output
 | `refs <directory> <address> [--in] [--out] [--rel relation] [--kind kind]` | the edges of the entity with the condition (`[condition]` at the end of the line); `--kind` filters the kind of the other end; an address `kind/id#list.key` shows only the edges to the item and from its fields, a nonexistent item ends with exit code 1 and a hint |
 | `path <directory> <address>` | the ancestors in the hierarchy from the root |
 | `subtree <directory> <address> [--depth N]` | the descendants as an indented list |
-| `impact <directory> <switch id>` | the impact of the switch with its cost; empty groups are skipped |
+| `impact <directory> <switch id \| @feature/id \| @concept/id \| @stage/concept/stage>` | the impact of the switch with its cost; empty groups are skipped; for a concept or a stage a head line `<address>: <name> (N features)` and the impact of each of its features |
 | `concept <project dir> [concept id] [--features a,b,c \| --selected]` | without an id the list of concepts, with an id the brief of the concept for a coding agent; the shared query flags do not apply, see [concepts.md](concepts.md) |
 
 The command that creates a project (without the UI, the same function as `POST /api/projects`, `createProjectAt` in `src/server/registry/create-project.ts`):
@@ -133,6 +135,8 @@ For `reference-project`:
 `refs --in` shows the edges to the whole entity first, then the ones to its items (`#list.key`).
 
 The test `npm run test:index` checks the budgets, unknown flags, full conditions and embeddings, the condition column in `edges.tsv`, the `item` relation and item queries, the hierarchy from `parent: true` in `product-model`, wikilinks to items, in code and with an unknown alias, mentions without dictionary lists, `--json`, `--limit 0`, the hint for the rest in `card`, `find --kind`, warnings about summaries and typed references (`ref-by-ambiguous`, `ref-loose-suspect`) on a copy of the project, typed references (migration columns in `refs --in table/account`, the target step of a transition in `refs --out`), determinism (two runs give identical files), detection of a stale index, consistency of the edges with the data, and the commands `list` (all entities of a kind, paging, unknown kind) and `new` (template, copy with `AGENTS.md`, registry entries, a rejected duplicate id).
+
+`npm run test:docs-core` checks the link targets on a fixture with concepts and stages: the nodes and edges, the link and `ref` resolution, `link-missing` and `ref-missing` for unknown targets, and `refs`, `show`, `impact`, `list`, `find`, `path` on `@feature`, `@concept` and `@stage` addresses.
 
 ## 10. Out of scope
 

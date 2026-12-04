@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import type { Position, ViewDef } from '@core/model';
 import { useProjectStore } from '../model/project-store';
-import type { DetailsTarget, PendingFocus, ShellUi } from '../model/project-store.types';
+import type { ConceptReveal, DetailsTarget, PageTarget, PendingFocus, ShellUi } from '../model/project-store.types';
 
 const EMPTY_RECORD: Record<string, never> = {};
 
@@ -28,5 +28,9 @@ export const useHoveredSwitch = (): string | null => useProjectStore((state) => 
 
 export const usePendingFocus = (viewId: string): PendingFocus | null =>
   useProjectStore((state) => (state.pendingFocus?.view === viewId ? state.pendingFocus : null));
+
+export const usePage = (): PageTarget | null => useProjectStore((state) => state.page);
+
+export const useConceptReveal = (): ConceptReveal | null => useProjectStore((state) => state.conceptReveal);
 
 export const useViewEpoch = (): number => useProjectStore((state) => state.viewEpoch);

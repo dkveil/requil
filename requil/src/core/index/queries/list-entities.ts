@@ -1,4 +1,5 @@
 import type { IndexEntity, ProjectIndex } from '../index.types';
+import { matchesKind } from './query-kinds';
 
 export type ListedEntity = { address: string; summary: string };
 
@@ -12,7 +13,7 @@ export const listEntities = (index: ProjectIndex, kinds: string[], kind: string)
     return { entities: null, error: `There is no kind “${kind}”. Kinds: ${available.join(', ')}.` };
   }
   const entities = index.entities
-    .filter((entity: IndexEntity) => entity.kind === kind)
+    .filter((entity: IndexEntity) => matchesKind(index.bundle, entity.kind, kind))
     .map((entity) => ({ address: entity.address, summary: entity.summary }));
   return { entities, error: null };
 };

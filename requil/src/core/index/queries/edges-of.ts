@@ -1,5 +1,6 @@
 import { formatItemAddress, parseAddress } from '../address';
 import type { EdgeRelation, IndexEdge, ProjectIndex } from '../index.types';
+import { matchesKind } from './query-kinds';
 
 export type EdgeDirection = 'in' | 'out' | 'both';
 
@@ -37,6 +38,6 @@ export const edgesOf = (index: ProjectIndex, address: string, { direction = 'bot
     if (rel && edge.rel !== rel) return false;
     if (!kind) return true;
     const other = edge.from === address ? edge.to : edge.from;
-    return kindOfAddress(other) === kind;
+    return matchesKind(index.bundle, kindOfAddress(other), kind);
   });
 };

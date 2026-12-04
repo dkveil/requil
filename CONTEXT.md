@@ -46,6 +46,14 @@ The words of the product, in the order you meet them. Use these terms in code, d
 
 **Plugin.** Project-specific code in the project folder: a renderer, a rule for `check` or an importer. It extends one project without changing the tool.
 
+**Wikilink.** A link in prose: `[[kind/id]]`, `[[kind/id#list.key]]` or with a label `[[kind/id|text]]`. It gives the `link` relation in the index and is a button in the app, with a hover preview.
+
+**Link target.** Anything a wikilink or a `ref` field can point to: an entity, a feature (`@feature/<id>`, the switch entity), a concept (`@concept/<id>`) or a stage (`@stage/<concept>/<stage>`). Concepts and stages are nodes of the index without being entities.
+
+**Body field.** A kind with `body: <field>` keeps the whole Markdown body of its files in one field, for notes and pages; it has no sections.
+
+**Page.** The full page reading view of one entity in the app (`?page=<kind>/<id>`): properties, texts rendered as Markdown and the relations as backlinks.
+
 **Index.** What makes reading cheap for agents: the generated `INDEX.md` (project map), `FORMAT.md` and `index/*.tsv`, plus the CLI queries `find`, `list`, `show`, `card`, `refs`, `path`, `subtree` and `impact`. `check` refreshes them.
 
 **Look and color scheme.** The app has one look, defined by `base.css` plus the minimal layer `theme-minimal.css`, and three color schemes: light, dark and system (follows the operating system, the default). The scheme is a preference of the viewer, kept in the browser, not in the project.
