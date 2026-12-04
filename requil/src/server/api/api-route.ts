@@ -13,6 +13,7 @@ export type ApiRoute =
   | { name: 'views'; projectId: string }
   | { name: 'view'; projectId: string; viewId: string }
   | { name: 'concepts'; projectId: string }
+  | { name: 'concepts-from-area'; projectId: string }
   | { name: 'concept'; projectId: string; conceptId: string }
   | { name: 'concept-brief'; projectId: string; conceptId: string }
   | { name: 'repo'; projectId: string }
@@ -20,6 +21,7 @@ export type ApiRoute =
   | { name: 'unknown' };
 
 const CONCEPT_BRIEF_SEGMENT = 'brief';
+const CONCEPTS_FROM_AREA_SECTION = 'concepts-from-area';
 
 const decodeSegments = (pathname: string) =>
   pathname
@@ -42,6 +44,7 @@ export const parseApiRoute = (pathname: string): ApiRoute => {
   if (section === 'views' && !first) return { name: 'views', projectId };
   if (section === 'views' && first && !second) return { name: 'view', projectId, viewId: first };
   if (section === 'concepts' && !first) return { name: 'concepts', projectId };
+  if (section === CONCEPTS_FROM_AREA_SECTION && !first) return { name: 'concepts-from-area', projectId };
   if (section === 'concepts' && first && !second) return { name: 'concept', projectId, conceptId: first };
   if (section === 'concepts' && first && second === CONCEPT_BRIEF_SEGMENT) return { name: 'concept-brief', projectId, conceptId: first };
   if (section === 'repo' && !first) return { name: 'repo', projectId };

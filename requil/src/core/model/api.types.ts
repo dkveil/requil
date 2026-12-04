@@ -1,4 +1,4 @@
-import type { Bundle, ConceptDef } from './bundle.types';
+import type { Bundle, ConceptDef, EntityData } from './bundle.types';
 
 export type RegistryEntry = { id: string; name: string; description?: string; path: string };
 
@@ -25,6 +25,21 @@ export type CreateConceptInput = { name: string; features: string[]; color?: str
 export type ConceptPatch = Partial<Pick<ConceptDef, 'name' | 'status' | 'color' | 'group' | 'summary' | 'features' | 'stages'>>;
 
 export type CreatedConcept = { id: string };
+
+export type AreaNodeInput = { kind: string; id: string; when?: string };
+
+export type CreateAreaConceptInput = {
+  name: string;
+  entry: AreaNodeInput;
+  members: AreaNodeInput[];
+  fields?: EntityData;
+  concept?: string;
+  conceptName?: string;
+  stage?: string;
+  newStage?: string;
+};
+
+export type CreatedAreaConcept = { id: string; switchId: string; stageId: string | null };
 
 export type ConceptBrief = { text: string };
 

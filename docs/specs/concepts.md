@@ -126,6 +126,38 @@ Error codes: `400` when the name is missing, the status is not on the list, an i
 
 Code: `src/server/project-fs/concept-files.ts` (`createConcept`, `updateConcept`, `deleteConcept`), `src/server/api/concept-handlers.ts`.
 
+## Planning an area of a tree
+
+A concept holds switches, and a node of a tree belongs to a switch only through its presence condition (the field named by `conditions.when` in `project.yaml`). A branch whose steps carry no condition has no switch, so it cannot be part of a concept until it gets one. The route below gives an area of a tree its switch and puts it into a concept, in one server operation. The app calls it from the `tree` view ("Plan this area…" in the row menu of the index, [views/tree.md](views/tree.md)).
+
+`POST /api/projects/<id>/concepts-from-area` with the body:
+
+| Key | Meaning |
+| --- | --- |
+| `name` | Name of the area: the name of a new switch and, without a target concept, of the new concept. |
+| `entry` | `{ kind, id }` of the first step of the area. It must be an entity with a file. |
+| `members` | `[{ kind, id, when? }]`: the steps of the area, the first step included. For an entity the condition is read from its file; `when` is used only for nodes without a file (added by a switch). |
+| `fields` | Optional values for a new switch, for example the required fields of the switch kind that the name cannot fill. Blank values are dropped. |
+| `concept` | Optional id of an existing concept to put the area into. |
+| `conceptName` | Optional name of a new concept (default: `name`). Not together with `concept`. |
+| `stage` | Optional id of an existing stage of the target concept. |
+| `newStage` | Optional name of a new stage appended at the end of the target concept. Not together with `stage`. |
+
+The planning is a pure function, `planAreaConcept(bundle, request)` in `@core/concepts` (the target part is `planAreaTarget`), and the app runs the same function to show its summary before anything is written. It decides:
+
+- The area switch: the switch named by the first step's condition when it has one (nothing is created), otherwise a new switch entity of the kind from `switches.yaml`. Its id is a slug of the name (a taken id gets `-2`, `-3`), its name field and its default field come from the `fields` mapping of `switches.yaml`, the default is `true` so the map does not change, and it is appended to `_order.yaml`.
+- The joining switches: the conditions already used on steps inside the area, in tree order, each once. Ids that are not switches are ignored.
+- The concept: the target concept gets the area switch and the joining switches (appended after its own). Switches that belong to another concept move out of it (the one owner rule above). With a stage, those switches go into that stage and leave any other stage of the concept (a switch is in one stage only); without a stage the stages stay as they are.
+- `stepCount`, the moves out of other concepts and out of other stages, for the summary.
+
+The server then validates everything before it writes anything: the plan (a `400` with the reason), the new switch entity as `check` would (a `400` that names the missing or wrong field, for example `group: required field is missing.`), the condition on the first step (validated together with the new switch), the target concept file and the planned stages. Only then it writes, in this order, through the existing code: the switch entity and `_order.yaml` (the entity creation path), the condition on the first step (the entity patch path), and the concept (`createConcept`, or `updateConcept` with `features` and, with a stage, `stages`). The answer is `201 { id, switchId, stageId }`. If a later write fails after an earlier one succeeded, the answer is a `500` whose error names every file already written (`Already written: entities/feature/x.md, ...`) and lists them in `written`.
+
+Refusals (`400`, nothing written): the project has no valid `switches.yaml` or no condition field; the name is empty; the first step has no entity file; its condition points at something that is not a switch; the concept or the stage does not exist; both `concept` and `conceptName`, or both `stage` and `newStage`, are given; the new stage name is blank; the new switch or the condition does not validate.
+
+There is no undo. Deleting the concept afterwards removes only the concept file: the switch entity and the condition on the first step stay, so the area keeps its switch and can go into another concept later.
+
+Because a tree reaches its children only through visible parents, a condition on the first step hides the whole branch, areas below it that start their own scope included. The app says so in its summary when the area has such nested areas.
+
 ## CLI
 
 ```

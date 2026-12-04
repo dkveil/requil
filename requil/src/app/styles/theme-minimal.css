@@ -466,8 +466,8 @@
   .bp-menu button{color:var(--m-text-2)}
   .bp-menu button:hover:not([aria-disabled=true]){background:var(--m-surface-hover);color:var(--m-text)}
   .bp-menu button:focus-visible{outline:2px solid var(--m-focus);outline-offset:-2px;background:var(--m-surface-hover)}
-  .bp-menu button[aria-checked=true][role=menuitemradio]{background:var(--m-surface-selected);color:var(--m-text)}
-  .bp-menu button[aria-checked=true][role=menuitemradio]::before{background:var(--m-text)}
+  .bp-menu button[aria-checked=true]:is([role=menuitemradio],[role=menuitemcheckbox]){background:var(--m-surface-selected);color:var(--m-text)}
+  .bp-menu button[aria-checked=true]:is([role=menuitemradio],[role=menuitemcheckbox])::before{background:var(--m-text)}
   .bp-menu button small{font-size:var(--m-fs-meta);color:var(--m-text-3)}
   .bp-menu hr{border-top-color:var(--m-line-soft)}
   .bp-menu button[aria-disabled=true]{color:var(--m-text-3)}

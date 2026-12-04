@@ -1,5 +1,6 @@
 import { linkFieldsOf } from '@core/data';
 import type { Bundle } from '@core/model';
+import { loadSwitchesConfig } from '@core/switches';
 import type { TreeViewConfig } from '@core/views/tree-view.schema';
 import { buildTreeNodes, type TreeNode, type TreeSource } from './build-tree-nodes';
 import { readText, readValue } from './read-value';
@@ -31,5 +32,7 @@ export const createTreeModel = ({ bundle, config, sources, isOn, switchValues, h
   const scopeField = config.scope?.field ?? '';
   const isScopeStart = (node: TreeNode) => !!scopeField && readValue(node.data, scopeField) === true;
   const canMarkScope = (node: TreeNode) => !!scopeField && !!node.entity && bundle.kinds[node.kind]?.fields[scopeField]?.type === 'boolean';
-  return { bundle, config, isOn, hasKind, conditionOf, linksOf, isScopeStart, canMarkScope, ...texts, ...structure, ...groups };
+  const hasSwitches = !!loadSwitchesConfig(bundle).config && !!bundle.conditions.when;
+  const canPlanArea = (node: TreeNode) => hasSwitches && !!node.entity;
+  return { bundle, config, isOn, hasKind, conditionOf, linksOf, isScopeStart, canMarkScope, canPlanArea, ...texts, ...structure, ...groups };
 };

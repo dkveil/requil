@@ -63,11 +63,7 @@ const entityErrors = (files: ProjectFiles, bundle: Bundle, kind: string, planned
 
 const describeErrors = (findings: Finding[]) => findings.map((finding) => finding.message).join('; ');
 
-export const planEntityCreate = (dir: string, input: NewEntityInput): NewEntityResult => {
-  if (!hasKind(dir, input.kind)) return refuse(404, `unknown kind "${input.kind}"`);
-  const kindDef = readKind(dir, input.kind);
-  const bundle = loadProject(dir);
-  const files = readProjectFiles(dir);
+export const planEntityCreateIn = (dir: string, files: ProjectFiles, bundle: Bundle, kindDef: KindDef, input: NewEntityInput): NewEntityResult => {
   const planned = planEntity(files, bundle, kindDef, input);
   if (planned.error != null) return planned;
   if (existsSync(join(dir, entityFilePath(kindDef.id, planned.id)))) return refuse(409, `entity ${kindDef.id}/${planned.id} already exists`);
@@ -75,16 +71,27 @@ export const planEntityCreate = (dir: string, input: NewEntityInput): NewEntityR
   return errors.length ? refuse(400, describeErrors(errors), errors) : planned;
 };
 
-export const planEntityPatch = (dir: string, kind: string, id: string, patch: EntityPatch): NewEntityResult => {
-  if (!hasKind(dir, kind)) return refuse(404, `unknown kind "${kind}"`);
-  if (!isEntityId(id)) return refuse(400, `id-invalid: invalid id “${id}” (${ENTITY_ID_RULE}).`);
-  const files = readProjectFiles(dir);
+export const planEntityCreate = (dir: string, input: NewEntityInput): NewEntityResult => {
+  if (!hasKind(dir, input.kind)) return refuse(404, `unknown kind "${input.kind}"`);
+  const kindDef = readKind(dir, input.kind);
+  const bundle = loadProject(dir);
+  return planEntityCreateIn(dir, readProjectFiles(dir), bundle, kindDef, input);
+};
+
+export const planEntityPatchIn = (dir: string, files: ProjectFiles, bundle: Bundle, kind: string, id: string, patch: EntityPatch): NewEntityResult => {
   const path = entityFilePath(kind, id);
   const current = files[path];
   if (current == null) return refuse(404, `there is no entity ${kind}/${id}`);
   const planned = { id, files: { [path]: patchEntityFile(current, readKind(dir, kind), patch) } };
-  const errors = entityErrors(files, loadProject(dir), kind, planned);
+  const errors = entityErrors(files, bundle, kind, planned);
   return errors.length ? refuse(400, describeErrors(errors), errors) : { ...planned, error: null };
+};
+
+export const planEntityPatch = (dir: string, kind: string, id: string, patch: EntityPatch): NewEntityResult => {
+  if (!hasKind(dir, kind)) return refuse(404, `unknown kind "${kind}"`);
+  if (!isEntityId(id)) return refuse(400, `id-invalid: invalid id “${id}” (${ENTITY_ID_RULE}).`);
+  const files = readProjectFiles(dir);
+  return planEntityPatchIn(dir, files, loadProject(dir), kind, id, patch);
 };
 
 export const plannedPaths = (dir: string, planned: PlannedEntity) => Object.keys(planned.files).map((path) => join(dir, path));

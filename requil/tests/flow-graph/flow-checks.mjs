@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { entrySelector, eyeSelector, reload, rowAttribute, settle, settleAnimation } from '../tree-focus/page-helpers.mjs';
 import { TRANSITION_COUNT } from './fixture-project.mjs';
+import { areaChecks } from './area-checks.mjs';
 import { linkChecks } from './link-checks.mjs';
 
 const WRITE_TIMEOUT_MS = 10000;
@@ -128,18 +129,26 @@ const waitForFile = async (path, text) => {
   return false;
 };
 
+const SCOPE_ITEM = '.bp-menu [data-bp-action="scope-start"]';
+
 const markChecks = async (page, projectDir) => {
   const row = '#bp-flow-index .bp-index-row:has([data-bp-entry="catalog"])';
   await page.hover(row);
-  await page.click(`${row} .bp-scope-mark`);
+  await page.click(`${row} .bp-row-more`);
+  const before = await page.getAttribute(SCOPE_ITEM, 'aria-checked');
+  await page.click(SCOPE_ITEM);
   const written = await waitForFile(join(projectDir, 'entities/step/catalog.md'), 'scope: true');
   await page.waitForFunction((selector) => document.querySelector(selector)?.hasAttribute('data-bp-section'), row, { timeout: WRITE_TIMEOUT_MS }).catch(() => null);
+  await page.hover(row);
+  await page.click(`${row} .bp-row-more`);
+  const after = await page.getAttribute(SCOPE_ITEM, 'aria-checked');
+  await page.keyboard.press('Escape');
   return [
-    { label: 'scope mark: the button writes the field to the entity file', ok: written },
+    { label: 'scope mark: the row menu item writes the field to the entity file', ok: before === 'false' && written, detail: String(before) },
     {
       label: 'scope mark: the row updates without a reload',
-      ok: (await page.getAttribute(`${row} .bp-scope-mark`, 'aria-pressed')) === 'true' && (await rowAttribute(page, 'catalog', 'data-bp-section')) === '',
-      detail: String(await rowAttribute(page, 'catalog', 'data-bp-section')),
+      ok: after === 'true' && (await rowAttribute(page, 'catalog', 'data-bp-section')) === '',
+      detail: `${after} ${await rowAttribute(page, 'catalog', 'data-bp-section')}`,
     },
   ];
 };
@@ -151,4 +160,5 @@ export const flowChecks = async (page, server) => [
   ...(await scopeChecks(page)),
   ...(await markChecks(page, server.projectDir)),
   ...(await linkChecks(page, server.projectDir)),
+  ...(await areaChecks(page, server.projectDir)),
 ];

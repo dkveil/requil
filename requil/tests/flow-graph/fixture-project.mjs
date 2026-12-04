@@ -5,6 +5,8 @@ export const FIXTURE_PROJECT_ID = 'flow-graph';
 
 export const FIXTURE_VIEW_ID = 'map';
 
+export const PLAIN_PROJECT_ID = 'flow-plain';
+
 export const FIGMA_URL = 'https://www.figma.com/design/AbC123/Shop?node-id=1-2';
 
 export const PASTED_URL = 'https://example.com/specs/catalog';
@@ -51,7 +53,7 @@ const STEP_KIND = [
   '',
 ].join('\n');
 
-const TOGGLE_KIND = ['id: toggle', 'name: Switch', 'fields:', '  name: { type: string }', ''].join('\n');
+const TOGGLE_KIND = ['id: toggle', 'name: Switch', 'fields:', '  name: { type: string }', '  default: { type: boolean }', ''].join('\n');
 
 const MAP_VIEW = [
   `id: ${FIXTURE_VIEW_ID}`,
@@ -103,13 +105,23 @@ const FILES = {
   ...Object.fromEntries(STEPS.map((step) => [`entities/step/${step.id}.md`, stepFile(step)])),
 };
 
-export const writeFixtureProject = async (projectsDir) => {
-  for (const [path, content] of Object.entries(FILES)) {
-    const target = join(projectsDir, FIXTURE_PROJECT_ID, path);
+const PLAIN_FILES = {
+  ...Object.fromEntries(Object.entries(FILES).filter(([path]) => path !== 'switches.yaml' && !path.startsWith('entities/toggle') && path !== 'kinds/toggle.yaml')),
+  'project.yaml': `id: ${PLAIN_PROJECT_ID}\nname: Flow without switches\nviews: [${FIXTURE_VIEW_ID}, ${BOARD_VIEW_ID}]\n`,
+};
+
+const writeProject = async (projectsDir, id, files) => {
+  for (const [path, content] of Object.entries(files)) {
+    const target = join(projectsDir, id, path);
     await mkdir(join(target, '..'), { recursive: true });
     await writeFile(target, content, 'utf8');
   }
+};
+
+export const writeFixtureProject = async (projectsDir) => {
+  await writeProject(projectsDir, FIXTURE_PROJECT_ID, FILES);
+  await writeProject(projectsDir, PLAIN_PROJECT_ID, PLAIN_FILES);
   const registry = join(projectsDir, 'registry.yaml');
-  await writeFile(registry, `projects:\n  - path: ${FIXTURE_PROJECT_ID}\n`, 'utf8');
+  await writeFile(registry, `projects:\n  - path: ${FIXTURE_PROJECT_ID}\n  - path: ${PLAIN_PROJECT_ID}\n`, 'utf8');
   return { registry, projectDir: join(projectsDir, FIXTURE_PROJECT_ID) };
 };

@@ -139,3 +139,9 @@ export const deleteConcept = (dir: string, id: string): ConceptWriteResult => {
   fs.rmSync(concept.file);
   return success(id);
 };
+
+export const conceptEditError = (dir: string, id: string): string | null => {
+  const concept = findConcept(readConceptFiles(dir), id);
+  if (!concept) return `There is no concept "${id}".`;
+  return isEditable(concept) ? null : `The file of concept "${id}" is not a valid YAML map; fix it by hand first.`;
+};

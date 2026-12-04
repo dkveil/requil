@@ -3,7 +3,9 @@ import type { SwitchEngine, SwitchState } from '@core/switches';
 import type {
   Bundle,
   ConceptPatch,
+  CreateAreaConceptInput,
   CreateConceptInput,
+  CreatedAreaConcept,
   CreateProjectInput,
   CreateViewInput,
   NewEntityRequest,
@@ -88,6 +90,7 @@ export type ProjectActions = {
   deleteView: (viewId: string) => Promise<void>;
   moveView: (viewId: string, offset: number) => Promise<void>;
   createConcept: (input: CreateConceptInput) => Promise<string>;
+  createAreaConcept: (input: CreateAreaConceptInput) => Promise<CreatedAreaConcept>;
   updateConcept: (conceptId: string, patch: ConceptPatch) => Promise<void>;
   deleteConcept: (conceptId: string) => Promise<void>;
   fetchConceptBrief: (conceptId: string, features: string[], stageId?: string) => Promise<string>;

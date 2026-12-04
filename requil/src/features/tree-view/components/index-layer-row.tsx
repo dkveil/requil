@@ -1,19 +1,27 @@
 import { Icon } from '@shared/components';
+import type { ConceptMark } from '../model/concept-marks';
 import type { IndexEntry } from '../model/index-entries';
 import type { EntryLayers } from '../model/index-layers';
+import { ConceptDot } from './concept-dot';
 import { useTreeViewContext } from './tree-view-context';
 
-type IndexLayerRowProps = { entry: IndexEntry; layers: EntryLayers; wideFocus: boolean };
+type IndexLayerRowProps = {
+  entry: IndexEntry;
+  layers: EntryLayers;
+  wideFocus: boolean;
+  mark: ConceptMark | null;
+  isMenuOpen: boolean;
+  onMenu: (trigger: HTMLElement) => void;
+};
 
 const ROW_INSET_PX = 4;
 
-export const IndexLayerRow = ({ entry, layers, wideFocus }: IndexLayerRowProps) => {
+export const IndexLayerRow = ({ entry, layers, wideFocus, mark, isMenuOpen, onMenu }: IndexLayerRowProps) => {
   const { model, actions } = useTreeViewContext();
   const { labels } = model.config;
   const isHidden = layers.hidden === 'self';
   const node = model.everyNode.find((item) => item.id === entry.id);
-  const canMark = !!node && model.canMarkScope(node);
-  const isScopeStart = !!node && model.isScopeStart(node);
+  const hasMenu = !!node && (model.canMarkScope(node) || model.canPlanArea(node));
   const canWiden = !!model.config.scope && layers.spot === 'active';
   return (
     <div
@@ -31,20 +39,22 @@ export const IndexLayerRow = ({ entry, layers, wideFocus }: IndexLayerRowProps) 
       >
         {entry.label}
       </button>
+      {mark && <ConceptDot mark={mark} />}
       {canWiden && (
         <button className="bp-widen" aria-pressed={wideFocus} aria-label={`${labels.wholeBranch} ${entry.label}`} title={labels.wholeBranch} onClick={actions.toggleWideFocus}>
           <Icon name="widen" />
         </button>
       )}
-      {canMark && (
+      {hasMenu && (
         <button
-          className="bp-scope-mark"
-          aria-pressed={isScopeStart}
-          aria-label={`${labels.scopeStart} ${entry.label}`}
-          title={labels.scopeStart}
-          onClick={() => actions.toggleScopeStart(entry.id)}
+          className="bp-row-more"
+          aria-haspopup="menu"
+          aria-expanded={isMenuOpen}
+          aria-label={`${labels.rowMenu} ${entry.label}`}
+          title={labels.rowMenu}
+          onClick={(event) => onMenu(event.currentTarget)}
         >
-          <Icon name="flag" />
+          <Icon name="more" />
         </button>
       )}
       {layers.hidden !== 'inherited' && (

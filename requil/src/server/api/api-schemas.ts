@@ -67,3 +67,16 @@ export const ConceptPatchSchema = z.object({
 });
 
 export const NewEntityBodySchema = z.object({ id: z.string().optional(), data: EntityDataSchema.default({}) });
+
+const AreaNodeInputSchema = z.object({ kind: z.string(), id: z.string(), when: z.string().optional() });
+
+export const CreateAreaConceptInputSchema = z.object({
+  name: z.string(),
+  entry: AreaNodeInputSchema,
+  members: z.array(AreaNodeInputSchema),
+  fields: EntityDataSchema.optional(),
+  concept: z.string().optional(),
+  conceptName: z.string().optional(),
+  stage: z.string().optional(),
+  newStage: z.string().optional(),
+});

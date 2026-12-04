@@ -1,7 +1,9 @@
 import type {
   ConceptBrief,
   ConceptPatch,
+  CreateAreaConceptInput,
   CreateConceptInput,
+  CreatedAreaConcept,
   CreatedConcept,
   CreatedView,
   CreateProjectInput,
@@ -21,6 +23,7 @@ import { z, type ZodType } from '@shared/lib/zod-setup';
 import {
   ApiErrorSchema,
   ConceptBriefSchema,
+  CreatedAreaConceptSchema,
   CreatedConceptSchema,
   CreatedEntitySchema,
   CreatedProjectSchema,
@@ -128,6 +131,9 @@ const briefQuery = (features: string[], stageId?: string) => {
 const sendConcept = (url: string, method: string, body?: unknown): Promise<CreatedConcept> => sendFor(CreatedConceptSchema, url, method, body);
 
 export const createConceptRequest = (projectId: string, input: CreateConceptInput) => sendConcept(conceptsUrl(projectId), 'POST', input);
+
+export const createAreaConceptRequest = (projectId: string, input: CreateAreaConceptInput): Promise<CreatedAreaConcept> =>
+  sendFor(CreatedAreaConceptSchema, `${projectUrl(projectId)}/concepts-from-area`, 'POST', input);
 
 export const patchConceptRequest = (projectId: string, conceptId: string, patch: ConceptPatch) =>
   sendConcept(conceptUrl(projectId, conceptId), 'PATCH', patch);

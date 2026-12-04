@@ -107,6 +107,8 @@ const LabelsSchema = z.object({
   reachedFrom: z.string().default('Reached from'),
   wholeBranch: z.string().default('Whole branch'),
   scopeStart: z.string().default('Starts its own scope'),
+  planArea: z.string().default('Plan this area…'),
+  rowMenu: z.string().default('More'),
 });
 
 const PositionSchema = z.object({ x: z.number(), y: z.number(), z: z.number().positive() });

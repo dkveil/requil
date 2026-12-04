@@ -15,3 +15,16 @@ export {
 export { loadConcepts, type LoadedConcepts } from './load-concepts';
 export { conceptOwners, maskSwitchState, type ConceptStageChoice } from './mask-switch-state';
 export { relatedDocuments, type RelatedDocument } from './related-documents';
+export { collectArea, type Area } from './collect-area';
+export {
+  planAreaConcept,
+  resolveAreaMember,
+  type AreaConceptPlan,
+  type AreaConceptPlanResult,
+  type AreaConceptRequest,
+  type AreaMember,
+  type AreaMove,
+  type AreaSwitch,
+  type NewAreaSwitch,
+} from './plan-area-concept';
+export { planAreaTarget, type AreaRestage, type AreaTarget, type AreaTargetConcept, type AreaTargetStage, type PlannedTarget } from './plan-area-target';

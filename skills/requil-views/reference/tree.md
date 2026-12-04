@@ -33,7 +33,7 @@ Required: the kind (`kind` or `kinds`), the hierarchy source (`children` or `par
 
 - Joined paths: with `anchors.goto` set, the index has a "Join paths" toggle. On, a transition node becomes an edge from its parent to the real target (aliases follow their switch), columns follow the rank (longest path over tree and link edges, back links dashed), and the node panel lists "Leads to" and "Reached from". `anchors.draw: link` makes it the default; `defaults.joinPaths` overrides that; the saved toggle wins over both.
 - Scopes: `scope: { field: <boolean field> }`. A click on an index entry lights its subtree down to the first descendant whose field is `true`; that node stays lit as the exit. The focused row has a "Whole branch" button. The index shows scope starts as sections, and an entity row has a flag button that sets or clears the field. Add the field to the kind as `{ type: boolean, export: false }` when the project has a JSON export that must keep its shape.
-- New labels: `joinPaths`, `leadsTo`, `reachedFrom`, `wholeBranch`, `scopeStart`. Translate them in projects with non-English texts.
+- New labels: `joinPaths`, `leadsTo`, `reachedFrom`, `wholeBranch`, `scopeStart`, `planArea`, `rowMenu`. Translate them in projects with non-English texts.
 
 ## The hierarchy and the index for agents
 

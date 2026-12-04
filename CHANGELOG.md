@@ -38,6 +38,7 @@
 ### Concepts and stages
 - Concepts: named sets of features stored in `concepts/<id>.yaml`, with status, color and group; a concepts panel on the left and per-concept hiding of features in every view.
 - Stages inside a concept: an ordered plan of features, with their own brief and addresses such as `<concept>/<stage>`.
+- Planning an area of a tree: "Plan this area…" in the row menu of the tree index gives the entry's branch (up to nested scope starts) a switch and puts it into a new or an existing concept, optionally into an existing or a new stage, in one validated server operation (`POST /concepts-from-area`), with a summary before anything is written; index rows show a dot in the concept color that reveals the concept. The scope flag moved into the same row menu.
 - Features with overlays, choices, requirements, cost, balance and impact, computed by a domain-free engine from `switches.yaml`.
 
 ### Agent index and CLI

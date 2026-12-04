@@ -17,4 +17,5 @@ export {
 export { replaceEntities, type ReplaceEntitiesParams, type ReplaceEntitiesResult } from './replace-entities';
 export { readKind } from './kind-file';
 export { changeTabGroup, createView, deleteView, duplicateView, setViewOrder, updateView, type ViewWriteResult } from './view-files';
-export { createConcept, deleteConcept, updateConcept, type ConceptWriteResult } from './concept-files';
+export { conceptEditError, createConcept, deleteConcept, updateConcept, type ConceptWriteResult } from './concept-files';
+export { createAreaConcept, stageAreaConcept, type AreaConceptStaging, type AreaConceptWriteResult } from './area-concept';

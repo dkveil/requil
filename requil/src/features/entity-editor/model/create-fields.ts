@@ -18,10 +18,11 @@ export const idEditorField = (placeholder: string): EditorField => ({
 
 type CreateFields = { fields: EditorField[]; moreFields: EditorField[] };
 
-export const arrangeCreateFields = (fields: EditorField[], pinned: Set<string>, idField: EditorField): CreateFields => {
+export const arrangeCreateFields = (fields: EditorField[], pinned: Set<string>, idField?: EditorField): CreateFields => {
   const isPrimary = (field: EditorField) => field.required || pinned.has(field.key);
   const primary = fields.filter(isPrimary);
   const rest = fields.filter((field) => !isPrimary(field));
-  if (fields.length <= MORE_FIELDS_THRESHOLD) return { fields: [...primary, ...rest, idField], moreFields: [] };
-  return { fields: primary, moreFields: [idField, ...rest] };
+  const id = idField ? [idField] : [];
+  if (fields.length <= MORE_FIELDS_THRESHOLD) return { fields: [...primary, ...rest, ...id], moreFields: [] };
+  return { fields: primary, moreFields: [...id, ...rest] };
 };
