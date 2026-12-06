@@ -128,7 +128,7 @@ body.bp-sidebar-on #bp-details{right:16px}
 body.bp-sidebar-on:has(#bp-flow-index) #bp-details{left:324px;right:auto;top:58px;max-height:calc(100% - 74px)}
 body.bp-sidebar-on #bp-flow-index{left:auto;right:16px}
 body.bp-sidebar-on #bp-node-detail{right:264px}
-body.bp-sidebar-on :is(#bp-flow-index,#bp-node-detail,#bp-details){scrollbar-gutter:stable}
+body.bp-sidebar-on :is(#bp-flow-index-body,#bp-node-detail,#bp-details){scrollbar-gutter:stable}
 
 [data-bp-theme=minimal]{
   #bp-sidebar-toggle,#bp-concepts{background-color:var(--m-surface);border-radius:var(--m-radius-lg)}

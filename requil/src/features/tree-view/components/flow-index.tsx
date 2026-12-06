@@ -32,7 +32,11 @@ export const FlowIndex = ({ state, isFull, bounds }: FlowIndexProps) => {
         {model.config.labels.index}
         <span>{entries.length}</span>
       </button>
-      {state.indexOpen && <FlowIndexBody state={state} isFull={isFull} entries={entries} bounds={bounds} />}
+      {state.indexOpen && (
+        <div id="bp-flow-index-body">
+          <FlowIndexBody state={state} isFull={isFull} entries={entries} bounds={bounds} />
+        </div>
+      )}
     </aside>
   );
 };

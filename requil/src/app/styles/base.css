@@ -55,8 +55,9 @@ button{font:inherit}
 #bp-flows-layer{width:max-content}
 #bp-flows-layer h1.bp-group{margin:0 0 18px;padding-bottom:8px;border-bottom:1px solid #d4d4d8;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#71717a}
 #bp-flows-layer .bp-flow + h1.bp-group{margin-top:110px}
-#bp-flow-index{position:fixed;left:16px;top:58px;width:236px;max-height:calc(100% - 130px);overflow:auto;background:#fff;border:1px solid #e4e4e7;border-radius:8px;z-index:2}
-#bp-flow-index-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;padding:8px 12px;font-weight:600;color:#18181b;cursor:pointer}
+#bp-flow-index{position:fixed;left:16px;top:58px;width:236px;max-height:calc(100% - 130px);display:flex;flex-direction:column;overflow:hidden;background:#fff;border:1px solid #e4e4e7;border-radius:8px;z-index:2}
+#bp-flow-index-body{flex:1 1 auto;min-height:0;overflow:auto}
+#bp-flow-index-toggle{flex:none;display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:transparent;padding:8px 12px;font-weight:600;color:#18181b;cursor:pointer}
 #bp-flow-index-toggle span{font-weight:400;font-size:11px;color:#a1a1aa}
 #bp-flow-index .bp-list{border-top:1px solid #f4f4f5;padding:4px 0 8px}
 #bp-flow-index h3{margin:10px 12px 3px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#a1a1aa}
