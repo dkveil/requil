@@ -13,7 +13,7 @@ const LEGEND_ID = 'bp-flow-legend';
 export const FlowLegend = ({ isOpen }: FlowLegendProps) => {
   const { model, actions, marks } = useTreeViewContext();
   const { panelRef, handleProps } = useFloatingPanel(LEGEND_PANEL_ID);
-  const hasLegend = !!model.config.variant || !!model.config.group || (marks.isOn && !!model.planCounts.length);
+  const hasLegend = !!model.config.variant || !!model.config.group || (marks.isOn && !!model.bundle.concepts.length);
   useLegendSpace(LEGEND_ID, hasLegend);
   if (!hasLegend) return null;
   return (

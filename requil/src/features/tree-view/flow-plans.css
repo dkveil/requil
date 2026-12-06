@@ -9,14 +9,30 @@
 #bp-node-detail header .bp-plan-badge{margin-top:4px}
 #bp-flows-layer [data-bp-unbuilt]{opacity:.3}
 #bp-flow-index .bp-list .bp-index-row > button > .bp-built-mark{width:13px;height:13px;margin:-2px 0 0 5px}
-#bp-flow-index .bp-list .bp-index-row > .bp-concept-mark:has(.bp-plan-stage){flex:0 1 auto;width:auto;max-width:92px;gap:5px;grid-auto-flow:column;padding:0 4px 0 2px}
-#bp-flow-index .bp-list .bp-index-row > .bp-concept-mark .bp-plan-stage{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;color:#71717a}
-#bp-flow-index .bp-list .bp-index-row:is(:hover,:focus-within) > .bp-concept-mark .bp-plan-stage{display:none}
+#bp-flow-index .bp-list .bp-index-row > .bp-concept-mark:has(.bp-plan-stage){flex:0 1 auto;width:auto;max-width:96px;height:18px;margin:0 2px;gap:4px;grid-auto-flow:column;grid-template-columns:auto minmax(0,1fr);padding:0 7px 0 6px;border-radius:9px;background:color-mix(in srgb,var(--bp-mark) 14%,transparent)}
+#bp-flow-index .bp-list .bp-index-row > .bp-concept-mark:has(.bp-plan-stage)::before{width:6px;height:6px}
+#bp-flow-index .bp-list .bp-index-row > .bp-concept-mark .bp-plan-stage{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;line-height:18px;color:#3f3f46}
+.bp-plan-action{display:flex;align-items:center;gap:6px;min-width:0;font-size:12px;color:#71717a}
+.bp-plan-action > span{color:#52525b}
+.bp-plan-action .bp-plan-badge{flex:0 1 auto;min-width:0}
+.bp-plan-action button{flex:none;padding:1px 6px;border:0;border-radius:4px;background:transparent;font:inherit;color:#52525b;text-decoration:underline;text-decoration-color:#d4d4d8;text-underline-offset:2px;cursor:pointer}
+.bp-plan-action button:hover{color:#18181b;text-decoration-color:currentColor}
+.bp-plan-action button:focus-visible{outline:2px solid #a1a1aa;outline-offset:1px}
+#bp-node-detail .bp-plan-action{margin-top:6px}
+#bp-node-detail header .bp-plan-action button{font-size:inherit;line-height:inherit;padding:1px 4px}
+#bp-node-detail header .bp-plan-action .bp-plan-badge{margin-top:0}
+#bp-flows-layer .bp-step .bp-plan-action{margin-top:8px;padding-top:6px;border-top:1px dashed #e4e4e7}
+#bp-flow-index .bp-focus-plan{display:flex;align-items:center;gap:6px;margin:2px 6px 6px;padding:4px 4px 4px 8px;border-radius:6px;background:#fafafa}
+#bp-flow-index .bp-focus-plan > span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#bp-flow-index .bp-list .bp-focus-plan > button{flex:none;width:auto;padding:2px 6px;font-size:inherit;line-height:inherit}
 .bp-plan-legend{display:flex;flex-direction:column;gap:8px;padding:2px 12px 0}
 .bp-plan-legend section{display:flex;flex-direction:column;gap:3px}
 .bp-plan-legend section > b{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#18181b}
 .bp-plan-legend section > b::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--bp-mark)}
 .bp-plan-legend section[data-bp-off] > b{color:#a1a1aa}
+.bp-plan-legend .bp-plan-edit{padding-left:8px}
+.bp-plan-legend .bp-plan-edit button{font-size:11.5px}
+.bp-plan-legend .bp-plan-hint{margin:0;padding-left:14px;font-size:11.5px;line-height:1.4;color:#71717a}
 .bp-plan-legend ol{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
 .bp-plan-legend li{display:flex;padding-left:14px;align-items:center;gap:6px;font-size:11.5px;color:#3f3f46}
 .bp-plan-legend li > span:first-child{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -28,10 +44,21 @@
   #bp-flows-layer :is(.bp-node,.bp-step)[data-bp-unbuilt]:hover{opacity:var(--m-dim-hover-opacity)}
   .bp-plan-badge{border-radius:var(--m-radius-sm);color:var(--m-text-inverse);background:color-mix(in srgb,var(--bp-mark) 82%,var(--m-text))}
   .bp-built-mark{background:var(--m-green-bg);color:var(--m-green-text)}
-  #bp-flow-index .bp-list .bp-index-row > .bp-concept-mark .bp-plan-stage{font-size:var(--m-fs-meta);color:var(--m-text-3)}
+  #bp-flow-index .bp-list .bp-index-row > .bp-concept-mark .bp-plan-stage{font-size:var(--m-fs-meta);color:var(--m-text-2)}
+  .bp-plan-action{font-size:var(--m-fs-small);color:var(--m-text-3)}
+  .bp-plan-action > span{color:var(--m-text-2)}
+  .bp-plan-action button{border-radius:var(--m-radius-sm);color:var(--m-text-2);text-decoration-color:var(--m-line-strong)}
+  .bp-plan-action button:hover{color:var(--m-text);text-decoration-color:currentColor}
+  .bp-plan-action button:focus-visible{outline-color:var(--m-focus)}
+  #bp-flows-layer .bp-step .bp-plan-action{border-top-color:var(--m-line)}
+  #bp-flow-index .bp-focus-plan{border-radius:var(--m-radius);background:var(--m-surface-hover)}
+  #bp-flow-index .bp-list .bp-focus-plan > button{padding:2px 6px;font-size:inherit;color:var(--m-text-2)}
+  #bp-flow-index .bp-list .bp-focus-plan > button:hover{background:var(--m-line);color:var(--m-text)}
   .bp-plan-legend{padding:2px 14px 0}
   .bp-plan-legend section > b{font-size:var(--m-fs-small);color:var(--m-text)}
   .bp-plan-legend section[data-bp-off] > b{color:var(--m-text-3)}
+  .bp-plan-legend .bp-plan-edit button{font-size:var(--m-fs-meta)}
+  .bp-plan-legend .bp-plan-hint{font-size:var(--m-fs-meta);color:var(--m-text-3)}
   .bp-plan-legend li{font-size:var(--m-fs-small);color:var(--m-text-2)}
   .bp-plan-legend li > small{font-size:var(--m-fs-meta);color:var(--m-text-3)}
   .bp-plan-legend li[data-bp-current] > span:first-child{color:var(--m-text)}

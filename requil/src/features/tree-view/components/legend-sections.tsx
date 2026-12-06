@@ -8,7 +8,7 @@ export const LegendSections = () => {
   const { labels } = model.config;
   return (
     <>
-      {marks.isOn && !!model.planCounts.length && <PlanLegend />}
+      {marks.isOn && !!model.bundle.concepts.length && <PlanLegend />}
       {!!model.config.variant && (
         <>
           <h3>{labels.variantsLegend}</h3>

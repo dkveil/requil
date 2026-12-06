@@ -4,12 +4,14 @@ import type { TreeChipLink, TreeViewConfig } from '@core/views/tree-view.schema'
 import { Canvas } from '@shared/components';
 import { useHoverHighlight } from '../hooks/use-hover-highlight';
 import { useLinkHover } from '../hooks/use-link-hover';
+import { useTreeDialogs } from '../hooks/use-tree-dialogs';
 import { useTreeView } from '../hooks/use-tree-view';
 import { CompactDiagram } from './compact-diagram';
 import { FlowIndex } from './flow-index';
 import { FlowLegend } from './flow-legend';
 import { FullTree } from './full-tree';
 import { NodeDetail } from './node-detail';
+import { TreeDialogs } from './tree-dialogs';
 import { TreeViewContext, type TreeViewContextValue } from './tree-view-context';
 import '../flow-links.css';
 import '../flow-plans.css';
@@ -22,13 +24,14 @@ export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
   useLinkHover(tree.layerRef, !!tree.model?.graph);
   const { navigate } = useProjectActions();
   const screenRenderer = useRenderer(config.screen?.renderer ?? '');
+  const dialogs = useTreeDialogs();
   const { model, state, isFull, actions, roots, entries, spot, exits, marks } = tree;
   const context = useMemo<TreeViewContextValue | null>(
     () =>
       model
-        ? { model, actions, screenRenderer, spot, exits, marks, openLink: (link: TreeChipLink, id: string) => navigate({ view: link.view, kind: link.kind, id }) }
+        ? { model, actions, screenRenderer, spot, exits, marks, dialogs, openLink: (link: TreeChipLink, id: string) => navigate({ view: link.view, kind: link.kind, id }) }
         : null,
-    [model, actions, screenRenderer, spot, exits, marks, navigate],
+    [model, actions, screenRenderer, spot, exits, marks, dialogs, navigate],
   );
   if (!model || !context) return null;
   return (
@@ -44,6 +47,7 @@ export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
             <FlowIndex state={state} isFull={isFull} bounds={tree.bounds} />
             <FlowLegend isOpen={state.legendOpen} />
             <NodeDetail entry={tree.detailEntry} />
+            <TreeDialogs />
           </>
         }
       >

@@ -3,6 +3,7 @@ import { Dialog, DialogActions, DialogError } from '@shared/components';
 import { useStagePlan } from '../hooks/use-stage-plan';
 import { StagePlanFeatures } from './stage-plan-features';
 import { StagePlanStages } from './stage-plan-stages';
+import '../concepts.css';
 
 type StagePlanDialogProps = { concept: ConceptDef; onClose: () => void };
 

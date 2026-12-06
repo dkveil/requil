@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { entrySelector, eyeSelector, reload, rowAttribute, settle, settleAnimation } from '../tree-focus/page-helpers.mjs';
 import { TRANSITION_COUNT } from './fixture-project.mjs';
 import { areaChecks } from './area-checks.mjs';
+import { discoverChecks } from './discover-checks.mjs';
 import { linkChecks } from './link-checks.mjs';
 import { planChecks } from './plan-checks.mjs';
 
@@ -163,4 +164,5 @@ export const flowChecks = async (page, server) => [
   ...(await linkChecks(page, server.projectDir)),
   ...(await areaChecks(page, server.projectDir)),
   ...(await planChecks(page, server.projectDir)),
+  ...(await discoverChecks(page, server.projectDir)),
 ];

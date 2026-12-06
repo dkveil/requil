@@ -8,6 +8,7 @@ import { planAttributes, planStyle } from '../model/plan-props';
 import { outsideProps } from '../model/spotlight';
 import { WHO_SEPARATOR, whoParts } from '../model/tree-who';
 import { LinkHops } from './link-hops';
+import { PlanAction } from './plan-action';
 import { BuiltMark, PlanBadge } from './plan-marks';
 import { StepContent } from './step-content';
 import { useTreeViewContext } from './tree-view-context';
@@ -52,6 +53,7 @@ export const StepCard = ({ node, position }: StepCardProps) => {
       <h3>{model.title(node)}</h3>
       <StepContent node={node} trigger="press" />
       <LinkHops node={node} trigger="press" />
+      {marks.isOn && <PlanAction node={node} />}
     </article>
   );
 };

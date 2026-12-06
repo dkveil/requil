@@ -115,6 +115,12 @@ const LabelsSchema = z.object({
   planMarks: z.string().default('Plan marks'),
   plansLegend: z.string().default('Plan'),
   noStage: z.string().default('No stage'),
+  planStages: z.string().default('Plan stages…'),
+  planHint: z.string().default('To plan a branch, open the menu of its row in the screen map and pick Plan this area.'),
+  stage: z.string().default('Stage'),
+  notPlanned: z.string().default('Not planned'),
+  changePlan: z.string().default('Change'),
+  planFocused: z.string().default('Plan…'),
 });
 
 const PositionSchema = z.object({ x: z.number(), y: z.number(), z: z.number().positive() });

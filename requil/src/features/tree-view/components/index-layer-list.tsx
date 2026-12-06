@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useRowOverlay } from '../hooks/use-row-overlay';
 import type { IndexEntry } from '../model/index-entries';
 import { entryLayers, type FocusBounds } from '../model/index-layers';
+import { FocusPlan } from './focus-plan';
 import { IndexLayerRow } from './index-layer-row';
 import { IndexRowOverlays } from './index-row-overlays';
 import { useTreeViewContext } from './tree-view-context';
@@ -27,6 +28,7 @@ export const IndexLayerList = ({ spotlight, hidden, entries, bounds, wideFocus }
           </button>
         )}
       </div>
+      <FocusPlan entryId={spotlight} />
       {entries.map((entry) => (
         <IndexLayerRow
           key={entry.key}
