@@ -29,7 +29,10 @@ export const LegendStageMenu = ({ conceptId, stageId, stageName }: LegendStageMe
         aria-expanded={!!anchor}
         aria-label={label}
         title={labels.builtPrompt}
-        onClick={(event) => setAnchor((current) => (current ? null : anchorBelow(event.currentTarget)))}
+        onClick={(event) => {
+          const next = anchor ? null : anchorBelow(event.currentTarget);
+          setAnchor(next);
+        }}
       >
         <Icon name="more" size={13} />
       </button>
