@@ -8,6 +8,7 @@ A local tool for mapping products. Project files are for agents, the UI is for p
 - Skills (Agent Skills format; any other agent reads `SKILL.md` directly):
   - `.claude/skills/requil-dev`: changes to the tool code, layers, conventions, recipes, test gate.
   - `../skills/requil-read`, `../skills/requil-edit`: reading and changing project entities.
+  - `../skills/requil-plan`: planning a concept into stages, areas of a tree, the stage brief.
   - `../skills/requil-new-project`, `../skills/requil-views`, `../skills/requil-plugin`, `../skills/requil-map-code`: new projects, views and switches, plugins, mapping code.
 - Projects live outside this directory: tracked examples in `../examples/` (registry `../examples/registry.yaml`), local projects in the git-ignored `../projects/` (registry `../projects/registry.local.yaml`), or the registry in the `REQUIL_REGISTRY` variable. Templates: `../templates/projects/<id>/`, `../templates/cards/<id>/` and packs `../templates/packs/<id>/` (`../docs/specs/packs.md`).
 

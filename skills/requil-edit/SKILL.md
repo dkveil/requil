@@ -84,33 +84,7 @@ Wikilink in a section, the body field, a free note or a `text` field: `[[kind/id
 
 ## Concepts and stages
 
-A concept (`concepts/<id>.yaml`) is a named set of switches with a `status` (`draft`, `accepted`, `in-progress`, `done`). Once a concept is accepted, plan it with the user into stages (sprints): an optional `stages` list after `features`, in order of work.
-
-```yaml
-stages:
-  - id: basics
-    name: Basics
-    summary: What this stage delivers.
-    features: [search, loans]
-  - id: reminders
-    name: Reminders
-    features: [reminders]
-```
-
-- A stage `id` is path safe and unique in its concept; its address is `<concept id>/<stage id>`. `summary` is optional, and so is `notes`: longer Markdown (goals, decisions, open questions) written as a literal block (`notes: |`) after `summary`. The `stages` view shows and edits both, and the stage brief includes the notes. Keep the notes when you rewrite the stages list.
-- Every stage feature must be in the concept's `features`, and a feature goes into at most one stage. Features in no stage are simply not planned yet.
-- Dependency order: when a switch in a stage `requires` another switch of the same concept, that switch must be in the same or an earlier stage (`concept-stage-order`, error). A required switch in no stage gives the warning `concept-stage-unplanned-dependency`.
-- Do not invent stages: propose the split, agree it with the user, then write the list with Edit and run `requil check .` until it reports no stage errors.
-- `requil concept . <id> --stages` lists the plan, `requil concept . <id> --stage <stage id>` prints the brief of one stage for the coding agent.
-
-Splitting the paths of a tree into sprints, together with the person:
-
-1. Propose areas from the tree: `requil subtree . <kind/id>` shows a branch; an area is a step with the steps under it, up to the steps that have a plan of their own. Agree the areas and their order of work with the person.
-2. Plan each area with `plannedBy` first: `requil concept area . <kind/id> --stage <stage id>` (or `--new-stage <name>`; `--concept <id>` or `--name <new concept>` when the project has more than one concept or none). It writes `plannedBy: <concept>/<stage>` on the first step; the steps below follow, and a nested area with its own plan keeps it. A stage may have no features. Run it with `--dry-run` first and show the plan. `--remove` clears a step's own plan.
-3. Only when an area must be switchable (the concept should show or hide it in every view, not just in trees) add `--switch`: the area then gets a switch entity as the condition of its first step, and a new switch needs the required fields of its kind (`--set key=value`). The dry run shows the switch created or reused and the switches that join or move.
-4. A stop gap (a screen built for one stage and removed or replaced later) gets `temporary`: `requil entity set . <kind/id> --set temporary=<concept>/<stage>` (the stage in which it leaves) or `--set temporary=true` while that is not decided. It applies to the step and the steps under it; the map after that stage no longer shows it, and the stage briefs say when to build and when to remove it.
-5. An area may sit in an earlier stage than a `plannedBy` area it hangs under (for example a screen that stage 1 reaches through a temporary screen and a link, while its tree parent, a later menu, comes later): the map after the earlier stage lifts it to a root of its own. Under a switch area this does not work, the switch hides the whole branch: order those stages so that the child is not earlier (`concept-stage-tree-order`, a warning).
-6. Run `requil check .` until it reports no stage errors and no `concept-stage-tree-order`.
+Planning a concept into stages (the `stages` list of `concepts/<id>.yaml`, moving features between stages, `plannedBy` and `temporary` on areas of a tree, `requil concept area`, the stage brief and the hand-over): skill `requil-plan`.
 
 ## After an edit
 

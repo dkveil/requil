@@ -1,6 +1,6 @@
 # AI agents in Requil
 
-Skills and instructions that let an agent (Claude Code, Codex and similar) read a project cheaply, write its documentation, change entities, create projects, configure views, write plugins, map code and develop the tool itself. All of them are in English, with field and command names as in the tool.
+Skills and instructions that let an agent (Claude Code, Codex and similar) read a project cheaply, write its documentation, change entities, plan stages, create projects, configure views, write plugins, map code and develop the tool itself. All of them are in English, with field and command names as in the tool.
 
 ## What is there
 
@@ -8,13 +8,14 @@ Skills in the Agent Skills format (`SKILL.md` with the frontmatter `name` and `d
 
 | Skill | What for | `SKILL.md` lines |
 | --- | --- | --- |
-| `requil-read` | the fast index skill: `INDEX.md` first, then one command or a grep in `index/*.tsv`; recipes for "what decisions touch feature X", "what is planned in stage Y", "what links to this note", "what changed" (`refs --kind`, `list --where`, `changes`, `index/docs.tsv`); the commands `find`/`list`/`card`/`refs`/`path`/`subtree`/`impact`/`show`, condition notation, budgets, starting the app | 121 |
+| `requil-read` | the fast index skill: `INDEX.md` first, then one command or a grep in `index/*.tsv`; recipes for "what decisions touch feature X", "what is planned in stage Y", "what links to this note", "what changed" (`refs --kind`, `list --where`, `changes`, `index/docs.tsv`); the commands `find`/`list`/`card`/`refs`/`path`/`subtree`/`impact`/`show`, condition notation, budgets, starting the app | 122 |
 | `requil-docs` | writing and maintaining the documentation of an application: when to record a decision, a milestone or a note, linking with reference fields and wikilinks (`@feature`, `@concept`, `@stage`, `supersedes`), `entity new`, keeping documents in step with code, reading `check`, adding the `docs` pack | 138 |
-| `requil-edit` | adding, changing, renaming and deleting entities, `_order.yaml`, references and link targets, common fields, concepts and stages, `check` and finding codes | 118 |
+| `requil-edit` | adding, changing, renaming and deleting entities, `_order.yaml`, references and link targets, common fields, a pointer to `requil-plan` for stages, `check` and finding codes | 105 |
+| `requil-plan` | planning a concept into stages with the person: the `stages` list and its check codes, moving features, areas of a tree with `plannedBy` and `concept area`, temporary areas, the stage brief, the hand-over to a coding agent and to `requil-map-code`, reviewing the plan in the app (the Stages tab, the map after a stage, stage highlighting) | 103 |
 | `requil-new-project` | a new project (template, copy, from scratch), designing kinds and summaries, packs instead of hand written kinds, the registry, the first view, when to use switches | 87 |
-| `requil-views` | the views `list`, `graph`, `tree`, `doc`, `kanban`, `links`, `html`, tab groups, `details.yaml`, `switches.yaml` on verified examples | 114 |
+| `requil-views` | the views `list`, `graph`, `tree`, `doc`, `kanban`, `links`, `html`, tab groups, `details.yaml`, `switches.yaml` on verified examples | 120 |
 | `requil-plugin` | a project plugin: renderer, view with context, rules (with a trial that gives a warning), the importer interface, plugin or core | 75 |
-| `requil-map-code` | mapping code and production onto entities with `state: built` and `evidence`, in portions, without guessing; the documents that follow the code | 75 |
+| `requil-map-code` | mapping code and production onto entities with `state: built` and `evidence`, in portions, without guessing; the documents that follow the code; generating the `requil-sync` skill folder for application repositories | 86 |
 | `requil-dev` | developing the tool: layers, conventions, recipes (view type, block, command), the look, the test gate | 78 |
 
 Standing instructions:
@@ -40,7 +41,7 @@ node bin/requil.mjs skills status --project <dir> --agent all
 - `status` prints `up to date`, `behind`, `differs` or `missing` per skill and target. `install` refuses a skill that `differs` (an edited copy) unless `--force`; `--dry-run` writes nothing.
 - Other agents: copy the directories into their skills directory, if they support one. Every `AGENTS.md` of a project and of the tool lists the `SKILL.md` paths, so an agent without skill support reads them directly. The details of the command are in `skills/AGENTS.md`.
 
-The skills contain no absolute paths. Every skill carries the launcher `scripts/requil.sh` (POSIX `sh`, the same file in every skill), and its commands run the tool through it: `requil` = `sh <skill>/scripts/requil.sh`. The launcher finds the tool through `REQUIL_TOOL_DIR`, the stamp `.requil-tool` that `skills install` writes into every copied skill (the absolute path of the tool that ran the install), the repository around a linked skill, or the "Recipes" heading of the project's `INDEX.md`. Details and exit codes: `skills/AGENTS.md`, "The launcher".
+The skills contain no absolute paths. Every skill carries the launcher `scripts/requil.sh` (POSIX `sh`, the same file in every skill; a skill gets another script only when it removes several manual steps or prevents a real mistake), and its commands run the tool through it: `requil` = `sh <skill>/scripts/requil.sh`. The launcher finds the tool through `REQUIL_TOOL_DIR`, the stamp `.requil-tool` that `skills install` writes into every copied skill (the absolute path of the tool that ran the install), the repository around a linked skill, or the "Recipes" heading of the project's `INDEX.md`. Details and exit codes: `skills/AGENTS.md`, "The launcher".
 
 ### On a new machine
 

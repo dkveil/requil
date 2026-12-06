@@ -1,6 +1,6 @@
 # Skills
 
-User-facing agent skills for working with Requil projects: `requil-read` (fast answers from the index), `requil-docs` (decisions, milestones and notes), `requil-edit`, `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code`. The skill for contributors who change the tool, `requil-dev`, is not here; it lives in `requil/.claude/skills/requil-dev/`.
+User-facing agent skills for working with Requil projects: `requil-read` (fast answers from the index), `requil-docs` (decisions, milestones and notes), `requil-edit`, `requil-plan` (stages of a concept), `requil-new-project`, `requil-views`, `requil-plugin`, `requil-map-code`. The skill for contributors who change the tool, `requil-dev`, is not here; it lives in `requil/.claude/skills/requil-dev/`.
 
 ## A skill folder
 
@@ -50,7 +50,7 @@ The copies are identical: edit `requil-read/scripts/requil.sh`, copy it over the
 
 ## Check a skill
 
-Run every command in its `SKILL.md`, `reference/` and `examples/` against `examples/demo`, with `requil` replaced by `sh skills/<id>/scripts/requil.sh` (an absolute path when you run it from the project). Each must work as written and give the output the text claims. Check that `name` equals the folder, that the frontmatter parses as YAML (a plain `description` must not contain ` #` or `: `; reword it or put it in quotes) and that the files contain no em dashes or en dashes.
+Run every command in its `SKILL.md`, `reference/` and `examples/` against `examples/demo`, with `requil` replaced by `sh skills/<id>/scripts/requil.sh` (an absolute path when you run it from the project). Each must work as written and give the output the text claims. The tracked examples have no concept with stages: check `requil-plan` on a temporary project with `switches.yaml`, a concept with `stages` and a `tree` view (the fixtures in `requil/tests/concepts/` show the files). Check that `name` equals the folder, that the frontmatter parses as YAML (a plain `description` must not contain ` #` or `: `; reword it or put it in quotes) and that the files contain no em dashes or en dashes.
 
 ## Install
 
