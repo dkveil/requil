@@ -48,7 +48,7 @@ const intro = (input: SyncHookInput) => {
   return [
     `This repository is tracked as ${code(repo.id)}${role} in the Requil project ${code(bundle.project.id)} (${bundle.project.name}).`,
     `${code(SYNC)} in this text = ${code(`sh <skill>/${SYNC_SCRIPT_FILE}`)}, where ${code('<skill>')} is the folder of this ${code(SYNC_SKILL_FILE)}; from the root of this repository usually ${code(`sh .claude/skills/${SYNC_SKILL_NAME}/${SYNC_SCRIPT_FILE}`)}.`,
-    `The script finds the map project and the Requil tool on this machine: first the environment variables ${code('REQUIL_MAP_DIR')} and ${code('REQUIL_TOOL_DIR')}, then the same keys in the git-ignored file ${code(SYNC_LOCAL_FILE)} in the root of this repository (${code('KEY=value')} lines, paths absolute or relative to that root), ${defaultsClause(input)}. The tool may also come from the ${code('INDEX.md')} of the map.`,
+    `The root of this repository is the git repository that holds the script (or ${code('REQUIL_APP_ROOT')} when set), whatever the current directory. The script finds the map project and the Requil tool on this machine: first the environment variables ${code('REQUIL_MAP_DIR')} and ${code('REQUIL_TOOL_DIR')}, then the same keys in the git-ignored file ${code(SYNC_LOCAL_FILE)} in that root (${code('KEY=value')} lines, paths absolute or relative to that root; a copy tracked by git is ignored), ${defaultsClause(input)}. It never runs a tool path taken from the map's ${code('INDEX.md')}.`,
   ].join(' ');
 };
 

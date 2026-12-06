@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { TOOL_ROOT } from '../support/paths.mjs';
 import { findShell, runShell } from '../support/shell.mjs';
 import { runCli } from '../index/run-cli';
 import { type Check, PROJECT_FILES, REPO_ID, withSample, writeFiles } from './sample-project';
@@ -77,6 +78,10 @@ const scriptChecks = async (shell: string, root: string, project: string, app: s
   const fromEnv = sync(app, ['doctor'], { REQUIL_MAP_DIR: project });
   const wrongEnv = sync(app, ['brief'], { REQUIL_MAP_DIR: join(root, 'missing') });
   const wrongDoctor = sync(app, ['doctor'], { REQUIL_MAP_DIR: join(root, 'missing') });
+  execFileSync('git', ['-c', 'core.autocrlf=false', 'add', '-f', LOCAL_FILE], { cwd: app, stdio: 'pipe' });
+  const trackedDoctor = sync(app, ['doctor']);
+  const trackedBrief = sync(app, ['brief']);
+  execFileSync('git', ['rm', '-q', '--cached', LOCAL_FILE], { cwd: app });
 
   const bare = join(root, 'bare project');
   cpSync(project, bare, { recursive: true });
@@ -86,6 +91,10 @@ const scriptChecks = async (shell: string, root: string, project: string, app: s
   initRepo(second);
   writeFileSync(join(second, '.gitignore'), 'node_modules', 'utf8');
   await runCli(['hook', bare, '--repo', REPO_ID, '--out-dir', skillDir(second)]);
+  const appScript = join(skillDir(app), SCRIPT);
+  const fromOtherRepo = runShell(shell, appScript, ['doctor'], { cwd: second });
+  const briefFromOtherRepo = runShell(shell, appScript, ['brief'], { cwd: second });
+  const withAppRoot = runShell(shell, appScript, ['doctor'], { cwd: root, env: { REQUIL_APP_ROOT: second } });
   const nothing = sync(second, ['doctor']);
   const nothingBrief = sync(second, ['brief']);
   const initFirst = sync(second, ['init']);
@@ -102,6 +111,9 @@ const scriptChecks = async (shell: string, root: string, project: string, app: s
       return false;
     }
   })();
+  const toolless = sync(second, ['doctor']);
+  const toollessBrief = sync(second, ['brief']);
+  writeFileSync(join(second, LOCAL_FILE), `REQUIL_MAP_DIR=${bare}\nREQUIL_TOOL_DIR=${TOOL_ROOT}\n`, 'utf8');
   const unknownCheckout = sync(second, ['doctor']);
   writeFileSync(join(bare, 'repos.local.yaml'), `${REPO_ID}: { path: ${JSON.stringify(second)} }\n`, 'utf8');
   const known = sync(second, ['doctor']);
@@ -117,7 +129,11 @@ const scriptChecks = async (shell: string, root: string, project: string, app: s
     { label: 'sync without any path: doctor exits 1 and says what to set, brief exits 3', ok: nothing.code === 1 && nothing.out.includes('no map project is set') && nothing.out.includes('REQUIL_MAP_DIR') && nothingBrief.code === 3, detail: `${nothing.out} | ${nothingBrief.out}` },
     { label: 'sync init: writes the two keys and git-ignores the file', ok: initFirst.code === 0 && created === 'REQUIL_MAP_DIR=\nREQUIL_TOOL_DIR=\n' && ignored && ignore === `node_modules\n/${LOCAL_FILE}\n`, detail: `${initFirst.out} | ${JSON.stringify(ignore)}` },
     { label: 'sync init: idempotent, keeps the file and the ignore line', ok: initAgain.code === 0 && initAgain.out.includes('kept') && kept.startsWith('REQUIL_MAP_DIR=') && kept.includes('bare project') && read(join(second, '.gitignore')) === ignore, detail: initAgain.out },
-    { label: 'sync doctor: the tool from the INDEX.md of the map, a checkout the map does not know is a problem', ok: unknownCheckout.code === 1 && unknownCheckout.out.includes('the Recipes heading') && unknownCheckout.out.includes('repos.local.yaml'), detail: unknownCheckout.out },
+    { label: 'sync: a tracked .requil.local is ignored with a warning, doctor reports it', ok: trackedDoctor.code === 1 && trackedDoctor.out.includes('is tracked by git') && trackedDoctor.out.includes('from the default written at generation') && !trackedDoctor.out.includes('other map') && trackedBrief.code === 0 && trackedBrief.out.includes('warning:') && !trackedBrief.out.includes('other map'), detail: `${trackedDoctor.out} | ${trackedBrief.out.slice(0, 400)}` },
+    { label: 'sync: run from another repository, the script keeps its own application root', ok: fromOtherRepo.code === 0 && /application repository: \S*app \(tracked/.test(fromOtherRepo.out) && !fromOtherRepo.out.includes('app two') && briefFromOtherRepo.code === 0 && briefFromOtherRepo.out.includes('### Commits (3)'), detail: `${fromOtherRepo.out} | ${briefFromOtherRepo.out.slice(0, 300)}` },
+    { label: 'sync: REQUIL_APP_ROOT names the application root explicitly', ok: withAppRoot.out.includes('app two') && withAppRoot.out.includes('the environment variable REQUIL_APP_ROOT'), detail: withAppRoot.out },
+    { label: 'sync: the INDEX.md of the map is only a hint, the tool it names is not run', ok: toolless.code === 1 && toolless.out.includes('INDEX.md points at') && toolless.out.includes('if you trust it') && !toolless.out.includes('tool version') && toollessBrief.code === 3, detail: `${toolless.out} | ${toollessBrief.out}` },
+    { label: 'sync doctor: a checkout the map does not know is a problem', ok: unknownCheckout.code === 1 && unknownCheckout.out.includes('repos.local.yaml'), detail: unknownCheckout.out },
     { label: 'sync doctor: ready once repos.local.yaml points at the checkout', ok: known.code === 0 && known.out.includes('OK: ready'), detail: known.out },
   ];
 };

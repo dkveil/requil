@@ -10,7 +10,6 @@ stamp_file=$skill_dir/$STAMP_NAME
 TOOL=
 TOOL_SOURCE=
 TOOL_PROBLEM=
-STAMP_NOTE=
 PROBLEMS=0
 
 NODE_INFO='
@@ -78,16 +77,21 @@ join_path() {
   fi
 }
 
-index_tool() {
+index_hint() {
   [ -f "$1/INDEX.md" ] || return 1
   relative=$(sed -n 's/^## Recipes (`requil` = `node \(.*\)\/bin\/requil\.mjs`.*/\1/p' "$1/INDEX.md" | head -n 1)
   case $relative in
     '' | '<tool>') return 1 ;;
-    /* | [A-Za-z]:*) candidate=$relative ;;
-    *) candidate=$(join_path "$1" "$relative") ;;
+    /* | [A-Za-z]:*) say "$relative" ;;
+    *) join_path "$1" "$relative" ;;
   esac
-  is_tool "$candidate" || return 1
-  abs_dir "$candidate"
+}
+
+in_install_target() {
+  case $(basename "$(dirname "$(dirname "$skill_dir")")") in
+    .claude | .agents) return 0 ;;
+  esac
+  return 1
 }
 
 project_of() {
@@ -119,19 +123,18 @@ resolve_tool() {
       TOOL_SOURCE="the install stamp $stamp_file"
       return 0
     fi
-    STAMP_NOTE="the install stamp $stamp_file points at $stamped, which has no bin/requil.mjs; reinstall the skills: $INSTALL_HINT"
+    TOOL_PROBLEM="the install stamp $stamp_file points at $stamped, which has no bin/requil.mjs; rerun the install from the tool ($INSTALL_HINT) or set REQUIL_TOOL_DIR"
+    return 1
   fi
-  if is_tool "$skill_dir/../../requil"; then
+  if ! in_install_target && is_tool "$skill_dir/../../requil"; then
     TOOL=$(abs_dir "$skill_dir/../../requil")
     TOOL_SOURCE='the skill folder, which sits in a Requil repository'
     return 0
   fi
-  if project=$(project_of "$@") && found=$(index_tool "$project"); then
-    TOOL=$found
-    TOOL_SOURCE="the Recipes heading of $project/INDEX.md"
-    return 0
+  TOOL_PROBLEM="cannot find the Requil tool; set REQUIL_TOOL_DIR to the requil directory of a Requil checkout, or install the skills from the tool: $INSTALL_HINT"
+  if project=$(project_of "$@") && hint=$(index_hint "$project"); then
+    TOOL_PROBLEM="$TOOL_PROBLEM. $project/INDEX.md points at $hint; if you trust it, set REQUIL_TOOL_DIR=$hint"
   fi
-  TOOL_PROBLEM="cannot find the Requil tool; set REQUIL_TOOL_DIR to the requil directory of a Requil checkout, or reinstall the skills: $INSTALL_HINT"
   return 1
 }
 
@@ -181,7 +184,6 @@ doctor() {
   else
     problem "$TOOL_PROBLEM"
   fi
-  [ -z "$STAMP_NOTE" ] || say "note: $STAMP_NOTE"
   if ! has_node; then
     problem 'node is not on PATH; install Node.js and open a new shell'
   elif [ -n "$TOOL" ]; then

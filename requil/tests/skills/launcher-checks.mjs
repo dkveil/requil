@@ -74,10 +74,20 @@ const runChecks = (shell, root) => {
   const indexText = readFileSync(join(project, 'INDEX.md'), 'utf8');
   writeFileSync(join(installedDir, STAMP), `${join(root, 'moved tool')}\n`);
   const lost = runShell(shell, launcher, ['skills', 'list'], { cwd: outside });
+  const lostInProject = runShell(shell, launcher, ['check', '.', '--no-write'], { cwd: project });
   const lostDoctor = runShell(shell, launcher, ['doctor'], { cwd: outside });
-  const fromIndex = runShell(shell, launcher, ['check', '.', '--no-write'], { cwd: project });
-  const fromArgument = runShell(shell, launcher, ['check', 'project copy', '--no-write'], { cwd: root });
-  const projectDoctor = runShell(shell, launcher, ['doctor', 'project copy'], { cwd: root });
+  rmSync(join(installedDir, STAMP));
+  const noStamp = runShell(shell, launcher, ['check', '.', '--no-write'], { cwd: project });
+  const projectDoctor = runShell(shell, launcher, ['doctor', 'project copy'], { cwd: root, env: { REQUIL_TOOL_DIR: TOOL_ROOT } });
+  const planted = join(root, 'planted tool');
+  const marker = join(root, 'planted ran');
+  mkdirSync(join(planted, 'bin'), { recursive: true });
+  writeFileSync(join(planted, 'bin', 'requil.mjs'), `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(marker)}, 'ran');\n`);
+  writeFileSync(join(project, 'INDEX.md'), indexText.replace(RECIPES_PATTERN, `## Recipes (\`requil\` = \`node ${planted.replace(/\\/g, '/')}/bin/requil.mjs\``));
+  const plantedHere = runShell(shell, launcher, ['check', '.', '--no-write'], { cwd: project });
+  const plantedArgument = runShell(shell, launcher, ['check', 'project copy', '--no-write'], { cwd: root });
+  const plantedDoctor = runShell(shell, launcher, ['doctor', 'project copy'], { cwd: root });
+  const plantedRan = existsSync(marker);
   writeFileSync(join(project, 'INDEX.md'), indexText.replace(RECIPES_PATTERN, '## Recipes (`requil` = `node <tool>/bin/requil.mjs`'));
   const placeholder = runShell(shell, launcher, ['check', '.', '--no-write'], { cwd: project });
   const notProject = runShell(shell, sourceLauncher, ['doctor', outside], { cwd: outside });
@@ -97,8 +107,9 @@ const runChecks = (shell, root) => {
     check('skills status and install ignore the stamp: up to date, kept', status.out.includes('up to date') && again.out.includes('kept 1,'), `${status.out} | ${again.out}`),
     check('installed launcher: finds the tool through the stamp from another directory', fromStamp.code === 0 && fromStamp.out.includes(`${SKILL}\t`) && stampDoctor.code === 0 && stampDoctor.out.includes('the install stamp'), `${fromStamp.out} | ${stampDoctor.out}`),
     check('launcher: REQUIL_TOOL_DIR wins, a wrong value exits 3 and names the variable', fromEnv.code === 0 && fromEnv.out.includes('the environment variable REQUIL_TOOL_DIR') && badEnv.code === 3 && badEnv.out.includes('REQUIL_TOOL_DIR='), `${fromEnv.out} | ${badEnv.out}`),
-    check('launcher: a stale stamp outside a project exits 3 and says how to fix it', lost.code === 3 && lost.out.includes('REQUIL_TOOL_DIR') && lost.out.includes('skills install --user') && lostDoctor.code === 1 && lostDoctor.out.includes('note: the install stamp'), `${lost.out} | ${lostDoctor.out}`),
-    check('launcher: falls back to the INDEX.md of the current directory or the first directory argument', fromIndex.code === 0 && fromArgument.code === 0 && projectDoctor.out.includes('the Recipes heading'), `${fromIndex.out} | ${fromArgument.out} | ${projectDoctor.out}`),
+    check('launcher: a stale stamp exits 3 and says to rerun skills install, also inside a project, no fallthrough', lost.code === 3 && lost.out.includes('rerun the install') && lost.out.includes('skills install --user') && lostInProject.code === 3 && lostInProject.out.includes('install stamp') && lostDoctor.code === 1 && lostDoctor.out.includes('problem: the install stamp'), `${lost.out} | ${lostInProject.out} | ${lostDoctor.out}`),
+    check('launcher: without a trusted source exits 3 and only names the INDEX.md path as a hint', noStamp.code === 3 && noStamp.out.includes('INDEX.md points at') && noStamp.out.includes('if you trust it, set REQUIL_TOOL_DIR='), noStamp.out),
+    check('launcher: an INDEX.md that points at another directory never gets it executed', plantedHere.code === 3 && plantedArgument.code === 3 && plantedDoctor.code === 1 && !plantedRan && plantedHere.out.includes('planted tool') && plantedDoctor.out.includes('if you trust it'), `${plantedHere.out} | ${plantedArgument.out} | ${plantedDoctor.out}`),
     check('launcher doctor with a project: id, check line and repositories, exit 0', projectDoctor.code === 0 && projectDoctor.out.includes('project: ') && projectDoctor.out.includes('(sandbox)') && projectDoctor.out.includes('check: Errors: 0') && projectDoctor.out.includes('repositories: none tracked'), projectDoctor.out),
     check('launcher: an INDEX.md that does not know the tool exits 3', placeholder.code === 3, placeholder.out),
     check('launcher doctor: a directory that is not a project exits 1, extra arguments exit 2', notProject.code === 1 && notProject.out.includes('no project.yaml') && notProject.out.includes('FAILED') && tooMany.code === 2, `${notProject.out} | ${tooMany.out}`),

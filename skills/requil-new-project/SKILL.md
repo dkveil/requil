@@ -5,7 +5,7 @@ description: Sets up a new Requil project (from a template, as a copy of another
 
 # requil-new-project: new project and kinds
 
-`requil` = `sh <skill>/scripts/requil.sh`, where `<skill>` is the folder of this `SKILL.md`: the launcher finds the tool (the `requil` directory with `bin/requil.mjs`) and runs `node <tool>/bin/requil.mjs` with the same arguments. Before the project exists there is no `INDEX.md` to find it through, so run `sh <skill>/scripts/requil.sh doctor` first: it prints the tool directory (`<tool>` below) or says what to set (exit code 3 of the launcher means no tool was found). In the Requil repository the tool sits next to `templates/`, `examples/` and `projects/`.
+`requil` = `sh <skill>/scripts/requil.sh`, where `<skill>` is the folder of this `SKILL.md`: the launcher finds the tool (the `requil` directory with `bin/requil.mjs`) and runs `node <tool>/bin/requil.mjs` with the same arguments. Run `sh <skill>/scripts/requil.sh doctor` first: it prints the tool directory (`<tool>` below) or says what to set (exit code 3 of the launcher means no tool was found). In the Requil repository the tool sits next to `templates/`, `examples/` and `projects/`.
 
 ## 1. Where and how
 

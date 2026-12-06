@@ -27,16 +27,17 @@ A skill folder is self-contained: copied or linked anywhere, it works. Add a scr
 
 ## The launcher
 
-`scripts/requil.sh` finds the tool and runs `node <tool>/bin/requil.mjs "$@"`. It is POSIX `sh` (macOS, Linux, Git Bash on Windows) and needs only `node` and `git`. It looks for the tool in this order:
+`scripts/requil.sh` finds the tool and runs `node <tool>/bin/requil.mjs "$@"`. It is POSIX `sh` (macOS, Linux, Git Bash on Windows) and needs only `node` and `git`. It runs only a tool from a trusted source, in this order, and the first source that is set decides:
 
-1. the environment variable `REQUIL_TOOL_DIR` (a wrong value is an error, not a fallthrough);
-2. the stamp `.requil-tool` in the skill folder: one line with the absolute path of the tool, written by `skills install` into every copied skill (not into a linked one);
-3. the skill folder itself when it sits in a Requil repository (`skills/<id>/` next to `requil/`), which covers linked installs and the repository;
-4. the "Recipes" heading of `INDEX.md` in the first directory argument that has one, or in the current directory.
+1. the environment variable `REQUIL_TOOL_DIR` (a wrong value is an error);
+2. the stamp `.requil-tool` in the skill folder: one line with the absolute path of the tool, written by `skills install` into every copied skill (not into a linked one). A stamp whose path is gone is an error that says to rerun `skills install`, not a step to the next source;
+3. the skill folder itself when it sits in a Requil repository (`skills/<id>/` next to `requil/`), which covers linked installs and the repository. A folder inside a `.claude` or `.agents` skills directory never counts.
 
-Exit codes: the tool's own code; `3` when no tool was found (with a line saying what to set); `4` when `node` is not on the path.
+Project content never chooses the tool: a project folder is data and can come from anywhere. When no source resolves, the launcher fails closed with exit code 3. If the project's `INDEX.md` (the first directory argument that has one, or the current directory) names a tool in its "Recipes" heading, the error prints that path as a hint (`INDEX.md points at <path>; if you trust it, set REQUIL_TOOL_DIR=<path>`) and never runs it.
 
-`sh scripts/requil.sh doctor [project dir]` prints the tool directory and how it was found, the tool version and commit, the node version against the requirement (`engines.node` of the tool's `package.json`, else that of the Vite it builds with), whether the dependencies are installed, and for a project (the argument, or the current directory when it has `project.yaml`) its id, the `check --no-write` result line and the tracked repositories with their checkout found or missing. It ends with `OK: ready` (exit 0) or `FAILED: N problem(s)` (exit 1) after one `problem:` line per missing piece with the fix; wrong usage exits 2. It is the first thing to run on a new machine.
+Exit codes: the tool's own code; `3` when no trusted tool was found (with a line saying what to set); `4` when `node` is not on the path.
+
+`sh scripts/requil.sh doctor [project dir]` prints the tool directory and how it was found, the tool version and commit, the node version against the requirement (`engines.node` of the tool's `package.json`, else that of the Vite it builds with), whether the dependencies are installed, and for a project (the argument, or the current directory when it has `project.yaml`) its id, the `check --no-write` result line and the tracked repositories with their checkout found or missing. It resolves the tool the same way (a stale stamp or a tool only named by `INDEX.md` is a `problem:` line with the same hint). It ends with `OK: ready` (exit 0) or `FAILED: N problem(s)` (exit 1) after one `problem:` line per missing piece with the fix; wrong usage exits 2. It is the first thing to run on a new machine.
 
 The copies are identical: edit `requil-read/scripts/requil.sh`, copy it over the others (`for d in */scripts; do [ "$d" = requil-read/scripts ] || cp requil-read/scripts/requil.sh "$d/"; done` in `skills/`), keep the executable bit (`git update-index --chmod=+x`). `npm run test:skills` fails when the copies differ.
 
@@ -69,5 +70,5 @@ node bin/requil.mjs skills status --project <dir> --agent all
 - `install` copies the folders and writes the stamp `.requil-tool` (the absolute path of the tool that ran the install) into each copy, also into the ones it keeps, so running it again from a moved tool refreshes the stamps. `--link` creates a link instead (a junction on Windows), so the installed skill follows the repository and the launcher finds the tool next to it; no stamp is written. Names after the options limit the run to those skills.
 - Each target folder keeps `.requil-skills.json` with the content hashes of the last install. `status` compares every file of a skill except the stamp and prints `up to date`, `behind` (an older install that was not edited since), `differs` (edited, or installed some other way) or `missing`.
 - `install` creates missing skills, updates `behind` ones and keeps `up to date` ones. It refuses a skill that `differs`, writes nothing and exits with code 1; add `--force` to overwrite. `--dry-run` prints the plan and writes nothing.
-- By hand: copy or link the skill folders into `~/.claude/skills/` (global) or into a project's `.claude/skills/`. A link works on Linux, macOS and Git Bash; on Windows without administrator rights use a junction: `mklink /J %USERPROFILE%\.claude\skills\requil-read <repo>\skills\requil-read`. A copy made by hand has no stamp: set `REQUIL_TOOL_DIR`, or rely on the `INDEX.md` of the project. Any other agent reads `SKILL.md` directly.
+- By hand: copy or link the skill folders into `~/.claude/skills/` (global) or into a project's `.claude/skills/`. A link works on Linux, macOS and Git Bash; on Windows without administrator rights use a junction: `mklink /J %USERPROFILE%\.claude\skills\requil-read <repo>\skills\requil-read`. A copy made by hand has no stamp: set `REQUIL_TOOL_DIR`. Any other agent reads `SKILL.md` directly.
 - After installing on a new machine: `sh ~/.claude/skills/requil-read/scripts/requil.sh doctor <project dir>`.

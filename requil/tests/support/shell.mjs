@@ -24,7 +24,7 @@ export const findShell = () => {
   return candidate && works(candidate) ? candidate : null;
 };
 
-const PATH_VARIABLES = ['REQUIL_TOOL_DIR', 'REQUIL_MAP_DIR'];
+const PATH_VARIABLES = ['REQUIL_TOOL_DIR', 'REQUIL_MAP_DIR', 'REQUIL_APP_ROOT'];
 
 const cleanEnv = (env) => {
   const base = { ...process.env };

@@ -18,7 +18,7 @@ MAP_PROBLEM=
 TOOL=
 TOOL_SOURCE=
 TOOL_PROBLEM=
-NOTES=
+LOCAL_TRACKED=
 PROBLEMS=0
 
 NODE_INFO='
@@ -92,13 +92,43 @@ expand_path() {
 }
 
 find_app_root() {
-  command -v git >/dev/null 2>&1 || return 1
-  APP_ROOT=$(git -C "$script_dir" rev-parse --show-toplevel 2>/dev/null) || APP_ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
+  if [ -n "${REQUIL_APP_ROOT:-}" ]; then
+    APP_ROOT=$(abs_dir "$REQUIL_APP_ROOT") || return 1
+  else
+    command -v git >/dev/null 2>&1 || return 1
+    APP_ROOT=$(git -C "$script_dir" rev-parse --show-toplevel 2>/dev/null) || return 1
+  fi
   LOCAL_FILE=$APP_ROOT/$LOCAL_FILE_NAME
+  LOCAL_TRACKED=
+  if [ -f "$LOCAL_FILE" ] && git -C "$APP_ROOT" ls-files --error-unmatch -- "$LOCAL_FILE_NAME" >/dev/null 2>&1; then
+    LOCAL_TRACKED=yes
+  fi
+}
+
+app_root_problem() {
+  if [ -n "${REQUIL_APP_ROOT:-}" ]; then
+    say "REQUIL_APP_ROOT=$REQUIL_APP_ROOT is not a directory; set it to the root of the application repository"
+    return
+  fi
+  say "no git repository around $script_dir; keep the requil-sync folder inside the application repository, or set REQUIL_APP_ROOT to its root"
+}
+
+tracked_warning() {
+  say "$LOCAL_FILE is tracked by git, so it is ignored; untrack it: git -C \"$APP_ROOT\" rm --cached $LOCAL_FILE_NAME, then run: sh $0 init"
+}
+
+index_hint() {
+  [ -f "$1/INDEX.md" ] || return 1
+  relative=$(sed -n 's/^## Recipes (`requil` = `node \(.*\)\/bin\/requil\.mjs`.*/\1/p' "$1/INDEX.md" | head -n 1)
+  case $relative in
+    '' | '<tool>') return 1 ;;
+    /* | [A-Za-z]:*) say "$relative" ;;
+    *) join_path "$1" "$relative" ;;
+  esac
 }
 
 local_value() {
-  [ -f "$LOCAL_FILE" ] || return 0
+  [ -f "$LOCAL_FILE" ] && [ -z "$LOCAL_TRACKED" ] || return 0
   found=
   while IFS= read -r line || [ -n "$line" ]; do
     line=${line%"$cr"}
@@ -140,18 +170,6 @@ pick() {
   return 1
 }
 
-index_tool() {
-  [ -f "$1/INDEX.md" ] || return 1
-  relative=$(sed -n 's/^## Recipes (`requil` = `node \(.*\)\/bin\/requil\.mjs`.*/\1/p' "$1/INDEX.md" | head -n 1)
-  case $relative in
-    '' | '<tool>') return 1 ;;
-    /* | [A-Za-z]:*) candidate=$relative ;;
-    *) candidate=$(join_path "$1" "$relative") ;;
-  esac
-  [ -f "$candidate/bin/requil.mjs" ] || return 1
-  abs_dir "$candidate"
-}
-
 resolve_map() {
   fix="set REQUIL_MAP_DIR in $LOCAL_FILE (sh $0 init creates it) or export REQUIL_MAP_DIR=<path to the map project>"
   if ! pick REQUIL_MAP_DIR "$DEFAULT_MAP_DIR"; then
@@ -175,24 +193,19 @@ resolve_tool() {
       TOOL_SOURCE=$PICKED_FROM
       return 0
     fi
-    if [ "$PICKED_KIND" = explicit ]; then
-      TOOL_PROBLEM="$PICKED (from $PICKED_FROM) has no bin/requil.mjs; $fix"
-      return 1
-    fi
-    NOTES="$NOTES
-note: the default tool path $DEFAULT_TOOL_DIR does not exist on this machine"
+    TOOL_PROBLEM="$PICKED (from $PICKED_FROM) has no bin/requil.mjs; $fix"
+  else
+    TOOL_PROBLEM="no Requil tool is set; $fix"
   fi
-  if [ -n "$MAP" ] && found=$(index_tool "$MAP"); then
-    TOOL=$found
-    TOOL_SOURCE="the Recipes heading of $MAP/INDEX.md"
-    return 0
+  if [ -n "$MAP" ] && hint=$(index_hint "$MAP"); then
+    TOOL_PROBLEM="$TOOL_PROBLEM. $MAP/INDEX.md points at $hint; if you trust it, set REQUIL_TOOL_DIR=$hint"
   fi
-  TOOL_PROBLEM="no Requil tool is set; $fix"
   return 1
 }
 
 resolve_all() {
-  find_app_root || fail "no git repository around $script_dir; keep the requil-sync folder inside the application repository" 3
+  find_app_root || fail "$(app_root_problem)" 3
+  [ -z "$LOCAL_TRACKED" ] || printf 'requil-sync.sh: warning: %s\n' "$(tracked_warning)" >&2
   resolve_map || fail "$MAP_PROBLEM" 3
   resolve_tool || fail "$TOOL_PROBLEM" 3
   has_node || fail 'node is not on PATH; install Node.js and open a new shell' 4
@@ -201,6 +214,8 @@ resolve_all() {
 local_file_state() {
   if [ ! -f "$LOCAL_FILE" ]; then
     say "local file: $LOCAL_FILE (absent)"
+  elif [ -n "$LOCAL_TRACKED" ]; then
+    problem "$(tracked_warning)"
   elif git -C "$APP_ROOT" check-ignore -q "$LOCAL_FILE_NAME"; then
     say "local file: $LOCAL_FILE (present, git-ignored)"
   else
@@ -252,11 +267,16 @@ map_report() {
 doctor() {
   [ $# -eq 0 ] || fail "$USAGE" 2
   if ! find_app_root; then
-    problem "no git repository around $script_dir; keep the requil-sync folder inside the application repository"
+    problem "$(app_root_problem)"
     say "FAILED: $PROBLEMS problem(s)"
     return 1
   fi
   say "application repository: $APP_ROOT (tracked as $REPO_ID in the map project $PROJECT_ID)"
+  if [ -n "${REQUIL_APP_ROOT:-}" ]; then
+    say '  from the environment variable REQUIL_APP_ROOT'
+  else
+    say '  the git repository that holds this script'
+  fi
   local_file_state
   if resolve_map; then
     say "map: $MAP"
@@ -270,7 +290,6 @@ doctor() {
   else
     problem "$TOOL_PROBLEM"
   fi
-  [ -z "$NOTES" ] || say "${NOTES#?}"
   if ! has_node; then
     problem 'node is not on PATH; install Node.js and open a new shell'
   elif [ -n "$TOOL" ]; then
@@ -287,7 +306,7 @@ doctor() {
 
 init() {
   [ $# -eq 0 ] || fail "$USAGE" 2
-  find_app_root || fail "no git repository around $script_dir; keep the requil-sync folder inside the application repository" 3
+  find_app_root || fail "$(app_root_problem)" 3
   if [ -f "$LOCAL_FILE" ]; then
     say "kept $LOCAL_FILE (it exists)"
   else
