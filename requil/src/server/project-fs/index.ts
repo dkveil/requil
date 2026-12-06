@@ -19,3 +19,4 @@ export { readKind } from './kind-file';
 export { changeTabGroup, createView, deleteView, duplicateView, setViewOrder, updateView, type ViewWriteResult } from './view-files';
 export { conceptEditError, createConcept, deleteConcept, updateConcept, type ConceptWriteResult } from './concept-files';
 export { createAreaConcept, stageAreaConcept, type AreaConceptStaging, type AreaConceptWriteResult } from './area-concept';
+export { stageAreaStage, writeAreaStage, type AreaStageStaging, type AreaStageWriteResult } from './area-stage';

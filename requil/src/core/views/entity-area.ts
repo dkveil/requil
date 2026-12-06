@@ -1,4 +1,4 @@
-import { collectArea } from '@core/concepts';
+import { collectArea, createPlanResolver } from '@core/concepts';
 import { childIds, childrenField, readPath, titleFieldOf } from '@core/data';
 import type { AreaNodeInput, Bundle, Entity } from '@core/model';
 import { parseTreeViewConfig } from './tree-view.schema';
@@ -22,16 +22,30 @@ export const entityTitle = (bundle: Bundle, entity: Entity) => {
   return typeof title === 'string' && title.trim() ? title.trim() : entity.id;
 };
 
-export const collectEntityArea = (bundle: Bundle, kind: string, id: string): EntityArea | null => {
+type AreaBoundary = (entity: Entity) => boolean;
+
+const collectWith = (bundle: Bundle, kind: string, id: string, boundaryOf: (bundle: Bundle, kind: string) => AreaBoundary): EntityArea | null => {
   const entities = bundle.entities[kind] ?? [];
   const entry = entities.find((entity) => entity.id === id);
   if (!entry) return null;
   const byId = new Map(entities.map((entity) => [entity.id, entity]));
   const field = childrenField(bundle, kind);
-  const scopeFields = scopeFieldsOf(bundle, kind);
   const childrenOf = (entity: Entity) => (field ? childIds(entity, field).flatMap((childId) => byId.get(childId) ?? []) : []);
-  const isBoundary = (entity: Entity) => scopeFields.some((scope) => readPath(entity.data, scope) === true);
-  const { members, nested } = collectArea({ entry, childrenOf, isBoundary });
+  const { members, nested } = collectArea({ entry, childrenOf, isBoundary: boundaryOf(bundle, kind) });
   const toInput = (entity: Entity): AreaNodeInput => ({ kind, id: entity.id });
   return { entry: toInput(entry), members: members.map(toInput), nested, title: entityTitle(bundle, entry) };
 };
+
+const scopeBoundary = (bundle: Bundle, kind: string): AreaBoundary => {
+  const scopeFields = scopeFieldsOf(bundle, kind);
+  return (entity) => scopeFields.some((scope) => readPath(entity.data, scope) === true);
+};
+
+const planBoundary = (bundle: Bundle): AreaBoundary => {
+  const resolve = createPlanResolver(bundle);
+  return (entity) => !!resolve([entity.data]);
+};
+
+export const collectEntityArea = (bundle: Bundle, kind: string, id: string): EntityArea | null => collectWith(bundle, kind, id, scopeBoundary);
+
+export const collectEntityPlanArea = (bundle: Bundle, kind: string, id: string): EntityArea | null => collectWith(bundle, kind, id, planBoundary);

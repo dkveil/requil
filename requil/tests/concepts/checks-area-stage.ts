@@ -1,0 +1,119 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { buildBundle } from '@core/bundle';
+import { AREA_ORDER_CODE, checkAreaOrder, createPlanResolver, planAreaStage } from '@core/concepts';
+import { loadProject, writeAreaStage } from '@server/project-fs';
+import { call, withApi } from './api-harness';
+import { AREA_FILES } from './area-sample';
+import { type Check, PROJECT_ID, withSample } from './sample-project';
+import { STAGED_FILES } from './staged-sample';
+
+const lines = (...parts: string[]) => `${parts.join('\n')}\n`;
+
+const SHOP = { kind: 'step', id: 'shop' };
+
+const read = (dir: string, file: string) => (existsSync(join(dir, file)) ? readFileSync(join(dir, file), 'utf8') : '');
+
+const snapshot = (dir: string) => ['entities/step', 'concepts'].map((folder) => readdirSync(join(dir, folder)).map((file) => `${file}:${read(dir, `${folder}/${file}`)}`).join('|')).join('#');
+
+const checkPlanner = (): Check[] => {
+  const bundle = buildBundle(AREA_FILES, '');
+  const newStage = planAreaStage(bundle, { entry: SHOP, target: { concept: 'lending', newStage: 'Sprint 1' } });
+  const concept = planAreaStage(bundle, { entry: SHOP, target: { concept: 'lending' } });
+  const fresh = planAreaStage(bundle, { entry: SHOP, name: 'Shop', target: { conceptName: 'Checkout' } });
+  const removal = planAreaStage(bundle, { entry: SHOP, remove: true });
+  const missing = planAreaStage(bundle, { entry: { kind: 'step', id: 'ghost' }, target: { concept: 'lending' } });
+  const staged = planAreaStage(buildBundle({ ...STAGED_FILES, ...AREA_FILES, 'concepts/library.yaml': STAGED_FILES['concepts/library.yaml'] ?? '' }, ''), { entry: SHOP, target: { concept: 'library', stage: 'basics' } });
+  return [
+    {
+      label: 'planAreaStage: a new stage at the end of an existing concept',
+      ok: newStage.plan?.plannedBy === 'lending/sprint-1' && newStage.plan.stage?.isNew === true && newStage.plan.stages?.at(-1)?.features.length === 0,
+      detail: JSON.stringify(newStage),
+    },
+    { label: 'planAreaStage: a concept without a stage writes the concept id', ok: concept.plan?.plannedBy === 'lending' && concept.plan.stages == null, detail: JSON.stringify(concept) },
+    { label: 'planAreaStage: a new concept gets a slug id', ok: fresh.plan?.concept?.isNew === true && fresh.plan.plannedBy === 'checkout', detail: JSON.stringify(fresh) },
+    { label: 'planAreaStage: an existing stage creates nothing', ok: staged.plan?.plannedBy === 'library/basics' && staged.plan.stages == null && staged.plan.isChange, detail: JSON.stringify(staged) },
+    { label: 'planAreaStage: removing without an own plan is refused', ok: removal.error != null && removal.error.includes('no plan of its own'), detail: JSON.stringify(removal) },
+    { label: 'planAreaStage: a step without a file is refused', ok: missing.error != null, detail: JSON.stringify(missing) },
+  ];
+};
+
+const checkResolverNearest = (): Check[] => {
+  const bundle = buildBundle({ ...STAGED_FILES, ...AREA_FILES, 'entities/step/receipt.md': lines('---', 'id: receipt', 'name: Receipt', 'plannedBy: library/basics', '---') }, '');
+  const resolve = createPlanResolver(bundle);
+  const data = (id: string) => bundle.entities.step?.find((entity) => entity.id === id)?.data;
+  const plan = resolve([data('receipt'), data('pay'), data('shop')]);
+  return [{ label: 'plan: an own plannedBy wins over an ancestor switch (nearest wins)', ok: plan?.source === 'plannedBy' && plan.isStart && plan.stageId === 'basics', detail: JSON.stringify(plan) }];
+};
+
+const checkOrder = (): Check[] => {
+  const files = {
+    ...STAGED_FILES,
+    ...AREA_FILES,
+    'concepts/library.yaml': STAGED_FILES['concepts/library.yaml'] ?? '',
+    'entities/step/shop.md': lines('---', 'id: shop', 'name: Shop', 'plannedBy: library/reminders', 'kids: [cart, pay]', '---'),
+    'entities/step/cart.md': lines('---', 'id: cart', 'name: Cart', 'plannedBy: library/basics', '---'),
+    'entities/step/pay.md': lines('---', 'id: pay', 'name: Pay', 'kids: [receipt]', '---'),
+  };
+  const findings = checkAreaOrder(buildBundle(files, ''));
+  return [{ label: 'check: a plannedBy area in an earlier stage than its plannedBy parent is a warning', ok: findings.length === 1 && findings[0]?.code === AREA_ORDER_CODE && findings[0].id === 'cart', detail: JSON.stringify(findings) }];
+};
+
+const checkWrite = () =>
+  withSample((dir): Check[] => {
+    const result = writeAreaStage(dir, { entry: SHOP, concept: 'lending', newStage: 'Sprint 1' });
+    const lending = loadProject(dir).concepts.find((candidate) => candidate.id === 'lending');
+    const step = read(dir, 'entities/step/shop.md');
+    const removed = writeAreaStage(dir, { entry: SHOP, remove: true });
+    return [
+      { label: 'area plan write: plannedBy on the first step', ok: step.includes('plannedBy: lending/sprint-1'), detail: step },
+      { label: 'area plan write: the new stage is appended with no features', ok: lending?.stages?.at(-1)?.id === 'sprint-1' && lending.stages.at(-1)?.features.length === 0 && lending.features.join(',') === 'loans,reminders', detail: JSON.stringify(lending) },
+      { label: 'area plan write: the result lists the concept file and the step', ok: result.error == null && result.written.join(',') === 'concepts/lending.yaml,entities/step/shop.md', detail: JSON.stringify(result.written) },
+      { label: 'area plan write: remove clears the own plannedBy', ok: removed.error == null && !read(dir, 'entities/step/shop.md').includes('plannedBy'), detail: read(dir, 'entities/step/shop.md') },
+    ];
+  }, AREA_FILES);
+
+const checkNewConcept = () =>
+  withSample((dir): Check[] => {
+    const result = writeAreaStage(dir, { entry: SHOP, name: 'Shop', conceptName: 'Checkout', newStage: 'Stage 1' });
+    const checkout = loadProject(dir).concepts.find((candidate) => candidate.id === 'checkout');
+    return [
+      {
+        label: 'area plan write: a new concept with a new stage and no features',
+        ok: result.error == null && checkout?.stages?.[0]?.id === 'stage-1' && !checkout.features.length && read(dir, 'entities/step/shop.md').includes('plannedBy: checkout/stage-1'),
+        detail: JSON.stringify({ result, checkout }),
+      },
+    ];
+  }, AREA_FILES);
+
+const checkRefusal = () =>
+  withSample((dir): Check[] => {
+    const before = snapshot(dir);
+    const result = writeAreaStage(dir, { entry: SHOP, concept: 'lending', stage: 'nope' });
+    return [{ label: 'area plan write: an unknown stage is a 400 and writes nothing', ok: result.error != null && result.plan == null && result.status === 400 && snapshot(dir) === before, detail: JSON.stringify(result) }];
+  }, AREA_FILES);
+
+const checkRoute = () =>
+  withSample(async (dir): Promise<Check[]> =>
+    withApi(dir, async (base) => {
+      const url = `${base}/${PROJECT_ID}/area-plan`;
+      const planned = await call(url, 'POST', { entry: SHOP, concept: 'lending' });
+      const refused = await call(url, 'POST', { entry: SHOP, concept: 'nope' });
+      const malformed = await call(url, 'POST', { concept: 'lending' });
+      return [
+        { label: 'POST /area-plan: 200 and plannedBy written', ok: planned.status === 200 && read(dir, 'entities/step/shop.md').includes('plannedBy: lending'), detail: JSON.stringify(planned) },
+        { label: 'POST /area-plan: an unknown concept is a 400', ok: refused.status === 400 && !!refused.body.error, detail: JSON.stringify(refused) },
+        { label: 'POST /area-plan: a malformed body is a 400', ok: malformed.status === 400 },
+      ];
+    }),
+  AREA_FILES);
+
+export const areaStageChecks = async (): Promise<Check[]> => [
+  ...checkPlanner(),
+  ...checkResolverNearest(),
+  ...checkOrder(),
+  ...(await checkWrite()),
+  ...(await checkNewConcept()),
+  ...(await checkRefusal()),
+  ...(await checkRoute()),
+];

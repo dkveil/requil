@@ -29,11 +29,13 @@ export {
 } from './plan-area-concept';
 export { planAreaTarget, type AreaRestage, type AreaTarget, type AreaTargetConcept, type AreaTargetStage, type PlannedTarget } from './plan-area-target';
 export { AREA_ORDER_CODE, checkAreaOrder } from './check-area-order';
+export { planAreaStage, type AreaStagePlan, type AreaStagePlanResult, type AreaStageRequest } from './plan-area-stage';
 export {
   countPlans,
   createPlanResolver,
   evidenceLines,
   isBuiltNode,
+  PLANNED_BY_KEY,
   type EvidenceLine,
   type NodePlan,
   type PlanConceptCount,

@@ -13,6 +13,7 @@ export type EditorField = {
   description?: string;
   placeholder?: string;
   links?: boolean;
+  suggestions?: string[];
   options: EditorOption[];
 };
 

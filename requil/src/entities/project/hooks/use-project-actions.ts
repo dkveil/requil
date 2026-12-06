@@ -29,6 +29,7 @@ export const useProjectActions = (): ProjectActions =>
       moveView: state.moveView,
       createConcept: state.createConcept,
       createAreaConcept: state.createAreaConcept,
+      planArea: state.planArea,
       updateConcept: state.updateConcept,
       deleteConcept: state.deleteConcept,
       fetchConceptBrief: state.fetchConceptBrief,

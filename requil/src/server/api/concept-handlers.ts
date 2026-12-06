@@ -1,11 +1,11 @@
 import path from 'node:path';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { buildConceptBrief, findStage } from '@core/concepts';
-import type { ConceptBrief, CreatedAreaConcept, CreatedConcept } from '@core/model';
+import type { ConceptBrief, CreatedAreaConcept, CreatedConcept, PlannedArea } from '@core/model';
 import { readJsonBody, sendJson } from '@server/http';
-import { createAreaConcept, createConcept, deleteConcept, loadProject, readProjectFiles, updateConcept, type ConceptWriteResult } from '@server/project-fs';
+import { createAreaConcept, createConcept, deleteConcept, loadProject, readProjectFiles, updateConcept, writeAreaStage, type ConceptWriteResult } from '@server/project-fs';
 import type { ApiHost } from './api-host.types';
-import { ConceptPatchSchema, CreateAreaConceptInputSchema, CreateConceptInputSchema } from './api-schemas';
+import { ConceptPatchSchema, CreateAreaConceptInputSchema, CreateConceptInputSchema, PlanAreaInputSchema } from './api-schemas';
 import { scheduleIndexRefresh } from './index-refresh';
 import { resolveProjectDir } from './project-handlers';
 import { markServerWrite } from './server-writes';
@@ -87,4 +87,17 @@ export const postAreaConceptRoute = async (params: ConceptsRouteParams, request:
   if (result.error != null) return sendJson(response, result.status, { error: result.error, written: result.written });
   const payload: CreatedAreaConcept = { id: result.id, switchId: result.switchId, stageId: result.stageId };
   return sendJson(response, CREATED_STATUS, payload);
+};
+
+export const postAreaPlanRoute = async (params: ConceptsRouteParams, request: IncomingMessage, response: ServerResponse) => {
+  const parsed = PlanAreaInputSchema.safeParse(await readJsonBody(request));
+  if (!parsed.success) return sendJson(response, 400, { error: parsed.error.message });
+  const dir = projectDirOf(params, response);
+  if (!dir) return;
+  const result = writeAreaStage(dir, parsed.data);
+  markServerWrite(result.written.map((file) => path.join(dir, file)));
+  if (result.written.length) scheduleIndexRefresh(dir);
+  if (result.error != null) return sendJson(response, result.status, { error: result.error, written: result.written });
+  const payload: PlannedArea = { conceptId: result.conceptId, stageId: result.stageId, plannedBy: result.plan.plannedBy, written: result.written };
+  return sendJson(response, OK_STATUS, payload);
 };

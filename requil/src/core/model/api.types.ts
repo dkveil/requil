@@ -41,6 +41,18 @@ export type CreateAreaConceptInput = {
 
 export type CreatedAreaConcept = { id: string; switchId: string; stageId: string | null };
 
+export type PlanAreaInput = {
+  entry: { kind: string; id: string };
+  name?: string;
+  concept?: string;
+  conceptName?: string;
+  stage?: string;
+  newStage?: string;
+  remove?: boolean;
+};
+
+export type PlannedArea = { conceptId: string | null; stageId: string | null; plannedBy: string | null; written: string[] };
+
 export type ConceptBrief = { text: string };
 
 export type LayoutState = Record<string, { positions: Record<string, Position> }>;

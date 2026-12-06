@@ -1,39 +1,49 @@
-import type { AreaConceptPlan } from '@core/concepts';
+import type { AreaStagePlan, NodePlan } from '@core/concepts';
+import type { AreaPlanRequest } from '../model/area-plan-request';
 
-type AreaPlanSummaryProps = { plan: AreaConceptPlan; switchKindName: string; nested: string[] };
+type AreaPlanSummaryProps = { request: AreaPlanRequest; plan: AreaStagePlan | null };
 
-const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+const quoted = (text: string) => `“${text}”`;
 
-const names = (items: { name: string }[]) => items.map((item) => `“${item.name}”`).join(', ');
+const planText = (plan: NodePlan) => (plan.stageName ? `${quoted(plan.stageName)} of ${quoted(plan.conceptName)}` : `${quoted(plan.conceptName)}, no stage yet`);
 
-const targetText = ({ concept, stage }: AreaConceptPlan) => {
-  const conceptText = concept.isNew ? `a new concept “${concept.name}”` : `concept “${concept.name}”`;
-  if (!stage) return `Goes into ${conceptText}, in no stage.`;
-  return `Goes into ${conceptText}, ${stage.isNew ? 'a new stage at the end' : 'stage'} “${stage.name}”.`;
+const stepsText = ({ steps, label }: AreaPlanRequest) => {
+  const below = steps - 1;
+  if (below <= 0) return `1 step: ${quoted(label)}.`;
+  return `${steps} steps: ${quoted(label)} and ${below} below it.`;
 };
 
-export const AreaPlanSummary = ({ plan, switchKindName, nested }: AreaPlanSummaryProps) => (
-  <ul className="bp-area-summary" aria-live="polite">
-    <li data-bp-summary="steps">{plural(plan.stepCount, 'step', 'steps')} in this area.</li>
-    <li data-bp-summary="switch">
-      {plan.areaSwitch.isNew
-        ? `A new ${switchKindName} “${plan.areaSwitch.name}” (${plan.areaSwitch.id}) is created, on by default, and becomes the condition of the first step.`
-        : `The first step already has the ${switchKindName} “${plan.areaSwitch.name}”; it is used and nothing new is created.`}
-    </li>
-    {!!plan.joined.length && <li data-bp-summary="joined">Already used inside the area, joining too: {names(plan.joined)}.</li>}
-    {!!plan.moves.length && (
-      <li data-bp-summary="moves">
-        Leaving another concept (a {switchKindName} belongs to one concept only): {plan.moves.map((move) => `“${move.name}” from “${move.conceptName}”`).join(', ')}.
+const todayText = ({ current, inheritedFrom }: AreaPlanRequest) => {
+  if (!current) return 'Today: not planned.';
+  if (current.isStart && current.source === 'switch') return `Today: its switch puts it into ${planText(current)}, and that wins over a plan written here.`;
+  if (current.isStart) return `Today: planned here as ${planText(current)}.`;
+  return `Today: inherits ${planText(current)}${inheritedFrom ? ` from ${quoted(inheritedFrom)}` : ''}.`;
+};
+
+const resultText = ({ concept, stage, isChange }: AreaStagePlan) => {
+  if (!concept) return null;
+  if (!isChange) return 'Nothing changes.';
+  const conceptText = concept.isNew ? `a new concept ${quoted(concept.name)}` : quoted(concept.name);
+  if (!stage) return `After: in ${conceptText}, no stage yet.`;
+  if (stage.isNew) return `After: a new stage ${quoted(stage.name)} at the end of ${conceptText}.`;
+  return `After: ${quoted(stage.name)} of ${conceptText}.`;
+};
+
+export const AreaPlanSummary = ({ request, plan }: AreaPlanSummaryProps) => {
+  const isSwitchLocked = request.current?.isStart && request.current.source === 'switch';
+  const result = plan ? resultText(plan) : null;
+  return (
+    <ul className="bp-area-summary" aria-live="polite">
+      <li data-bp-summary="steps">{stepsText(request)}</li>
+      {!!request.keepsOwn.length && (
+        <li data-bp-summary="keeps">
+          Keep their own plan: {request.keepsOwn.map((item) => `${quoted(item.label)} (${item.plan})`).join(', ')}.
+        </li>
+      )}
+      <li data-bp-summary="today" className={isSwitchLocked ? 'bp-area-warning' : undefined}>
+        {todayText(request)}
       </li>
-    )}
-    <li data-bp-summary="target">{targetText(plan)}</li>
-    {!!plan.restaged.length && (
-      <li data-bp-summary="restaged">Leaving another stage: {plan.restaged.map((item) => `“${item.name}” from “${item.fromStage}”`).join(', ')}.</li>
-    )}
-    {!!nested.length && (
-      <li data-bp-summary="nested" className="bp-area-warning">
-        Hiding this concept also hides: {nested.join(', ')}.
-      </li>
-    )}
-  </ul>
-);
+      {result && <li data-bp-summary="result">{result}</li>}
+    </ul>
+  );
+};

@@ -79,6 +79,8 @@
 .bp-dialog footer button.bp-primary{background:#18181b;border-color:#18181b;color:#fff}
 .bp-dialog footer button.bp-primary:hover:enabled{background:#27272a;color:#fff}
 .bp-dialog footer button:disabled{opacity:.6;cursor:not-allowed}
+.bp-dialog footer .bp-dialog-aside{margin-right:auto;border-color:transparent;padding-left:6px;padding-right:6px;color:#71717a}
+.bp-dialog footer .bp-dialog-aside:hover:enabled{border-color:transparent;color:#b91c1c}
 
 #bp-findings{position:fixed;left:16px;top:58px;z-index:4;width:min(440px,calc(100% - 32px));max-height:calc(100% - 130px);overflow:auto;background:#fff;border:1px solid #e4e4e7;border-radius:8px;box-shadow:0 8px 24px rgba(24,24,27,.08)}
 #bp-findings:focus,#bp-findings:focus-visible{outline:none}

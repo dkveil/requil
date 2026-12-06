@@ -80,3 +80,13 @@ export const CreateAreaConceptInputSchema = z.object({
   stage: z.string().optional(),
   newStage: z.string().optional(),
 });
+
+export const PlanAreaInputSchema = z.object({
+  entry: z.object({ kind: z.string(), id: z.string() }),
+  name: z.string().optional(),
+  concept: z.string().optional(),
+  conceptName: z.string().optional(),
+  stage: z.string().optional(),
+  newStage: z.string().optional(),
+  remove: z.boolean().optional(),
+});

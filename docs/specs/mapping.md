@@ -43,7 +43,10 @@ The common field `evidence` accepts `repo` in every entry: `{ repo: web, file: s
 
 ### `plannedBy`
 
-An optional common key on an entity or any nested object: `plannedBy: <concept>/<stage>` or `<concept>/<feature>` (or just `<concept>`). It records the plan an element came from after the element has been promoted from a feature into the baseline (see the procedure), so the link survives hiding or finishing the concept.
+An optional common key on an entity or any nested object: `plannedBy: <concept>/<stage>` or `<concept>/<feature>` (or just `<concept>`). It has two uses:
+
+- The lightweight way to plan a node and its subtree into a concept or a stage before anything is built: the `tree` view reads it on the node or its nearest ancestor ([concepts.md](concepts.md), "Planning an area of a tree"), so "this branch is stage 1" needs no switch. `<concept>` alone means "in the concept, no stage yet".
+- The trace left after promotion: it records the plan an element came from after the element has been promoted from a feature into the baseline (see the procedure), so the link survives hiding or finishing the concept.
 
 - Not a non-empty text: the error `planned-by-type`.
 - When the project has concepts: a concept id that does not exist, or a part that is neither a stage nor a feature of that concept, is the warning `planned-by-unknown` (a warning, because the origin is history and a concept may be reorganized later). A project without concepts (for example a separate production map) only gets the type check.

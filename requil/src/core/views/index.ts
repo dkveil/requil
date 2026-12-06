@@ -66,4 +66,4 @@ export type {
   TextBlockConfig,
 } from './details-config.schema';
 export { detailsConfigIssues, readDetailsConfig } from './read-details-config';
-export { collectEntityArea, entityTitle, type EntityArea } from './entity-area';
+export { collectEntityArea, collectEntityPlanArea, entityTitle, type EntityArea } from './entity-area';

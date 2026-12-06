@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { sendJson } from '@server/http';
 import type { ApiHost } from './api-host.types';
 import { parseApiRoute, type ApiRoute } from './api-route';
-import { deleteConceptRoute, getConceptBriefRoute, patchConceptRoute, postAreaConceptRoute, postConceptRoute } from './concept-handlers';
+import { deleteConceptRoute, getConceptBriefRoute, patchConceptRoute, postAreaConceptRoute, postAreaPlanRoute, postConceptRoute } from './concept-handlers';
 import { createEntityRoute, deleteEntityRoute, patchEntityRoute, postEntitiesRoute } from './entity-handlers';
 import { getPacksRoute, postProjectPackRoute } from './pack-handlers';
 import { getProject, getRegistry, postProject, putUiFile } from './project-handlers';
@@ -57,6 +57,9 @@ const dispatch = async (host: ApiHost, route: ApiRoute, request: IncomingMessage
   }
   if (route.name === 'concepts-from-area') {
     return method === 'POST' ? postAreaConceptRoute({ host, projectId: route.projectId }, request, response) : sendMethodNotAllowed(response);
+  }
+  if (route.name === 'area-plan') {
+    return method === 'POST' ? postAreaPlanRoute({ host, projectId: route.projectId }, request, response) : sendMethodNotAllowed(response);
   }
   if (route.name === 'concept') {
     const params = { host, projectId: route.projectId, conceptId: route.conceptId };

@@ -69,7 +69,7 @@ Documents point at concepts and stages like at entities ([format.md](format.md),
 | `concept-stage-feature-twice` | error | A feature is in more than one stage. |
 | `concept-stage-order` | error | A feature directly requires (switch `requires`) another feature of the same concept that sits in a later stage. |
 | `concept-stage-unplanned-dependency` | warning | A feature in a stage requires a feature of the same concept that is in no stage, while the concept has stages. |
-| `concept-stage-tree-order` | warning | An area of a tree sits in an earlier stage than the area it hangs under, and both belong to the same concept (`checkAreaOrder` in `@core/concepts`). An area here is an entity whose presence condition (`conditions.when`) is a switch of a concept; the area it hangs under is the nearest ancestor, through the `children` field of its kind, that has such a switch. A parent area in no stage counts as later than every stage. Because a tree reaches children only through visible parents, showing the map after the earlier stage would hide the child area together with its parent. The finding names the entity (`kind`, `id`) and the concept file. |
+| `concept-stage-tree-order` | warning | An area of a tree sits in an earlier stage than the area it hangs under, and both belong to the same concept (`checkAreaOrder` in `@core/concepts`). An area here is an entity with a plan of its own: a presence condition (`conditions.when`) that is a switch of a concept, or a `plannedBy` that points at the concept; the area it hangs under is the nearest ancestor, through the `children` field of its kind, that has a plan of its own. A parent area in no stage counts as later than every stage. Because a tree reaches children only through visible parents, showing the map after the earlier stage would hide the child area together with its parent (the same for switch and `plannedBy` areas). The finding names the entity (`kind`, `id`) and the concept file. |
 
 Features in no stage are simply not planned yet: on their own they give no finding.
 
@@ -106,6 +106,8 @@ A concept with stages can show the product as it would be after one of its stage
 - A stage id that no longer exists is ignored. A hidden concept stays fully hidden.
 - Without a choice the result is the same as before; with nothing hidden and nothing chosen the function returns the same state object.
 
+The mask works through switches. A `tree` view applies the same two choices to areas planned with `plannedBy` (own or inherited): such a node leaves the diagram and the index when its concept is hidden, or when a stage of its concept is chosen and the node is in a later stage or in no stage. Areas planned through a switch keep the switch behavior, and the legend counts keep covering the whole tree ([views/tree.md](views/tree.md)).
+
 ## Statuses
 
 `draft`, `accepted`, `in-progress`, `done`. The status is a description for people and agents, the tool attaches no logic to it. A concept created in the app starts as `draft`.
@@ -129,7 +131,30 @@ Code: `src/server/project-fs/concept-files.ts` (`createConcept`, `updateConcept`
 
 ## Planning an area of a tree
 
-A concept holds switches, and a node of a tree belongs to a switch only through its presence condition (the field named by `conditions.when` in `project.yaml`). A branch whose steps carry no condition has no switch, so it cannot be part of a concept until it gets one. The route below gives an area of a tree its switch and puts it into a concept, in one server operation. The app calls it from the `tree` view ("Plan this area…" in the row menu of the index, [views/tree.md](views/tree.md)).
+There are two ways to plan an area of a tree (a node and its subtree) into a concept and a stage. Both are offered by the same dialog of the `tree` view ("Plan this area…" in the row menu of the index, [views/tree.md](views/tree.md)) and by `requil concept area`.
+
+- `plannedBy` (the default): the first step of the area gets the common field `plannedBy: <concept>/<stage>`, or `<concept>` for "in the concept, no stage yet". Nothing else changes: no switch, no condition, and a stage may keep an empty `features` list. The plan resolver below reads it on the node or its nearest ancestor, so the whole branch follows, and a nested area with a plan of its own keeps it.
+- A switch: the area gets a switch entity, set as the condition of its first step, and the switch joins the concept. Only then can the concept show or hide the area in every view, not just in trees, so this is for areas that must be switchable.
+
+### Planning with `plannedBy`
+
+`POST /api/projects/<id>/area-plan` with the body:
+
+| Key | Meaning |
+| --- | --- |
+| `entry` | `{ kind, id }` of the first step of the area. It must be an entity with a file. |
+| `name` | Optional label of the area, the name of a new concept when `conceptName` is blank. |
+| `concept` | Optional id of an existing concept. |
+| `conceptName` | Optional name of a new concept. Not together with `concept`. A new concept needs a valid `switches.yaml`. |
+| `stage` | Optional id of an existing stage of the target concept. |
+| `newStage` | Optional name of a new stage appended at the end of the target concept, with no features. Not together with `stage`. |
+| `remove` | `true` clears the own `plannedBy` of the step; the other keys are ignored. |
+
+The planning is a pure function, `planAreaStage(bundle, request)` in `@core/concepts` (the target part is the same `planAreaTarget` as below, with no switches), shared by the app, the route and the CLI. It returns the value to write (`plannedBy`, or `null` to clear it), the previous value, the target concept and stage (new or existing), the stages of the concept with a new stage appended, and `isChange` (false when the value stays the same and nothing is created). The server validates everything before it writes (`stageAreaStage` in `src/server/project-fs/area-stage.ts`): the plan, the concept file and the new stages, and the patch of the step as `check` would. Then it writes the concept (`createConcept`, then `updateConcept` with the stages, or `updateConcept` with the stages for a new stage of an existing concept) and the step through the entity patch path (`writeAreaStage`). The answer is `200 { conceptId, stageId, plannedBy, written }`; an unchanged value writes nothing. Refusals (`400`, nothing written): the step has no entity file, the concept or the stage does not exist, both `concept` and `conceptName` or both `stage` and `newStage` are given, the new stage name is blank, a new concept in a project without `switches.yaml`, `remove` on a step without an own `plannedBy`. A later write that fails after an earlier one is a `500` that names the files already written, as below.
+
+### Planning with a switch
+
+A concept holds switches, and a node of a tree belongs to a switch only through its presence condition (the field named by `conditions.when` in `project.yaml`). A branch whose steps carry no condition has no switch, so it cannot be switched with a concept until it gets one. The route below gives an area of a tree its switch and puts it into a concept, in one server operation. The app calls it when "Also make this area switchable" is open in the dialog.
 
 `POST /api/projects/<id>/concepts-from-area` with the body:
 
@@ -155,17 +180,16 @@ The server then validates everything before it writes anything: the plan (a `400
 
 Refusals (`400`, nothing written): the project has no valid `switches.yaml` or no condition field; the name is empty; the first step has no entity file; its condition points at something that is not a switch; the concept or the stage does not exist; both `concept` and `conceptName`, or both `stage` and `newStage`, are given; the new stage name is blank; the new switch or the condition does not validate.
 
-The CLI makes the same write for agents, through the same planning and write functions (`stageAreaConcept` for a dry run, `createAreaConcept` for the write):
+The CLI makes the same writes for agents, through the same planning and write functions (`stageAreaStage` and `writeAreaStage` for `plannedBy`, `stageAreaConcept` and `createAreaConcept` with `--switch`):
 
 ```
-node bin/requil.mjs concept area <project dir> <kind/id> (--concept <id> | --name <name>) [--stage <id> | --new-stage <name>] [--set key=value ...] [--dry-run]
+node bin/requil.mjs concept area <project dir> <kind/id> [--concept <id> | --name <name>] [--stage <id> | --new-stage <name>] [--remove] [--dry-run]
+node bin/requil.mjs concept area <project dir> <kind/id> --switch (--concept <id> | --name <name>) [--stage <id> | --new-stage <name>] [--set key=value ...] [--dry-run]
 ```
 
-- The area is computed from the project files (`collectEntityArea` in `@core/views`): the entity and its descendants through the `children` field of its kind, stopping at descendants that start their own scope in a `tree` view of that kind (`scope.field` set to `true`); those are the nested areas.
-- `--name` puts the area into a new concept with that name, and names a new switch the same; `--concept` puts it into an existing concept, and a new switch is then named after the entity's title.
-- `--stage` and `--new-stage` choose an existing stage or a new stage at the end.
-- `--set key=value` fills fields of a new switch, as in `entity new`; a dotted key (`details.today=...`) fills a field inside an object.
-- `--dry-run` validates everything and prints the plan without writing: the steps in the area, the switch created or reused, the switches joining, those moving from other concepts and other stages, the target, and the nested areas hidden with it. Without it the command writes and prints the same lines and the written files.
+- Without `--switch` the command writes `plannedBy` on the entity. `--concept` picks an existing concept and `--name` creates one; without both the only concept of the project is used (more than one is a refusal). `--stage` and `--new-stage` choose an existing stage or a new one at the end; without them the area is in the concept with no stage yet. `--remove` clears the own `plannedBy`. The area is computed from the project files (`collectEntityPlanArea` in `@core/views`): the entity and its descendants through the `children` field of its kind, stopping at descendants with a plan of their own, which keep it. `--set` without `--switch` is a refusal.
+- With `--switch` the area is computed by `collectEntityArea`: the entity and its descendants, stopping at descendants that start their own scope in a `tree` view of that kind (`scope.field` set to `true`); those are the nested areas. `--name` puts the area into a new concept with that name, and names a new switch the same; `--concept` puts it into an existing concept, and a new switch is then named after the entity's title. `--set key=value` fills fields of a new switch, as in `entity new`; a dotted key (`details.today=...`) fills a field inside an object.
+- `--dry-run` validates everything and prints the plan without writing: for `plannedBy` the steps in the area, the value written and the previous one, the target and the nested areas that keep their own plan; with `--switch` the steps in the area, the switch created or reused, the switches joining, those moving from other concepts and other stages, the target, and the nested areas hidden with it. Without it the command writes and prints the same lines and the written files.
 - A refusal (the same as the route's) exits with 1 and the reason on stderr.
 
 There is no undo. Deleting the concept afterwards removes only the concept file: the switch entity and the condition on the first step stay, so the area keeps its switch and can go into another concept later.
@@ -203,9 +227,8 @@ The brief inlines only the files of the selected switches. The agent reads the r
 
 The `tree` view shows the plan and the built state on the nodes ([views/tree.md](views/tree.md), "Plan and built state"). The effective plan of a node is a pure function, `createPlanResolver(bundle)` in `@core/concepts`, applied to the node's data and the data of its ancestors in the tree, nearest first:
 
-1. The first switch of a presence condition (`conditions.when`) on the node or, failing that, on the nearest ancestor that has one whose switch belongs to a concept gives the concept and the stage that holds that switch (`stage` is empty when the switch is in no stage).
-2. Without such a switch, the `plannedBy` common field ([mapping.md](mapping.md)) of the node or, failing that, of the nearest ancestor that has one: `<concept>/<stage>` gives that stage, `<concept>/<feature>` the stage of that feature, `<concept>` the concept alone. A value that points nowhere is ignored.
-3. Otherwise the node is baseline and has no plan.
+1. The node, then its ancestors nearest first: the first one with a plan of its own gives the plan. A plan of its own is the switch of its presence condition (`conditions.when`) when that switch belongs to a concept (the concept and the stage that holds the switch, `stage` empty when the switch is in no stage), or else its `plannedBy` common field ([mapping.md](mapping.md)): `<concept>/<stage>` gives that stage, `<concept>/<feature>` the stage of that feature, `<concept>` the concept alone. A value that points nowhere is ignored. So the nearest plan wins, whether it comes from a switch or from `plannedBy`.
+2. Otherwise the node is baseline and has no plan.
 
 A node whose plan comes from its own condition or its own `plannedBy` starts an area; the others inherit. `countPlans(concepts, nodes)` counts the nodes and the built nodes (common field `state: built`) per concept and stage, stages in order, then the nodes in no stage. The `concepts` panel's "Map after" choice is not repeated here: the tree only reads it to mark the stages after the chosen one in its legend.
 

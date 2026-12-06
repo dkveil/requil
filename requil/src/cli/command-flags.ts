@@ -18,7 +18,7 @@ export const COMMAND_FLAGS: Record<string, string[]> = {
   subtree: ['depth', ...QUERY_FLAGS],
   impact: QUERY_FLAGS,
   changes: ['since', 'kind', ...QUERY_FLAGS],
-  concept: ['features', 'selected', 'stage', 'stages', 'concept', 'name', 'new-stage', 'set', 'dry-run'],
+  concept: ['features', 'selected', 'stage', 'stages', 'concept', 'name', 'new-stage', 'set', 'dry-run', 'switch', 'remove'],
   new: ['id', 'name', 'template', 'copy', 'registry'],
   'map-brief': ['repo', 'since'],
   hook: ['repo', 'format', 'out', 'force'],

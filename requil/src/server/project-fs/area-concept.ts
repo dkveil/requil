@@ -1,8 +1,7 @@
 import { conceptFilePath } from '@core/bundle';
 import { planAreaConcept, resolveAreaMember, type AreaConceptPlan } from '@core/concepts';
 import type { Bundle, CreateAreaConceptInput, ProjectFiles } from '@core/model';
-import { cleanStages } from './concept-stage-nodes';
-import { conceptEditError, createConcept, updateConcept, type ConceptWriteResult } from './concept-files';
+import { areaTargetError, partialFailureText, reasonOf, writeAreaTarget } from './area-target-write';
 import { planEntityCreateIn, planEntityPatchIn, writePlannedEntity, type NewEntityResult, type PlannedEntity } from './entity-create';
 import { hasKind } from './entity-files';
 import { readKind } from './kind-file';
@@ -28,12 +27,6 @@ const stageSwitch = (dir: string, files: ProjectFiles, bundle: Bundle, plan: Are
   return planEntityCreateIn(dir, files, bundle, readKind(dir, newSwitch.kind), newSwitch);
 };
 
-const conceptError = (dir: string, plan: AreaConceptPlan): string | null => {
-  const editError = plan.concept.isNew ? null : conceptEditError(dir, plan.concept.id);
-  if (editError) return editError;
-  return plan.stages ? cleanStages(plan.stages, plan.features).error : null;
-};
-
 export const stageAreaConcept = (dir: string, input: CreateAreaConceptInput): AreaConceptStaging => {
   const bundle = loadProject(dir);
   const files = readProjectFiles(dir);
@@ -52,7 +45,7 @@ export const stageAreaConcept = (dir: string, input: CreateAreaConceptInput): Ar
   const patch = { set: { [plan.conditionField]: plan.areaSwitch.id } };
   const condition = plan.areaSwitch.isNew ? planEntityPatchIn(dir, withSwitch, bundle, plan.entry.kind, plan.entry.id, patch) : null;
   if (condition?.error != null) return refuse(condition.status, `The condition cannot be set on ${plan.entry.kind}/${plan.entry.id}: ${refusalText(condition)}`);
-  const invalidConcept = conceptError(dir, plan);
+  const invalidConcept = areaTargetError(dir, plan, plan.features);
   if (invalidConcept) return refuse(400, invalidConcept);
   return { plan, entities: [created, condition].flatMap((entity) => (entity ? [entity] : [])), error: null };
 };
@@ -60,20 +53,9 @@ export const stageAreaConcept = (dir: string, input: CreateAreaConceptInput): Ar
 const partialFailure = (step: string, reason: string, written: string[]): AreaConceptWriteResult => ({
   id: null,
   status: 500,
-  error: `${step} failed: ${reason}. Already written: ${written.length ? written.join(', ') : 'nothing'}.`,
+  error: partialFailureText(step, reason, written),
   written,
 });
-
-const reasonOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
-
-const writeConcept = (dir: string, plan: AreaConceptPlan, written: string[]): ConceptWriteResult => {
-  const stages = plan.stages ? { stages: plan.stages } : {};
-  if (!plan.concept.isNew) return updateConcept(dir, loadProject(dir), plan.concept.id, { features: plan.features, ...stages });
-  const created = createConcept(dir, loadProject(dir), { name: plan.concept.name, features: plan.features });
-  if (created.error != null || !plan.stages) return created;
-  written.push(conceptFilePath(created.id));
-  return updateConcept(dir, loadProject(dir), created.id, stages);
-};
 
 export const createAreaConcept = (dir: string, input: CreateAreaConceptInput): AreaConceptWriteResult => {
   const staging = stageAreaConcept(dir, input);
@@ -90,7 +72,7 @@ export const createAreaConcept = (dir: string, input: CreateAreaConceptInput): A
   }
   const step = plan.concept.isNew ? 'Creating the concept' : `Updating concept "${plan.concept.id}"`;
   try {
-    const concept = writeConcept(dir, plan, written);
+    const concept = writeAreaTarget(dir, plan, written);
     if (concept.error != null) return partialFailure(step, concept.error, written);
     const conceptFile = conceptFilePath(concept.id);
     return { id: concept.id, switchId: plan.areaSwitch.id, stageId: plan.stage?.id ?? null, plan, written: [...written.filter((file) => file !== conceptFile), conceptFile], error: null };

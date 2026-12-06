@@ -4,10 +4,12 @@ import type { CreateAreaConceptInput, EntityData, FieldDef, KindDef } from '@cor
 import { loadSwitchesConfig } from '@core/switches';
 import { collectEntityArea, entityTitle } from '@core/views';
 import { createAreaConcept, loadProject, stageAreaConcept } from '@server/project-fs';
+import { runConceptAreaPlan } from './concept-area-plan';
 
 import { flagString, flagValues, type ParsedArgs } from '../parse-args';
 
-const USAGE = 'Usage: concept area <project dir> <kind/id> (--concept <id> | --name <name>) [--stage <id> | --new-stage <name>] [--set key=value ...] [--dry-run]';
+const USAGE =
+  'Usage: concept area <project dir> <kind/id> [--concept <id> | --name <name>] [--stage <id> | --new-stage <name>] [--remove] [--switch [--set key=value ...]] [--dry-run]';
 const ADDRESS_SEPARATOR = '/';
 const ASSIGNMENT_SEPARATOR = '=';
 const PATH_SEPARATOR = '.';
@@ -62,10 +64,7 @@ const planLines = (plan: AreaConceptPlan, switchKind: string, nested: string[]) 
   `- Nested areas hidden with it: ${nested.length ? nested.join(', ') : 'none'}`,
 ];
 
-export const runConceptArea = (parsed: ParsedArgs) => {
-  const [, dir, address] = parsed.positional;
-  if (!dir || !address || !address.includes(ADDRESS_SEPARATOR)) return failWith(USAGE);
-  const [kind = '', id = ''] = address.split(ADDRESS_SEPARATOR);
+const runSwitchArea = (parsed: ParsedArgs, dir: string, kind: string, id: string) => {
   const conceptId = flagString(parsed, 'concept');
   const name = flagString(parsed, 'name');
   if (!conceptId === !name) return failWith('Give either --concept <id> or --name <name>.');
@@ -97,4 +96,13 @@ export const runConceptArea = (parsed: ParsedArgs) => {
   if (result.error != null) return failWith(result.error);
   console.log([`Planned ${kind}/${id}:`, ...planLines(result.plan, switchKind, nested), `Written: ${result.written.join(', ')}`].join('\n'));
   return 0;
+};
+
+export const runConceptArea = (parsed: ParsedArgs) => {
+  const [, dir, address] = parsed.positional;
+  if (!dir || !address || !address.includes(ADDRESS_SEPARATOR)) return failWith(USAGE);
+  const [kind = '', id = ''] = address.split(ADDRESS_SEPARATOR);
+  if (parsed.flags.switch && parsed.flags.remove) return failWith('--remove clears the own plannedBy; it does not go with --switch.');
+  if (parsed.flags.switch) return runSwitchArea(parsed, dir, kind, id);
+  return runConceptAreaPlan(parsed, { kind, id, dir, bundle: loadProject(dir) });
 };

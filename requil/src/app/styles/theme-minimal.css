@@ -520,6 +520,8 @@
   .bp-dialog footer button:hover:enabled{border-color:var(--m-line-strong);background:var(--m-surface-hover);color:var(--m-text)}
   .bp-dialog footer button.bp-primary{background:var(--m-text);border-color:var(--m-text);color:var(--m-text-inverse)}
   .bp-dialog footer button.bp-primary:hover:enabled{background:var(--m-primary-hover);border-color:var(--m-primary-hover);color:var(--m-text-inverse)}
+  .bp-dialog footer .bp-dialog-aside{border-color:transparent;background:transparent;color:var(--m-text-3)}
+  .bp-dialog footer .bp-dialog-aside:hover:enabled{border-color:transparent;background:var(--m-red-bg);color:var(--m-red-text)}
 
   #bp-findings{box-shadow:var(--m-popover-shadow)}
   #bp-findings header{border-bottom-color:var(--m-line)}

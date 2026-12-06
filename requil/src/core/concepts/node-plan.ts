@@ -21,7 +21,7 @@ export type PlanResolver = (chain: unknown[]) => NodePlan | null;
 
 export type EvidenceLine = { repo: string; file: string; commit: string; endpoint: string };
 
-const PLANNED_BY_KEY = 'plannedBy';
+export const PLANNED_BY_KEY = 'plannedBy';
 const STATE_KEY = 'state';
 const EVIDENCE_KEY = 'evidence';
 const BUILT_STATE = 'built';
@@ -74,14 +74,19 @@ export const createPlanResolver = (bundle: Bundle): PlanResolver => {
     if (isStage) return planIn(concept, null, part);
     return planIn(concept, concept.features.includes(part) ? part : null, null);
   };
-  const firstIn = (chain: unknown[], read: (data: unknown) => PlanPart | null, source: PlanSource): NodePlan | null => {
+  const ownPlan = (data: unknown): Omit<NodePlan, 'isStart'> | null => {
+    const bySwitch = switchPlan(data);
+    if (bySwitch) return { ...bySwitch, source: 'switch' };
+    const byPlannedBy = plannedByPlan(data);
+    return byPlannedBy ? { ...byPlannedBy, source: 'plannedBy' } : null;
+  };
+  return (chain) => {
     for (const [index, data] of chain.entries()) {
-      const found = read(data);
-      if (found) return { ...found, source, isStart: index === 0 };
+      const found = ownPlan(data);
+      if (found) return { ...found, isStart: index === 0 };
     }
     return null;
   };
-  return (chain) => firstIn(chain, switchPlan, 'switch') ?? firstIn(chain, plannedByPlan, 'plannedBy');
 };
 
 export type PlanStageCount = { stageId: string | null; name: string; nodes: number; built: number };

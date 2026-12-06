@@ -1,8 +1,8 @@
 import { conceptFilePath } from '@core/bundle/bundle-paths';
 import { childIds, childrenField, readText } from '@core/data';
 import type { Bundle, Entity, Finding } from '@core/model';
-import { conceptStages, stageIndexByFeature } from './concept-stages';
-import { conceptOwners } from './mask-switch-state';
+import { conceptStages } from './concept-stages';
+import { createPlanResolver, PLANNED_BY_KEY } from './node-plan';
 
 type AreaStart = { entity: Entity; feature: string; conceptId: string; stageIndex: number };
 
@@ -15,15 +15,13 @@ const parentsOf = (entities: Entity[], field: string) => {
 };
 
 export const checkAreaOrder = (bundle: Bundle): Finding[] => {
-  const conditionField = bundle.conditions.when;
-  if (!conditionField || !bundle.concepts.length) return [];
-  const owners = conceptOwners(bundle.concepts);
-  const stageIndexes = new Map(bundle.concepts.map((concept) => [concept.id, stageIndexByFeature(concept)]));
+  if (!bundle.concepts.length) return [];
+  const resolve = createPlanResolver(bundle);
   const startOf = (entity: Entity): AreaStart | null => {
-    const feature = readText(entity.data, conditionField);
-    const owner = feature ? owners.get(feature) : null;
-    if (!owner) return null;
-    return { entity, feature, conceptId: owner.id, stageIndex: stageIndexes.get(owner.id)?.get(feature) ?? -1 };
+    const plan = resolve([entity.data]);
+    if (!plan) return null;
+    const feature = plan.source === 'switch' ? (plan.feature ?? '') : readText(entity.data, PLANNED_BY_KEY);
+    return { entity, feature, conceptId: plan.conceptId, stageIndex: plan.stageIndex };
   };
   const findings: Finding[] = [];
   for (const kind of Object.keys(bundle.kinds)) {

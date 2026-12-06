@@ -10,6 +10,8 @@ import type {
   CreateViewInput,
   NewEntityRequest,
   EntityPatch,
+  PlanAreaInput,
+  PlannedArea,
   Finding,
   LayoutState,
   Position,
@@ -91,6 +93,7 @@ export type ProjectActions = {
   moveView: (viewId: string, offset: number) => Promise<void>;
   createConcept: (input: CreateConceptInput) => Promise<string>;
   createAreaConcept: (input: CreateAreaConceptInput) => Promise<CreatedAreaConcept>;
+  planArea: (input: PlanAreaInput) => Promise<PlannedArea>;
   updateConcept: (conceptId: string, patch: ConceptPatch) => Promise<void>;
   deleteConcept: (conceptId: string) => Promise<void>;
   fetchConceptBrief: (conceptId: string, features: string[], stageId?: string) => Promise<string>;

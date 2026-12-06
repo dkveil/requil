@@ -12,6 +12,8 @@ import type {
   EntityPatch,
   NewEntityRequest,
   LayoutState,
+  PlanAreaInput,
+  PlannedArea,
   ProjectPayload,
   RegistryEntry,
   RegistryPayload,
@@ -28,6 +30,7 @@ import {
   CreatedEntitySchema,
   CreatedProjectSchema,
   CreatedViewSchema,
+  PlannedAreaSchema,
   ProjectPayloadSchema,
   RegistryPayloadSchema,
 } from './project-api.schema';
@@ -134,6 +137,9 @@ export const createConceptRequest = (projectId: string, input: CreateConceptInpu
 
 export const createAreaConceptRequest = (projectId: string, input: CreateAreaConceptInput): Promise<CreatedAreaConcept> =>
   sendFor(CreatedAreaConceptSchema, `${projectUrl(projectId)}/concepts-from-area`, 'POST', input);
+
+export const planAreaRequest = (projectId: string, input: PlanAreaInput): Promise<PlannedArea> =>
+  sendFor(PlannedAreaSchema, `${projectUrl(projectId)}/area-plan`, 'POST', input);
 
 export const patchConceptRequest = (projectId: string, conceptId: string, patch: ConceptPatch) =>
   sendConcept(conceptUrl(projectId, conceptId), 'PATCH', patch);

@@ -1,9 +1,9 @@
-import { createAreaConceptRequest, createConceptRequest, deleteConceptRequest, fetchConceptBriefRequest, patchConceptRequest } from '../api/project-api';
+import { createAreaConceptRequest, createConceptRequest, deleteConceptRequest, fetchConceptBriefRequest, patchConceptRequest, planAreaRequest } from '../api/project-api';
 import type { ProjectActions } from './project-store.types';
 import { requireProjectId } from './require-project-id';
 import type { StoreGet } from './store-api.types';
 
-type ConceptActions = Pick<ProjectActions, 'createConcept' | 'createAreaConcept' | 'updateConcept' | 'deleteConcept' | 'fetchConceptBrief'>;
+type ConceptActions = Pick<ProjectActions, 'createConcept' | 'createAreaConcept' | 'planArea' | 'updateConcept' | 'deleteConcept' | 'fetchConceptBrief'>;
 
 export const createConceptActions = (get: StoreGet): ConceptActions => ({
   createConcept: async (input) => {
@@ -16,6 +16,12 @@ export const createConceptActions = (get: StoreGet): ConceptActions => ({
     const created = await createAreaConceptRequest(requireProjectId(get), input);
     await get().reloadProject();
     return created;
+  },
+
+  planArea: async (input) => {
+    const planned = await planAreaRequest(requireProjectId(get), input);
+    await get().reloadProject();
+    return planned;
   },
 
   updateConcept: async (conceptId, patch) => {

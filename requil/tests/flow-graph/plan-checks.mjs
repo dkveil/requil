@@ -3,6 +3,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { TOOL_ROOT } from '../support/paths.mjs';
 import { reload, settle } from '../tree-focus/page-helpers.mjs';
+import { openPlanDialog, summaryText } from './area-checks.mjs';
 import { FIXTURE_VIEW_ID } from './fixture-project.mjs';
 
 const TIMEOUT_MS = 10000;
@@ -30,26 +31,42 @@ const markBuilt = async (projectDir, id) => {
   await writeFile(path, `${text.slice(0, end)}\nstate: built\nevidence:\n  - { file: ${EVIDENCE_FILE}, commit: 1a2b3c4 }${text.slice(end)}`, 'utf8');
 };
 
-const cliChecks = async (projectDir) => {
+const DIALOG = '.bp-dialog.bp-area-plan';
+
+const cliChecks = async (page, projectDir) => {
   const conceptFile = join(projectDir, 'concepts/admin-area.yaml');
+  const resetFile = join(projectDir, 'entities/step/reset.md');
   const before = await readFile(conceptFile, 'utf8');
-  const dry = cli('concept', 'area', projectDir, 'step/catalog', '--concept', 'admin-area', '--new-stage', 'Sprint 2', '--dry-run');
-  const unchanged = (await readFile(conceptFile, 'utf8')) === before;
-  const refused = cli('concept', 'area', projectDir, 'step/catalog', '--concept', 'nope');
-  const written = cli('concept', 'area', projectDir, 'step/catalog', '--concept', 'admin-area', '--new-stage', 'Sprint 2');
-  const after = await readFile(conceptFile, 'utf8');
+  const dry = cli('concept', 'area', projectDir, 'step/reset', '--stage', 'sprint-1', '--dry-run');
+  const unchanged = (await readFile(conceptFile, 'utf8')) === before && !(await readFile(resetFile, 'utf8')).includes('plannedBy');
+  const refused = cli('concept', 'area', projectDir, 'step/reset', '--concept', 'nope');
+  const noSwitchSet = cli('concept', 'area', projectDir, 'step/reset', '--set', 'name=x');
+  const switchDry = cli('concept', 'area', projectDir, 'step/dashboard', '--switch', '--concept', 'admin-area', '--new-stage', 'Sprint 3', '--dry-run');
+  const written = cli('concept', 'area', projectDir, 'step/reset', '--stage', 'sprint-1');
+  const afterWrite = await readFile(resetFile, 'utf8');
+  await reload(page);
+  await page.evaluate((view) => window.blueprint.applyState({ activeView: view }), FIXTURE_VIEW_ID);
+  await page.waitForSelector(row('reset'), { timeout: TIMEOUT_MS });
+  await openPlanDialog(page, 'reset');
+  const preselected = await page.isChecked(`${DIALOG} input[type="radio"][value="sprint-1"]`);
+  const today = await summaryText(page, 'today');
+  await page.click(`${DIALOG} [data-bp-action="remove-plan"]`);
+  const removed = await waitFor(async () => !(await readFile(resetFile, 'utf8')).includes('plannedBy'));
+  await page.waitForSelector(DIALOG, { state: 'detached', timeout: TIMEOUT_MS }).catch(() => null);
+  const removeAgain = cli('concept', 'area', projectDir, 'step/reset', '--remove');
   return [
     {
-      label: 'concept area CLI: --dry-run prints the plan and writes nothing',
-      ok: dry.status === 0 && dry.stdout.includes('- Steps in the area: 3') && dry.stdout.includes('- Switch: new toggle/catalog') && unchanged,
+      label: 'concept area CLI: --dry-run prints the plannedBy plan and writes nothing',
+      ok: dry.status === 0 && dry.stdout.includes('- Steps in the area: 3') && dry.stdout.includes('plannedBy on step/reset: admin-area/sprint-1 (was: none)') && unchanged,
       detail: `${dry.status} ${dry.stdout}${dry.stderr}`,
     },
     { label: 'concept area CLI: a refusal exits 1 with the reason', ok: refused.status === 1 && refused.stderr.includes('There is no concept "nope"'), detail: `${refused.status} ${refused.stderr}` },
-    {
-      label: 'concept area CLI: the write adds the switch to a new stage',
-      ok: written.status === 0 && after.includes('sprint-2') && (await readFile(join(projectDir, 'entities/step/catalog.md'), 'utf8')).includes('when: catalog'),
-      detail: `${written.status} ${written.stdout}${written.stderr}`,
-    },
+    { label: 'concept area CLI: --set needs --switch', ok: noSwitchSet.status === 1 && noSwitchSet.stderr.includes('--switch'), detail: noSwitchSet.stderr },
+    { label: 'concept area CLI: --switch --dry-run plans a new switch', ok: switchDry.status === 0 && switchDry.stdout.includes('- Switch: new toggle/dashboard'), detail: `${switchDry.status} ${switchDry.stdout}${switchDry.stderr}` },
+    { label: 'concept area CLI: the write sets plannedBy with the only concept', ok: written.status === 0 && afterWrite.includes('plannedBy: admin-area/sprint-1'), detail: `${written.status} ${written.stdout}${written.stderr}` },
+    { label: 'plan dialog: an own plan is preselected and named in the summary', ok: preselected && today === 'Today: planned here as “Sprint 1” of “Admin area”.', detail: `${preselected} ${today}` },
+    { label: 'plan dialog: Remove from the plan clears plannedBy', ok: removed },
+    { label: 'concept area CLI: --remove without an own plan exits 1', ok: removeAgain.status === 1 && removeAgain.stderr.includes('no plan of its own'), detail: removeAgain.stderr },
   ];
 };
 
@@ -113,24 +130,41 @@ const toggleChecks = async (page) => {
 };
 
 const stageChoiceChecks = async (page) => {
+  const read = () =>
+    page.evaluate(
+      ({ first, second, catalog, admin, catalogRow }) => ({
+        current: document.querySelector(first)?.hasAttribute('data-bp-current'),
+        later: document.querySelector(second)?.hasAttribute('data-bp-later'),
+        catalogShown: !!document.querySelector(catalog),
+        catalogRow: !!document.querySelector(catalogRow),
+        adminShown: !!document.querySelector(admin),
+      }),
+      { first: stageRow('admin-area', 'sprint-1'), second: stageRow('admin-area', 'sprint-2'), catalog: node('catalog'), admin: node('admin'), catalogRow: row('catalog') },
+    );
   await page.evaluate(() => window.blueprint.applyState({ conceptStages: { 'admin-area': 'sprint-1' } }));
   await settle(page);
-  const state = await page.evaluate(
-    ({ first, second, catalog, admin }) => ({
-      current: document.querySelector(first)?.hasAttribute('data-bp-current'),
-      later: document.querySelector(second)?.hasAttribute('data-bp-later'),
-      catalogShown: !!document.querySelector(catalog),
-      adminShown: !!document.querySelector(admin),
-    }),
-    { first: stageRow('admin-area', 'sprint-1'), second: stageRow('admin-area', 'sprint-2'), catalog: node('catalog'), admin: node('admin') },
-  );
-  await page.evaluate(() => window.blueprint.applyState({ conceptStages: {} }));
+  const afterFirst = await read();
+  await page.evaluate(() => window.blueprint.applyState({ conceptStages: { 'admin-area': 'sprint-2' } }));
   await settle(page);
-  return [{ label: 'map after a stage: later stages leave the map and read as later in the legend', ok: state.current && state.later && !state.catalogShown && state.adminShown, detail: JSON.stringify(state) }];
+  const afterSecond = await read();
+  await page.evaluate(() => window.blueprint.applyState({ conceptStages: {}, conceptsOff: ['admin-area'] }));
+  await settle(page);
+  const hidden = await read();
+  await page.evaluate(() => window.blueprint.applyState({ conceptsOff: [] }));
+  await settle(page);
+  return [
+    {
+      label: 'map after a stage: a plannedBy area of a later stage leaves the diagram and the index',
+      ok: afterFirst.current && afterFirst.later && !afterFirst.catalogShown && !afterFirst.catalogRow && afterFirst.adminShown,
+      detail: JSON.stringify(afterFirst),
+    },
+    { label: 'map after a stage: the plannedBy area is back with its own stage chosen', ok: afterSecond.catalogShown && afterSecond.catalogRow, detail: JSON.stringify(afterSecond) },
+    { label: 'hidden concept: a plannedBy area leaves the tree too', ok: !hidden.catalogShown && !hidden.catalogRow && !hidden.adminShown, detail: JSON.stringify(hidden) },
+  ];
 };
 
 export const planChecks = async (page, projectDir) => {
-  const cliResults = await cliChecks(projectDir);
+  const cliResults = await cliChecks(page, projectDir);
   for (const id of ['admin', 'audit', 'to-orders-admin']) await markBuilt(projectDir, id);
   await reload(page);
   await page.evaluate((view) => window.blueprint.applyState({ activeView: view, legendOpen: true }), FIXTURE_VIEW_ID);

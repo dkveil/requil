@@ -21,7 +21,8 @@ const FieldControl = ({ field, value, isAutoFocus, onChange }: EditorFieldProps)
         rows={field.control === 'text' ? TEXT_ROWS : LINES_ROWS}
         value={text}
         placeholder={field.placeholder}
-        hasLinks={!!field.links}
+        hasLinks={!!field.links && !field.suggestions?.length}
+        suggestions={field.suggestions}
         isAutoFocus={isAutoFocus}
         onChange={onChange}
       />
