@@ -61,14 +61,15 @@ The app copies a ready prompt for this: "Copy prompt: mark as built after merge"
 
 ## Every application repository gets the hook
 
-So that every agent working in the application keeps the map current, generate the instructions once per repository and commit them there:
+So that every agent working in the application keeps the map current, generate the skill folder once per repository and commit it there:
 
 ```sh
-requil hook <project> --repo web --out <web-app>/.claude/skills/requil-sync/SKILL.md
-requil hook <project> --repo web --format agents
+requil hook <project> --repo web --out-dir <web-app>/.claude/skills/requil-sync
 ```
 
-The text carries the project, the repository id, the paths from the application repository to the map and the tool (placeholders when the repository has no local path), the commands and the procedure above. `--out` refuses to overwrite an existing file without `--force`. Regenerate it when paths or the procedure change.
+It writes `SKILL.md` and `scripts/requil-sync.sh`. The script finds the map and the tool on any machine (the variables `REQUIL_MAP_DIR` and `REQUIL_TOOL_DIR`, then the git-ignored `.requil.local` in the root of the application repository, then the paths known at generation, and the tool also through the map's `INDEX.md`), and the `SKILL.md` uses its subcommands: `doctor`, `init`, `brief [--since <rev>]`, `check`, `requil <command> .` (runs in the map). On a machine where the application repository is checked out, the person runs `sh .claude/skills/requil-sync/scripts/requil-sync.sh doctor` there and follows what it prints: usually `init` and the two paths in `.requil.local`, and a line `web: { path: <checkout> }` in the map's `repos.local.yaml`.
+
+One text instead of the folder, with the paths of this machine spelled out (placeholders when the repository has no local path): `requil hook <project> --repo web` prints the `SKILL.md`, `--out <file>` writes it, `--format agents` gives a section for the repository's `AGENTS.md`. `--out` and `--out-dir` refuse to overwrite existing files without `--force`. Regenerate the folder when the procedure changes; a moved map or tool needs no regeneration, only `.requil.local` or the variables.
 
 ## Documents follow the code too
 

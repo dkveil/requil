@@ -88,16 +88,41 @@ After the work of a stage is merged, the person copies a prompt for their coding
 
 `entity set` reads `evidence` as a YAML flow value when the kind declares no field of that name: `--set "evidence={ repo: web, file: src/x.tsx }"` writes a list with one entry, `--set "evidence=[{ file: a.ts }, { commit: 1a2b3c }]"` a list of two.
 
-## `requil hook <project dir> --repo <id> [--format skill|agents] [--out <file>] [--force]`
+## `requil hook <project dir> --repo <id> [--format skill|agents] [--out <file> | --out-dir <skill dir>] [--force]`
 
-Generates the instructions to place in the application repository so every agent working there keeps the map current.
+Generates the instructions to place in the application repository so every agent working there keeps the map current. Two kinds of output:
 
-- `--format skill` (default): a complete `SKILL.md` with frontmatter `name: requil-sync` and a description saying to use it after work is merged or pushed to the main branch and when asked to sync the map. Place it at `.claude/skills/requil-sync/SKILL.md` of the application repository (or wherever its agents read skills).
-- `--format agents`: a section `## Requil map sync (<id>)` for that repository's `AGENTS.md`.
+- One text, to stdout or with `--out <file>`. `--format skill` (default): a complete `SKILL.md` with frontmatter `name: requil-sync` and a description saying to use it after work is merged or pushed to the main branch and when asked to sync the map. `--format agents`: a section `## Requil map sync (<id>)` for that repository's `AGENTS.md`. Both are self-sufficient: they spell the commands as `node <tool>/bin/requil.mjs ...` with the paths from the root of the application repository to the map project and to the tool, computed from the repository's local path on the machine that generates them; without one they are the placeholders `<path to the map project>` and `<path to the Requil tool>` with a line asking to replace them. They fit a repository checked out at the same place relative to the map on every machine.
+- The skill folder, with `--out-dir <skill dir>` (only with the skill format): `<skill dir>/SKILL.md` and `<skill dir>/scripts/requil-sync.sh` (executable). Place it at `.claude/skills/requil-sync/` of the application repository (or wherever its agents read skills) and commit it. It works on any machine: the script finds the paths at run time, and the `SKILL.md` uses its subcommands instead of paths.
 
-The text is generic, filled with this project's specifics: the project id and name, the repository id and role, the branch, the paths from the root of the application repository to the map project and to the tool (computed from the repository's local path; without one they are the placeholders `<path to the map project>` and `<path to the Requil tool>` with a line asking to replace them), the exact `map-brief` and `check` commands, the procedure, the "Design links" section of the brief when the project has `url` fields (with the exact `entity set` command), the limits and pointers to `requil-map-code`, `requil-edit` and `INDEX.md`.
+The texts are generic, filled with this project's specifics: the project id and name, the repository id and role, the branch, the commands, the procedure, the "Design links" section of the brief when the project has `url` fields (with the exact `entity set` command), the limits and pointers to `requil-map-code`, `requil-edit` and `INDEX.md`.
 
-Without `--out` the text goes to stdout. With `--out` it is written to the file (directories are created); an existing file is not overwritten without `--force` (exit code 1). Exit code 1 also for a missing or unknown `--repo` and a `--format` outside the list. Code: `src/cli/commands/hook.ts`, `src/core/mapping/build-sync-hook.ts`.
+### The skill folder
+
+`SKILL.md` starts with "On a new machine run `sync doctor` first", where `sync` = `sh <skill>/scripts/requil-sync.sh`, then the steps for a new machine (doctor, init, `repos.local.yaml` of the map, doctor again), when to sync, the commands, the procedure with `sync brief`, `sync check` and `sync requil entity set .`, the limits and the pointers. It contains no path the person must edit: with no local path known at generation it says so and leaves the paths to the variables or the local file.
+
+`scripts/requil-sync.sh` is POSIX `sh` (macOS, Linux, Git Bash) and needs `node` and `git`. Generation writes the repository id, the project id and the default paths (the relative paths above, empty when unknown) into its first lines; the rest is the same file for every project (`src/core/mapping/requil-sync.sh`). The root of the application repository is the git top level around the script (or around the current directory). It resolves two paths at run time, each in this order:
+
+| Path | Sources |
+| --- | --- |
+| The map project (must hold `project.yaml`) | `REQUIL_MAP_DIR` in the environment; `REQUIL_MAP_DIR` in `.requil.local`; the default from generation |
+| The tool (must hold `bin/requil.mjs`) | `REQUIL_TOOL_DIR` in the environment; `REQUIL_TOOL_DIR` in `.requil.local`; the default from generation; the "Recipes" heading of the map's `INDEX.md` |
+
+`.requil.local` is a git-ignored file in the root of the application repository with `KEY=value` lines (an `export ` prefix, CRLF line endings and quotes around the value are accepted; the last line of a key wins; an empty value counts as unset). Paths are absolute, `~/...`, or relative: relative to the current directory in the environment, to the repository root in the file and in the defaults. An empty source passes to the next one; a path from the environment or the file that does not hold what it must is an error, a default that does not exist on this machine passes on (the tool to the `INDEX.md` of the map).
+
+| Subcommand | What it does |
+| --- | --- |
+| `doctor` | Prints the repository root, the local file (absent, present and git-ignored, or a problem when not ignored), the map and the tool with where each came from, the tool version and commit, the node version against the tool's requirement, whether the dependencies are installed, the map project (a problem when its id differs from the one the skill was generated for), the `check --no-write` result line and the line of this repository from `map-brief` (a problem when the map does not know where it is checked out, with the `repos.local.yaml` line to add). Every missing piece is one `problem:` line with its fix. Ends with `OK: ready` (exit code 0) or `FAILED: N problem(s)` (exit code 1). |
+| `init` | Writes `.requil.local` with the lines `REQUIL_MAP_DIR=` and `REQUIL_TOOL_DIR=` unless it exists (an existing file is kept), and appends `/.requil.local` to the repository's `.gitignore` unless git already ignores it. Running it again changes nothing. |
+| `brief [--since <rev>]` | `map-brief <map> --repo <id>` with the given arguments. |
+| `check` | `check <map>` with the given arguments. |
+| `requil <command> [arguments]` | Any tool command, run inside the map directory, so `.` is the map. |
+
+Exit codes: the tool's code for `brief`, `check` and `requil`; `2` for an unknown subcommand or a bare `requil`; `3` when the repository root, the map or the tool is not found (one line saying what to set); `4` when `node` is not on the path.
+
+### Writing and errors
+
+Without `--out` and `--out-dir` the text goes to stdout. With `--out` it is written to the file, with `--out-dir` the two files are written into the folder (directories are created). An existing file is not overwritten without `--force` (exit code 1, the existing files are named). Exit code 1 also for a missing or unknown `--repo`, a `--format` outside the list, `--out` together with `--out-dir`, `--out-dir` with `--format agents`, and either flag without a value. Code: `src/cli/commands/hook.ts`, `src/core/mapping/build-sync-hook.ts` (the single text), `src/core/mapping/build-sync-folder.ts` (the folder), `src/core/mapping/sync-parts.ts` (shared parts).
 
 ## The procedure
 
@@ -120,4 +145,4 @@ The same rules appear in the brief, in the generated hook (`src/core/mapping/map
 
 ## Tests
 
-`node tests/mapping/run.mjs`: a throwaway project and a throwaway application git repository in the OS temp directory; duplicate repository ids, the `repos.local.yaml` override, `evidence-repo-unknown`, `evidence-file-missing` appearing and disappearing, `plannedBy` lint, `map-brief` ranges and planned scope with marks, `hook` in both formats, placeholders and the overwrite refusal, unknown repository ids, and the design links advice in the brief and both hook formats for a project with a `url` field (absent without one).
+`node tests/mapping/run.mjs`: a throwaway project and a throwaway application git repository in the OS temp directory; duplicate repository ids, the `repos.local.yaml` override, `evidence-repo-unknown`, `evidence-file-missing` appearing and disappearing, `plannedBy` lint, `map-brief` ranges and planned scope with marks, `hook` in both formats, placeholders and the overwrite refusal, unknown repository ids, and the design links advice in the brief and both hook formats for a project with a `url` field (absent without one). The skill folder (`checks-sync-folder.ts`): the two files of `--out-dir`, the refusals, a folder with no local path known, and the script run for real through a POSIX `sh` (on Windows the one of Git for Windows; `REQUIL_TEST_SHELL` picks another) in fake application repositories: every source in order (defaults, the local file with CRLF, quotes and a space in the path, the environment, the tool from the map's `INDEX.md`), wrong explicit paths, `doctor` exit codes, a checkout the map does not know, `init` twice, `brief`, `--since`, `check` and `requil`.

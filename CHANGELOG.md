@@ -65,6 +65,7 @@
 ### Mapping
 - Tracked repositories (`repos` in `project.yaml`, machine paths in `repos.local.yaml`) and `evidence` entries with a repository, file and commit.
 - `map-brief` for updating the map after code changes and `hook` for generating the instructions an application repository carries to keep the map current.
+- `hook --out-dir` writes the `requil-sync` skill folder: `SKILL.md` plus `scripts/requil-sync.sh` (POSIX `sh`), which finds the map and the tool on any machine through `REQUIL_MAP_DIR` and `REQUIL_TOOL_DIR`, a git-ignored `.requil.local` in the application repository or the paths known at generation, and offers `doctor`, `init`, `brief`, `check` and `requil`.
 - Entity states `built`, `planned` and `concept`.
 
 ### Templates and skills

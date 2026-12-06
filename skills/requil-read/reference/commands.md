@@ -53,7 +53,7 @@
 | `skills list` | `name<TAB>first sentence of the description` of every skill folder of the repository's `skills/`; no project directory |
 | `skills install [--project <dir> \| --user] [--agent claude\|codex\|all] [--link] [--force] [--dry-run] [names...]` | copies (or with `--link` links) skills into `<dir>/.claude/skills` (`claude`, the default) or `<dir>/.agents/skills` (`codex`); `--user` writes under the home directory (`REQUIL_HOME` overrides it); a skill whose installed copy was edited is refused with exit code 1 unless `--force`; `--dry-run` prints the plan and writes nothing |
 | `skills status [--project <dir> \| --user] [--agent claude\|codex\|all] [names...]` | per skill and target: `up to date`, `behind` (an older install that was not edited), `differs` or `missing` |
-| `hook . --repo <id> [--format skill\|agents] [--out <file>] [--force]` | instructions for the application repository that keep the map current: a `requil-sync` `SKILL.md` (default) or an `AGENTS.md` section; `--out` writes the file and refuses to overwrite it without `--force` (exit code 1) |
+| `hook . --repo <id> [--format skill\|agents] [--out <file> \| --out-dir <skill dir>] [--force]` | instructions for the application repository that keep the map current: a `requil-sync` `SKILL.md` (default) or an `AGENTS.md` section with the paths of this machine; `--out` writes the file; `--out-dir` writes the `requil-sync` skill folder (`SKILL.md` and `scripts/requil-sync.sh`, which finds the map and the tool on any machine); both refuse to overwrite without `--force` (exit code 1) |
 
 ## Index files (generated, do not edit)
 

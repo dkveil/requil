@@ -51,7 +51,16 @@ cd <anywhere>
 sh ~/.claude/skills/requil-read/scripts/requil.sh doctor <project dir>
 ```
 
-`doctor` prints the tool it found and how, the tool version and commit, the node version against what the tool needs, whether the dependencies are installed, and for the project its id, the `check` line and the tracked repositories with their checkouts found or missing. It ends with `OK: ready` (exit 0) or one `problem:` line per missing piece with the fix and `FAILED` (exit 1). Moving the tool later: run `skills install --user` again from the new place (it refreshes the stamps), or set `REQUIL_TOOL_DIR`. Application repositories get their own skill folder, `requil-sync` (`requil-map-code`, "Every application repository gets the hook").
+`doctor` prints the tool it found and how, the tool version and commit, the node version against what the tool needs, whether the dependencies are installed, and for the project its id, the `check` line and the tracked repositories with their checkouts found or missing. It ends with `OK: ready` (exit 0) or one `problem:` line per missing piece with the fix and `FAILED` (exit 1). Moving the tool later: run `skills install --user` again from the new place (it refreshes the stamps), or set `REQUIL_TOOL_DIR`. Application repositories get their own skill folder, generated once per repository and committed there:
+
+```
+node bin/requil.mjs hook <map project> --repo <id> --out-dir <app repo>/.claude/skills/requil-sync
+cd <app repo>
+sh .claude/skills/requil-sync/scripts/requil-sync.sh doctor
+sh .claude/skills/requil-sync/scripts/requil-sync.sh init
+```
+
+`init` writes the git-ignored `.requil.local` (`REQUIL_MAP_DIR=` and `REQUIL_TOOL_DIR=`, absolute or relative to the repository root) when the paths known at generation do not hold on this machine; the same variables in the environment win. `doctor` also says when the map does not know where this repository is checked out and gives the line for the map's `repos.local.yaml`. Details: `docs/specs/mapping.md` and `requil-map-code`.
 
 ## `AGENTS.md` files in a project and the index
 

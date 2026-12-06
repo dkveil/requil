@@ -21,7 +21,7 @@ export const COMMAND_FLAGS: Record<string, string[]> = {
   concept: ['features', 'selected', 'stage', 'stages', 'concept', 'name', 'new-stage', 'set', 'dry-run', 'switch', 'remove'],
   new: ['id', 'name', 'template', 'copy', 'registry'],
   'map-brief': ['repo', 'since'],
-  hook: ['repo', 'format', 'out', 'force'],
+  hook: ['repo', 'format', 'out', 'out-dir', 'force'],
   pack: ['samples', 'skip-existing', 'dry-run'],
   entity: ['id', 'set', 'unset', 'force', 'under', 'after'],
   skills: ['project', 'user', 'agent', 'link', 'force', 'dry-run'],

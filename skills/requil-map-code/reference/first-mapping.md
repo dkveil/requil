@@ -49,7 +49,7 @@ evidence:
 3. After every batch `requil check .`: exit code 0, zero `ref-missing`, zero `state-without-evidence`, zero `evidence-file-missing`. Only then the next batch.
 4. A reference to an entity from a future batch: order the batches so that you do not need it, or add the target entity as a stub with `state: built` and `evidence` (never without evidence).
 5. After everything: `requil check .`, a review of `index/entities.tsv` (do the summaries tell the entities apart) and a report for the person: how many entities, what was skipped and why, the "Open questions" list.
-6. Record the result: add the repository to `repos` with `mapped` set to the commit you mapped (`git rev-parse <branch>`), and generate the hook for the application repository (`requil hook`).
+6. Record the result: add the repository to `repos` with `mapped` set to the commit you mapped (`git rev-parse <branch>`), and generate the skill folder for the application repository (`requil hook <project> --repo <id> --out-dir <app repo>/.claude/skills/requil-sync`).
 
 ## Importers
 
