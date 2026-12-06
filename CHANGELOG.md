@@ -12,7 +12,7 @@
 - Floating panels come to the front when pressed, dragged or opened; menus, the page and dialogs stay above them.
 - Views are managed from the tab bar; the details panel, command palette, shortcuts dialog and the theme switch (light, dark, system) are in the shell.
 - Custom HTML card templates for kinds on boards.
-- Draggable panels, with the legend in its own panel.
+- Draggable panels, with the legend in its own panel. The legend title stays in place while its content scrolls.
 - Tree view joined paths: a "Join paths" toggle (default from `anchors.draw: link`) turns transition stubs into link edges to the real target, so shared screens exist once; columns follow the rank over tree and link edges, back links are dashed, links route through the gaps and channels around nodes and share their last segment, and the node panel and full cards list "Leads to" and "Reached from".
 - Tree view scope boundaries: `scope: { field }` stops the focus at nodes that start their own scope (lit as exits), a "Whole branch" button widens it, the index shows scopes as sections and a flag button marks a scope start in the entity file.
 - Kind fields with `export: false` stay out of the JSON export.
@@ -39,7 +39,7 @@
 - Concepts: named sets of features stored in `concepts/<id>.yaml`, with status, color and group; a concepts panel on the left and per-concept hiding of features in every view.
 - Stages inside a concept: an ordered plan of features, with their own brief and addresses such as `<concept>/<stage>`.
 - Planning an area of a tree: "Plan this area…" in the row menu of the tree index gives the entry's branch (up to nested scope starts) a switch and puts it into a new or an existing concept, optionally into an existing or a new stage, in one validated server operation (`POST /concepts-from-area`), with a summary before anything is written; index rows show a dot in the concept color that reveals the concept. The scope flag moved into the same row menu.
-- Stages and built state on the paths: tree nodes show the stage of their area (a badge on the area start, a thin accent inside, in the concept color, from the switch of the node or its nearest ancestor, else `plannedBy`), a check with the evidence as tooltip on built nodes, a legend section with nodes and built nodes per stage that follows the "Map after" choice, and two index toggles, "Plan marks" and "Dim what is not built" (the current state of the application). `requil concept area` does the area write from the CLI with `--dry-run`, and `check` warns with `concept-stage-tree-order` when an area sits in an earlier stage than the area it hangs under.
+- Stages and built state on the paths: tree nodes show the stage of their area (a badge on the area start, a thin accent inside, in the concept color, from the switch of the node or its nearest ancestor, else `plannedBy`), a check with the evidence as tooltip on built nodes, a legend section with nodes and built nodes per stage that follows the "Map after" choice, and three index toggles, "Plan marks", "Dim what is not built" and "Only what is built" (the current state of the application: the last one removes what is not built and keeps the dimmed path to each built node). `requil concept area` does the area write from the CLI with `--dry-run`, and `check` warns with `concept-stage-tree-order` when an area sits in an earlier stage than the area it hangs under.
 - Features with overlays, choices, requirements, cost, balance and impact, computed by a domain-free engine from `switches.yaml`.
 
 ### Agent index and CLI

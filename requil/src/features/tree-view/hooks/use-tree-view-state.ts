@@ -13,6 +13,7 @@ export type TreeViewState = {
   wideFocus: boolean;
   planMarks: boolean;
   dimUnbuilt: boolean;
+  onlyBuilt: boolean;
 };
 
 export type UseTreeViewStateResult = TreeViewState & {
@@ -48,6 +49,7 @@ export const useTreeViewState = (viewId: string, config: TreeViewConfig): UseTre
       wideFocus: readFlag(saved.wideFocus, false),
       planMarks: readFlag(saved.planMarks, hasConcepts),
       dimUnbuilt: readFlag(saved.dimUnbuilt, false),
+      onlyBuilt: readFlag(saved.onlyBuilt, false),
       update: (patch: Partial<TreeViewState>) => setViewState(viewId, patch),
     }),
     [saved, config, setViewState, viewId, hasConcepts],

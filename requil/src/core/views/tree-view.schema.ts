@@ -111,6 +111,7 @@ const LabelsSchema = z.object({
   rowMenu: z.string().default('More'),
   built: z.string().default('Built'),
   dimUnbuilt: z.string().default('Dim what is not built'),
+  onlyBuilt: z.string().default('Only what is built'),
   planMarks: z.string().default('Plan marks'),
   plansLegend: z.string().default('Plan'),
   noStage: z.string().default('No stage'),

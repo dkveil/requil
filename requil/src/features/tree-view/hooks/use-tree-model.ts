@@ -6,7 +6,7 @@ import { readTreeSources } from '../model/tree-sources';
 
 const HIDDEN_KEY_SEPARATOR = '\n';
 
-export const useTreeModel = (config: TreeViewConfig, hidden: string[], isJoined: boolean): TreeModel | null => {
+export const useTreeModel = (config: TreeViewConfig, hidden: string[], isJoined: boolean, onlyBuilt: boolean): TreeModel | null => {
   const bundle = useBundle();
   const engine = useSwitchEngine();
   const isOn = useIsOn();
@@ -16,6 +16,6 @@ export const useTreeModel = (config: TreeViewConfig, hidden: string[], isJoined:
   return useMemo(() => {
     if (!bundle || !engine) return null;
     const sources = readTreeSources(engine, switchState, config);
-    return createTreeModel({ bundle, config, sources, isOn, switchValues: switchState.values, hidden: hiddenSet, isJoined });
-  }, [bundle, engine, config, isOn, switchState, hiddenSet, isJoined]);
+    return createTreeModel({ bundle, config, sources, isOn, switchValues: switchState.values, hidden: hiddenSet, isJoined, onlyBuilt });
+  }, [bundle, engine, config, isOn, switchState, hiddenSet, isJoined, onlyBuilt]);
 };

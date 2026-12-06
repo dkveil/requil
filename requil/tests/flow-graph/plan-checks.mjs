@@ -85,7 +85,27 @@ const toggleChecks = async (page) => {
   await page.click('#bp-toggle-unbuilt');
   await settle(page);
   const restored = (await page.$$('#bp-flows-layer .bp-plan-badge')).length;
+  await page.click('#bp-toggle-only-built');
+  await settle(page);
+  const strict = await page.evaluate(
+    ({ built, unbuilt, builtRow, unbuiltRow }) => ({
+      builtShown: !!document.querySelector(built),
+      unbuiltShown: !!document.querySelector(unbuilt),
+      builtRow: !!document.querySelector(builtRow),
+      unbuiltRow: !!document.querySelector(unbuiltRow),
+      dimLocked: document.querySelector('#bp-toggle-unbuilt')?.disabled === true,
+    }),
+    { built: node('admin'), unbuilt: node('catalog'), builtRow: row('admin'), unbuiltRow: row('catalog') },
+  );
+  await page.click('#bp-toggle-only-built');
+  await settle(page);
+  const isBack = !!(await page.$(node('catalog')));
   return [
+    {
+      label: 'toggle: only what is built removes unbuilt nodes from the diagram and the index',
+      ok: strict.builtShown && !strict.unbuiltShown && strict.builtRow && !strict.unbuiltRow && strict.dimLocked && isBack,
+      detail: `${JSON.stringify(strict)} ${isBack}`,
+    },
     { label: 'toggle: plan marks off removes the badges', ok: hiddenBadges === 0 && restored > 0, detail: `${hiddenBadges} ${restored}` },
     { label: 'toggle: dim what is not built marks only unbuilt nodes', ok: dimmed[0] === true && dimmed[1] === false, detail: JSON.stringify(dimmed) },
     { label: 'toggle: both survive a reload', ok: !persisted.plans && persisted.unbuilt, detail: JSON.stringify(persisted) },

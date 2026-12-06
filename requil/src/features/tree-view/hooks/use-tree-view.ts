@@ -37,6 +37,7 @@ export type TreeActions = Omit<TreeLayerActions, 'reveal'> & {
   toggleScopeStart: (id: string) => void;
   togglePlanMarks: () => void;
   toggleDimUnbuilt: () => void;
+  toggleOnlyBuilt: () => void;
   jumpTo: (id: string) => void;
   handlePress: (target: Element) => void;
 };
@@ -63,7 +64,7 @@ export type UseTreeViewResult = {
 
 export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeViewResult => {
   const state = useTreeViewState(viewId, config);
-  const model = useTreeModel(config, state.hidden, state.joinPaths);
+  const model = useTreeModel(config, state.hidden, state.joinPaths, state.onlyBuilt);
   const pendingFocus = usePendingFocus(viewId);
   const { consumeFocus, patchEntity } = useProjectActions();
   const canvasRef = useRef<CanvasApi>(null);
@@ -92,7 +93,7 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
     () => ({ boundaries: new Set(hasScope && model ? model.everyNode.filter(model.isScopeStart).map((node) => node.id) : []), exits }),
     [model, hasScope, exits],
   );
-  const marks = usePlanMarks({ model, isOn: state.planMarks, dimUnbuilt: state.dimUnbuilt });
+  const marks = usePlanMarks({ model, isOn: state.planMarks, dimUnbuilt: state.dimUnbuilt || !!model?.showsOnlyBuilt });
   const found = entries.find((entry) => entry.node.id === selected) ?? null;
   const detailEntry = found && !isFull ? found : null;
   useBodyClass(NODE_OPEN_CLASS, !!detailEntry);
@@ -171,6 +172,11 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
     },
     togglePlanMarks: () => state.update({ planMarks: !state.planMarks }),
     toggleDimUnbuilt: () => state.update({ dimUnbuilt: !state.dimUnbuilt }),
+    toggleOnlyBuilt: () => {
+      state.update({ onlyBuilt: !state.onlyBuilt });
+      setSelected('');
+      request({ type: 'fit', spot: !!spot });
+    },
     jumpTo: showNode,
     handlePress: (target) => {
       const pressed = target.closest<HTMLElement>(PRESSABLE_SELECTOR);

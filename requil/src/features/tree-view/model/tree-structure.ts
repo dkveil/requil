@@ -13,6 +13,7 @@ type TreeStructureParams = {
   switchValues: Record<string, boolean>;
   hidden?: ReadonlySet<string>;
   isJoined?: boolean;
+  isKept?: (node: TreeNode) => boolean;
 };
 
 export type TreeStructure = ReturnType<typeof createTreeStructure>;
@@ -45,10 +46,13 @@ const collectParents = (roots: TreeNode[], childrenOf: (node: TreeNode) => TreeN
   return parents;
 };
 
-export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, hidden = NOTHING_HIDDEN, isJoined = false }: TreeStructureParams) => {
+const KEEP_ALL = () => true;
+
+export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, hidden = NOTHING_HIDDEN, isJoined = false, isKept = KEEP_ALL }: TreeStructureParams) => {
   const everyNode = collectEvery(roots);
-  const shownRoots = roots.filter((root) => isOn(root.data));
-  const shownChildren = (node: TreeNode) => node.children.filter((child) => isOn(child.data));
+  const isIncluded = (node: TreeNode) => isOn(node.data) && isKept(node);
+  const shownRoots = roots.filter(isIncluded);
+  const shownChildren = (node: TreeNode) => node.children.filter(isIncluded);
   const isHidden = (node: TreeNode) => hidden.has(node.id);
   const allRoots = shownRoots.filter((root) => !isHidden(root));
   const unhiddenChildren = (node: TreeNode) => shownChildren(node).filter((child) => !isHidden(child));
