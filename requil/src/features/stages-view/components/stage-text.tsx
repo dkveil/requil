@@ -1,4 +1,5 @@
 import { useState, type KeyboardEvent } from 'react';
+import { fillLabel, type StagesLabels } from '@core/views';
 import { MarkdownText } from '@features/details';
 import { LinkTextControl } from '@features/entity-editor';
 
@@ -7,6 +8,7 @@ type StageTextProps = {
   value: string;
   label: string;
   addLabel: string;
+  labels: StagesLabels;
   isEditing: boolean;
   isPending: boolean;
   error: string | null;
@@ -19,9 +21,9 @@ type StageTextProps = {
 const NOTES_ROWS = 10;
 const SUMMARY_ROWS = 1;
 
-type StageTextEditorProps = Pick<StageTextProps, 'field' | 'value' | 'label' | 'isPending' | 'error' | 'onSave' | 'onCancel'>;
+type StageTextEditorProps = Pick<StageTextProps, 'field' | 'value' | 'label' | 'labels' | 'isPending' | 'error' | 'onSave' | 'onCancel'>;
 
-const StageTextEditor = ({ field, value, label, isPending, error, onSave, onCancel }: StageTextEditorProps) => {
+const StageTextEditor = ({ field, value, label, labels, isPending, error, onSave, onCancel }: StageTextEditorProps) => {
   const [draft, setDraft] = useState(value);
   const isNotes = field === 'notes';
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -40,7 +42,7 @@ const StageTextEditor = ({ field, value, label, isPending, error, onSave, onCanc
         <span>{label}</span>
         <LinkTextControl isMultiline={isNotes} rows={isNotes ? NOTES_ROWS : SUMMARY_ROWS} value={draft} hasLinks={isNotes} isAutoFocus onChange={setDraft} />
       </label>
-      {isNotes && <small>Markdown and [[links]] work here. Ctrl+Enter saves, Escape cancels.</small>}
+      {isNotes && <small>{labels.notesHint}</small>}
       {error && (
         <p className="bp-stage-doc-error" role="alert">
           {error}
@@ -48,18 +50,18 @@ const StageTextEditor = ({ field, value, label, isPending, error, onSave, onCanc
       )}
       <div className="bp-stage-doc-editor-actions">
         <button type="button" onClick={onCancel}>
-          Cancel
+          {labels.cancel}
         </button>
         <button type="button" className="bp-primary" data-bp-action={`save-${field}`} disabled={isPending} onClick={() => onSave(draft)}>
-          {isPending ? 'Saving…' : 'Save'}
+          {isPending ? labels.saving : labels.save}
         </button>
       </div>
     </div>
   );
 };
 
-export const StageText = ({ field, value, label, addLabel, isEditing, isPending, error, onEdit, onSave, onCancel, onOpen }: StageTextProps) => {
-  if (isEditing) return <StageTextEditor field={field} value={value} label={label} isPending={isPending} error={error} onSave={onSave} onCancel={onCancel} />;
+export const StageText = ({ field, value, label, addLabel, labels, isEditing, isPending, error, onEdit, onSave, onCancel, onOpen }: StageTextProps) => {
+  if (isEditing) return <StageTextEditor field={field} value={value} label={label} labels={labels} isPending={isPending} error={error} onSave={onSave} onCancel={onCancel} />;
   if (!value) {
     return (
       <button type="button" className="bp-stage-doc-add" data-bp-action={`edit-${field}`} onClick={onEdit}>
@@ -70,8 +72,8 @@ export const StageText = ({ field, value, label, addLabel, isEditing, isPending,
   return (
     <div className={field === 'notes' ? 'bp-stage-doc-notes' : 'bp-stage-doc-summary'} data-bp-text={field}>
       {field === 'notes' ? <MarkdownText text={value} className="bp-page-prose" onOpen={onOpen} /> : <p>{value}</p>}
-      <button type="button" className="bp-stage-doc-edit" data-bp-action={`edit-${field}`} aria-label={`Edit ${label.toLowerCase()}`} onClick={onEdit}>
-        Edit
+      <button type="button" className="bp-stage-doc-edit" data-bp-action={`edit-${field}`} aria-label={fillLabel(labels.editLabel, { field: label.toLowerCase() })} onClick={onEdit}>
+        {labels.edit}
       </button>
     </div>
   );

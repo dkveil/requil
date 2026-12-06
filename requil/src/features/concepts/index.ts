@@ -5,7 +5,7 @@ export type { AreaPlanRequest } from './model/area-plan-request';
 export { resolveConceptColors } from './model/concept-palette';
 export { BuiltPromptItem } from './components/built-prompt-item';
 export { useBuiltPrompt } from './hooks/use-built-prompt';
-export { BUILT_PROMPT_TEXTS, type BuiltPromptTexts } from './model/built-prompt-texts';
+export type { BuiltPromptTexts } from './model/built-prompt-texts';
 export { AddStagesTab } from './components/add-stages-tab';
 export { useBriefCopy, type BriefCopyTexts } from './hooks/use-brief-copy';
 export { useMapLabels } from './hooks/use-map-labels';

@@ -1,13 +1,14 @@
-import { BUILT_PROMPT_TEXTS, useBriefCopy, useBuiltPrompt } from '@features/concepts';
 import type { ReactNode } from 'react';
+import type { StagesLabels } from '@core/views';
 import { useProjectActions } from '@entities/project';
+import { useBriefCopy, useBuiltPrompt } from '@features/concepts';
 import type { StageNavigation } from '../hooks/use-stage-navigation';
 
-type StageDocActionsProps = { conceptId: string; stageId: string; navigation: StageNavigation; children?: ReactNode };
+type StageDocActionsProps = { conceptId: string; stageId: string; labels: StagesLabels; navigation: StageNavigation; children?: ReactNode };
 
-export const StageDocActions = ({ conceptId, stageId, navigation, children }: StageDocActionsProps) => {
+export const StageDocActions = ({ conceptId, stageId, labels, navigation, children }: StageDocActionsProps) => {
   const { fetchConceptBrief } = useProjectActions();
-  const brief = useBriefCopy();
+  const brief = useBriefCopy(labels);
   const prompt = useBuiltPrompt(conceptId, stageId);
   return (
     <div className="bp-stage-doc-actions">
@@ -15,13 +16,13 @@ export const StageDocActions = ({ conceptId, stageId, navigation, children }: St
         <span aria-live="polite">{brief.label}</span>
       </button>
       {prompt.canCopy && (
-        <button type="button" data-bp-action="copy-built-prompt" title={BUILT_PROMPT_TEXTS.hint} onClick={() => void prompt.copyPrompt()}>
-          <span aria-live="polite">{prompt.isCopied ? BUILT_PROMPT_TEXTS.copied : BUILT_PROMPT_TEXTS.label}</span>
+        <button type="button" data-bp-action="copy-built-prompt" title={labels.builtPromptHint} onClick={() => void prompt.copyPrompt()}>
+          <span aria-live="polite">{prompt.isCopied ? labels.copied : labels.builtPrompt}</span>
         </button>
       )}
       {navigation.hasTree && (
         <button type="button" data-bp-action="show-map-after" onClick={() => navigation.showMapAfter(stageId)}>
-          Show the map after this stage
+          {labels.showMapAfter}
         </button>
       )}
       {children}

@@ -1,5 +1,5 @@
 import { buildBundle } from '@core/bundle';
-import { MapPanelLabelsSchema, readDetailsConfig } from '@core/views';
+import { checkStagesView, MapPanelLabelsSchema, parseStagesViewConfig, readDetailsConfig } from '@core/views';
 import { knownStageParts } from '@entities/project/model/shell-ui';
 import { baselineTexts } from '@features/concepts/model/baseline-texts';
 import { buildStageParts } from '@features/concepts/model/build-stage-parts';
@@ -114,4 +114,19 @@ const checkFolded = (): Check[] => {
   return [{ label: 'map panel: foldedStages drops stale addresses and repeats on load', ok: known.join(',') === 'library/basics,library/:not-planned', detail: known.join(',') }];
 };
 
-export const mapPanelChecks = async (): Promise<Check[]> => [...checkLabels(), ...checkParts(), ...checkMeta(), ...checkGroupsAndBaseline(), ...checkFolded()];
+const checkStagesLabels = (): Check[] => {
+  const plain = parseStagesViewConfig({ id: 'stages', name: 'Stages', type: 'stages' });
+  const polish = parseStagesViewConfig({ id: 'etapy', name: 'Etapy', type: 'stages', labels: { scope: 'Zakres', status: { draft: 'Szkic' }, stepsMany: 'kroki: {count} · zbudowane: {built}' } });
+  const wrong = checkStagesView({ id: 'bad', name: 'Bad', type: 'stages', labels: { scope: 3 } });
+  return [
+    { label: 'stages labels: English defaults without a labels key', ok: plain.config?.labels.scope === 'Scope' && plain.config.labels.showMapAfter === 'Show the map after this stage', detail: plain.error ?? '' },
+    {
+      label: 'stages labels: a view overrides some texts and keeps the other defaults',
+      ok: polish.config?.labels.scope === 'Zakres' && polish.config.labels.status.draft === 'Szkic' && polish.config.labels.status.done === 'Done' && polish.config.labels.stepsMany.startsWith('kroki'),
+      detail: polish.error ?? '',
+    },
+    { label: 'stages labels: a label that is not text is a view configuration error', ok: !!wrong && wrong.includes('labels'), detail: String(wrong) },
+  ];
+};
+
+export const mapPanelChecks = async (): Promise<Check[]> => [...checkLabels(), ...checkParts(), ...checkMeta(), ...checkGroupsAndBaseline(), ...checkFolded(), ...checkStagesLabels()];

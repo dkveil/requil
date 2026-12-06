@@ -8,7 +8,7 @@ import '../stages-view.css';
 
 export const StagesView = ({ view }: ViewProps) => {
   const bundle = useBundle();
-  const { error, concepts } = useStagesView(view);
+  const { error, concepts, labels } = useStagesView(view);
   const [planning, setPlanning] = useState<string | null>(null);
   const colors = useMemo(() => resolveConceptColors(bundle?.concepts ?? []), [bundle]);
   if (error != null) {
@@ -23,9 +23,9 @@ export const StagesView = ({ view }: ViewProps) => {
   return (
     <section className="bp-stages-view" data-view={view.id}>
       <div className="bp-stages-page">
-        {concepts && !concepts.length && <p className="bp-stages-none">This project has no concepts yet. Create one in the map panel, then plan it into stages.</p>}
+        {concepts && !concepts.length && <p className="bp-stages-none">{labels.noConcepts}</p>}
         {concepts?.map((concept) => (
-          <ConceptDoc key={concept.id} concept={concept} color={colors.get(concept.id) ?? ''} onPlanStages={() => setPlanning(concept.id)} />
+          <ConceptDoc key={concept.id} concept={concept} color={colors.get(concept.id) ?? ''} labels={labels} onPlanStages={() => setPlanning(concept.id)} />
         ))}
       </div>
       {planned && <StagePlanDialog concept={planned} onClose={() => setPlanning(null)} />}

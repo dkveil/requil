@@ -24,8 +24,9 @@ concepts: [lending]
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `concepts` | every concept | The concept ids to show, in project order. |
+| `labels` | English texts | The texts of the page, each key optional (`requil/src/core/views/stages-view.schema.ts`): `concept`, `status.draft`, `status.accepted`, `status.in-progress`, `status.done` (the kicker), `stagesOne`, `stagesMany` (`{count}`), `planStages`, `noStages`, `noConcepts`, `summary`, `addSummary`, `notes`, `addNotes`, `notesHint`, `edit`, `editLabel` (`{field}`), `cancel`, `save`, `saving`, `copyAddress`, `copied`, `built` and `builtHint` (`{built}`, `{total}`), `noSteps`, `done`, `startsOne`, `startsMany`, `endsOne`, `endsMany` (`{count}`), `scope`, `nothingPlanned`, `plannedAreas`, `switches`, `temporaryAreas`, `relatedDocuments`, `stepsOne`, `stepsMany` (`{count}`, `{built}`), `openArea`, `showInPanel`, `stopGapUntil` (`{stage}`), `stopGapOpen`, `removedHere`, `showAll` (`{count}`), `showFewer`, `copyBrief`, `preparing`, `builtPrompt`, `builtPromptHint`, `showMapAfter`. The name of the unplanned part and the highlight toggle come from the map panel texts (`switches.map.notPlanned`, `switches.map.highlight`, [../details.md](../details.md)). |
 
-`check` validates the keys (`view-config`) and, with the project at hand, that every value of `concepts` is a concept of the project.
+`check` validates the keys (`view-config`), `labels` included, and, with the project at hand, that every value of `concepts` is a concept of the project.
 
 ## Content
 
