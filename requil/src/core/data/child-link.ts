@@ -32,3 +32,16 @@ export const parentOfEntity = (bundle: Bundle, kind: string, id: string): Entity
   }
   return null;
 };
+
+export type ChildListHolder = { kind: string; id: string; field: string; ids: string[] };
+
+export const childListHolders = (bundle: Bundle, kind: string, id: string): ChildListHolder[] =>
+  Object.entries(bundle.entities).flatMap(([holderKind, entities]) => {
+    const fields = Object.entries(bundle.kinds[holderKind]?.fields ?? {}).filter(([, def]) => def.type === 'children' && def.kind === kind);
+    return fields.flatMap(([field]) =>
+      entities.flatMap((entity): ChildListHolder[] => {
+        const ids = childIds(entity, field);
+        return ids.includes(id) ? [{ kind: holderKind, id: entity.id, field, ids: ids.filter((child) => child !== id) }] : [];
+      }),
+    );
+  });

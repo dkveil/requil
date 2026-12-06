@@ -13,11 +13,12 @@ const NO_MORE_FIELDS: never[] = [];
 export const AddStepDialog = ({ place, title, onCreated, onClose }: AddStepDialogProps) => {
   const { model } = useTreeViewContext();
   const form = useAddStep({ model, place, onCreated });
+  const texts = model.config.labels.stepDialog;
   return (
     <Dialog title={title} titleId={TITLE_ID} className="bp-add-step" onClose={onClose} onSubmit={form.handleSubmit}>
       {place.kinds.length > 1 && (
         <label className="bp-editor-field">
-          <span>Kind</span>
+          <span>{texts.kind}</span>
           <select data-bp-field="kind" value={form.kind} onChange={(event) => form.setKind(event.target.value)}>
             {place.kinds.map((kind) => (
               <option key={kind} value={kind}>
@@ -31,7 +32,7 @@ export const AddStepDialog = ({ place, title, onCreated, onClose }: AddStepDialo
         <EditorFieldList key={form.kind} fields={form.fields} moreFields={NO_MORE_FIELDS} draft={form.draft} errors={form.errors} onChange={form.handleChange} />
       </div>
       <DialogError message={form.error} />
-      <DialogActions submitLabel="Add" pendingLabel="Adding…" isPending={form.isPending} onCancel={onClose} />
+      <DialogActions submitLabel={texts.submit} pendingLabel={texts.pending} cancelLabel={texts.cancel} isPending={form.isPending} onCancel={onClose} />
     </Dialog>
   );
 };

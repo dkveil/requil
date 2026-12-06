@@ -51,7 +51,7 @@ export const IndexLayerRow = ({ entry, layers, wideFocus, isMenuOpen, onMenu }: 
         {node && <BuiltMark node={node} />}
       </button>
       {node && <TemporaryChip node={node} isShort />}
-      {start && <ConceptDot plan={start} color={marks.colorOf(start.conceptId)} showLabel={marks.isOn} />}
+      {start && <ConceptDot plan={start} color={marks.colorOf(start.conceptId)} showLabel={marks.isOn} noStageLabel={labels.noStage} />}
       {canWiden && (
         <button className="bp-widen" aria-pressed={wideFocus} aria-label={`${labels.wholeBranch} ${entry.label}`} title={labels.wholeBranch} onClick={actions.toggleWideFocus}>
           <Icon name="widen" />

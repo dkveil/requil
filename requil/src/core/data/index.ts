@@ -51,4 +51,4 @@ export {
 } from './virtual-kinds';
 export { inputDefOf, orderEntityData, parseAssignmentValue, parseFieldInput, titleFieldOf } from './new-entity';
 export { isDesignHost, isWebUrl, linkFieldsOf, urlFieldsOfBundle, urlFieldsOfKind, urlHost, type LinkField, type UrlFieldRef } from './link-fields';
-export { childLinkOf, parentOfEntity, type ChildLink, type EntityParent } from './child-link';
+export { childLinkOf, childListHolders, parentOfEntity, type ChildLink, type ChildListHolder, type EntityParent } from './child-link';

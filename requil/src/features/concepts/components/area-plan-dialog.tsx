@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { fillLabel, type PlanDialogLabels } from '@core/views';
 import { Dialog, DialogActions, DialogError } from '@shared/components';
 import { useAreaStagePlan } from '../hooks/use-area-stage-plan';
 import { useAreaSwitch } from '../hooks/use-area-switch';
@@ -11,11 +12,11 @@ import { AreaSwitchSection } from './area-switch-section';
 import { AreaTemporaryField } from './area-temporary-field';
 import '../area-plan.css';
 
-type AreaPlanDialogProps = { title: string; request: AreaPlanRequest; onClose: () => void };
+type AreaPlanDialogProps = { title: string; request: AreaPlanRequest; texts: PlanDialogLabels; onClose: () => void };
 
 const TITLE_ID = 'bp-area-plan-title';
 
-export const AreaPlanDialog = ({ title, request, onClose }: AreaPlanDialogProps) => {
+export const AreaPlanDialog = ({ title, request, texts, onClose }: AreaPlanDialogProps) => {
   const stage = useAreaStagePlan({ request, onDone: onClose });
   const area = useAreaSwitch({ request, target: draftTarget(stage.draft, request.label), onDone: onClose });
   const [isSwitch, setIsSwitch] = useState(false);
@@ -31,24 +32,25 @@ export const AreaPlanDialog = ({ title, request, onClose }: AreaPlanDialogProps)
   const isUnchanged = !isSwitch && !!plan && !plan.isChange;
   const removeButton = request.ownPlannedBy ? (
     <button type="button" className="bp-dialog-aside" data-bp-action="remove-plan" disabled={isPending} onClick={() => void stage.remove()}>
-      Remove from the plan
+      {texts.remove}
     </button>
   ) : null;
   return (
     <Dialog title={title} titleId={TITLE_ID} className="bp-area-plan" onClose={onClose} onSubmit={handleSubmit}>
       <div className="bp-area-form">
-        <AreaConceptField concepts={stage.concepts} draft={stage.draft} placeholder={request.label} canCreate={request.canSwitch} onChange={stage.update} />
-        <AreaStageChoice stages={stages} draft={stage.draft} error={stage.stageNameError ?? undefined} onChange={stage.update} />
-        {!isSwitch && <AreaTemporaryField draft={stage.draft} options={untilOptions(stage.concepts, stage.draft)} onChange={stage.update} />}
+        <AreaConceptField concepts={stage.concepts} draft={stage.draft} placeholder={request.label} canCreate={request.canSwitch} texts={texts} onChange={stage.update} />
+        <AreaStageChoice stages={stages} draft={stage.draft} error={stage.isStageNameMissing ? texts.stageNameRequired : undefined} texts={texts} onChange={stage.update} />
+        {!isSwitch && <AreaTemporaryField draft={stage.draft} options={untilOptions(stage.concepts, stage.draft)} texts={texts} onChange={stage.update} />}
       </div>
-      <AreaPlanSummary request={request} plan={isSwitch ? null : plan} />
-      {request.canSwitch && <AreaSwitchSection model={area} isOpen={isSwitch} nested={request.nested} onToggle={setIsSwitch} />}
+      <AreaPlanSummary request={request} plan={isSwitch ? null : plan} texts={texts} />
+      {request.canSwitch && <AreaSwitchSection model={area} isOpen={isSwitch} nested={request.nested} texts={texts} onToggle={setIsSwitch} />}
       <DialogError message={error} />
       <DialogActions
-        submitLabel={isSwitch && area.needsSwitch ? `Create ${area.switchKindName}` : 'Plan'}
-        pendingLabel="Saving…"
+        submitLabel={isSwitch && area.needsSwitch ? fillLabel(texts.createSwitch, { kind: area.switchKindName }) : texts.submit}
+        pendingLabel={texts.pending}
+        cancelLabel={texts.cancel}
         isPending={isPending}
-        isDisabled={isUnchanged || planError != null || (!isSwitch && !!stage.stageNameError)}
+        isDisabled={isUnchanged || planError != null || (!isSwitch && stage.isStageNameMissing)}
         aside={removeButton}
         onCancel={onClose}
       />

@@ -7,7 +7,6 @@ import { conceptChanged, draftTarget, draftTemporary, initialStageDraft, NEW_STA
 type UseAreaStagePlanParams = { request: AreaPlanRequest; onDone: () => void };
 
 const NO_CONCEPTS: never[] = [];
-const STAGE_NAME_REQUIRED = 'The new stage needs a name.';
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -21,11 +20,11 @@ export const useAreaStagePlan = ({ request, onDone }: UseAreaStagePlanParams) =>
   const entry = { kind: request.entry.kind, id: request.entry.id };
   const target = draftTarget(draft, request.label);
   const temporary = draftTemporary(concepts, draft, request.ownTemporary);
-  const stageNameError = draft.stage === NEW_STAGE && !draft.stageName.trim() ? STAGE_NAME_REQUIRED : null;
+  const isStageNameMissing = draft.stage === NEW_STAGE && !draft.stageName.trim();
 
   const planned = useMemo(
-    () => (bundle && !stageNameError ? planAreaStage(bundle, { entry, name: request.label, target, temporary }) : null),
-    [bundle, stageNameError, temporary, entry.kind, entry.id, request.label, target.concept, target.conceptName, target.stage, target.newStage],
+    () => (bundle && !isStageNameMissing ? planAreaStage(bundle, { entry, name: request.label, target, temporary }) : null),
+    [bundle, isStageNameMissing, temporary, entry.kind, entry.id, request.label, target.concept, target.conceptName, target.stage, target.newStage],
   );
 
   const send = async (input: Parameters<typeof planArea>[0]) => {
@@ -41,7 +40,7 @@ export const useAreaStagePlan = ({ request, onDone }: UseAreaStagePlanParams) =>
   };
 
   const submit = () => {
-    if (stageNameError || !planned || planned.error != null) return;
+    if (isStageNameMissing || !planned || planned.error != null) return;
     return send({ entry, name: request.label, ...target, ...(temporary === undefined ? {} : { temporary }) });
   };
 
@@ -52,7 +51,7 @@ export const useAreaStagePlan = ({ request, onDone }: UseAreaStagePlanParams) =>
     concepts,
     draft,
     planned,
-    stageNameError,
+    isStageNameMissing,
     isPending,
     error,
     update,

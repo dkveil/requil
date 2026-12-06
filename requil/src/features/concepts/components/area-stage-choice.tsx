@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
 import type { ConceptStage } from '@core/model';
+import type { PlanDialogLabels } from '@core/views';
 import { NEW_STAGE, NO_STAGE, type AreaStageDraft } from '../model/area-stage-draft';
 
 type AreaStageChoiceProps = {
   stages: ConceptStage[];
   draft: AreaStageDraft;
   error?: string;
+  texts: PlanDialogLabels;
   onChange: (patch: Partial<AreaStageDraft>) => void;
 };
 
@@ -24,10 +26,10 @@ const StageOption = ({ value, draft, onChange, children }: StageOptionProps) => 
   );
 };
 
-export const AreaStageChoice = ({ stages, draft, error, onChange }: AreaStageChoiceProps) => (
+export const AreaStageChoice = ({ stages, draft, error, texts, onChange }: AreaStageChoiceProps) => (
   <div className="bp-area-row">
     <span className="bp-area-label" id={LABEL_ID}>
-      Stage
+      {texts.stage}
     </span>
     <div className="bp-area-control bp-area-stages" role="radiogroup" aria-labelledby={LABEL_ID}>
       {stages.map((stage, position) => (
@@ -38,14 +40,14 @@ export const AreaStageChoice = ({ stages, draft, error, onChange }: AreaStageCho
         </StageOption>
       ))}
       <StageOption value={NO_STAGE} draft={draft} onChange={onChange}>
-        <span>No stage yet</span>
+        <span>{texts.noStage}</span>
       </StageOption>
       <div className="bp-area-new-stage">
         <StageOption value={NEW_STAGE} draft={draft} onChange={onChange}>
-          <span>New stage</span>
+          <span>{texts.newStage}</span>
         </StageOption>
         <input
-          aria-label="Name of the new stage"
+          aria-label={texts.newStageName}
           data-bp-field="stage-name"
           aria-invalid={!!error || undefined}
           value={draft.stageName}

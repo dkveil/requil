@@ -91,12 +91,29 @@ const transitionChecks = async (page, projectDir) => {
   ];
 };
 
-const deleteChecks = async (page, projectDir) => {
-  await menuAction(page, 'settings', 'delete-step');
+const deleteStep = async (page, projectDir, id) => {
+  await menuAction(page, id, 'delete-step');
   await page.waitForSelector('.bp-dialog.bp-delete-dialog', { timeout: TIMEOUT_MS });
+  const listed = await page.textContent('.bp-dialog.bp-delete-dialog [data-bp-listed-in]').catch(() => null);
+  const submit = await page.textContent('.bp-dialog.bp-delete-dialog [type="submit"]');
   await page.click('.bp-dialog.bp-delete-dialog [type="submit"]');
-  const removed = await waitFor(async () => !existsSync(join(projectDir, 'entities/step/settings.md')));
-  return [{ label: 'delete step: the row menu reuses the delete dialog', ok: removed }];
+  const removed = await waitFor(async () => !existsSync(join(projectDir, `entities/step/${id}.md`)));
+  return { listed, submit, removed };
+};
+
+const deleteChecks = async (page, projectDir) => {
+  const root = await deleteStep(page, projectDir, 'settings');
+  const child = await deleteStep(page, projectDir, 'compare');
+  const parent = await stepFile(projectDir, 'catalog');
+  const check = cli('check', projectDir, '--no-write');
+  return [
+    { label: 'delete step: the row menu reuses the delete dialog', ok: root.removed },
+    {
+      label: 'delete step: the parent list is cleaned in the same write, the dialog says so and check reports nothing about it',
+      ok: child.removed && parent.includes('children: [product, search]') && !!child.listed?.includes('Catalog') && child.submit === 'Delete' && !check.stdout.includes('compare'),
+      detail: JSON.stringify({ child, parent, check: check.stdout.slice(-400) }),
+    },
+  ];
 };
 
 const cliChecks = async (projectDir) => {
@@ -104,7 +121,14 @@ const cliChecks = async (projectDir) => {
   const after = cli('entity', 'new', projectDir, 'step', '--after', 'step/refund', '--set', 'name=Invoice');
   const refused = cli('entity', 'new', projectDir, 'step', '--under', 'step/ghost', '--set', 'name=X');
   const orders = await stepFile(projectDir, 'orders');
+  const removed = cli('entity', 'rm', projectDir, 'step/invoice');
+  const cleaned = await stepFile(projectDir, 'orders');
   return [
+    {
+      label: 'entity rm removes the step from the parent children list',
+      ok: removed.status === 0 && cleaned.includes('children: [order-detail, refund]') && removed.stdout.includes('removed from the children list of entities/step/orders.md'),
+      detail: removed.stdout + removed.stderr + cleaned,
+    },
     { label: 'entity new --under appends to the parent children', ok: under.status === 0 && after.status === 0 && orders.includes('children: [order-detail, refund, invoice]'), detail: `${under.stderr}${after.stderr}${orders}` },
     { label: 'entity new --under an unknown parent exits 1', ok: refused.status === 1 && refused.stderr.includes('there is no entity step/ghost'), detail: refused.stderr },
   ];

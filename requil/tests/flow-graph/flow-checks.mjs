@@ -9,6 +9,7 @@ import { temporaryChecks } from './temporary-checks.mjs';
 import { currentChecks } from './current-checks.mjs';
 import { liftChecks } from './lift-checks.mjs';
 import { stagesChecks } from './stages-checks.mjs';
+import { polishChecks } from './polish-checks.mjs';
 import { linkChecks } from './link-checks.mjs';
 import { planChecks } from './plan-checks.mjs';
 
@@ -175,4 +176,5 @@ export const flowChecks = async (page, server) => [
   ...(await currentChecks(page, server.projectDir)),
   ...(await liftChecks(page, server.projectDir)),
   ...(await stagesChecks(page, server.projectDir)),
+  ...(await polishChecks(page, server.projectDir)),
 ];

@@ -3,7 +3,9 @@ import { dirname, join } from 'node:path';
 import type { EntityData, EntityPatch } from '@core/model';
 import { ENTITY_ID_RULE, entityFilePath, isEntityId, KINDS_DIR, orderFilePath } from '@core/bundle';
 import { patchEntityFile, serializeEntityFile } from '@core/format';
+import { childListHolders } from '@core/data';
 import { readKind } from './kind-file';
+import { loadProject } from './load-project';
 import { appendToOrder, removeFromOrder } from './order-file';
 
 const assertKind = (kind: string) => {
@@ -42,8 +44,11 @@ export const createEntity = (dir: string, kind: string, id: string, data: Entity
   appendToOrder(dir, kind, id);
 };
 
-export const deleteEntity = (dir: string, kind: string, id: string) => {
+export const deleteEntity = (dir: string, kind: string, id: string): string[] => {
   const path = entityFileOf(dir, kind, id);
+  const holders = childListHolders(loadProject(dir), kind, id).filter((holder) => hasEntity(dir, holder.kind, holder.id));
+  for (const holder of holders) patchEntity(dir, holder.kind, holder.id, { set: { [holder.field]: holder.ids } });
   if (existsSync(path)) unlinkSync(path);
   removeFromOrder(dir, kind, id);
+  return holders.map((holder) => entityFilePath(holder.kind, holder.id));
 };

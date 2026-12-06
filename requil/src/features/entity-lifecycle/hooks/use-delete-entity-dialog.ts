@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { VIRTUAL_KIND_LABELS } from '@core/data';
-import { formatAddress, parseAddress, referrersOf } from '@core/index';
+import { childListHolders } from '@core/data';
+import { deleteReferrersOf, formatAddress, parseAddress } from '@core/index';
 import { useBundle, useDetails, usePage, useProjectActions, useProjectIndex } from '@entities/project';
 import { addressTitle } from '@features/details';
 import { useLifecycleStore, type DeleteRequest } from '../model/lifecycle-store';
@@ -22,11 +23,16 @@ export const useDeleteEntityDialog = ({ kind, id }: DeleteRequest) => {
 
   const referrers = useMemo((): Referrer[] => {
     if (!index) return [];
-    return referrersOf(index, address).map((from) => {
+    return deleteReferrersOf(index, kind, id).map((from) => {
       const fromKind = parseAddress(from).kind ?? '';
       return { address: from, kindName: index.bundle.kinds[fromKind]?.name ?? VIRTUAL_KIND_LABELS[fromKind]?.name ?? fromKind, title: addressTitle(index.bundle, index, from) };
     });
-  }, [index, address]);
+  }, [index, kind, id]);
+
+  const listedIn = useMemo(
+    () => (index ? childListHolders(index.bundle, kind, id).map((holder) => addressTitle(index.bundle, index, formatAddress(holder.kind, holder.id))) : []),
+    [index, kind, id],
+  );
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -48,6 +54,7 @@ export const useDeleteEntityDialog = ({ kind, id }: DeleteRequest) => {
     kindName: bundle?.kinds[kind]?.name ?? kind,
     file: `entities/${kind}/${id}.md`,
     referrers,
+    listedIn,
     isPending,
     error,
     close,

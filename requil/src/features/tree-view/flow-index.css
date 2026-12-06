@@ -6,7 +6,7 @@
 #bp-node-detail .bp-node-actions button:hover{border-color:#a1a1aa;color:#18181b}
 #bp-node-detail .bp-node-actions button:focus-visible{outline:2px solid #a1a1aa;outline-offset:1px}
 #bp-flow-index .bp-list .bp-index-row > button{width:auto;min-width:0}
-#bp-flow-index .bp-list .bp-index-row > button:first-child{flex:1 1 auto;overflow-wrap:anywhere}
+#bp-flow-index .bp-list .bp-index-row > button:first-child{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
 #bp-flow-index .bp-list .bp-index-row > :is(.bp-eye,.bp-show-all,.bp-row-more,.bp-widen){flex:none}
 #bp-flow-index .bp-list .bp-index-row > :is(.bp-eye,.bp-row-more,.bp-widen){display:grid;place-items:center;width:24px;height:24px;padding:0}
 #bp-flow-index .bp-list .bp-index-row > :is(.bp-eye,.bp-row-more,.bp-widen) svg{display:block}
@@ -35,3 +35,19 @@
 #bp-flow-index .bp-list .bp-index-row > button > .bp-lifted-mark{display:inline-grid;place-items:center;width:13px;height:13px;margin:-2px 5px 0 0;vertical-align:middle;color:#a1a1aa}
 #bp-flow-index .bp-list .bp-index-row > button > .bp-lifted-mark svg{display:block}
 [data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row > button > .bp-lifted-mark{color:var(--m-text-3)}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row){position:relative}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row) > :is(.bp-row-more,.bp-eye){position:absolute;top:50%;translate:0 -50%;background:var(--m-surface-hover)}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row) > .bp-eye{right:0}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row) > .bp-row-more{right:26px}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row):not(:has(> .bp-eye)) > .bp-row-more{right:2px}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:has(> button:first-child[aria-pressed=true]) > :is(.bp-row-more,.bp-eye){background:var(--m-surface-selected)}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(:hover):not(:focus-within):not(:has(> button:first-child[aria-pressed=true])) > .bp-eye[aria-pressed=true]{background:var(--m-surface)}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row[data-bp-hidden=self]{padding-right:26px}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row) > :is(.bp-row-more,.bp-eye):hover{background:var(--m-line)}
+#bp-flow-index .bp-list .bp-index-row:is(:has(> .bp-concept-mark > .bp-plan-stage),:has(> .bp-temp-chip)) > button:first-child{flex-shrink:0;max-width:calc(100% - 26px)}
+#bp-flow-index .bp-list .bp-index-row:has(> .bp-temp-chip):has(> .bp-concept-mark > .bp-plan-stage) > button:first-child,#bp-flow-index .bp-list .bp-index-row:has(> .bp-widen):is(:has(> .bp-concept-mark > .bp-plan-stage),:has(> .bp-temp-chip)) > button:first-child{max-width:calc(100% - 52px)}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:has(> .bp-widen){padding-right:50px}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row) > button:first-child{flex-grow:0}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row) > button:first-child::after{content:"";position:absolute;inset:0;border-radius:inherit}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row) > :is(.bp-concept-mark,.bp-temp-chip,.bp-widen){position:relative;z-index:1}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row) > :is(.bp-row-more,.bp-eye){z-index:2}

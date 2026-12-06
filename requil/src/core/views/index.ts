@@ -68,4 +68,13 @@ export type {
 } from './details-config.schema';
 export { detailsConfigIssues, readDetailsConfig } from './read-details-config';
 export { collectEntityArea, collectEntityPlanArea, entityTitle, type EntityArea } from './entity-area';
+export {
+  fillLabel,
+  PlanDialogLabelsSchema,
+  StepDialogLabelsSchema,
+  TransitionDialogLabelsSchema,
+  type PlanDialogLabels,
+  type StepDialogLabels,
+  type TransitionDialogLabels,
+} from './dialog-labels';
 export { projectPlanCounts, projectPlanNodes, stageAreas, treeViewKinds, treeViewsOf, type ProjectPlanNode, type StageArea, type TreeViewKinds } from './project-plans';

@@ -91,9 +91,9 @@ const runRemove = (parsed: ParsedArgs) => {
     console.error(`ERROR ${referencedError(kind, id, referrers)}`);
     return 1;
   }
-  deleteEntity(dir, kind, id);
+  const cleaned = deleteEntity(dir, kind, id);
   writeAgentDocs(dir);
-  console.log(`Deleted ${kind}/${id} from ${path.resolve(dir)}${referrers.length ? `; still referenced by ${referrers.join(', ')}` : ''}`);
+  console.log(`Deleted ${kind}/${id} from ${path.resolve(dir)}${cleaned.length ? `; removed from the children list of ${cleaned.join(', ')}` : ''}${referrers.length ? `; still referenced by ${referrers.join(', ')}` : ''}`);
   return 0;
 };
 

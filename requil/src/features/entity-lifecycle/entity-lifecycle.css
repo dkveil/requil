@@ -3,11 +3,11 @@
 .bp-dialog.bp-delete-dialog{width:min(460px,100%)}
 .bp-dialog.bp-delete-dialog .bp-dialog-lead code{font:11.5px ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
 .bp-delete-referrers{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:6px;background:#fffbeb;color:#92400e;font-size:12.5px}
-.bp-delete-referrers p,.bp-delete-free{margin:0}
+.bp-delete-referrers p,.bp-delete-free,.bp-delete-listed{margin:0}
 .bp-delete-referrers ul{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none;max-height:180px;overflow:auto}
 .bp-delete-referrers li{display:flex;align-items:baseline;gap:8px;color:#27272a}
 .bp-delete-referrers li i{flex:none;min-width:72px;font-style:normal;font-size:11px;color:#92400e}
-.bp-delete-free{font-size:12.5px;color:#71717a}
+.bp-delete-free,.bp-delete-listed{font-size:12.5px;color:#71717a}
 .bp-dialog.bp-delete-dialog footer button.bp-primary{background:#b91c1c;border-color:#b91c1c}
 .bp-dialog.bp-delete-dialog footer button.bp-primary:hover:enabled{background:#991b1b;border-color:#991b1b}
 .bp-new-entity{display:inline-flex;align-items:center;gap:5px;flex:none;padding:4px 10px 4px 8px;border:0;border-radius:5px;background:#18181b;font:inherit;font-size:12px;font-weight:500;color:#fff;cursor:pointer;white-space:nowrap;transition:background-color .1s}
@@ -18,7 +18,7 @@
   .bp-delete-referrers{border-radius:var(--m-radius);background:var(--m-amber-bg);color:var(--m-amber-text);font-size:var(--m-fs-small)}
   .bp-delete-referrers li{color:var(--m-text)}
   .bp-delete-referrers li i{font-size:var(--m-fs-meta);color:var(--m-amber-text)}
-  .bp-delete-free{font-size:var(--m-fs-small);color:var(--m-text-3)}
+  .bp-delete-free,.bp-delete-listed{font-size:var(--m-fs-small);color:var(--m-text-3)}
   .bp-dialog.bp-delete-dialog footer button.bp-primary{background:var(--m-red-text);border-color:var(--m-red-text);color:var(--m-text-inverse)}
   .bp-dialog.bp-delete-dialog footer button.bp-primary:hover:enabled{background:var(--m-red-text);border-color:var(--m-red-text);filter:brightness(.92)}
   .bp-new-entity{border-radius:var(--m-radius);background:var(--m-text);font-size:var(--m-fs-small);color:var(--m-text-inverse)}
