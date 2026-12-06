@@ -85,6 +85,7 @@ const headBlocks = ({ bundle, concept, stage = null }: ConceptBriefInput) => {
     `Status: ${concept.status}. Project: ${bundle.project.name} (${bundle.project.id}).${group}`,
     ...(concept.summary ? [concept.summary.trim()] : []),
     ...(stage?.summary?.trim() ? [`Stage: ${stage.summary.trim()}`] : []),
+    ...(stage?.notes?.trim() ? ['## Stage notes', stage.notes.trim()] : []),
   ];
 };
 

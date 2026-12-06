@@ -1,0 +1,19 @@
+import { useMemo } from 'react';
+import type { ViewDef } from '@core/model';
+import { loadSwitchesConfig } from '@core/switches';
+import { parseStagesViewConfig, projectPlanNodes } from '@core/views';
+import { useBundle, useProjectIndex } from '@entities/project';
+import { buildStagesDoc } from '../model/build-stages-doc';
+
+export const useStagesView = (view: ViewDef) => {
+  const parsed = useMemo(() => parseStagesViewConfig(view), [view]);
+  const bundle = useBundle();
+  const index = useProjectIndex();
+  const conceptIds = parsed.config?.concepts;
+  const concepts = useMemo(() => {
+    if (!bundle || !index || !parsed.config) return null;
+    const switchKind = loadSwitchesConfig(bundle).config?.kind ?? '';
+    return buildStagesDoc({ bundle, nodes: projectPlanNodes(bundle), index, switchKind, conceptIds });
+  }, [bundle, index, parsed.config, conceptIds]);
+  return { error: parsed.error, concepts };
+};

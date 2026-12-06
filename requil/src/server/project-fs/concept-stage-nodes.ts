@@ -1,4 +1,4 @@
-import { isMap, isScalar, isSeq, YAMLSeq, type Document, type YAMLMap } from 'yaml';
+import { isMap, isScalar, isSeq, Pair, Scalar, YAMLSeq, type Document, type YAMLMap } from 'yaml';
 import { ENTITY_ID_RULE, isEntityId } from '@core/bundle';
 import type { ConceptStage } from '@core/model';
 
@@ -58,7 +58,8 @@ const stageError = (stages: ConceptStage[], conceptFeatures: string[]): string |
 export const cleanStages = (input: ConceptStage[], conceptFeatures: string[]): CleanStagesResult => {
   const stages = input.map((stage) => {
     const summary = stage.summary?.trim();
-    return { id: stage.id.trim(), name: stage.name.trim(), features: [...new Set(stage.features)], ...(summary ? { summary } : {}) };
+    const notes = stage.notes?.trim();
+    return { id: stage.id.trim(), name: stage.name.trim(), features: [...new Set(stage.features)], ...(summary ? { summary } : {}), ...(notes ? { notes } : {}) };
   });
   const error = stageError(stages, conceptFeatures);
   return error ? { stages: null, error } : { stages, error: null };
@@ -66,10 +67,34 @@ export const cleanStages = (input: ConceptStage[], conceptFeatures: string[]): C
 
 const sameList = (left: string[], right: string[]) => left.length === right.length && left.every((value, index) => value === right[index]);
 
+const STAGE_TEXT_KEYS = ['summary', 'notes'] as const;
+const LINE_BREAK = '\n';
+
+const textScalar = (value: string) => {
+  const scalar = new Scalar(value);
+  if (value.includes(LINE_BREAK)) scalar.type = Scalar.BLOCK_LITERAL;
+  return scalar;
+};
+
+const setStageText = (node: YAMLMap, key: string, value: string | undefined) => {
+  if (!value) {
+    node.delete(key);
+    return;
+  }
+  const scalar = textScalar(value);
+  if (node.has(key)) {
+    node.set(key, scalar);
+    return;
+  }
+  const index = node.items.findIndex((pair) => isScalar(pair.key) && pair.key.value === FEATURES_KEY);
+  const pair = new Pair(new Scalar(key), scalar);
+  if (index < 0) node.items.push(pair);
+  else node.items.splice(index, 0, pair);
+};
+
 const updateStageNode = (document: Document, node: YAMLMap, stage: ConceptStage) => {
   node.set('name', stage.name);
-  if (stage.summary) node.set('summary', stage.summary);
-  else node.delete('summary');
+  for (const key of STAGE_TEXT_KEYS) setStageText(node, key, stage[key]);
   if (!sameList(seqStrings(node.get(FEATURES_KEY, true)), stage.features)) node.set(FEATURES_KEY, document.createNode(stage.features));
   return node;
 };

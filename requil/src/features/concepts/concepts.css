@@ -163,3 +163,5 @@ body.bp-sidebar-on :is(#bp-flow-index,#bp-node-detail,#bp-details){scrollbar-gut
 [data-bp-theme=minimal]{
   .bp-concept.bp-lit,.bp-stage.bp-lit{background:var(--m-accent-bg);border-radius:var(--m-radius)}
 }
+.bp-dialog footer .bp-dialog-aside[data-bp-action=add-stages-tab]:hover:enabled{color:#18181b}
+[data-bp-theme=minimal] .bp-dialog footer .bp-dialog-aside[data-bp-action=add-stages-tab]:hover:enabled{color:var(--m-text)}

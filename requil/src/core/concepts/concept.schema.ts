@@ -6,6 +6,7 @@ export const ConceptStageSchema = z.object({
   name: z.string().min(1),
   features: z.array(z.string()).default([]),
   summary: z.string().optional(),
+  notes: z.string().optional(),
 });
 
 export const ConceptFileSchema = z.object({

@@ -98,7 +98,7 @@ export const CONCEPT_STATUSES = ['draft', 'accepted', 'in-progress', 'done'] as 
 
 export type ConceptStatus = (typeof CONCEPT_STATUSES)[number];
 
-export type ConceptStage = { id: string; name: string; features: string[]; summary?: string };
+export type ConceptStage = { id: string; name: string; features: string[]; summary?: string; notes?: string };
 
 export type ConceptDef = {
   id: string;

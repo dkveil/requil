@@ -97,7 +97,7 @@ stages:
     features: [reminders]
 ```
 
-- A stage `id` is path safe and unique in its concept; its address is `<concept id>/<stage id>`. `summary` is optional.
+- A stage `id` is path safe and unique in its concept; its address is `<concept id>/<stage id>`. `summary` is optional, and so is `notes`: longer Markdown (goals, decisions, open questions) written as a literal block (`notes: |`) after `summary`. The `stages` view shows and edits both, and the stage brief includes the notes. Keep the notes when you rewrite the stages list.
 - Every stage feature must be in the concept's `features`, and a feature goes into at most one stage. Features in no stage are simply not planned yet.
 - Dependency order: when a switch in a stage `requires` another switch of the same concept, that switch must be in the same or an earlier stage (`concept-stage-order`, error). A required switch in no stage gives the warning `concept-stage-unplanned-dependency`.
 - Do not invent stages: propose the split, agree it with the user, then write the list with Edit and run `requil check .` until it reports no stage errors.

@@ -4,6 +4,7 @@ import { describeIssues } from './describe-issues';
 import { DocViewConfigSchema } from './doc-view.schema';
 import { checkKanbanView } from './kanban-view.schema';
 import { checkLinksView } from './links-view.schema';
+import { checkStagesView, STAGES_VIEW_TYPE } from './stages-view.schema';
 import { parseListViewConfig } from './list-view.schema';
 import { parseGraphConfig } from './parse-graph-config';
 
@@ -21,6 +22,7 @@ const viewConfigChecks = new Map<string, ViewConfigCheck>([
   ['html', () => null],
   ['kanban', checkKanbanView],
   ['links', checkLinksView],
+  [STAGES_VIEW_TYPE, checkStagesView],
 ]);
 
 export const registerViewConfigCheck = (type: string, check: ViewConfigCheck) => {

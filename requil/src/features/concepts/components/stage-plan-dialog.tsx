@@ -1,6 +1,7 @@
 import type { ConceptDef } from '@core/model';
 import { Dialog, DialogActions, DialogError } from '@shared/components';
 import { useStagePlan } from '../hooks/use-stage-plan';
+import { AddStagesTab } from './add-stages-tab';
 import { StagePlanFeatures } from './stage-plan-features';
 import { StagePlanStages } from './stage-plan-stages';
 import '../concepts.css';
@@ -24,7 +25,7 @@ export const StagePlanDialog = ({ concept, onClose }: StagePlanDialogProps) => {
         ))}
       </ul>
       <DialogError message={plan.error} />
-      <DialogActions submitLabel="Save stages" pendingLabel="Saving…" isPending={plan.isPending} isDisabled={plan.hasErrors} onCancel={onClose} />
+      <DialogActions submitLabel="Save stages" pendingLabel="Saving…" isPending={plan.isPending} isDisabled={plan.hasErrors} aside={<AddStagesTab className="bp-dialog-aside" />} onCancel={onClose} />
     </Dialog>
   );
 };

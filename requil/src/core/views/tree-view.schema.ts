@@ -118,6 +118,7 @@ const LabelsSchema = z.object({
   builtPromptHint: z.string().default('For your coding agent: check each planned step in the code and mark what exists as built'),
   copied: z.string().default('Copied'),
   stageActions: z.string().default('Actions for stage'),
+  addStagesTab: z.string().default('Add a Stages tab'),
   lifted: z.string().default('Reached through a link in this stage; its place in the tree comes in a later stage'),
   planMarks: z.string().default('Plan marks'),
   plansLegend: z.string().default('Plan'),

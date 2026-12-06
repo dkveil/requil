@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { useShellUi } from '@entities/project';
+import { AddStagesTab } from '@features/concepts';
 import { Icon } from '@shared/components';
 import { legendPlans } from '../model/legend-plans';
 import { LegendStageMenu } from './legend-stage-menu';
@@ -59,6 +60,9 @@ export const PlanLegend = () => {
             </section>
           );
         })}
+        <div className="bp-plan-action bp-plan-edit bp-plan-tab">
+          <AddStagesTab label={labels.addStagesTab} />
+        </div>
       </div>
     </>
   );

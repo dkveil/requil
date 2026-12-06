@@ -32,6 +32,11 @@ const evidenceLine = (bundle: Bundle) => {
 const plannedByLines = (bundle: Bundle) =>
   bundle.concepts.length ? [`- ${code('plannedBy')}: ${code('<concept>/<stage or feature>')} that planned an element now built (kept after promotion from a feature).`] : [];
 
+const stageKeysLine = (bundle: Bundle) =>
+  bundle.concepts.some((concept) => (concept.stages ?? []).length)
+    ? [`- Stages of a concept (${code('concepts/<id>.yaml')}, list ${code('stages')}): ${code('id')}, ${code('name')}, ${code('features')}, optional ${code('summary')} and ${code('notes')} (Markdown, the documentation of the stage; it goes into the stage brief).`]
+    : [];
+
 const commonFields = (bundle: Bundle) => {
   const { when, unless } = bundle.conditions;
   return [
@@ -40,6 +45,7 @@ const commonFields = (bundle: Bundle) => {
       `- ${code('state')}: built, planned or concept; ${code('state: built')} requires ${code('evidence')}.`,
       evidenceLine(bundle),
       ...plannedByLines(bundle),
+      ...stageKeysLine(bundle),
       `- ${code(when)}: switch id; the object exists only when the switch is on.`,
       `- ${code(unless)}: switch id; the object disappears when the switch is on.`,
       `- ${code('aliases')}: a list of extra names of the entity (search in ${code('find')}, mentions).`,

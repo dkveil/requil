@@ -2,7 +2,7 @@
 
 Status: implemented. The spec did not wait for approval (the user's decision of 2026-12-02: continuous work until 2026-12-03 07:00). Decisions made without the user are collected in section 12 for review, and the test results are in section 14.
 
-Detailed documents: [format.md](format.md) (entity files, kinds, exports, CLI), [packs.md](packs.md) (kind packs added to an existing project), [switches.md](switches.md) (switches, overlays, cost, impact, templates), [details.md](details.md) (details panel), [page.md](page.md) (entity page, Markdown, hover preview), [agent-index.md](agent-index.md) (index and commands for agents), [ui-theme.md](ui-theme.md) (themes), [views/graph.md](views/graph.md), [views/tree.md](views/tree.md), [views/doc.md](views/doc.md), [views/list.md](views/list.md), [views/kanban.md](views/kanban.md), [views/links.md](views/links.md).
+Detailed documents: [format.md](format.md) (entity files, kinds, exports, CLI), [packs.md](packs.md) (kind packs added to an existing project), [switches.md](switches.md) (switches, overlays, cost, impact, templates), [details.md](details.md) (details panel), [page.md](page.md) (entity page, Markdown, hover preview), [agent-index.md](agent-index.md) (index and commands for agents), [ui-theme.md](ui-theme.md) (themes), [views/graph.md](views/graph.md), [views/tree.md](views/tree.md), [views/doc.md](views/doc.md), [views/list.md](views/list.md), [views/kanban.md](views/kanban.md), [views/links.md](views/links.md), [views/stages.md](views/stages.md).
 
 Paths are relative to the bundle directory (the one that holds `GOAL.md`).
 
@@ -20,7 +20,7 @@ Out of scope: a query language, an editor of entity kinds in the UI, accounts, s
 - Switch: an entity of the kind named in `switches.yaml` that can be turned on or off. A choice is a group of switches of which exactly one is always on.
 - Overlay: a change that an enabled switch applies to other entities (a new entity, added fields, fields marked as removed, footnotes, merged lists).
 - Presence condition: the keys `when` and `unless` on an entity or on any nested object. A project can give them its own names (`conditions` in `project.yaml`).
-- View: a configuration of type `graph`, `tree`, `doc`, `list`, `kanban` or `links`, or a view from a plugin.
+- View: a configuration of type `graph`, `tree`, `doc`, `list`, `kanban`, `links` or `stages`, or a view from a plugin.
 
 ## 3. Data format
 
@@ -181,6 +181,7 @@ Text templates: `"{title} ({lane.name})"`. A path in braces walks through fields
 - `list`: a table of entities with filters and entity details, with an edit form and a create form.
 - `kanban`: a status board of one kind, one column per value of an `enum` field (or the common `state`), cards that move between columns by drag or keyboard and are created in a column.
 - `links`: the link graph of the project index (entities, features, concepts and stages as dots, their links as lines) with a force directed layout, a kind legend that filters, search, depth around the selection and pinning; no configuration needed.
+- `stages`: the documentation of the stages of every concept as a document page: summary and Markdown notes edited in place, the derived scope, built counts and the briefs; no configuration needed ([views/stages.md](views/stages.md)).
 
 Common to all views: the switches panel, the details panel, links from the details to an entity in another view (the view centers and highlights the entity), view state in `ui/state.json`.
 

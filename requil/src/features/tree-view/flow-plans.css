@@ -73,3 +73,5 @@
   .bp-plan-legend li > .bp-plan-stage-more:hover{background:var(--m-surface-hover);color:var(--m-text)}
   .bp-plan-legend li > .bp-plan-stage-more:focus-visible{outline-color:var(--m-focus)}
 }
+.bp-plan-legend .bp-plan-tab{padding-left:0}
+.bp-plan-legend .bp-plan-tab:empty{display:none}

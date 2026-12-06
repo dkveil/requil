@@ -52,6 +52,7 @@ An accepted concept can be planned, together with an agent, into stages (sprints
 | `name` | yes | Name shown in the app and in the brief. |
 | `features` | no | Switch ids of the concept planned in this stage. Empty by default. |
 | `summary` | no | Short description, goes into the brief of the stage. |
+| `notes` | no | Longer Markdown text, the documentation of the stage (goals, decisions, open questions). Shown and edited in the `stages` view ([views/stages.md](views/stages.md)) and included in the stage brief. A value that is not text is `concept-invalid`. |
 
 The address of a stage is `<concept id>/<stage id>`, for example `lending/first-loans`. It names the stage in the brief and in the CLI, and later in tickets.
 
@@ -140,7 +141,7 @@ All routes live under `/api/projects/<project id>`. An error has the form `{ "er
 | `DELETE /concepts/<id>` | none | `200 { id }` |
 | `GET /concepts/<id>/brief?features=a,b,c&stage=s` | none | `200 { text }`; `features` narrows the brief to the given switches of the concept, `stage` to the switches of that stage (both: the intersection), without them the brief covers all of them |
 
-`stages` in `PATCH` is the whole list `[{ id, name, features, summary? }]` in order of work. It is rejected with `400` when an id is empty, not path safe or repeated, a name is empty, a feature is not in the concept (after the same patch's `features`, when given) or a feature is in two stages. The check of the dependency order is not a write rule: it is a finding of `check`, and the app blocks saving on it.
+`stages` in `PATCH` is the whole list `[{ id, name, features, summary?, notes? }]` in order of work; a stage entry without `summary` or `notes` removes that key, so clients send the stages they read back whole. It is rejected with `400` when an id is empty, not path safe or repeated, a name is empty, a feature is not in the concept (after the same patch's `features`, when given) or a feature is in two stages. The check of the dependency order is not a write rule: it is a finding of `check`, and the app blocks saving on it.
 
 Error codes: `400` when the name is missing, the status is not on the list, an id in `features` is not a switch or the project has no valid `switches.yaml` (applies to `POST` and to `PATCH` with the `features` key), or `stages` breaks a rule above; `404` when the project, the concept or the stage of `GET .../brief?stage=` does not exist. In `PATCH` an empty text in `color`, `group` or `summary` removes the key from the file. In `GET .../brief` ids outside the concept are ignored.
 
@@ -231,7 +232,7 @@ node bin/requil.mjs concept <project dir> <id> --stages            # stages in o
 
 The brief is deterministic Markdown in English, meant to be pasted into a coding agent (`buildConceptBrief({ bundle, files, concept, featureIds, stage })` in `@core/concepts`, `stage` optional). The API and the CLI give the same text. With a stage the brief covers the switches of that stage: `M` below counts them and `featureIds` narrows them further.
 
-1. `# Concept: <name> (<id>)`, with a stage followed by `, stage <n> of <count>: <stage name> (<concept id>/<stage id>)`. Then a line with the status, project name and id (and `group` when set), the concept `summary`, and with a stage its summary as `Stage: <summary>`.
+1. `# Concept: <name> (<id>)`, with a stage followed by `, stage <n> of <count>: <stage name> (<concept id>/<stage id>)`. Then a line with the status, project name and id (and `group` when set), the concept `summary`, and with a stage its summary as `Stage: <summary>` and its notes under `## Stage notes`.
 2. `## How to use this brief`: the map lives in the project directory, start with `INDEX.md`, an address `kind/id` is the file `entities/<kind>/<id>.md`, the `card` command prints one entity with its relations.
 3. Only for a concept with stages, with or without a chosen stage: `## Plan: <count> stages in order of work`, one numbered line per stage `<n>. <name> (<address>): <switch names>`, the chosen stage marked `(this brief)`, and a last line `- Not planned: <names>` when some switches are in no stage.
 4. `## Scope: N of M features selected` and a section for each selected switch in the order of the concept file: the heading `### <name> (kind/id)`, the bullets `Cost` (when the cost is not empty), `Requires` (when it requires anything), `Open questions` (the count), the non-empty impact groups with their lines and target addresses, and at the end the whole switch file in a code block (or a note that the file is missing).
@@ -257,4 +258,5 @@ A node whose plan comes from its own condition or its own `plannedBy` starts an 
 - A concept with stages lists its features grouped by stage in order (`<n>. <name>`, `ticked/total`, the usual rows), then `Not planned`. A concept without stages looks as before.
 - `Map after` (`All`, then each stage) stores the choice in `conceptStages`; the concept head then shows `after stage <n>`. Ticks are never changed.
 - Each stage header has a menu: `Copy brief for agent` (the brief of the whole stage), `Copy prompt: mark as built after merge` and `Copy address`. A stage with planned nodes in the tree views shows `built/total` with a check, green when the stage is done.
+- The `stages` view keeps the documentation of the stages ([views/stages.md](views/stages.md)); the stage plan dialog offers "Add a Stages tab" when the project has none.
 - The row "Current state" shows what is built and its "Only" button (section "Current state: what is built").

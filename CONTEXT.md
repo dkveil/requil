@@ -12,7 +12,7 @@ The words of the product, in the order you meet them. Use these terms in code, d
 
 **Reference.** A field that points to another entity. References form the edges of the graph and drive the queries `refs`, `card` and `path`.
 
-**View.** A tab that shows project data: board (graph of cards and edges), tree (hierarchy), list (filterable rows), status board (columns by status), link graph (everything that links to everything), document (page made of blocks) or HTML page (free-form content in a sandbox). Views are configured in `views/<id>.yaml`.
+**View.** A tab that shows project data: board (graph of cards and edges), tree (hierarchy), list (filterable rows), status board (columns by status), link graph (everything that links to everything), stages (the documentation of the stages of each concept), document (page made of blocks) or HTML page (free-form content in a sandbox). Views are configured in `views/<id>.yaml`.
 
 **Card and card template.** A card is how an entity is drawn on a board. A card template is an HTML file (`card.html`, with a `template.yaml`) that replaces the built-in card for a kind.
 

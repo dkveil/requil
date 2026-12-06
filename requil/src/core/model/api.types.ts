@@ -83,7 +83,7 @@ export type CreateProjectInput = {
 
 export type CreateFromRepositoryInput = { mode: 'repository'; url: string };
 
-export const STARTER_VIEW_TYPES = ['graph', 'tree', 'list', 'kanban', 'links', 'doc', 'html'] as const;
+export const STARTER_VIEW_TYPES = ['graph', 'tree', 'list', 'kanban', 'links', 'stages', 'doc', 'html'] as const;
 
 export type StarterViewType = (typeof STARTER_VIEW_TYPES)[number];
 

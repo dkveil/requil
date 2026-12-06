@@ -2,7 +2,7 @@ import { conceptStages } from '@core/concepts';
 import type { ConceptDef, ConceptStage } from '@core/model';
 import { uniqueSlug } from '@shared/lib/slugify';
 
-export type DraftStage = { key: string; id: string | null; name: string; summary?: string };
+export type DraftStage = { key: string; id: string | null; name: string; summary?: string; notes?: string };
 
 export type StageAssignment = Record<string, string>;
 
@@ -15,7 +15,7 @@ export const initialDraft = (concept: ConceptDef): StagePlanDraft => {
   const stages = conceptStages(concept);
   const assignment: StageAssignment = {};
   for (const stage of stages) for (const feature of stage.features) assignment[feature] ??= stage.id;
-  return { stages: stages.map((stage) => ({ key: stage.id, id: stage.id, name: stage.name, summary: stage.summary })), assignment, nextKey: 1 };
+  return { stages: stages.map((stage) => ({ key: stage.id, id: stage.id, name: stage.name, summary: stage.summary, notes: stage.notes })), assignment, nextKey: 1 };
 };
 
 export const addStage = (draft: StagePlanDraft): StagePlanDraft => ({
@@ -56,11 +56,13 @@ export const resolveStages = (draft: StagePlanDraft, features: string[]): Concep
     const id = stage.id ?? uniqueSlug(stage.name, taken);
     taken.add(id);
     const summary = stage.summary?.trim();
+    const notes = stage.notes?.trim();
     return {
       id,
       name: stage.name.trim(),
       features: features.filter((feature) => draft.assignment[feature] === stage.key),
       ...(summary ? { summary } : {}),
+      ...(notes ? { notes } : {}),
     };
   });
 };

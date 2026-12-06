@@ -54,6 +54,7 @@ const ConceptStageInputSchema = z.object({
   name: z.string(),
   features: z.array(z.string()),
   summary: z.string().optional(),
+  notes: z.string().optional(),
 });
 
 export const ConceptPatchSchema = z.object({

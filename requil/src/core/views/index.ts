@@ -23,6 +23,7 @@ export type {
 } from './graph-view.schema';
 export { parseGraphConfig, type ParsedGraphConfig } from './parse-graph-config';
 export { CommonKeysSchema, ListFilterSchema, ListViewConfigSchema, parseListViewConfig } from './list-view.schema';
+export { checkStagesView, parseStagesViewConfig, STAGES_VIEW_TYPE, StagesViewConfigSchema, type ParsedStagesConfig, type StagesViewConfig } from './stages-view.schema';
 export { checkLinksView, DEFAULT_LINK_RELATIONS, LINK_RELATIONS, LinksViewConfigSchema, parseLinksViewConfig } from './links-view.schema';
 export type { LinkRelation, LinksLabels, LinksViewConfig, ParsedLinksConfig } from './links-view.schema';
 export { checkKanbanView, KanbanViewConfigSchema, parseKanbanViewConfig, resolveKanbanField } from './kanban-view.schema';
@@ -67,4 +68,4 @@ export type {
 } from './details-config.schema';
 export { detailsConfigIssues, readDetailsConfig } from './read-details-config';
 export { collectEntityArea, collectEntityPlanArea, entityTitle, type EntityArea } from './entity-area';
-export { projectPlanCounts, projectPlanNodes, stageAreas, treeViewKinds, type ProjectPlanNode, type StageArea } from './project-plans';
+export { projectPlanCounts, projectPlanNodes, stageAreas, treeViewKinds, treeViewsOf, type ProjectPlanNode, type StageArea, type TreeViewKinds } from './project-plans';

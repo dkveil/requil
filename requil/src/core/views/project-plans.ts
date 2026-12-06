@@ -8,9 +8,12 @@ export type StageArea = { entity: Entity; source: PlanSource; steps: number; bui
 
 const TREE_VIEW_TYPE = 'tree';
 
-export const treeViewKinds = (bundle: Bundle): string[] => [
-  ...new Set(bundle.views.filter((view) => view.type === TREE_VIEW_TYPE).flatMap((view) => parseTreeViewConfig(view).config?.kinds.map((entry) => entry.kind) ?? [])),
-];
+export type TreeViewKinds = { viewId: string; kinds: string[] };
+
+export const treeViewsOf = (bundle: Bundle): TreeViewKinds[] =>
+  bundle.views.filter((view) => view.type === TREE_VIEW_TYPE).map((view) => ({ viewId: view.id, kinds: parseTreeViewConfig(view).config?.kinds.map((entry) => entry.kind) ?? [] }));
+
+export const treeViewKinds = (bundle: Bundle): string[] => [...new Set(treeViewsOf(bundle).flatMap((view) => view.kinds))];
 
 export const projectPlanNodes = (bundle: Bundle): ProjectPlanNode[] => {
   const parents = entityParents(bundle);
