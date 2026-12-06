@@ -5,7 +5,7 @@ description: Writes a Requil project plugin (plugins/<name>/ listed in project.y
 
 # requil-plugin: the project's own code
 
-`requil` = `node <tool>/bin/requil.mjs`. Contract (the final truth): `<tool>/src/core/model/plugin.types.ts`; description: chapter 8 of `docs/specs/requil-spec.md` and the "Plugins" section in `<tool>/README.md`. The contract changes: read `plugin.types.ts` (77 lines) before you write.
+`requil` = `sh <skill>/scripts/requil.sh`, where `<skill>` is the folder of this `SKILL.md`: the launcher finds the tool and runs `node <tool>/bin/requil.mjs` with the same arguments; `sh <skill>/scripts/requil.sh doctor .` prints the tool directory (`<tool>`) and what is missing (exit code 3 of the launcher means no tool was found). Contract (the final truth): `<tool>/src/core/model/plugin.types.ts`; description: chapter 8 of `docs/specs/requil-spec.md` and the "Plugins" section in `<tool>/README.md`. The contract changes: read `plugin.types.ts` (77 lines) before you write.
 
 ## Plugin or core?
 

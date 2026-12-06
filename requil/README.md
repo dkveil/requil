@@ -159,7 +159,7 @@ Code: `src/features/command-palette/`, `src/features/shortcuts/` (state of the s
 | `npm run test:concepts` | concepts: loading and checking `concepts/<id>.yaml`, masking the switch state, the concept brief, creating and updating concepts through the server |
 | `npm run test:templates` | the templates in `../templates/` and the examples in `../examples/`: `template.yaml` against `../docs/schemas/template.v1.json`, declared `contents` against the files, packs embedded in project templates equal to what an install writes, `check` on a temporary copy, the committed index of the examples, the HTML card sanitizer on every card template |
 | `npm run test:packs` | pack planning and install through the core, the CLI and the API, included packs, tab groups in the plan, empty `@` targets |
-| `npm run test:skills` | `requil skills list`, `install` and `status` in temporary directories (never the real home), and the CLI cache key |
+| `npm run test:skills` | `requil skills list`, `install` and `status` in temporary directories (never the real home), the tool stamp, the launcher `scripts/requil.sh` (identical copies, executable bit, every way it finds the tool, `doctor` exit codes) run through a POSIX `sh` (on Windows the one of Git for Windows), and the CLI cache key |
 | `npm run test:cards` | HTML card templates on the board in every color scheme, drag, click, "Arrange" without overlaps, the sanitizer against a malicious template |
 | `npm run test:tree-focus` | Playwright: the tree view focus, layer visibility, the legend island and the draggable closed features button |
 | `npm run test:tab-groups` | Playwright: tab groups, the project menu, the zoom bar, the theme switch and every `?theme=` value |
@@ -170,6 +170,6 @@ Tests work on copies of the projects in a temporary directory: they do not chang
 ## Skills and `AGENTS.md`
 
 - `AGENTS.md` (and `CLAUDE.md` with the line `@AGENTS.md`): instructions for an agent developing the tool.
-- `../skills/requil-*/SKILL.md`: `requil-read` (reading and the fast queries), `requil-edit` (changing entities), `requil-docs` (decisions, milestones and notes), `requil-new-project` (new project and kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`. Installing them: `node bin/requil.mjs skills install --project <dir>` (or `--user`), details in `../docs/agents/README.md`.
+- `../skills/requil-*/SKILL.md`: `requil-read` (reading and the fast queries), `requil-edit` (changing entities), `requil-docs` (decisions, milestones and notes), `requil-new-project` (new project and kinds), `requil-views` (views, details, switches), `requil-plugin`, `requil-map-code`. Installing them: `node bin/requil.mjs skills install --project <dir>` (or `--user`); a copied skill gets the stamp `.requil-tool` with the path of this tool, which its launcher `scripts/requil.sh` reads (`scripts/requil.sh doctor` checks a machine). Details in `../docs/agents/README.md`.
 - `.claude/skills/requil-dev/SKILL.md`: developing the tool.
 - Every project (and every template in `../templates/projects/`) has its own short `AGENTS.md` and `CLAUDE.md` for an agent working on the data.

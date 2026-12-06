@@ -1,6 +1,6 @@
 # Query commands and index files
 
-`requil` = `node <tool>/bin/requil.mjs` (the project's `INDEX.md` gives the path). All commands: `requil <command> <project dir> ...`. An address is `kind/id`, `kind/id#list.key`, `@feature/<id>` (the switch entity), `@concept/<id>` or `@stage/<concept>/<stage>`; `list` and `find --kind` also take `@feature`, `@concept` and `@stage`. Queries do not read `index/`; they compute everything from the content. A flag outside the command's list ends with exit code 1 and a hint naming the closest one.
+`requil` = `sh <skill>/scripts/requil.sh` (the launcher of this skill, see `SKILL.md`), which runs `node <tool>/bin/requil.mjs`. All commands: `requil <command> <project dir> ...`. An address is `kind/id`, `kind/id#list.key`, `@feature/<id>` (the switch entity), `@concept/<id>` or `@stage/<concept>/<stage>`; `list` and `find --kind` also take `@feature`, `@concept` and `@stage`. Queries do not read `index/`; they compute everything from the content. A flag outside the command's list ends with exit code 1 and a hint naming the closest one.
 
 ## Shared query flags
 

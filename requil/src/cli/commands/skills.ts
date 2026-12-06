@@ -88,7 +88,7 @@ const runInstall = (parsed: ParsedArgs) => {
     console.log(`Dry run: would have ${summarizeSkillSteps(actions)}. Nothing was written.`);
     return 0;
   }
-  for (const plan of plans) applySkillTarget(plan);
+  for (const plan of plans) applySkillTarget(plan, resolveToolRoot());
   console.log(`Done: ${summarizeSkillSteps(actions)}.`);
   return 0;
 };

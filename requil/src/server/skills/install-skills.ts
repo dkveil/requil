@@ -13,7 +13,7 @@ import {
   type SkillStepLine,
 } from '@core/skills';
 import { readSkillRecord, writeSkillRecord } from './skill-record';
-import { readSkillFiles, type SourceSkill } from './skill-source';
+import { readSkillFiles, SKILL_TOOL_STAMP, type SourceSkill } from './skill-source';
 
 export const SKILLS_HOME_ENV = 'REQUIL_HOME';
 
@@ -89,13 +89,24 @@ const writeStep = (step: SkillStep) => {
   fs.renameSync(temp, step.target);
 };
 
-export const applySkillTarget = (plan: SkillTargetPlan) => {
+const BACKSLASH_PATTERN = /\\/g;
+const TRAILING_SLASH_PATTERN = /\/+$/;
+
+const toolStampText = (toolRoot: string) => `${path.resolve(toolRoot).replace(BACKSLASH_PATTERN, '/').replace(TRAILING_SLASH_PATTERN, '')}\n`;
+
+const writeToolStamp = (step: SkillStep, toolRoot: string) => {
+  if (step.mode !== 'copy') return;
+  fs.writeFileSync(path.join(step.target, SKILL_TOOL_STAMP), toolStampText(toolRoot), 'utf8');
+};
+
+export const applySkillTarget = (plan: SkillTargetPlan, toolRoot: string) => {
   const recorded = plan.steps.filter((step) => step.action !== 'refuse');
   if (!recorded.length) return;
   fs.mkdirSync(plan.dir, { recursive: true });
   const record = readSkillRecord(plan.dir);
   for (const step of recorded) {
     if (WRITING_ACTIONS.includes(step.action)) writeStep(step);
+    writeToolStamp(step, toolRoot);
     record.skills[step.skill] = { files: step.files };
   }
   writeSkillRecord(plan.dir, record);

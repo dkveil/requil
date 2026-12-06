@@ -7,8 +7,9 @@ description: Reads a Requil project cheaply and answers questions from the gener
 
 ## Basics
 
-- A project is a directory with `project.yaml` and `INDEX.md`. The tool is the `requil` directory with `bin/requil.mjs`. `INDEX.md` gives the tool path relative to the project in its "Recipes" heading (`requil` = `node <path>/bin/requil.mjs`); when it does not know the path it writes `<tool>`: then ask the user (in the Requil repository the tool is the `requil/` directory next to `skills/`).
-- `requil` in this text = `node <tool>/bin/requil.mjs`. Run it from the project directory and pass `.` (it works from any directory, without a build or a server).
+- A project is a directory with `project.yaml` and `INDEX.md`. The tool is the `requil` directory with `bin/requil.mjs`.
+- `requil` in this text = `sh <skill>/scripts/requil.sh`, where `<skill>` is the folder of this `SKILL.md`. The launcher finds the tool and runs `node <tool>/bin/requil.mjs` with the same arguments. Run it from the project directory and pass `.` (it works from any directory, without a build or a server). The recipes in `INDEX.md` spell the same commands as `node <path>/bin/requil.mjs`; both work.
+- Exit code 3 means the launcher found no tool. Run `sh <skill>/scripts/requil.sh doctor .` from the project (first thing on a new machine): it prints the tool directory (`<tool>` below), how it was found, the node version, the project and what to fix.
 - Entity address: `kind/id` (the file `entities/<kind>/<id>.md`). List item: `kind/id#list.key` (for example `table/users#fields.email`). Link targets that are not entities: `@feature/<id>` (a switch), `@concept/<id>`, `@stage/<concept>/<stage>`. Entity of a project from `uses`: `alias:kind/id`. A bare `id` works when it is unambiguous.
 - Every result line starts with an address you can paste into the next command. One hit = one line.
 
@@ -116,6 +117,6 @@ If an answer takes more than about 6k characters, narrow it (`--kind`, `--rel`, 
 
 ## The app (for people)
 
-In the tool directory run `npm run dev`, then open `http://127.0.0.1:4310/?project=<project id>` (the project must be in a registry: `examples/registry.yaml` or `projects/registry.local.yaml` of the Requil repository, or the file in `REQUIL_REGISTRY`). The view is picked in the bar at the top; `INDEX.md` lists the project's views (the `UI views` line); an entity opens as a page with `?page=<kind>/<id>`.
+In the tool directory (`doctor` prints it) run `npm run dev`, then open `http://127.0.0.1:4310/?project=<project id>` (the project must be in a registry: `examples/registry.yaml` or `projects/registry.local.yaml` of the Requil repository, or the file in `REQUIL_REGISTRY`). The view is picked in the bar at the top; `INDEX.md` lists the project's views (the `UI views` line); an entity opens as a page with `?page=<kind>/<id>`.
 
 More: `reference/commands.md` (every command and flag, TSV formats and relations). Writing documents: skill `requil-docs`. Specification: `docs/specs/agent-index.md` in the repository.

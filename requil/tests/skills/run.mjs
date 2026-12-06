@@ -4,13 +4,14 @@ import { join } from 'node:path';
 
 import { cacheChecks } from './cache-checks.mjs';
 import { installChecks } from './install-checks.mjs';
+import { launcherChecks } from './launcher-checks.mjs';
 
 const root = mkdtempSync(join(tmpdir(), 'requil-skills-'));
 
 const run = async () => {
   mkdirSync(join(root, 'project'));
   mkdirSync(join(root, 'home'));
-  return [...installChecks(root), ...(await cacheChecks(root))];
+  return [...installChecks(root), ...launcherChecks(root), ...(await cacheChecks(root))];
 };
 
 run()

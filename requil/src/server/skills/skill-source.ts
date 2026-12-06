@@ -5,13 +5,15 @@ import { parseSkillMeta, type SkillFiles, type SkillMeta } from '@core/skills';
 
 export const SKILL_FILE = 'SKILL.md';
 
+export const SKILL_TOOL_STAMP = '.requil-tool';
+
 const SKILLS_RELATIVE_PATH = '../skills';
 
 export type SourceSkill = { name: string; dir: string; meta: SkillMeta | null };
 
 export const resolveSkillsRoot = (toolRoot: string) => path.resolve(toolRoot, SKILLS_RELATIVE_PATH);
 
-const isDirectory =(target: string) => {
+const isDirectory = (target: string) => {
   try {
     return fs.statSync(target).isDirectory();
   } catch {
@@ -49,6 +51,7 @@ export const readSkillFiles = (dir: string): SkillFiles | null => {
   if (!isDirectory(dir)) return null;
   return Object.fromEntries(
     listFiles(dir)
+      .filter((file) => file !== SKILL_TOOL_STAMP)
       .sort()
       .map((file) => [file, hashFile(path.join(dir, file))]),
   );

@@ -5,7 +5,7 @@ description: Keeps a Requil project in step with the code of the application it 
 
 # requil-map-code: the map follows the code
 
-`requil` = `node <tool>/bin/requil.mjs`. Editing entities: skill `requil-edit`; reading: `requil-read`. This skill says when and how the map changes because the code changed.
+`requil` = `sh <skill>/scripts/requil.sh`, where `<skill>` is the folder of this `SKILL.md`: the launcher finds the tool and runs `node <tool>/bin/requil.mjs` with the same arguments. Exit code 3 means no tool was found: run `sh <skill>/scripts/requil.sh doctor <project>`, which also lists the tracked repositories and whether their checkouts are found on this machine. Editing entities: skill `requil-edit`; reading: `requil-read`. This skill says when and how the map changes because the code changed.
 
 The map can describe an application whose parts live in several repositories (for example a frontend and a backend). Mapping is an action of the person steering an agent, by default right after a merge to the main branch. It does not run in CI: CI has no access to the map.
 

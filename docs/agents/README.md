@@ -36,11 +36,22 @@ node bin/requil.mjs skills status --project <dir> --agent all
 
 - Targets: Claude Code reads `<dir>/.claude/skills/<name>` and `~/.claude/skills/<name>`; Codex reads `<dir>/.agents/skills/<name>` and `~/.agents/skills/<name>`. `--agent claude` is the default, `codex` writes the `.agents` folder, `all` both.
 - `--user` installs into the home directory; `REQUIL_HOME` replaces it (for example a temporary folder in tests).
-- `install` copies the folders, `--link` links them (a junction on Windows) so the installed skill follows the repository. Names after the options limit the run to those skills.
+- `install` copies the folders and writes the stamp `.requil-tool` into each copy, `--link` links them (a junction on Windows) so the installed skill follows the repository. Names after the options limit the run to those skills. `status` and `install` ignore the stamp when they compare files.
 - `status` prints `up to date`, `behind`, `differs` or `missing` per skill and target. `install` refuses a skill that `differs` (an edited copy) unless `--force`; `--dry-run` writes nothing.
 - Other agents: copy the directories into their skills directory, if they support one. Every `AGENTS.md` of a project and of the tool lists the `SKILL.md` paths, so an agent without skill support reads them directly. The details of the command are in `skills/AGENTS.md`.
 
-The skills contain no absolute paths and do not depend on their own location. The agent takes the tool path from the "Recipes" heading of the project's `INDEX.md` (from a project in `projects/` or `examples/` it is `../../requil`), or from the project's `AGENTS.md`, or asks the user.
+The skills contain no absolute paths. Every skill carries the launcher `scripts/requil.sh` (POSIX `sh`, the same file in every skill), and its commands run the tool through it: `requil` = `sh <skill>/scripts/requil.sh`. The launcher finds the tool through `REQUIL_TOOL_DIR`, the stamp `.requil-tool` that `skills install` writes into every copied skill (the absolute path of the tool that ran the install), the repository around a linked skill, or the "Recipes" heading of the project's `INDEX.md`. Details and exit codes: `skills/AGENTS.md`, "The launcher".
+
+### On a new machine
+
+```
+git clone <requil repository> requil && cd requil/requil && npm ci
+node bin/requil.mjs skills install --user --agent all
+cd <anywhere>
+sh ~/.claude/skills/requil-read/scripts/requil.sh doctor <project dir>
+```
+
+`doctor` prints the tool it found and how, the tool version and commit, the node version against what the tool needs, whether the dependencies are installed, and for the project its id, the `check` line and the tracked repositories with their checkouts found or missing. It ends with `OK: ready` (exit 0) or one `problem:` line per missing piece with the fix and `FAILED` (exit 1). Moving the tool later: run `skills install --user` again from the new place (it refreshes the stamps), or set `REQUIL_TOOL_DIR`. Application repositories get their own skill folder, `requil-sync` (`requil-map-code`, "Every application repository gets the hook").
 
 ## `AGENTS.md` files in a project and the index
 

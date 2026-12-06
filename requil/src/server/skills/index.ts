@@ -11,4 +11,4 @@ export {
   type SkillTargetPlan,
 } from './install-skills';
 export { readSkillRecord, SKILL_RECORD_FILE, type SkillRecord } from './skill-record';
-export { listSourceSkills, readSkillFiles, resolveSkillsRoot, SKILL_FILE, type SourceSkill } from './skill-source';
+export { listSourceSkills, readSkillFiles, resolveSkillsRoot, SKILL_FILE, SKILL_TOOL_STAMP, type SourceSkill } from './skill-source';

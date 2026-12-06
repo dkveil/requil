@@ -5,7 +5,7 @@ description: Writes and maintains the documentation of an application in a Requi
 
 # requil-docs: documentation of an application
 
-`requil` = `node <tool>/bin/requil.mjs`. Take the tool path from the "Recipes" heading of the project's `INDEX.md`; run from the project directory with `.`. Reading and searching documents: skill `requil-read`. Changing any entity: skill `requil-edit`. Keeping the map in step with code: skill `requil-map-code`. Examples below run on `examples/demo` (a copy, when you write).
+`requil` = `sh <skill>/scripts/requil.sh`, where `<skill>` is the folder of this `SKILL.md`: the launcher finds the tool and runs `node <tool>/bin/requil.mjs` with the same arguments. Run it from the project directory with `.`. Exit code 3 means no tool was found: run `sh <skill>/scripts/requil.sh doctor .` and follow what it prints. Reading and searching documents: skill `requil-read`. Changing any entity: skill `requil-edit`. Keeping the map in step with code: skill `requil-map-code`. Examples below run on `examples/demo` (a copy, when you write).
 
 ## Does the project have the documentation folder?
 

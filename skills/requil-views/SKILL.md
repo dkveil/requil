@@ -5,7 +5,7 @@ description: Configures the views of a Requil project (views/<id>.yaml of type g
 
 # requil-views: views, details, switches
 
-`requil` = `node <tool>/bin/requil.mjs` (the project's `INDEX.md` gives the tool path in its "Recipes" heading). The schema documents are in the repository: `docs/specs/views/<type>.md`, `docs/specs/details.md`, `docs/specs/switches.md`. The zod schemas (the final truth): `<tool>/src/core/views/*.schema.ts`, `src/core/switches/switches-config.schema.ts`.
+`requil` = `sh <skill>/scripts/requil.sh`, where `<skill>` is the folder of this `SKILL.md`: the launcher finds the tool and runs `node <tool>/bin/requil.mjs` with the same arguments; `sh <skill>/scripts/requil.sh doctor .` prints the tool directory (`<tool>`) and what is missing (exit code 3 of the launcher means no tool was found). The schema documents are in the repository: `docs/specs/views/<type>.md`, `docs/specs/details.md`, `docs/specs/switches.md`. The zod schemas (the final truth): `<tool>/src/core/views/*.schema.ts`, `src/core/switches/switches-config.schema.ts`.
 
 ## Rules
 
