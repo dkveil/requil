@@ -4,5 +4,7 @@ export { listRowDomId } from './model/list-row-dom-id';
 export { ListToolbar } from './components/list-toolbar';
 export { buildRows, type ListRow } from './model/list-rows';
 export { filterRows } from './model/filter-rows';
+export { useRowStageMembers } from './hooks/use-row-stage-members';
+export { stageMarkOf, type StageMark } from './model/row-stage-members';
 export { CLEARED_FILTERS, hasActiveFilters } from './model/active-filters';
 export { EMPTY_LIST_VIEW_STATE, parseListViewState, type ListViewState } from './model/list-view-state';

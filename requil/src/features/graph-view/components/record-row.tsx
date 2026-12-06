@@ -12,7 +12,7 @@ export const RecordRow = ({ env, node, rows, item }: RecordRowProps) => {
   const values = rows.values ? readPath(item.value, rows.values.field) : null;
   const keyAttribute = { [`data-${rows.keyAttribute}`]: readText(item.value, rows.key) };
   return (
-    <li {...originProps(item, env.litSwitch)} {...keyAttribute}>
+    <li {...originProps(item, env.lit)} {...keyAttribute}>
       {rows.columns.map((column, index) => {
         const Tag = column.tag;
         return <Tag key={index}>{renderText(env.bundle, scope, column.text)}</Tag>;

@@ -60,6 +60,10 @@ Column options: `mono: true` (a fixed-width font), `wide: true` (a wider column 
 - `Enter` on a focused row or a double click opens the entity page ([../page.md](../page.md)); `Space` selects or deselects the row. Fields of type `text` are rendered as Markdown in the details.
 - The DOM identifier of a row: `bp-list-row-<kind>-<id>` (characters other than letters, digits, `-` and `_` replaced with `_`). The view registers the capabilities `isEntityShown` and `domId` for the panels.
 
+## Stage highlight
+
+While stages are lit ([../concepts.md](../concepts.md), "Highlighting stages across the app"), a row whose entity belongs to a lit stage (its plan, a condition inside it, or a lit feature that adds it or its items) gets `data-bp-stage-lit` and an accent bar in the concept color on its first cell; the other rows are dimmed (`data-bp-stage-dim`, a little brighter than the canvas dimming so the text stays readable).
+
 ## Edit form
 
 The form is built from the kind definition:

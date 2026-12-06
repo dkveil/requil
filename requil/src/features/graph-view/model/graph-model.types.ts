@@ -32,6 +32,8 @@ export type EdgeSpec = {
   ref?: RefEdge;
 };
 
-export type GraphEnv = { bundle: Bundle; engine: SwitchEngine; switchState: SwitchState; litSwitch: string | null };
+export type GraphLit = { features: ReadonlySet<string> | null; members: ReadonlyMap<string, string> | null };
 
-export type EdgeShape = { d: string; cx: number; cy: number; className?: string; by?: string; refKey?: string };
+export type GraphEnv = { bundle: Bundle; engine: SwitchEngine; switchState: SwitchState; lit: GraphLit };
+
+export type EdgeShape = { d: string; cx: number; cy: number; className?: string; by?: string; refKey?: string; sourceId?: string; targetId?: string };

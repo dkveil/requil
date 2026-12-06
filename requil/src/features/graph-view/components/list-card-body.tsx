@@ -20,7 +20,7 @@ export const ListCardBody = ({ env, node, card }: ListCardBodyProps) => {
       </header>
       <ol>
         {items.map((item, index) => (
-          <li key={index} {...originProps(item, env.litSwitch)}>
+          <li key={index} {...originProps(item, env.lit)}>
             {itemLabel(env.bundle, itemScope(env.bundle, node, card.items, item.value), card.itemText)}
           </li>
         ))}

@@ -2,6 +2,7 @@ import type { ViewProps } from '@core/model';
 import { useDocView } from '../hooks/use-doc-view';
 import { toDomClass, toDomId } from '../model/dom-names';
 import { DocBlockView } from './doc-block';
+import '../doc-view.css';
 
 const HIDDEN_BAR_ID = 'bar';
 
@@ -18,7 +19,7 @@ export const DocView = ({ view }: ViewProps) => {
   }
   return (
     <>
-      <section id={toDomId(doc.config.layer)}>
+      <section id={toDomId(doc.config.layer)} data-bp-doc="">
         <div className={toDomClass(doc.config.page)}>
           {doc.blocks.map((block, index) => (
             <DocBlockView key={index} block={block} scope={doc.root} runtime={doc.runtime} />

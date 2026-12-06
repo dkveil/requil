@@ -2,7 +2,7 @@ import type { CSSProperties, MouseEvent as ReactMouseEvent, PointerEvent as Reac
 import type { Position } from '@core/model';
 import { linkFieldsOf } from '@core/data';
 import { LinkIcons, LIT_CLASS } from '@shared/components';
-import { CARD_CLASS, DRAGGING_CLASS, FEATURE_CLASS, joinClasses, prefixClasses } from '../model/graph-classes';
+import { CARD_CLASS, DRAGGING_CLASS, FEATURE_CLASS, isLitFeature, joinClasses, prefixClasses, stageColor, stageProps } from '../model/graph-classes';
 import type { GraphEnv, GraphNode } from '../model/graph-model.types';
 import { cardTemplateKey, htmlCardOf } from '../model/card-templates';
 import { nodeColor } from '../model/node-relations';
@@ -34,7 +34,7 @@ const cardStyle = (env: GraphEnv, node: GraphNode, position: Position): CSSPrope
   const variable = color && node.config.color ? { [node.config.color.cssVar]: color } : {};
   const accent = node.config.accent ? { [ACCENT_VAR]: node.config.accent } : {};
   const width = htmlCardOf(node.config)?.width;
-  return { ...variable, ...accent, left: position.x, top: position.y, ...(width ? { width } : {}) } as CSSProperties;
+  return { ...variable, ...accent, ...stageColor(env.lit, node.domId), left: position.x, top: position.y, ...(width ? { width } : {}) } as CSSProperties;
 };
 
 const stateOf = (node: GraphNode) => {
@@ -54,7 +54,7 @@ export const GraphCard = ({ env, node, position, isDragging, isLinkTarget, linkL
       prefixClasses(node.config.className),
       !!node.config.accent && ACCENTED_CLASS,
       node.addedBy && FEATURE_CLASS,
-      !!node.addedBy && node.addedBy === env.litSwitch && LIT_CLASS,
+      isLitFeature(env.lit, node.addedBy) && LIT_CLASS,
       isDragging && DRAGGING_CLASS,
       isLinkTarget && LINK_TARGET_CLASS,
     )}
@@ -63,6 +63,7 @@ export const GraphCard = ({ env, node, position, isDragging, isLinkTarget, linkL
     data-bp-canvas-item=""
     data-bp-state={stateOf(node)}
     data-bp-card-template={templateKeyOf(node)}
+    {...stageProps(env.lit, node.domId)}
     style={cardStyle(env, node, position)}
     onPointerDown={(event) => {
       if (!isOnHandle(event.target)) onDragStart(node, event);

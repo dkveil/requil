@@ -73,6 +73,10 @@ Card:
 
 `tag`: `{ field, map, fallback, className }`, the text is `map[value]` or `fallback`.
 
+## Stage highlight
+
+While stages are lit ([../concepts.md](../concepts.md), "Highlighting stages across the app"), the cards of a `cards` block and the items of a `steps` block whose value belongs to a lit stage (its plan, read through its parents in the template scope, or a condition inside it) get `data-bp-stage-lit` and an accent bar in the concept color; the others are dimmed (`data-bp-stage-dim`). Headings, paragraphs, chips, tables and lists are not marked.
+
 ## Example
 
 Full example: `projects/reference-project/views/migration.yaml` (the "Migracja" tab of the reference page).

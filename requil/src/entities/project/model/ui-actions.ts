@@ -102,6 +102,13 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
       setUi({ foldedStages: isFolded ? [...foldedStages, address] : foldedStages.filter((item) => item !== address) });
     },
 
+    toggleLitStage: (address) => {
+      const { litStages } = get().ui;
+      setUi({ litStages: litStages.includes(address) ? litStages.filter((item) => item !== address) : [...litStages, address] });
+    },
+
+    setLitStages: (addresses) => setUi({ litStages: [...new Set(addresses)] }),
+
     setActiveView: (viewId) => setUi({ activeView: viewId }),
 
     setViewState: (viewId, patch) => {

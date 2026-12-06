@@ -13,6 +13,7 @@ import { polishChecks } from './polish-checks.mjs';
 import { linkChecks } from './link-checks.mjs';
 import { planChecks } from './plan-checks.mjs';
 import { mapPanelChecks } from './map-panel-checks.mjs';
+import { highlightChecks } from './highlight-checks.mjs';
 
 const WRITE_TIMEOUT_MS = 10000;
 const WRITE_POLL_MS = 100;
@@ -178,5 +179,6 @@ export const flowChecks = async (page, server) => [
   ...(await liftChecks(page, server.projectDir)),
   ...(await stagesChecks(page, server.projectDir)),
   ...(await mapPanelChecks(page, server.projectDir)),
+  ...(await highlightChecks(page, server.projectDir)),
   ...(await polishChecks(page, server.projectDir)),
 ];

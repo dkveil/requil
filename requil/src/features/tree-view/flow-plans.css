@@ -82,3 +82,27 @@
 #bp-flow-index .bp-list .bp-index-row > .bp-concept-mark:has(.bp-plan-stage){flex-wrap:wrap;align-content:flex-start;row-gap:0}
 #bp-flow-index .bp-list .bp-index-row > .bp-concept-mark:has(.bp-plan-stage)::before{margin-block:6px}
 #bp-flow-index .bp-list .bp-index-row > .bp-concept-mark .bp-plan-stage{min-width:2.2em}
+#bp-flows-layer [data-bp-stage-dim]{opacity:.3;transition:opacity .18s ease-out}
+#bp-flows-layer :is(.bp-node,.bp-step)[data-bp-stage-dim]:hover{opacity:.6}
+#bp-flows-layer :is(.bp-node:not(.bp-sel),.bp-step)[data-bp-stage-lit]{box-shadow:0 0 0 2px color-mix(in srgb,var(--bp-lit) 50%,transparent)}
+#bp-flow-index .bp-list .bp-index-row[data-bp-stage-lit]{box-shadow:inset 2px 0 0 var(--bp-lit)}
+#bp-flow-index .bp-list .bp-index-row[data-bp-stage-dim] > button:first-child{color:#a1a1aa}
+#bp-flow-index .bp-list .bp-index-row[data-bp-stage-dim] > :is(.bp-concept-mark,.bp-temp-chip){opacity:.45}
+[data-bp-theme=minimal]{
+  #bp-flows-layer [data-bp-stage-dim]{opacity:var(--m-dim-opacity)}
+  #bp-flows-layer :is(.bp-node,.bp-step)[data-bp-stage-dim]:hover{opacity:var(--m-dim-hover-opacity)}
+  #bp-flows-layer :is(.bp-node:not(.bp-sel),.bp-step)[data-bp-stage-lit]{box-shadow:0 0 0 2px color-mix(in srgb,var(--bp-lit) 45%,transparent)}
+  #bp-flow-index .bp-list .bp-index-row[data-bp-stage-dim] > button:first-child{color:var(--m-text-3)}
+}
+.bp-plan-legend li > .bp-plan-stage-light{width:18px;height:18px;justify-content:center;margin:-2px 0;padding:0;opacity:0}
+.bp-plan-legend li:is(:hover,:focus-within) > .bp-plan-stage-light,.bp-plan-legend li > .bp-plan-stage-light[aria-pressed=true]{opacity:1}
+.bp-plan-legend li > .bp-plan-stage-light:focus-visible{opacity:1;outline:2px solid #a1a1aa;outline-offset:-1px}
+.bp-plan-legend li[data-bp-lit] > span:first-child{font-weight:600;color:#18181b}
+.bp-plan-legend li > .bp-plan-stage-light svg{width:12px;height:12px}
+[data-bp-theme=minimal]{
+  .bp-plan-legend li[data-bp-lit] > span:first-child{color:var(--m-text)}
+  .bp-plan-legend li > .bp-plan-stage-light{background:transparent;color:var(--m-text-3)}
+  .bp-plan-legend li > .bp-plan-stage-light:hover{background:var(--m-surface-hover);color:var(--m-text)}
+  .bp-plan-legend li > .bp-plan-stage-light[aria-pressed=true]{color:color-mix(in srgb,var(--bp-mark) 80%,var(--m-text))}
+  .bp-plan-legend li > .bp-plan-stage-light:focus-visible{outline-color:var(--m-focus)}
+}

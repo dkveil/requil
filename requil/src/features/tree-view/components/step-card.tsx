@@ -35,7 +35,7 @@ export const StepCard = ({ node, position }: StepCardProps) => {
   const isOutside = model.isOutside(node);
   const hasScreen = !!config.screen && !!readValue(node.data, config.screen.field);
   const condition = model.conditionOf(node.data);
-  const style: CSSProperties = { ...({ '--app': model.nodeColor(node) } as CSSProperties), ...planStyle(marks, plan), ...placement };
+  const style: CSSProperties = { ...({ '--app': model.nodeColor(node) } as CSSProperties), ...planStyle(marks, plan, node.id), ...placement };
   const className = cn(
     'bp-step',
     !!config.variant && `bp-k-${model.variantOf(node)}`,

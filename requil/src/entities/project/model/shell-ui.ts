@@ -7,7 +7,7 @@ export const GRAPH_VIEW_TYPE = 'graph';
 
 export const EMPTY_SWITCH_STATE: SwitchState = { values: {}, defaultsRev: 0 };
 
-export const EMPTY_SHELL_UI: ShellUi = { activeView: '', panelOpen: false, openGroups: [], conceptsOff: [], conceptStages: {}, currentOnly: false, foldedStages: [], views: {}, panels: {} };
+export const EMPTY_SHELL_UI: ShellUi = { activeView: '', panelOpen: false, openGroups: [], conceptsOff: [], conceptStages: {}, currentOnly: false, foldedStages: [], litStages: [], views: {}, panels: {} };
 
 const resolveActiveView = (requested: string | undefined, views: ViewDef[]) => {
   if (requested && views.some((view) => view.id === requested)) return requested;
@@ -25,6 +25,7 @@ export const normalizeShellUi = (saved: Partial<UiState>, views: ViewDef[], conc
   conceptStages: saved.conceptStages ?? {},
   currentOnly: !!saved.currentOnly,
   foldedStages: knownStageParts(concepts, saved.foldedStages),
+  litStages: knownStageParts(concepts, saved.litStages),
   views: saved.views ?? {},
   panels: saved.panels ?? {},
 });

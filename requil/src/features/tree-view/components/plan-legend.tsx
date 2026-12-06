@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
+import { stagePartAddress } from '@core/concepts';
 import { useShellUi } from '@entities/project';
-import { AddStagesTab } from '@features/concepts';
+import { AddStagesTab, StageLightButton, useMapLabels } from '@features/concepts';
 import { Icon } from '@shared/components';
 import { legendPlans } from '../model/legend-plans';
 import { LegendStageMenu } from './legend-stage-menu';
@@ -8,7 +9,8 @@ import { useTreeViewContext } from './tree-view-context';
 
 export const PlanLegend = () => {
   const { model, marks, dialogs } = useTreeViewContext();
-  const { conceptStages, conceptsOff } = useShellUi();
+  const { conceptStages, conceptsOff, litStages } = useShellUi();
+  const mapLabels = useMapLabels();
   const { labels } = model.config;
   return (
     <>
@@ -28,6 +30,7 @@ export const PlanLegend = () => {
                 <ol>
                   {concept.stages.map((stage, position) => {
                     const isBuilt = stage.nodes > 0 && stage.built === stage.nodes;
+                    const address = stagePartAddress(concept.conceptId, stage.stageId);
                     return (
                       <li
                         key={stage.stageId ?? ''}
@@ -35,6 +38,7 @@ export const PlanLegend = () => {
                         data-bp-built={isBuilt || undefined}
                         data-bp-current={position === chosen || undefined}
                         data-bp-later={(chosen >= 0 && (position > chosen || !stage.stageId)) || undefined}
+                        data-bp-lit={litStages.includes(address) || undefined}
                       >
                         <span>{stage.stageId ? stage.name : labels.noStage}</span>
                         <small title={`${stage.built} ${labels.built.toLowerCase()} / ${stage.nodes}`}>
@@ -45,6 +49,7 @@ export const PlanLegend = () => {
                             <Icon name="check" size={11} />
                           </span>
                         )}
+                        <StageLightButton address={address} name={stage.stageId ? stage.name : labels.noStage} label={mapLabels.highlight} className="bp-plan-stage-light" />
                         {stage.stageId && <LegendStageMenu conceptId={concept.conceptId} stageId={stage.stageId} stageName={stage.name} />}
                       </li>
                     );

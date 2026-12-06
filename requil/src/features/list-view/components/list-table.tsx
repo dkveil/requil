@@ -1,8 +1,9 @@
-import type { KeyboardEvent } from 'react';
+import type { CSSProperties, KeyboardEvent } from 'react';
 import type { ListViewConfig } from '@core/views';
 import { CLEAR_FILTERS_LABEL } from '../list-view.constants';
 import { listRowDomId } from '../model/list-row-dom-id';
 import type { ListRow } from '../model/list-rows';
+import { stageMarkOf } from '../model/row-stage-members';
 import { nextSort, type ListSort } from '../model/sort-rows';
 import { cn } from '@shared/lib/cn';
 import { ListCell } from './list-cell';
@@ -10,6 +11,7 @@ import { ListCell } from './list-cell';
 type ListTableProps = {
   config: ListViewConfig;
   rows: ListRow[];
+  stageMembers: ReadonlyMap<string, string> | null;
   sort: ListSort | null;
   selectedKey: string;
   hasFilters: boolean;
@@ -31,7 +33,7 @@ const ariaSort = (sort: ListSort | null, column: number) => {
   return sort.dir === 'asc' ? 'ascending' : 'descending';
 };
 
-export const ListTable = ({ config, rows, sort, selectedKey, hasFilters, onSort, onSelect, onOpenPage, onClearFilters }: ListTableProps) => {
+export const ListTable = ({ config, rows, stageMembers, sort, selectedKey, hasFilters, onSort, onSelect, onOpenPage, onClearFilters }: ListTableProps) => {
   const handleRowKeyDown = (event: KeyboardEvent<HTMLTableRowElement>, row: ListRow, index: number) => {
     if (event.target !== event.currentTarget) return;
     if (event.key === ROW_PAGE_KEY) {
@@ -75,6 +77,8 @@ export const ListTable = ({ config, rows, sort, selectedKey, hasFilters, onSort,
               data-id={row.id}
               aria-selected={row.key === selectedKey}
               className={cn(!!row.addedBy && 'bp-list-added')}
+              style={stageMembers?.has(row.key) ? ({ '--bp-lit': stageMembers.get(row.key) } as CSSProperties) : undefined}
+              {...stageMarkOf(stageMembers, row.key)}
               tabIndex={0}
               onClick={() => onSelect(row.key === selectedKey ? '' : row.key)}
               onDoubleClick={() => {

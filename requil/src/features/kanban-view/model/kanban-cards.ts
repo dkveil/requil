@@ -20,6 +20,8 @@ export type KanbanCard = {
   addedBy: string | null;
   isLocked: boolean;
   links: LinkField[];
+  stageColor: string | null;
+  isStageDim: boolean;
 };
 
 export type KanbanColumn = KanbanColumnDef & { cards: KanbanCard[]; isNoStatus: boolean };
@@ -59,6 +61,8 @@ export const buildCards = ({ rows, config, index, overrides }: BuildCardsParams)
     addedBy: row.addedBy ? switchTitle(index, row.addedBy) : null,
     isLocked: !row.entity || !!row.entity.origin || !!row.addedBy || !config.editable,
     links: row.links,
+    stageColor: null,
+    isStageDim: false,
   }));
 
 export const groupColumns = (cards: KanbanCard[], field: KanbanField, noStatusLabel: string): KanbanColumn[] => {
@@ -73,3 +77,6 @@ export const groupColumns = (cards: KanbanCard[], field: KanbanField, noStatusLa
   const columns = field.columns.map((column) => ({ ...column, cards: byValue.get(column.value) ?? [], isNoStatus: false }));
   return loose.length ? [{ value: NO_STATUS_VALUE, label: noStatusLabel, cards: loose, isNoStatus: true }, ...columns] : columns;
 };
+
+export const withStageMarks = (cards: KanbanCard[], members: ReadonlyMap<string, string> | null): KanbanCard[] =>
+  members ? cards.map((card) => ({ ...card, stageColor: members.get(card.key) ?? null, isStageDim: !members.has(card.key) })) : cards;

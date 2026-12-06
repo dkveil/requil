@@ -17,7 +17,7 @@ export const DocCard = ({ block, scope, runtime }: DocCardProps) => {
   const tagValue = tag && toText(runtime.value(scope, tag.field));
   const linksValue = links && runtime.value(scope, links.field);
   return (
-    <article className={toDomClass(block.className, classFrom && classFromValue(classFrom, runtime.value(scope, classFrom.field)))}>
+    <article className={toDomClass(block.className, classFrom && classFromValue(classFrom, runtime.value(scope, classFrom.field)))} {...runtime.stageMark(scope)}>
       <header>
         <h2>
           {tag && <span className={toDomClass(tag.className)}>{tag.map[tagValue ?? ''] ?? tag.fallback}</span>}

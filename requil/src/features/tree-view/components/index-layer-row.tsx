@@ -1,6 +1,7 @@
 import { Icon } from '@shared/components';
 import type { IndexEntry } from '../model/index-entries';
 import type { EntryLayers } from '../model/index-layers';
+import { stageAttributes, stageStyle } from '../model/plan-props';
 import { ConceptDot } from './concept-dot';
 import { BuiltMark } from './plan-marks';
 import { stepActionsOf } from './step-actions';
@@ -34,6 +35,8 @@ export const IndexLayerRow = ({ entry, layers, wideFocus, isMenuOpen, onMenu }: 
       data-bp-hidden={layers.hidden ?? undefined}
       data-bp-section={entry.isSection ? '' : undefined}
       data-bp-lifted={isLifted || undefined}
+      style={stageStyle(marks, entry.id)}
+      {...stageAttributes(marks, entry.id)}
     >
       <button
         data-focus={entry.anchor}

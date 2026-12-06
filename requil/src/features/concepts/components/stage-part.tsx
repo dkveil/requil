@@ -3,6 +3,7 @@ import { SwitchGroup, type SwitchesPanelHandlers } from '@features/switches';
 import { useStickyHeight } from '../hooks/use-sticky-height';
 import type { StagePartView } from '../model/build-stage-parts';
 import { stageMetaOf } from '../model/stage-meta';
+import { StageLightButton } from './stage-light-button';
 import { StageMetaLine } from './stage-meta-line';
 
 type StagePartProps = {
@@ -30,6 +31,7 @@ export const StagePart = ({ stage, shownPosition, labels, detailsText, handlers,
       data-bp-stage={stage.id ?? undefined}
       data-bp-unplanned={!stage.id || undefined}
       data-bp-folded={stage.isFolded || undefined}
+      data-bp-lit={stage.isLit || undefined}
       data-bp-off-map={stage.isOffMap || undefined}
     >
       <div className="bp-stage-head" ref={headRef} title={stage.isOffMap ? fillLabel(labels.offMap, { position: shownPosition }) : undefined}>
@@ -41,6 +43,7 @@ export const StagePart = ({ stage, shownPosition, labels, detailsText, handlers,
           <StageMetaLine meta={meta} labels={labels} />
         </button>
         <span className="bp-stage-actions">
+          <StageLightButton address={stage.scope} name={stage.name} label={labels.highlight} />
           {stage.id ? (
             <button
               className="bp-stage-more"

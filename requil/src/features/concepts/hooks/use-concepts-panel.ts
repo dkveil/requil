@@ -30,7 +30,7 @@ export const useConceptsPanel = (): ConceptsPanelModel | null => {
   const engine = useSwitchEngine();
   const selection = useSelection();
   const details = useDetails();
-  const { openGroups, conceptsOff, conceptStages, currentOnly, foldedStages } = useShellUi();
+  const { openGroups, conceptsOff, conceptStages, currentOnly, foldedStages, litStages } = useShellUi();
   const { setConceptOn, setConceptStage, setCurrentOnly, setStageFolded } = useProjectActions();
   const texts = panel?.texts ?? null;
   const concepts = bundle?.concepts;
@@ -55,9 +55,10 @@ export const useConceptsPanel = (): ConceptsPanelModel | null => {
       built,
       currentOnly,
       foldedStages,
+      litStages,
       labels: texts.map,
     });
-  }, [bundle, engine, texts, selection, details, openGroups, conceptsOff, conceptStages, colors, planCounts, built, currentOnly, foldedStages]);
+  }, [bundle, engine, texts, selection, details, openGroups, conceptsOff, conceptStages, colors, planCounts, built, currentOnly, foldedStages, litStages]);
 
   if (!panel || !view) return null;
   const { handlers } = panel;

@@ -47,6 +47,7 @@ type BuildConceptsViewParams = {
   built: BuiltState;
   currentOnly: boolean;
   foldedStages: string[];
+  litStages: string[];
   labels: MapPanelLabels;
 };
 
@@ -57,7 +58,7 @@ const toBlocks = (sections: ConceptSectionView[]): ConceptBlockView[] => {
 };
 
 export const buildConceptsView = (params: BuildConceptsViewParams): ConceptsView => {
-  const { concepts, colors, engine, selection, groups, openGroups, conceptsOff, conceptStages, planCounts, built, currentOnly, foldedStages, labels } = params;
+  const { concepts, colors, engine, selection, groups, openGroups, conceptsOff, conceptStages, planCounts, built, currentOnly, foldedStages, litStages, labels } = params;
   const owners = conceptOwners(concepts);
   const ownerId = (feature: string) => owners.get(feature)?.id ?? null;
   const sections = concepts.map((concept): ConceptSectionView => {
@@ -80,7 +81,7 @@ export const buildConceptsView = (params: BuildConceptsViewParams): ConceptsView
         selection,
         groups,
         counts: planCounts.find((count) => count.conceptId === concept.id) ?? null,
-        state: { openGroups, foldedStages, shownStage },
+        state: { openGroups, foldedStages, litStages, shownStage },
         labels,
       }),
       shownStage,

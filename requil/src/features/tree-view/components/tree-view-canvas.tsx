@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useProjectActions, useRenderer } from '@entities/project';
 import type { TreeChipLink, TreeViewConfig } from '@core/views/tree-view.schema';
 import { Canvas } from '@shared/components';
-import { useHoverHighlight } from '../hooks/use-hover-highlight';
+import { useLitHighlight } from '../hooks/use-lit-highlight';
 import { useLinkHover } from '../hooks/use-link-hover';
 import { useTreeDialogs } from '../hooks/use-tree-dialogs';
 import { useTreeView } from '../hooks/use-tree-view';
@@ -21,7 +21,7 @@ type TreeViewCanvasProps = { viewId: string; config: TreeViewConfig };
 
 export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
   const tree = useTreeView(viewId, config);
-  useHoverHighlight(tree.layerRef);
+  useLitHighlight(tree.layerRef);
   useLinkHover(tree.layerRef, !!tree.model?.graph);
   const { navigate } = useProjectActions();
   const screenRenderer = useRenderer(config.screen?.renderer ?? '');

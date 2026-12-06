@@ -1,11 +1,13 @@
 import { useMemo } from 'react';
-import { useActiveViewId, useBundle, useFindings, useProjectActions, useProjectId, useProjectIndex, useRegistry } from '@entities/project';
+import { useActiveViewId, useBundle, useFindings, useLitStages, useProjectActions, useProjectId, useProjectIndex, useRegistry } from '@entities/project';
+import { litPartsOf, resolveConceptColors, useMapLabels } from '@features/concepts';
 import { isConceptKind, showDetails } from '@features/details';
 import { requestEntityCreate } from '@features/entity-lifecycle';
 import { useShellOverlays } from '@features/shortcuts';
 import { useTheme } from '@shared/lib/theme';
 import { buildEntityGroups } from '../model/build-entity-groups';
 import { buildShellGroups } from '../model/build-shell-groups';
+import { buildStageCommands } from '../model/build-stage-commands';
 import type { PaletteGroup } from '../model/palette-item.types';
 
 export const usePaletteGroups = (query: string): PaletteGroup[] => {
@@ -16,7 +18,9 @@ export const usePaletteGroups = (query: string): PaletteGroup[] => {
   const activeView = useActiveViewId();
   const findings = useFindings();
   const { theme, setTheme } = useTheme();
-  const { navigate, setActiveView, openProject, openPage } = useProjectActions();
+  const { navigate, setActiveView, openProject, openPage, toggleLitStage, setLitStages } = useProjectActions();
+  const litStages = useLitStages();
+  const mapLabels = useMapLabels();
   const openOverlay = useShellOverlays((store) => store.openOverlay);
 
   return useMemo(() => {
@@ -30,6 +34,16 @@ export const usePaletteGroups = (query: string): PaletteGroup[] => {
       if (index?.switchKind === kind) showDetails({ kind, id });
     };
     const entityGroups = index && bundle && query.trim() ? buildEntityGroups({ index, bundle, query, onOpen: openEntity, onOpenPage: openPage }) : [];
+    const concepts = bundle?.concepts ?? [];
+    const colors = resolveConceptColors(concepts);
+    const stageCommands = buildStageCommands({
+      concepts,
+      litStages,
+      labels: mapLabels,
+      partsOf: (addresses) => litPartsOf(concepts, addresses, colors, mapLabels.notPlanned),
+      onToggle: toggleLitStage,
+      onClear: () => setLitStages([]),
+    });
     const shellGroups = buildShellGroups({
       query,
       views: bundle?.views ?? [],
@@ -39,6 +53,7 @@ export const usePaletteGroups = (query: string): PaletteGroup[] => {
       activeProject: projectId,
       theme,
       findingsCount: findings.length,
+      stageCommands,
       actions: {
         showView: setActiveView,
         openProject: (id) => {
@@ -50,5 +65,5 @@ export const usePaletteGroups = (query: string): PaletteGroup[] => {
       },
     });
     return [...entityGroups, ...shellGroups];
-  }, [query, bundle, index, registry.projects, projectId, activeView, theme, findings.length, navigate, setActiveView, openProject, openPage, setTheme, openOverlay]);
+  }, [query, bundle, index, registry.projects, projectId, activeView, theme, findings.length, navigate, setActiveView, openProject, openPage, setTheme, openOverlay, litStages, mapLabels, toggleLitStage, setLitStages]);
 };

@@ -16,6 +16,7 @@ export {
 } from './hooks/use-project-data';
 export { useProjectActions } from './hooks/use-project-actions';
 export { useRepoInfo } from './hooks/use-repo-info';
+export { useLitFeatures, useLitStages, useStageHighlight } from './hooks/use-stage-highlight';
 export {
   useActiveView,
   useActiveViewId,

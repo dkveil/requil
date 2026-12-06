@@ -128,6 +128,10 @@ Boards are filled by agents, but a person can build one too. Everything below wr
 - Right click on a card: "Open page", "Edit" (the shared edit form in a dialog) and "Delete" (the guarded delete of the page). A board view has no notion of hidden cards, so there is no "Remove from this board".
 - Read only cards (added by a switch overlay, from a project in `uses`, or with no entity file) have no handle, "Edit" and "Delete" are disabled, and they cannot be the target of a new link.
 
+## Stage highlight
+
+While stages are lit ([../concepts.md](../concepts.md), "Highlighting stages across the app"), a card is a member when its entity is planned into a lit stage (its own `plannedBy` or switch condition), when a condition inside it is a feature of a lit stage, or when a lit feature adds the card or one of its rows or notes. Members get `data-bp-stage-lit` (an outline in the concept color), the other cards `data-bp-stage-dim`. Rows and notes added by a lit feature get the hover highlight background. An edge added by a lit feature is lit, an edge with an end outside the members is dimmed. Hovering a feature row of the map panel wins over the lit stages.
+
 ## Example
 
 `projects/reference-project/views/model.yaml` (the "Model bazy" tab of the reference page): notes, external systems with a color from the kind `system`, tables with column rows, PK/FK/UQ badges, constraints, decisions and footnotes, edges from foreign keys and from the links of external systems.

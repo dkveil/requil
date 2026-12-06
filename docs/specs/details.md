@@ -73,6 +73,7 @@ Every text that the map panel owns comes from `switches.map`, each key optional 
 | `copyBrief`, `preparing`, `copied`, `wholeConcept`, `ticked` | | The brief item of the concept and stage menus and its hints. |
 | `split`, `splitHint`, `nothingTicked`, `allTicked`, `planStages`, `planStagesHint`, `stagesPlanned`, `rename`, `statusHeading`, `deleteConcept`, `deleteConfirm` | | The concept menu. |
 | `stageBriefHint`, `builtPrompt`, `builtPromptHint`, `copyAddress` | | The stage menu. |
+| `highlight`, `lit`, `clear`, `unlight` | `Highlight in the whole app`, `Highlighted`, `Clear highlight`, `Stop highlighting {stage}` | The stage highlight toggles (map panel, tree legend, `stages` view, command palette), the label of the top bar chips, the clear action and the remove button of a chip ([concepts.md](concepts.md), "Highlighting stages across the app"). |
 | `notInConcept`, `newConcept`, `newConceptBlocked` | `Not in a concept`, `New concept from ticked…`, a sentence | The section of the switches outside every concept. |
 
 ## Open questions (`openQuestions`)

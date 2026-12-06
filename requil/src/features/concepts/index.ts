@@ -9,3 +9,6 @@ export { BUILT_PROMPT_TEXTS, type BuiltPromptTexts } from './model/built-prompt-
 export { AddStagesTab } from './components/add-stages-tab';
 export { useBriefCopy, type BriefCopyTexts } from './hooks/use-brief-copy';
 export { useMapLabels } from './hooks/use-map-labels';
+export { StageLightButton } from './components/stage-light-button';
+export { LitStagesBar } from './components/lit-stages-bar';
+export { litPartsOf, type LitPartView } from './model/lit-parts';

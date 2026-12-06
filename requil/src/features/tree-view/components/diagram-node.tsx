@@ -28,7 +28,7 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
     isSelected && 'bp-sel',
   );
   const plan = model.planOf(node);
-  const style = { left: position.x, top: position.y, '--app': model.nodeColor(node), ...planStyle(marks, plan) } as CSSProperties;
+  const style = { left: position.x, top: position.y, '--app': model.nodeColor(node), ...planStyle(marks, plan, node.id) } as CSSProperties;
   const outside = { ...outsideProps(spot, node.id), ...(exits.has(node.id) && { 'data-bp-exit': '' }), ...planAttributes(marks, plan, node.id), ...temporaryAttributes(model.temporaryOf(node)) };
   if (model.isRef(node)) {
     return (

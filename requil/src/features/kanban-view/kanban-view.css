@@ -90,3 +90,10 @@
 @media (prefers-reduced-motion:reduce){
   .bp-kanban-card[data-dragging]{transform:none}
 }
+.bp-kanban-card[data-bp-stage-dim]{opacity:.35}
+.bp-kanban-card[data-bp-stage-dim]:hover{opacity:.7}
+.bp-kanban-card[data-bp-stage-lit]:not([aria-selected=true]){box-shadow:0 0 0 2px color-mix(in srgb,var(--bp-lit) 50%,transparent)}
+[data-bp-theme=minimal]{
+  .bp-kanban-card[data-bp-stage-dim]{opacity:var(--m-dim-opacity)}
+  .bp-kanban-card[data-bp-stage-dim]:hover{opacity:var(--m-dim-hover-opacity)}
+}

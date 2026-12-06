@@ -12,11 +12,11 @@ const isPresentValue = (value: unknown) => {
 };
 
 export const htmlCardScope = (env: GraphEnv, node: GraphNode): HtmlCardScope => {
-  const { bundle, engine, switchState, litSwitch } = env;
+  const { bundle, engine, switchState, lit } = env;
   const base = nodeScope(bundle, node);
   const root: TemplateScope = { ...base, vars: { ...base.vars, kind: node.kind, kindName: bundle.kinds[node.kind]?.name ?? node.kind } };
   const toItem = (parent: TemplateScope, def: TemplateScope['def'], item: GraphItem): CardItem<TemplateScope> => {
-    const origin = originProps(item, litSwitch);
+    const origin = originProps(item, lit);
     return { scope: { value: item.value, def, parent, vars: { item: item.value } }, className: origin.className, feature: origin['data-feature'] };
   };
   const items = (scope: TemplateScope, path: string) => {

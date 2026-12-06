@@ -1,0 +1,7 @@
+[data-bp-doc] [data-bp-stage-dim]{opacity:.35;transition:opacity .18s ease-out}
+[data-bp-doc] [data-bp-stage-dim]:hover{opacity:.7}
+[data-bp-doc] [data-bp-stage-lit]{box-shadow:inset 3px 0 0 var(--bp-lit)}
+[data-bp-theme=minimal]{
+  [data-bp-doc] [data-bp-stage-dim]{opacity:calc(var(--m-dim-opacity) + .14)}
+  [data-bp-doc] [data-bp-stage-dim]:hover{opacity:var(--m-dim-hover-opacity)}
+}

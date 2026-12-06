@@ -10,6 +10,7 @@ import { buildRows } from '../model/list-rows';
 import { EMPTY_LIST_VIEW_STATE, parseListViewState, type ListViewState } from '../model/list-view-state';
 import { sortRows } from '../model/sort-rows';
 import { useRowKeys } from './use-row-keys';
+import { useRowStageMembers } from './use-row-stage-members';
 
 const revealRow = (kind: string, id: string) =>
   requestAnimationFrame(() => {
@@ -39,6 +40,7 @@ export const useListView = (view: ViewDef) => {
   const sort = state.sort ?? config?.sort ?? null;
   const visibleRows = useMemo(() => (config ? sortRows(filterRows(rows, config, state), sort) : []), [rows, config, state, sort]);
   const selectedRow = rows.find((row) => row.key === state.selected) ?? null;
+  const stageMembers = useRowStageMembers(rows);
 
   const update = (patch: Partial<ListViewState>) => setViewState(view.id, patch);
 
@@ -67,5 +69,5 @@ export const useListView = (view: ViewDef) => {
 
   const isPanelShifted = !!engine?.enabled && ui.panelOpen && !bundle?.concepts.length;
 
-  return { bundle, parsed, state, rows, visibleRows, selectedRow, sort, update, selectSibling, siblings, isPanelShifted, openPage };
+  return { bundle, parsed, state, rows, visibleRows, selectedRow, stageMembers, sort, update, selectSibling, siblings, isPanelShifted, openPage };
 };

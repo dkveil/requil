@@ -126,6 +126,33 @@ A concept with stages can show the product as it would be after one of its stage
 
 The mask works through switches. A `tree` view applies the same two choices to areas planned with `plannedBy` (own or inherited): such a node leaves the diagram and the index when its concept is hidden, or when a stage of its concept is chosen and the node is in a later stage or in no stage. A planned area below a node removed this way that is still on the map (an earlier stage, for example reached through a link) is lifted to a root of its own. Areas planned through a switch keep the switch behavior, and the legend counts keep covering the whole tree ([views/tree.md](views/tree.md)).
 
+## Highlighting stages across the app
+
+Any number of stages can be lit at once, so that every view shows what belongs to them and dims the rest. `ui/state.json` has the list `litStages` with stage part addresses: `<concept>/<stage>` (as `stageAddress` gives it) or `<concept>/:not-planned` for the part of a concept in no stage. Addresses of stages that no longer exist are dropped when the state is loaded and when the project reloads. Lighting is independent of the map after a stage (which hides), of hidden concepts and of the built toggles.
+
+Membership is one pure rule in `@core/concepts` (`createStageHighlight(concepts, addresses)` and `createMemberReader(bundle, highlight)`). An item belongs to a lit stage when:
+
+1. its resolved plan is that stage: the nearest own plan of the item or its ancestors, a switch condition of a concept or a `plannedBy`, as the plan resolver computes it for the nodes of a tree ("Plans and built state on the paths"); or
+2. it depends on a feature assigned to that stage: its presence condition or the condition of any item nested in it (`featuresIn`), or the switch that adds it or its items (the same origin the hover highlight of a feature row uses).
+
+The unplanned part of a concept means: planned for the concept with no stage (`plannedBy: <concept>`, or a switch of the concept in no stage), or depending on a feature of the concept that is in no stage.
+
+While a feature row of the map panel is hovered, the hover highlight wins: the views light the elements of that switch as before and the lit stages pause. Otherwise every view applies the lit stages: members keep full strength and get a thin accent in their concept color, the rest is dimmed with the same opacity as the focus dimming of a tree (`--m-dim-opacity`, brighter on hover), and the elements that depend on a lit feature get the hover highlight background.
+
+- Tree views: nodes, full cards, edges and attachments (`data-bp-stage-lit`, `data-bp-stage-dim`), index rows (an accent bar on the left of a member row, muted text otherwise) and the plan chips with their rows ([views/tree.md](views/tree.md)).
+- Graph views: cards (an outline in the concept color, or dimmed), fields and notes added by a lit feature, and edges: an edge added by a lit feature is lit, an edge with an end outside the members is dimmed ([views/graph.md](views/graph.md)).
+- List and kanban views: rows and cards by the plan and conditions of the entity and the switch that adds it or its items.
+- Doc views: cards and steps by the plan and conditions of the item and its parents in the template scope.
+- The `stages` view: the section of a lit stage gets an accent bar in the concept color ([views/stages.md](views/stages.md)).
+
+Controls, all driving the same list:
+
+- The map panel: a toggle on every stage head, the unplanned part included (`aria-pressed`, tooltip `switches.map.highlight`); pressing it again unlights. A lit stage gets a halo around its badge.
+- The tree legend: each stage row of the Plan section has the same toggle (shown on hover and while pressed) and its name in bold while lit.
+- The `stages` view: a `switches.map.highlight` toggle among the actions of each stage and of the unplanned part.
+- The top bar: while anything is lit, a group of chips after the view tabs (`#bp-lit-stages`, the label `switches.map.lit`), one chip per lit stage in its concept color with a remove button (`switches.map.unlight`), and `switches.map.clear` when more than one is lit. The tabs do not move.
+- The command palette: `<highlight>: <stage>` for every stage part of every concept with stages (shown as `lit` while lit; Enter toggles), and `switches.map.clear` while anything is lit.
+
 ## Statuses
 
 `draft`, `accepted`, `in-progress`, `done`. The status is a description for people and agents, the tool attaches no logic to it. A concept created in the app starts as `draft`.
@@ -263,3 +290,4 @@ A node whose plan comes from its own condition or its own `plannedBy` starts an 
 - Every text the panel owns (rows, counts, the select, the status words, the menus, tooltips and accessible names) comes from `switches.map` in `details.yaml`, with English defaults ([details.md](details.md), "Map panel texts").
 - The `stages` view keeps the documentation of the stages ([views/stages.md](views/stages.md)); the stage plan dialog offers "Add a Stages tab" when the project has none.
 - The row "Current state" shows what is built and its "Only" button (section "Current state: what is built").
+- Every stage head can light its stage in the whole app (section "Highlighting stages across the app").

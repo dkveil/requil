@@ -1,4 +1,4 @@
-import type { HTMLAttributes, KeyboardEvent, MouseEvent } from 'react';
+import type { CSSProperties, HTMLAttributes, KeyboardEvent, MouseEvent } from 'react';
 import { PageValue } from '@features/entity-page';
 import { Icon, LinkIcons } from '@shared/components';
 import { cn } from '@shared/lib/cn';
@@ -61,6 +61,9 @@ export const KanbanCard = ({ card, isSelected, isDragging, moveLabel, targets, d
       data-column={card.column}
       data-locked={card.isLocked || undefined}
       data-dragging={isDragging || undefined}
+      data-bp-stage-lit={card.stageColor ? '' : undefined}
+      data-bp-stage-dim={card.isStageDim ? '' : undefined}
+      style={card.stageColor ? ({ '--bp-lit': card.stageColor } as CSSProperties) : undefined}
       aria-selected={isSelected}
       aria-label={card.title}
       tabIndex={0}

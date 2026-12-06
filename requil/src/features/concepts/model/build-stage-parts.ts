@@ -16,11 +16,12 @@ export type StagePartView = {
   nodes: number;
   built: number;
   isFolded: boolean;
+  isLit: boolean;
   isOffMap: boolean;
   groups: SwitchesGroupView[];
 };
 
-export type StagePartState = { openGroups: string[]; foldedStages: readonly string[]; shownStage: string };
+export type StagePartState = { openGroups: string[]; foldedStages: readonly string[]; litStages: readonly string[]; shownStage: string };
 
 type BuildStagePartsParams = {
   concept: ConceptDef;
@@ -52,6 +53,7 @@ export const buildStageParts = ({ concept, owned, selection, groups, counts, sta
       nodes: count?.nodes ?? 0,
       built: count?.built ?? 0,
       isFolded: state.foldedStages.includes(scope),
+      isLit: state.litStages.includes(scope),
       isOffMap: shownIndex >= 0 && (!id || position > shownIndex + 1),
       groups: scopeGroups(groups, scope, state.openGroups, labels, (row) => rowMembers(row).some((member) => inPart.has(member.id))),
     };

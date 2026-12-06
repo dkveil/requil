@@ -37,7 +37,7 @@ export const RecordFooter = ({ env, node, footer }: RecordFooterProps) => {
           ))
         : null}
       {notes.map((item, index) => (
-        <p key={`note-${index}`} {...originProps(item, env.litSwitch)}>
+        <p key={`note-${index}`} {...originProps(item, env.lit)}>
           {itemLabel(bundle, itemScope(bundle, node, footer.notes ?? '', item.value))}
         </p>
       ))}

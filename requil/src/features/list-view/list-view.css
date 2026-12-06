@@ -176,3 +176,10 @@
 .bp-list-relations .bp-go:hover{border-color:var(--m-line-strong,#a1a1aa)}
 .bp-list-relations .bp-go:focus-visible{outline:2px solid var(--m-focus,#a1a1aa);outline-offset:0}
 .bp-list-relations .bp-go i{flex:none;font-style:normal;font-size:var(--m-fs-micro,10.5px);color:var(--m-text-3,#71717a)}
+.bp-list-table tbody tr[data-bp-stage-dim]{opacity:.35}
+.bp-list-table tbody tr[data-bp-stage-dim]:hover{opacity:.7}
+.bp-list-table tbody tr[data-bp-stage-lit] td:first-child{box-shadow:inset 3px 0 0 var(--bp-lit)}
+[data-bp-theme=minimal]{
+  .bp-list-table tbody tr[data-bp-stage-dim]{opacity:calc(var(--m-dim-opacity) + .14)}
+  .bp-list-table tbody tr[data-bp-stage-dim]:hover{opacity:var(--m-dim-hover-opacity)}
+}

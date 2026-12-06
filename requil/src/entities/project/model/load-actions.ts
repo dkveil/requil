@@ -12,7 +12,7 @@ import type { StoreGet, StoreSet } from './store-api.types';
 
 type LoadActions = Pick<ProjectActions, 'loadRegistry' | 'openProject' | 'createProject' | 'reloadProject'>;
 
-const pickReloaded = ({ activeView, foldedStages }: ShellUi) => ({ activeView, foldedStages });
+const pickReloaded = ({ activeView, foldedStages, litStages }: ShellUi) => ({ activeView, foldedStages, litStages });
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 

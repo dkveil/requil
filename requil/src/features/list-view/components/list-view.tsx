@@ -10,7 +10,7 @@ const SHELL_GUTTER_PX = 16;
 const SWITCH_PANEL_OFFSET_PX = 292;
 
 export const ListView = ({ view }: ViewProps) => {
-  const { bundle, parsed, state, rows, visibleRows, selectedRow, sort, update, selectSibling, siblings, isPanelShifted, openPage } = useListView(view);
+  const { bundle, parsed, state, rows, visibleRows, selectedRow, stageMembers, sort, update, selectSibling, siblings, isPanelShifted, openPage } = useListView(view);
   if (!parsed.config || !bundle) {
     return (
       <section className="bp-shell-message">
@@ -27,6 +27,7 @@ export const ListView = ({ view }: ViewProps) => {
         <ListTable
           config={config}
           rows={visibleRows}
+          stageMembers={stageMembers}
           sort={sort}
           selectedKey={state.selected}
           hasFilters={hasActiveFilters(state)}

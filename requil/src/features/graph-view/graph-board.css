@@ -43,3 +43,13 @@
   .bp-board-notice{border-radius:var(--m-radius);background:var(--m-red-bg);color:var(--m-red-text);font-size:var(--m-fs-small);box-shadow:var(--m-popover-shadow)}
   .bp-board-notice button:hover{background:color-mix(in srgb,var(--m-red-text) 12%,transparent)}
 }
+#bp-tables .bp-table[data-bp-stage-dim]{opacity:.3;transition:opacity .18s ease-out}
+#bp-tables .bp-table[data-bp-stage-dim]:hover{opacity:.6}
+#bp-tables .bp-table[data-bp-stage-lit]{outline:2px solid color-mix(in srgb,var(--bp-lit) 50%,transparent);outline-offset:2px}
+#bp-edges g[data-bp-stage-dim]{opacity:.25;transition:opacity .18s ease-out}
+[data-bp-theme=minimal]{
+  #bp-tables .bp-table[data-bp-stage-dim]{opacity:var(--m-dim-opacity)}
+  #bp-tables .bp-table[data-bp-stage-dim]:hover{opacity:var(--m-dim-hover-opacity)}
+  #bp-tables .bp-table[data-bp-stage-lit]{outline-color:color-mix(in srgb,var(--bp-lit) 45%,transparent)}
+  #bp-edges g[data-bp-stage-dim]{opacity:var(--m-dim-opacity)}
+}

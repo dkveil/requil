@@ -1,10 +1,11 @@
 import { BUILT_PROMPT_TEXTS, useBriefCopy, useBuiltPrompt } from '@features/concepts';
+import type { ReactNode } from 'react';
 import { useProjectActions } from '@entities/project';
 import type { StageNavigation } from '../hooks/use-stage-navigation';
 
-type StageDocActionsProps = { conceptId: string; stageId: string; navigation: StageNavigation };
+type StageDocActionsProps = { conceptId: string; stageId: string; navigation: StageNavigation; children?: ReactNode };
 
-export const StageDocActions = ({ conceptId, stageId, navigation }: StageDocActionsProps) => {
+export const StageDocActions = ({ conceptId, stageId, navigation, children }: StageDocActionsProps) => {
   const { fetchConceptBrief } = useProjectActions();
   const brief = useBriefCopy();
   const prompt = useBuiltPrompt(conceptId, stageId);
@@ -23,6 +24,7 @@ export const StageDocActions = ({ conceptId, stageId, navigation }: StageDocActi
           Show the map after this stage
         </button>
       )}
+      {children}
       {brief.error && (
         <small className="bp-stage-doc-error" role="alert">
           {brief.error}

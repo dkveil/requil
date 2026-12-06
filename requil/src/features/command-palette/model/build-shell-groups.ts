@@ -28,6 +28,7 @@ type BuildShellGroupsParams = {
   activeProject: string | null;
   theme: Theme;
   findingsCount: number;
+  stageCommands: PaletteItem[];
   actions: ShellActions;
 };
 
@@ -35,7 +36,7 @@ const filterItems = (query: string, items: PaletteItem[]) => items.filter((item)
 
 const toGroup = (id: string, title: string, items: PaletteItem[]): PaletteGroup[] => (items.length ? [{ id, title, items }] : []);
 
-export const buildShellGroups = ({ query, views, kinds, activeView, projects, activeProject, theme, findingsCount, actions }: BuildShellGroupsParams): PaletteGroup[] => {
+export const buildShellGroups = ({ query, views, kinds, activeView, projects, activeProject, theme, findingsCount, stageCommands, actions }: BuildShellGroupsParams): PaletteGroup[] => {
   const viewItems = viewsInTabOrder(views).map((view) => ({
     id: `view:${view.id}`,
     title: view.name,
@@ -68,6 +69,7 @@ export const buildShellGroups = ({ query, views, kinds, activeView, projects, ac
       meta: option === theme ? 'active' : 'command',
       run: () => actions.setTheme(option),
     })),
+    ...stageCommands,
   ];
   return [
     ...toGroup('views', 'Views', filterItems(query, viewItems)),

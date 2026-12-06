@@ -1,3 +1,6 @@
+import { stagePartAddress } from '@core/concepts';
+import { useLitStages } from '@entities/project';
+import { StageLightButton, useMapLabels } from '@features/concepts';
 import { Icon } from '@shared/components';
 import { useCopyText } from '@features/shortcuts';
 import type { StageEdit, StageTextField } from '../hooks/use-stage-edit';
@@ -19,6 +22,9 @@ export const StageDoc = ({ conceptId, stage, edit, navigation }: StageDocProps) 
   const address = useCopyText();
   const headingId = `bp-stage-doc-${conceptId}-${stage.key}`;
   const stageId = stage.id;
+  const partAddress = stagePartAddress(conceptId, stageId);
+  const isLit = useLitStages().includes(partAddress);
+  const { highlight } = useMapLabels();
   const text = (field: StageTextField) =>
     stageId ? (
       <StageText
@@ -36,7 +42,7 @@ export const StageDoc = ({ conceptId, stage, edit, navigation }: StageDocProps) 
       />
     ) : null;
   return (
-    <section className="bp-stage-doc" data-bp-stage-doc={stage.key} aria-labelledby={headingId}>
+    <section className="bp-stage-doc" data-bp-stage-doc={stage.key} data-bp-lit={isLit || undefined} aria-labelledby={headingId}>
       <header className="bp-stage-doc-head">
         {stageId ? <span className="bp-stage-doc-number">{stage.position}</span> : null}
         <h2 id={headingId}>{stage.name}</h2>
@@ -52,7 +58,15 @@ export const StageDoc = ({ conceptId, stage, edit, navigation }: StageDocProps) 
       {text('notes')}
       <h3 className="bp-stage-doc-label">Scope</h3>
       <StageScope stage={stage} navigation={navigation} />
-      {stageId && <StageDocActions conceptId={conceptId} stageId={stageId} navigation={navigation} />}
+      {stageId ? (
+        <StageDocActions conceptId={conceptId} stageId={stageId} navigation={navigation}>
+          <StageLightButton address={partAddress} name={stage.name} label={highlight} showsText />
+        </StageDocActions>
+      ) : (
+        <div className="bp-stage-doc-actions">
+          <StageLightButton address={partAddress} name={stage.name} label={highlight} showsText />
+        </div>
+      )}
     </section>
   );
 };

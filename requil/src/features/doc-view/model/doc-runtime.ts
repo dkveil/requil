@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import type { Bundle, FieldDef } from '@core/model';
 import { defAtPath } from '@core/data';
 import { render, resolvePath, type TemplateScope } from '@core/template';
@@ -16,7 +17,10 @@ export type DocRuntime = {
   filters: Record<string, DocFiltersBlock>;
   filterValue: (filterId: string) => string;
   onFilter: (filterId: string, value: string) => void;
+  stageMark: (scope: TemplateScope) => DocStageMark;
 };
+
+export type DocStageMark = { 'data-bp-stage-lit'?: ''; 'data-bp-stage-dim'?: ''; style?: CSSProperties };
 
 type CreateDocRuntimeParams = {
   bundle: Bundle;
@@ -27,14 +31,19 @@ type CreateDocRuntimeParams = {
   viewState: Record<string, unknown>;
   onLink: (id: string) => void;
   onFilter: (filterId: string, value: string) => void;
+  stageOf: ((data: unknown, ancestors: unknown[]) => string | null) | null;
 };
+
+const LIT_COLOR = '--bp-lit';
+
+const ancestorsOf = (scope: TemplateScope): unknown[] => (scope.parent ? [scope.parent.value, ...ancestorsOf(scope.parent)] : []);
 
 const collectFilters = (blocks: DocBlock[]): Record<string, DocFiltersBlock> => {
   const flat = blocks.flatMap((block) => (block.type === 'section' ? block.blocks : [block]));
   return Object.fromEntries(flat.filter((block) => block.type === 'filters').map((block) => [block.id, block]));
 };
 
-export const createDocRuntime = ({ bundle, isOn, blocks, link, linkTargets, viewState, onLink, onFilter }: CreateDocRuntimeParams): DocRuntime => {
+export const createDocRuntime = ({ bundle, isOn, blocks, link, linkTargets, viewState, onLink, onFilter, stageOf }: CreateDocRuntimeParams): DocRuntime => {
   const filters = collectFilters(blocks);
   const items = (scope: TemplateScope, path: string) => resolveItems(bundle, scope, path).filter((item) => isOn(item.value));
   const value = (scope: TemplateScope, path: string) => resolvePath(bundle, scope, path);
@@ -57,5 +66,10 @@ export const createDocRuntime = ({ bundle, isOn, blocks, link, linkTargets, view
       return typeof stored === 'string' && stored ? stored : (filters[filterId]?.options[0]?.value ?? '');
     },
     onFilter,
+    stageMark: (scope) => {
+      if (!stageOf) return {};
+      const color = stageOf(scope.value, ancestorsOf(scope));
+      return color == null ? { 'data-bp-stage-dim': '' } : { 'data-bp-stage-lit': '', style: { [LIT_COLOR]: color } as CSSProperties };
+    },
   };
 };

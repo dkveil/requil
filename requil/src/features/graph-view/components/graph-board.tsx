@@ -48,7 +48,7 @@ export const GraphBoard = ({ view, config }: GraphBoardProps) => {
     >
       <CardTemplateStyles config={config} />
       <div id="bp-model-layer" data-linking={linkDrag ? '' : undefined}>
-        <GraphEdges edges={edges} radius={config.edge.dotRadius} selectedRef={editing.selectedEdge} linkDrag={linkDrag} />
+        <GraphEdges edges={edges} radius={config.edge.dotRadius} lit={env?.lit} selectedRef={editing.selectedEdge} linkDrag={linkDrag} />
         <div id="bp-tables" ref={layer}>
           {env
             ? nodes.map((node) => {

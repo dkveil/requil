@@ -28,14 +28,14 @@ const library = () => {
   return concept;
 };
 
-const partsWith = (foldedStages: string[], shownStage: string, labels = LABELS) =>
+const partsWith = (foldedStages: string[], shownStage: string, labels = LABELS, litStages: string[] = []) =>
   buildStageParts({
     concept: library(),
     owned: library().features,
     selection: SELECTION,
     groups: GROUPS,
     counts: { conceptId: 'library', name: 'Library', stages: [{ stageId: 'basics', name: 'Basics', nodes: 4, built: 1 }, { stageId: 'reminders', name: 'Reminders', nodes: 2, built: 2 }] },
-    state: { openGroups: ['library/:not-planned/Look'], foldedStages, shownStage },
+    state: { openGroups: ['library/:not-planned/Look'], foldedStages, litStages, shownStage },
     labels,
   });
 

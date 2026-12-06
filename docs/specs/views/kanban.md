@@ -52,6 +52,10 @@ Swimlanes (rows by a second field) are not part of the view.
 - "New <kind>" at the bottom of every column opens the create form with the column's value preset; after saving the board selects the new card. In "No status" nothing is preset.
 - `navigate` to an entity of the kind selects its card, clears the filters, scrolls it into view and opens the details panel. The view registers the capabilities `isEntityShown`, `domId` (`bp-kanban-card-<kind>-<id>`) and `showsKind`.
 
+## Stage highlight
+
+While stages are lit ([../concepts.md](../concepts.md), "Highlighting stages across the app"), a card whose entity belongs to a lit stage (the same rule as the list rows) gets a ring in the concept color (`data-bp-stage-lit`), the other cards are dimmed (`data-bp-stage-dim`).
+
 ## Look
 
 Base rules and the minimal layer are in `kanban-view.css`. The toolbar is an island like the list's. Columns are quiet filled surfaces without borders (a tint of the text color over the page background); cards are filled surfaces with a soft shadow, a slightly lighter fill on hover and a dark ring when selected. While dragging, the card dims, the columns that accept it get a faint accent tint and the one under the pointer the accent background with an inset ring. Only the board scrolls horizontally when the columns do not fit; each column scrolls its cards. Both color schemes come from the `--m-*` tokens.
