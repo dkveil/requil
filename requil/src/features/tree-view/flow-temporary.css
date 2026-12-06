@@ -2,7 +2,7 @@
 .bp-temp-chip{display:inline-block;flex:0 1 auto;min-width:0;max-width:170px;padding:0 6px;border:1px dashed #d97706;border-radius:8px;background:#fffbeb;color:#92400e;font:600 9.5px/13px ui-sans-serif,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 #bp-flows-layer :is(.bp-node,.bp-step) > .bp-edge-badges{position:absolute;left:8px;top:-8px;z-index:1;display:flex;gap:4px;max-width:calc(100% - 16px)}
 #bp-flows-layer :is(.bp-node,.bp-step) > .bp-edge-badges > .bp-plan-badge{flex:0 1 auto;min-width:0}
-#bp-flow-index .bp-list .bp-index-row > .bp-temp-chip{flex:0 2 auto;max-width:84px;margin:0 2px;font-size:10px;line-height:15px}
+#bp-flow-index .bp-list .bp-index-row > .bp-temp-chip{flex:none;max-width:84px;margin:0 2px;font-size:10px;line-height:15px}
 #bp-node-detail header .bp-temp-chip{margin-top:6px}
 .bp-temp-legend{display:flex;flex-direction:column;gap:3px;padding:2px 12px 0;font-size:11.5px;color:#3f3f46}
 .bp-temp-legend > div{display:flex;align-items:center;gap:8px}
