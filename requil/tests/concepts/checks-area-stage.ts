@@ -56,8 +56,17 @@ const checkOrder = (): Check[] => {
     'entities/step/cart.md': lines('---', 'id: cart', 'name: Cart', 'plannedBy: library/basics', '---'),
     'entities/step/pay.md': lines('---', 'id: pay', 'name: Pay', 'kids: [receipt]', '---'),
   };
-  const findings = checkAreaOrder(buildBundle(files, ''));
-  return [{ label: 'check: a plannedBy area in an earlier stage than its plannedBy parent is a warning', ok: findings.length === 1 && findings[0]?.code === AREA_ORDER_CODE && findings[0].id === 'cart', detail: JSON.stringify(findings) }];
+  const lifted = checkAreaOrder(buildBundle(files, ''));
+  const libraryOnly = Object.fromEntries(Object.entries(files).filter(([file]) => file !== 'concepts/core.yaml' && file !== 'concepts/lending.yaml'));
+  const underSwitch = checkAreaOrder(buildBundle({ ...libraryOnly, 'entities/step/shop.md': lines('---', 'id: shop', 'name: Shop', 'when: reminders', 'kids: [cart, pay]', '---') }, ''));
+  const deeper = checkAreaOrder(
+    buildBundle({ ...libraryOnly, 'entities/step/home.md': lines('---', 'id: home', 'name: Home', 'when: reminders', 'kids: [shop]', '---'), 'entities/step/shop.md': lines('---', 'id: shop', 'name: Shop', 'plannedBy: library', 'kids: [cart, pay]', '---') }, ''),
+  );
+  return [
+    { label: 'check: a plannedBy area under a later plannedBy area is lifted, not a warning', ok: !lifted.length, detail: JSON.stringify(lifted) },
+    { label: 'check: a plannedBy area under a later switch area is a warning', ok: underSwitch.length === 1 && underSwitch[0]?.code === AREA_ORDER_CODE && underSwitch[0].id === 'cart', detail: JSON.stringify(underSwitch) },
+    { label: 'check: a later switch area further up still counts', ok: deeper.length === 1 && deeper[0]?.id === 'cart' && deeper[0].message.includes('step/home'), detail: JSON.stringify(deeper) },
+  ];
 };
 
 const checkTemporary = (): Check[] => {

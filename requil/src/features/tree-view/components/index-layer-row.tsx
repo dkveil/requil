@@ -25,6 +25,7 @@ export const IndexLayerRow = ({ entry, layers, wideFocus, isMenuOpen, onMenu }: 
   const hasMenu = !!node && (model.canMarkScope(node) || model.canPlanArea(node) || !!stepActionsOf(model, dialogs, node) || (!!node.entity && model.showsBuiltControls));
   const plan = node ? model.planOf(node) : null;
   const start = plan?.isStart ? plan : null;
+  const isLifted = !!node && model.isLifted(node);
   const canWiden = !!model.config.scope && layers.spot === 'active';
   return (
     <div
@@ -32,6 +33,7 @@ export const IndexLayerRow = ({ entry, layers, wideFocus, isMenuOpen, onMenu }: 
       data-bp-spot={layers.spot ?? undefined}
       data-bp-hidden={layers.hidden ?? undefined}
       data-bp-section={entry.isSection ? '' : undefined}
+      data-bp-lifted={isLifted || undefined}
     >
       <button
         data-focus={entry.anchor}
@@ -40,6 +42,11 @@ export const IndexLayerRow = ({ entry, layers, wideFocus, isMenuOpen, onMenu }: 
         style={{ paddingLeft: entry.paddingLeft - ROW_INSET_PX }}
         onClick={() => actions.toggleSpotlight(entry.id)}
       >
+        {isLifted && (
+          <span className="bp-lifted-mark" role="img" aria-label={labels.lifted} title={labels.lifted}>
+            <Icon name="branch" size={11} />
+          </span>
+        )}
         {entry.label}
         {node && <BuiltMark node={node} />}
       </button>

@@ -1,6 +1,7 @@
 import type { TreeViewConfig } from '@core/views/tree-view.schema';
 import type { TreeNode } from './build-tree-nodes';
 import { joinPaths, type JoinedGraph } from './joined-links';
+import { liftRoots } from './lift-roots';
 import type { TreeTexts } from './tree-texts';
 
 export type VisibleEntry = { node: TreeNode; parent: TreeNode | null };
@@ -15,6 +16,7 @@ type TreeStructureParams = {
   isJoined?: boolean;
   isKept?: (node: TreeNode) => boolean;
   isPresent?: (node: TreeNode) => boolean;
+  isPlanKept?: (node: TreeNode) => boolean;
 };
 
 export type TreeStructure = ReturnType<typeof createTreeStructure>;
@@ -49,11 +51,11 @@ const collectParents = (roots: TreeNode[], childrenOf: (node: TreeNode) => TreeN
 
 const KEEP_ALL = () => true;
 
-export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, hidden = NOTHING_HIDDEN, isJoined = false, isKept = KEEP_ALL, isPresent }: TreeStructureParams) => {
+export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, hidden = NOTHING_HIDDEN, isJoined = false, isKept = KEEP_ALL, isPresent, isPlanKept }: TreeStructureParams) => {
   const everyNode = collectEvery(roots);
   const isNodeOn = isPresent ?? ((node: TreeNode) => isOn(node.data));
   const isIncluded = (node: TreeNode) => isNodeOn(node) && isKept(node);
-  const shownRoots = roots.filter(isIncluded);
+  const { shownRoots, lifted } = liftRoots({ roots, isNodeOn, isKept, isPlanKept });
   const shownChildren = (node: TreeNode) => node.children.filter(isIncluded);
   const isHidden = (node: TreeNode) => hidden.has(node.id);
   const allRoots = shownRoots.filter((root) => !isHidden(root));
@@ -111,6 +113,7 @@ export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, 
   return {
     everyNode,
     shownRoots,
+    isLifted: (node: TreeNode) => lifted.has(node.id),
     shownChildren,
     allRoots,
     visibleChildren,

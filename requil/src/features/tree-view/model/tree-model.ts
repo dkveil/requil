@@ -51,13 +51,10 @@ export const createTreeModel = ({ bundle, config, sources, isOn, switchValues, h
   const temporaries = collectPlans(roots, createTemporaryResolver(bundle));
   const temporaryOf = (node: TreeNode) => temporaries.get(node.id) ?? null;
   const ownTemporaryOf = (node: TreeNode) => ownTemporary(node.data);
-  const isKept = keepAll([
-    showsOnlyBuilt ? (node) => builtBranches.has(node.id) : null,
-    createPlanMask(bundle.concepts, choice, planOf),
-    createTemporaryMask(bundle.concepts, choice, temporaryOf),
-  ]);
+  const isPlanKept = keepAll([createPlanMask(bundle.concepts, choice, planOf), createTemporaryMask(bundle.concepts, choice, temporaryOf)]);
+  const isKept = keepAll([showsOnlyBuilt ? (node) => builtBranches.has(node.id) : null, isPlanKept ?? null]);
   const isPresent = isCurrentOnly ? (node: TreeNode) => builtBranches.has(node.id) || isOn(node.data) : undefined;
-  const structure = createTreeStructure({ config, texts, roots, isOn, switchValues, hidden, isJoined, isKept, isPresent });
+  const structure = createTreeStructure({ config, texts, roots, isOn, switchValues, hidden, isJoined, isKept, isPlanKept, isPresent });
   const groups = createTreeGroups({ bundle, config, texts, isOn, isRef: structure.isRef });
   const kinds = new Set(config.kinds.map((entry) => entry.kind));
   const hasKind = (kind: string) => kinds.has(kind);

@@ -32,3 +32,6 @@
 [data-bp-theme=minimal] #bp-node-detail .bp-node-actions button{border-color:var(--m-line);border-radius:var(--m-radius);font-size:var(--m-fs-small);color:var(--m-text-2)}
 [data-bp-theme=minimal] #bp-node-detail .bp-node-actions button:hover{border-color:var(--m-line-strong);background:var(--m-surface-hover);color:var(--m-text)}
 [data-bp-theme=minimal] #bp-node-detail .bp-node-actions button:focus-visible{outline-color:var(--m-focus)}
+#bp-flow-index .bp-list .bp-index-row > button > .bp-lifted-mark{display:inline-grid;place-items:center;width:13px;height:13px;margin:-2px 5px 0 0;vertical-align:middle;color:#a1a1aa}
+#bp-flow-index .bp-list .bp-index-row > button > .bp-lifted-mark svg{display:block}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row > button > .bp-lifted-mark{color:var(--m-text-3)}

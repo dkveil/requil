@@ -4,6 +4,7 @@ import type { TreeNode } from '@features/tree-view/model/build-tree-nodes';
 import { buildIndexEntries } from '@features/tree-view/model/index-entries';
 import { entryLayers } from '@features/tree-view/model/index-layers';
 import { joinPaths } from '@features/tree-view/model/joined-links';
+import { liftRoots } from '@features/tree-view/model/lift-roots';
 import { assignRanks } from '@features/tree-view/model/rank-columns';
 import { freeChannel } from '@features/tree-view/model/route-links';
 import { collectFocus } from '@features/tree-view/model/spotlight';
@@ -106,8 +107,24 @@ const linkChecks = (): Check[] => {
   ];
 };
 
+const liftChecks = (): Check[] => {
+  const ids = (nodes: TreeNode[]) => nodes.map((node) => node.id).join(',');
+  const removed = new Set(['area', 'c']);
+  const isOn = () => true;
+  const planKept = (node: TreeNode) => !removed.has(node.id);
+  const lifted = liftRoots({ roots: FOREST, isNodeOn: isOn, isKept: planKept, isPlanKept: planKept });
+  const builtOnly = liftRoots({ roots: FOREST, isNodeOn: isOn, isKept: (node) => node.id !== 'area' && planKept(node), isPlanKept: () => true });
+  const switchedOff = liftRoots({ roots: FOREST, isNodeOn: (node) => node.id !== 'area', isKept: planKept, isPlanKept: planKept });
+  return [
+    { label: 'lift: a kept node under a node the plan removes becomes a root where its ancestor stood', ok: ids(lifted.shownRoots) === 'a,hub,d,lost' && lifted.lifted.has('hub') && lifted.lifted.has('d') && !lifted.lifted.has('a'), detail: ids(lifted.shownRoots) },
+    { label: 'lift: nothing is lifted under a node removed by the built filter', ok: ids(builtOnly.shownRoots) === 'a' && !builtOnly.lifted.size, detail: ids(builtOnly.shownRoots) },
+    { label: 'lift: nothing is lifted under a node a switch turns off', ok: !switchedOff.lifted.has('hub'), detail: ids(switchedOff.shownRoots) },
+    { label: 'lift: without a plan filter the roots are the included roots', ok: ids(liftRoots({ roots: FOREST, isNodeOn: isOn, isKept: planKept }).shownRoots) === 'a' },
+  ];
+};
+
 export const main = async (): Promise<number> => {
-  const checks = [...rankChecks(), ...graphChecks(), ...scopeChecks(), ...channelChecks(), ...linkChecks()];
+  const checks = [...rankChecks(), ...graphChecks(), ...scopeChecks(), ...channelChecks(), ...linkChecks(), ...liftChecks()];
   for (const check of checks) console.log(`${check.ok ? 'OK  ' : 'FAIL'} ${check.label}${check.ok || !check.detail ? '' : ` (${check.detail})`}`);
   const failed = checks.filter((check) => !check.ok).length;
   console.log(`CORE: ${checks.length - failed}/${checks.length}`);
