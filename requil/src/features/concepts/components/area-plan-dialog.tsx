@@ -3,11 +3,12 @@ import { Dialog, DialogActions, DialogError } from '@shared/components';
 import { useAreaStagePlan } from '../hooks/use-area-stage-plan';
 import { useAreaSwitch } from '../hooks/use-area-switch';
 import type { AreaPlanRequest } from '../model/area-plan-request';
-import { draftTarget } from '../model/area-stage-draft';
+import { draftTarget, untilOptions } from '../model/area-stage-draft';
 import { AreaConceptField } from './area-concept-field';
 import { AreaPlanSummary } from './area-plan-summary';
 import { AreaStageChoice } from './area-stage-choice';
 import { AreaSwitchSection } from './area-switch-section';
+import { AreaTemporaryField } from './area-temporary-field';
 import '../area-plan.css';
 
 type AreaPlanDialogProps = { title: string; request: AreaPlanRequest; onClose: () => void };
@@ -38,6 +39,7 @@ export const AreaPlanDialog = ({ title, request, onClose }: AreaPlanDialogProps)
       <div className="bp-area-form">
         <AreaConceptField concepts={stage.concepts} draft={stage.draft} placeholder={request.label} canCreate={request.canSwitch} onChange={stage.update} />
         <AreaStageChoice stages={stages} draft={stage.draft} error={stage.stageNameError ?? undefined} onChange={stage.update} />
+        {!isSwitch && <AreaTemporaryField draft={stage.draft} options={untilOptions(stage.concepts, stage.draft)} onChange={stage.update} />}
       </div>
       <AreaPlanSummary request={request} plan={isSwitch ? null : plan} />
       {request.canSwitch && <AreaSwitchSection model={area} isOpen={isSwitch} nested={request.nested} onToggle={setIsSwitch} />}

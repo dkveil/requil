@@ -107,8 +107,9 @@ Splitting the paths of a tree into sprints, together with the person:
 1. Propose areas from the tree: `requil subtree . <kind/id>` shows a branch; an area is a step with the steps under it, up to the steps that have a plan of their own. Agree the areas and their order of work with the person.
 2. Plan each area with `plannedBy` first: `requil concept area . <kind/id> --stage <stage id>` (or `--new-stage <name>`; `--concept <id>` or `--name <new concept>` when the project has more than one concept or none). It writes `plannedBy: <concept>/<stage>` on the first step; the steps below follow, and a nested area with its own plan keeps it. A stage may have no features. Run it with `--dry-run` first and show the plan. `--remove` clears a step's own plan.
 3. Only when an area must be switchable (the concept should show or hide it in every view, not just in trees) add `--switch`: the area then gets a switch entity as the condition of its first step, and a new switch needs the required fields of its kind (`--set key=value`). The dry run shows the switch created or reused and the switches that join or move.
-4. Order the stages so that an area never sits in an earlier stage than the area it hangs under in the tree: the map after the earlier stage would hide it together with its parent (`concept-stage-tree-order`, a warning, for switch and `plannedBy` areas alike).
-5. Run `requil check .` until it reports no stage errors and no `concept-stage-tree-order`.
+4. A stop gap (a screen built for one stage and removed or replaced later) gets `temporary`: `requil entity set . <kind/id> --set temporary=<concept>/<stage>` (the stage in which it leaves) or `--set temporary=true` while that is not decided. It applies to the step and the steps under it; the map after that stage no longer shows it, and the stage briefs say when to build and when to remove it.
+5. Order the stages so that an area never sits in an earlier stage than the area it hangs under in the tree: the map after the earlier stage would hide it together with its parent (`concept-stage-tree-order`, a warning, for switch and `plannedBy` areas alike).
+6. Run `requil check .` until it reports no stage errors and no `concept-stage-tree-order`.
 
 ## After an edit
 

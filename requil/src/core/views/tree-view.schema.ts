@@ -126,6 +126,9 @@ const LabelsSchema = z.object({
   addTransition: z.string().default('Add transition to…'),
   addPath: z.string().default('Add a new path'),
   deleteStep: z.string().default('Delete step'),
+  temporary: z.string().default('Temporary'),
+  temporaryUntil: z.string().default('Temporary, until {stage}'),
+  temporaryLegend: z.string().default('Removed or replaced in a later stage'),
 });
 
 const PositionSchema = z.object({ x: z.number(), y: z.number(), z: z.number().positive() });

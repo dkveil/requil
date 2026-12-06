@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, type RefObject } from 'react';
+import { TEMPORARY_KEY } from '@core/concepts';
 import { reportSaveError, usePendingFocus, useProjectActions } from '@entities/project';
 import type { CanvasApi, FitOptions } from '@shared/components';
 import type { TreeCardMode, TreeViewConfig } from '@core/views/tree-view.schema';
@@ -35,6 +36,7 @@ export type TreeActions = Omit<TreeLayerActions, 'reveal'> & {
   toggleJoinPaths: () => void;
   toggleWideFocus: () => void;
   toggleScopeStart: (id: string) => void;
+  toggleTemporary: (id: string) => void;
   togglePlanMarks: () => void;
   toggleDimUnbuilt: () => void;
   toggleOnlyBuilt: () => void;
@@ -168,6 +170,12 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
       const field = model?.config.scope?.field;
       if (!model || !node?.entity || !field) return;
       const patch = model.isScopeStart(node) ? { unset: [field] } : { set: { [field]: true } };
+      patchEntity(node.kind, node.entity.id, patch).catch(reportSaveError);
+    },
+    toggleTemporary: (id) => {
+      const node = model?.everyNode.find((item) => item.id === id);
+      if (!model || !node?.entity) return;
+      const patch = model.ownTemporaryOf(node) != null ? { unset: [TEMPORARY_KEY] } : { set: { [TEMPORARY_KEY]: true } };
       patchEntity(node.kind, node.entity.id, patch).catch(reportSaveError);
     },
     togglePlanMarks: () => state.update({ planMarks: !state.planMarks }),

@@ -20,6 +20,12 @@ const todayText = ({ current, inheritedFrom }: AreaPlanRequest) => {
   return `Today: inherits ${planText(current)}${inheritedFrom ? ` from ${quoted(inheritedFrom)}` : ''}.`;
 };
 
+const temporaryLine = ({ temporary, previousTemporary, temporaryEnd }: AreaStagePlan) => {
+  if (temporary == null) return previousTemporary == null ? null : 'No longer temporary.';
+  const end = temporaryEnd ? `removed in ${quoted(temporaryEnd.stageName)}` : 'its end is not decided';
+  return `Temporary, ${end}.`;
+};
+
 const resultText = ({ concept, stage, isChange }: AreaStagePlan) => {
   if (!concept) return null;
   if (!isChange) return 'Nothing changes.';
@@ -44,6 +50,7 @@ export const AreaPlanSummary = ({ request, plan }: AreaPlanSummaryProps) => {
         {todayText(request)}
       </li>
       {result && <li data-bp-summary="result">{result}</li>}
+      {plan && temporaryLine(plan) && <li data-bp-summary="temporary">{temporaryLine(plan)}</li>}
     </ul>
   );
 };

@@ -1,4 +1,4 @@
-import type { NodePlan } from '@core/concepts';
+import type { NodePlan, TemporaryValue } from '@core/concepts';
 import type { AreaNodeInput } from '@core/model';
 
 export type AreaPlanNested = { label: string; plan: string };
@@ -13,5 +13,6 @@ export type AreaPlanRequest = {
   current: NodePlan | null;
   inheritedFrom: string;
   ownPlannedBy: string;
+  ownTemporary: TemporaryValue | null;
   canSwitch: boolean;
 };

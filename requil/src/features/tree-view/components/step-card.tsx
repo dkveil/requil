@@ -9,7 +9,9 @@ import { outsideProps } from '../model/spotlight';
 import { WHO_SEPARATOR, whoParts } from '../model/tree-who';
 import { LinkHops } from './link-hops';
 import { PlanAction } from './plan-action';
-import { BuiltMark, PlanBadge } from './plan-marks';
+import { EdgeBadges } from './edge-badges';
+import { BuiltMark } from './plan-marks';
+import { temporaryAttributes } from '../model/temporary-text';
 import { StepContent } from './step-content';
 import { useTreeViewContext } from './tree-view-context';
 
@@ -19,7 +21,7 @@ export const StepCard = ({ node, position }: StepCardProps) => {
   const { model, spot, exits, marks } = useTreeViewContext();
   const { config } = model;
   const plan = model.planOf(node);
-  const outside = { ...outsideProps(spot, node.id), ...planAttributes(marks, plan, node.id) };
+  const outside = { ...outsideProps(spot, node.id), ...planAttributes(marks, plan, node.id), ...temporaryAttributes(model.temporaryOf(node)) };
   const placement = position ? { left: position.left, top: position.top } : {};
   if (model.isRef(node)) {
     return (
@@ -43,7 +45,7 @@ export const StepCard = ({ node, position }: StepCardProps) => {
   );
   return (
     <article className={className} data-node={node.id} data-feature={condition || undefined} data-bp-exit={exits.has(node.id) ? '' : undefined} style={style} {...outside}>
-      <PlanBadge node={node} />
+      <EdgeBadges node={node} />
       <div className="bp-who">
         <BuiltMark node={node} />
         {isOutside && <b className="bp-app">{model.nodeGroup(node).name}</b>}

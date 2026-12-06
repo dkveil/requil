@@ -31,6 +31,10 @@ const parseScalarInput = (def: FieldDef | undefined, raw: string): unknown => {
   return raw;
 };
 
+const COMMON_INPUT_DEFS: Record<string, FieldDef> = { temporary: { type: 'boolean' } };
+
+export const inputDefOf = (kind: KindDef | undefined, key: string): FieldDef | undefined => kind?.fields[key] ?? COMMON_INPUT_DEFS[key];
+
 export const parseFieldInput = (def: FieldDef | undefined, raw: string): unknown => {
   if (def?.type !== 'list') return parseScalarInput(def, raw);
   return raw

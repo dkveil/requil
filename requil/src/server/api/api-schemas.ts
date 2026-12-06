@@ -98,4 +98,5 @@ export const PlanAreaInputSchema = z.object({
   stage: z.string().optional(),
   newStage: z.string().optional(),
   remove: z.boolean().optional(),
+  temporary: z.union([z.literal(true), z.string().min(1), z.null()]).optional(),
 });

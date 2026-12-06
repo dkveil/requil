@@ -61,6 +61,20 @@ export const IndexRowMenu = ({ node, label, anchor, triggerRef, onPlan, onClose,
           {labels.scopeStart}
         </button>
       )}
+      {!!node.entity && (
+        <button
+          type="button"
+          role="menuitemcheckbox"
+          aria-checked={!!model.ownTemporaryOf(node)}
+          data-bp-action="temporary"
+          onClick={() => {
+            actions.toggleTemporary(node.id);
+            onReturnFocus();
+          }}
+        >
+          {labels.temporary}
+        </button>
+      )}
       {steps?.deleteStep && (
         <>
           <hr />

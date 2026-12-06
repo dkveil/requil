@@ -79,7 +79,8 @@ Every entity and every nested object can have:
 
 - `state`: `built`, `planned` or `concept`.
 - `evidence`: a list of entries `{ file }`, `{ commit }` or `{ endpoint }`, optionally with a `note` and a `repo` (a tracked repository, see docs/specs/mapping.md). The claim `state: built` without `evidence` is a lint warning.
-- `plannedBy: <concept>/<stage or feature>`: the plan an element came from, kept after it is built (docs/specs/mapping.md).
+- `plannedBy: <concept>/<stage or feature>`: the plan of an element and its subtree, or the plan it came from, kept after it is built (docs/specs/mapping.md).
+- `temporary: true` or `temporary: <concept>/<stage>`: the element and its subtree exist only for a while and leave when that stage is done (docs/specs/mapping.md).
 - `when: <switch id>`: exists only when the switch is on.
 - `unless: <switch id>`: disappears when the switch is on.
 

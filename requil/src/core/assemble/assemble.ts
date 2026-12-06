@@ -7,8 +7,10 @@ type AssembleContext = { bundle: Bundle; index: Map<string, Map<string, Entity>>
 const buildIndex = (bundle: Bundle) =>
   new Map(Object.entries(bundle.entities).map(([kind, list]) => [kind, new Map(list.map((entity) => [entity.id, entity]))]));
 
+const PLAN_ONLY_KEYS = new Set(['plannedBy', 'temporary']);
+
 const exportedData = (data: Record<string, unknown>, fields: Record<string, FieldDef>) =>
-  Object.fromEntries(Object.entries(data).filter(([key]) => fields[key]?.export !== false));
+  Object.fromEntries(Object.entries(data).filter(([key]) => fields[key]?.export !== false && (key in fields || !PLAN_ONLY_KEYS.has(key))));
 
 const expandEntity = (context: AssembleContext, entity: Entity): Record<string, unknown> => {
   const key = `${entity.kind}:${entity.id}`;

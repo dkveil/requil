@@ -1,5 +1,5 @@
 import { conceptFilePath } from '@core/bundle';
-import { planAreaStage, PLANNED_BY_KEY, type AreaStagePlan } from '@core/concepts';
+import { planAreaStage, PLANNED_BY_KEY, TEMPORARY_KEY, type AreaStagePlan } from '@core/concepts';
 import type { EntityPatch, PlanAreaInput } from '@core/model';
 import { areaTargetError, partialFailureText, reasonOf, writeAreaTarget } from './area-target-write';
 import { planEntityPatchIn, writePlannedEntity, type NewEntityResult, type PlannedEntity } from './entity-create';
@@ -18,7 +18,20 @@ const refuse = (status: RefusalStatus, error: string): AreaStageStaging => ({ pl
 
 const refusalText = (refused: Extract<NewEntityResult, { id: null }>) => (refused.findings.length ? refused.findings.map((finding) => finding.message).join('; ') : refused.error);
 
-const patchOf = (plan: AreaStagePlan): EntityPatch => (plan.plannedBy ? { set: { [PLANNED_BY_KEY]: plan.plannedBy } } : { unset: [PLANNED_BY_KEY] });
+const patchOf = (plan: AreaStagePlan): EntityPatch | null => {
+  const set: Record<string, unknown> = {};
+  const unset: string[] = [];
+  if (plan.plannedBy !== (plan.previous || null)) {
+    if (plan.plannedBy) set[PLANNED_BY_KEY] = plan.plannedBy;
+    else unset.push(PLANNED_BY_KEY);
+  }
+  if (plan.temporary !== plan.previousTemporary) {
+    if (plan.temporary != null) set[TEMPORARY_KEY] = plan.temporary;
+    else unset.push(TEMPORARY_KEY);
+  }
+  if (!Object.keys(set).length && !unset.length) return null;
+  return { ...(Object.keys(set).length ? { set } : {}), ...(unset.length ? { unset } : {}) };
+};
 
 const writesConcept = (plan: AreaStagePlan) => !!plan.concept && (plan.concept.isNew || !!plan.stages);
 
@@ -29,14 +42,16 @@ export const stageAreaStage = (dir: string, input: PlanAreaInput): AreaStageStag
     name: input.name,
     remove: input.remove,
     target: { concept: input.concept, conceptName: input.conceptName, stage: input.stage, newStage: input.newStage },
+    temporary: input.temporary,
   });
   if (planned.error != null) return refuse(400, planned.error);
   const { plan } = planned;
   const conceptFeatures = bundle.concepts.find((concept) => concept.id === plan.concept?.id)?.features ?? [];
   const invalidConcept = plan.concept && writesConcept(plan) ? areaTargetError(dir, { concept: plan.concept, features: null, stages: plan.stages }, conceptFeatures) : null;
   if (invalidConcept) return refuse(400, invalidConcept);
-  if (plan.plannedBy === plan.previous) return { plan, entity: null, error: null };
-  const entity = planEntityPatchIn(dir, readProjectFiles(dir), bundle, plan.entry.kind, plan.entry.id, patchOf(plan));
+  const patch = patchOf(plan);
+  if (!patch) return { plan, entity: null, error: null };
+  const entity = planEntityPatchIn(dir, readProjectFiles(dir), bundle, plan.entry.kind, plan.entry.id, patch);
   if (entity.error != null) return refuse(entity.status, `The plan cannot be set on ${plan.entry.kind}/${plan.entry.id}: ${refusalText(entity)}`);
   return { plan, entity, error: null };
 };

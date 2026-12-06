@@ -1,6 +1,7 @@
 import { COMMON_STATES, type CommonState } from '@core/model';
 import { isRecord } from '@core/data';
 import { checkPlannedBy, PLANNED_BY_KEY } from './check-planned-by';
+import { checkTemporary, TEMPORARY_KEY } from './check-temporary';
 import { joinPath, report, type LintContext } from './lint-context';
 
 const STATE_KEY = 'state';
@@ -11,7 +12,7 @@ const BUILT_STATE: CommonState = 'built';
 const EVIDENCE_KEYS = new Set([EVIDENCE_REPO_KEY, 'file', 'commit', 'endpoint', 'note']);
 const EVIDENCE_TARGET_KEYS = ['file', 'commit', 'endpoint'];
 
-export const commonKeys = (context: LintContext) => [STATE_KEY, EVIDENCE_KEY, ALIASES_KEY, PLANNED_BY_KEY, context.conditions.when, context.conditions.unless];
+export const commonKeys = (context: LintContext) => [STATE_KEY, EVIDENCE_KEY, ALIASES_KEY, PLANNED_BY_KEY, TEMPORARY_KEY, context.conditions.when, context.conditions.unless];
 
 const isCommonState = (value: unknown): value is CommonState => COMMON_STATES.some((state) => state === value);
 
@@ -67,6 +68,7 @@ export const checkCommonKeys = (context: LintContext, data: Record<string, unkno
   if (ALIASES_KEY in data) checkAliases(context, data[ALIASES_KEY], joinPath(path, ALIASES_KEY));
   if (EVIDENCE_KEY in data) checkEvidence(context, data[EVIDENCE_KEY], joinPath(path, EVIDENCE_KEY));
   if (PLANNED_BY_KEY in data) checkPlannedBy(context, data[PLANNED_BY_KEY], joinPath(path, PLANNED_BY_KEY));
+  if (TEMPORARY_KEY in data) checkTemporary(context, data[TEMPORARY_KEY], joinPath(path, TEMPORARY_KEY));
   for (const key of [context.conditions.when, context.conditions.unless]) {
     if (key in data) checkCondition(context, data[key], joinPath(path, key));
   }

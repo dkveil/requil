@@ -7,7 +7,9 @@ import { readText, readValue } from '../model/read-value';
 import { planAttributes, planStyle } from '../model/plan-props';
 import { outsideProps } from '../model/spotlight';
 import { DiagramAttachments } from './diagram-attachments';
-import { BuiltMark, PlanBadge } from './plan-marks';
+import { EdgeBadges } from './edge-badges';
+import { BuiltMark } from './plan-marks';
+import { temporaryAttributes } from '../model/temporary-text';
 import { useTreeViewContext } from './tree-view-context';
 
 type DiagramNodeProps = { node: TreeNode; position: DiagramPosition; isSelected: boolean; showThumbs: boolean };
@@ -27,7 +29,7 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
   );
   const plan = model.planOf(node);
   const style = { left: position.x, top: position.y, '--app': model.nodeColor(node), ...planStyle(marks, plan) } as CSSProperties;
-  const outside = { ...outsideProps(spot, node.id), ...(exits.has(node.id) && { 'data-bp-exit': '' }), ...planAttributes(marks, plan, node.id) };
+  const outside = { ...outsideProps(spot, node.id), ...(exits.has(node.id) && { 'data-bp-exit': '' }), ...planAttributes(marks, plan, node.id), ...temporaryAttributes(model.temporaryOf(node)) };
   if (model.isRef(node)) {
     return (
       <button className={className} data-node={node.id} data-goto={model.gotoOf(node)} style={style} {...outside}>
@@ -48,7 +50,7 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
     return (
       <>
         <button className={className} data-node={node.id} data-feature={condition || undefined} style={style} {...outside}>
-          <PlanBadge node={node} />
+          <EdgeBadges node={node} />
           <BuiltMark node={node} />
           <span className="bp-diamond" />
           <span className="bp-label">{model.title(node)}</span>
@@ -63,7 +65,7 @@ export const DiagramNode = ({ node, position, isSelected, showThumbs }: DiagramN
   return (
     <>
       <button className={className} data-node={node.id} data-feature={condition || undefined} style={style} {...outside}>
-        <PlanBadge node={node} />
+        <EdgeBadges node={node} />
         <BuiltMark node={node} />
         <span>
           <em>

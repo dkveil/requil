@@ -15,6 +15,7 @@ import { TreeDialogs } from './tree-dialogs';
 import { TreeViewContext, type TreeViewContextValue } from './tree-view-context';
 import '../flow-links.css';
 import '../flow-plans.css';
+import '../flow-temporary.css';
 
 type TreeViewCanvasProps = { viewId: string; config: TreeViewConfig };
 

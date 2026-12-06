@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildBundle } from '@core/bundle';
 import { AREA_ORDER_CODE, checkAreaOrder, createPlanResolver, planAreaStage } from '@core/concepts';
+import { checkProject } from '@core/views';
 import { loadProject, writeAreaStage } from '@server/project-fs';
 import { call, withApi } from './api-harness';
 import { AREA_FILES } from './area-sample';
@@ -59,6 +60,30 @@ const checkOrder = (): Check[] => {
   return [{ label: 'check: a plannedBy area in an earlier stage than its plannedBy parent is a warning', ok: findings.length === 1 && findings[0]?.code === AREA_ORDER_CODE && findings[0].id === 'cart', detail: JSON.stringify(findings) }];
 };
 
+const checkTemporary = (): Check[] => {
+  const files = {
+    ...STAGED_FILES,
+    ...AREA_FILES,
+    'concepts/library.yaml': STAGED_FILES['concepts/library.yaml'] ?? '',
+    'entities/step/shop.md': lines('---', 'id: shop', 'name: Shop', 'temporary: library/reminders', 'kids: [cart, pay]', '---'),
+    'entities/step/cart.md': lines('---', 'id: cart', 'name: Cart', 'temporary: 3', '---'),
+    'entities/step/receipt.md': lines('---', 'id: receipt', 'name: Receipt', 'temporary: library/nope', '---'),
+    'entities/step/admin.md': lines('---', 'id: admin', 'name: Admin', 'temporary: true', 'kids: [audit]', '---'),
+  };
+  const bundle = buildBundle(files, '');
+  const codes = (id: string) => checkProject(bundle).filter((finding) => finding.id === id && finding.code.startsWith('temporary')).map((finding) => finding.code);
+  const planned = planAreaStage(bundle, { entry: { kind: 'step', id: 'admin' }, target: { concept: 'library', stage: 'basics' }, temporary: 'library/reminders' });
+  const unknown = planAreaStage(bundle, { entry: { kind: 'step', id: 'admin' }, target: { concept: 'library' }, temporary: 'library/nope' });
+  const cleared = planAreaStage(bundle, { entry: { kind: 'step', id: 'admin' }, target: { concept: 'library' }, temporary: null });
+  return [
+    { label: 'lint: temporary with a stage and true are fine', ok: !codes('shop').length && !codes('admin').length },
+    { label: 'lint: temporary that is not true or text is temporary-type', ok: codes('cart').join(',') === 'temporary-type', detail: codes('cart').join(',') },
+    { label: 'lint: temporary with an unknown stage is temporary-unknown', ok: codes('receipt').join(',') === 'temporary-unknown', detail: codes('receipt').join(',') },
+    { label: 'planAreaStage: temporary with an end stage', ok: planned.plan?.temporary === 'library/reminders' && planned.plan.temporaryEnd?.stageName === 'Reminders' && planned.plan.previousTemporary === true, detail: JSON.stringify(planned) },
+    { label: 'planAreaStage: an unknown end stage is refused, null clears', ok: unknown.error != null && cleared.plan?.temporary == null && cleared.plan.isChange, detail: JSON.stringify(unknown) },
+  ];
+};
+
 const checkWrite = () =>
   withSample((dir): Check[] => {
     const result = writeAreaStage(dir, { entry: SHOP, concept: 'lending', newStage: 'Sprint 1' });
@@ -112,6 +137,7 @@ export const areaStageChecks = async (): Promise<Check[]> => [
   ...checkPlanner(),
   ...checkResolverNearest(),
   ...checkOrder(),
+  ...checkTemporary(),
   ...(await checkWrite()),
   ...(await checkNewConcept()),
   ...(await checkRefusal()),

@@ -51,6 +51,15 @@ An optional common key on an entity or any nested object: `plannedBy: <concept>/
 - Not a non-empty text: the error `planned-by-type`.
 - When the project has concepts: a concept id that does not exist, or a part that is neither a stage nor a feature of that concept, is the warning `planned-by-unknown` (a warning, because the origin is history and a concept may be reorganized later). A project without concepts (for example a separate production map) only gets the type check.
 
+### `temporary`
+
+An optional common key next to `plannedBy`: `temporary: true` (the element is temporary, its end is not decided) or `temporary: <concept>/<stage>` (it leaves when that stage is done), for example a stop gap screen of the first stage that a later stage removes or replaces. It applies to the element and its subtree; the nearest ancestor with the key wins, like plans.
+
+- Neither `true` nor a non-empty text: the error `temporary-type`.
+- When the project has concepts, a value that is not a stage of a concept of the project is the warning `temporary-unknown`.
+- `plannedBy` and `temporary` are planning keys: the JSON export leaves them out of every entity unless the kind declares a field with that name.
+- The `tree` view marks temporary areas and removes them from the map after their end stage ([views/tree.md](views/tree.md)); the stage brief lists the temporary areas that start or end in the stage ([concepts.md](concepts.md)).
+
 `FORMAT.md` of a project mentions `repo` in the evidence line when the project tracks repositories and `plannedBy` when it has concepts.
 
 ## `requil map-brief <project dir> [--repo <id>] [--since <rev>]`

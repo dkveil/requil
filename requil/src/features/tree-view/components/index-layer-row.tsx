@@ -4,6 +4,7 @@ import type { EntryLayers } from '../model/index-layers';
 import { ConceptDot } from './concept-dot';
 import { BuiltMark } from './plan-marks';
 import { stepActionsOf } from './step-actions';
+import { TemporaryChip } from './temporary-chip';
 import { useTreeViewContext } from './tree-view-context';
 
 type IndexLayerRowProps = {
@@ -42,6 +43,7 @@ export const IndexLayerRow = ({ entry, layers, wideFocus, isMenuOpen, onMenu }: 
         {entry.label}
         {node && <BuiltMark node={node} />}
       </button>
+      {node && <TemporaryChip node={node} isShort />}
       {start && <ConceptDot plan={start} color={marks.colorOf(start.conceptId)} showLabel={marks.isOn} />}
       {canWiden && (
         <button className="bp-widen" aria-pressed={wideFocus} aria-label={`${labels.wholeBranch} ${entry.label}`} title={labels.wholeBranch} onClick={actions.toggleWideFocus}>

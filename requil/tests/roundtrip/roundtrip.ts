@@ -21,6 +21,15 @@ const checkExport = () => {
   return difference ? ['the export differs from the reference'] : [];
 };
 
+const checkPlanKeys = () => {
+  const bundle = loadProject(PROJECT_DIR);
+  const before = stringifyExport(bundle, EXPORT_NAME);
+  for (const list of Object.values(bundle.entities)) for (const entity of list) Object.assign(entity.data, { temporary: true, plannedBy: 'concept/stage' });
+  const after = stringifyExport(bundle, EXPORT_NAME);
+  console.log(after === before ? 'export: temporary and plannedBy stay out' : 'export: plan keys LEAK into the export');
+  return after === before ? [] : ['temporary or plannedBy reached the export'];
+};
+
 const checkFiles = () => {
   const bundle = loadProject(PROJECT_DIR);
   const problems: string[] = [];
@@ -47,7 +56,7 @@ const checkPatch = () => {
 };
 
 export const main = async (): Promise<number> => {
-  const problems = [...checkExport(), ...checkFiles(), ...checkPatch()];
+  const problems = [...checkExport(), ...checkPlanKeys(), ...checkFiles(), ...checkPatch()];
   for (const problem of problems) console.log(`- ${problem}`);
   console.log(problems.length ? `RESULT: ${countLabel(problems.length, 'problem')}` : 'RESULT: OK');
   return problems.length ? 1 : 0;

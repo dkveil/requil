@@ -1,13 +1,13 @@
 import { linkFieldsOf } from '@core/data';
 import type { Bundle } from '@core/model';
-import { countPlans, createPlanResolver, evidenceLines, isBuiltNode } from '@core/concepts';
+import { countPlans, createPlanResolver, createTemporaryResolver, evidenceLines, isBuiltNode, ownTemporary } from '@core/concepts';
 import { loadSwitchesConfig } from '@core/switches';
 import type { TreeViewConfig } from '@core/views/tree-view.schema';
 import { buildTreeNodes, type TreeNode, type TreeSource } from './build-tree-nodes';
 import { readText, readValue } from './read-value';
 import { createTreeGroups } from './tree-groups';
 import { collectBuiltBranches } from './built-branches';
-import { createPlanMask, type PlanChoice } from './plan-mask';
+import { createPlanMask, createTemporaryMask, type PlanChoice } from './plan-mask';
 import { collectPlans } from './tree-plans';
 import { createTreeStructure } from './tree-structure';
 import { createTreeTexts } from './tree-texts';
@@ -45,7 +45,14 @@ export const createTreeModel = ({ bundle, config, sources, isOn, switchValues, h
   const showsOnlyBuilt = onlyBuilt && hasBuilt;
   const plans = collectPlans(roots, createPlanResolver(bundle));
   const planOf = (node: TreeNode) => plans.get(node.id) ?? null;
-  const isKept = keepAll([showsOnlyBuilt ? (node) => builtBranches.has(node.id) : null, createPlanMask(bundle.concepts, planChoice, planOf)]);
+  const temporaries = collectPlans(roots, createTemporaryResolver(bundle));
+  const temporaryOf = (node: TreeNode) => temporaries.get(node.id) ?? null;
+  const ownTemporaryOf = (node: TreeNode) => ownTemporary(node.data);
+  const isKept = keepAll([
+    showsOnlyBuilt ? (node) => builtBranches.has(node.id) : null,
+    createPlanMask(bundle.concepts, planChoice, planOf),
+    createTemporaryMask(bundle.concepts, planChoice, temporaryOf),
+  ]);
   const structure = createTreeStructure({ config, texts, roots, isOn, switchValues, hidden, isJoined, isKept });
   const groups = createTreeGroups({ bundle, config, texts, isOn, isRef: structure.isRef });
   const kinds = new Set(config.kinds.map((entry) => entry.kind));
@@ -72,6 +79,8 @@ export const createTreeModel = ({ bundle, config, sources, isOn, switchValues, h
     canPlanArea,
     hasSwitches,
     planOf,
+    temporaryOf,
+    ownTemporaryOf,
     isBuilt,
     hasBuilt,
     showsOnlyBuilt,

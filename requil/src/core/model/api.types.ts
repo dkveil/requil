@@ -49,6 +49,7 @@ export type PlanAreaInput = {
   stage?: string;
   newStage?: string;
   remove?: boolean;
+  temporary?: true | string | null;
 };
 
 export type TreeStepParent = { kind: string; id: string; field: string; after?: string };

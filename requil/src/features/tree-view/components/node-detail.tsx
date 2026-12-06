@@ -10,6 +10,7 @@ import { NodeStepActions } from './node-step-actions';
 import { PlanAction } from './plan-action';
 import { BuiltMark, PlanBadge } from './plan-marks';
 import { StepContent } from './step-content';
+import { TemporaryChip } from './temporary-chip';
 import { useTreeViewContext } from './tree-view-context';
 
 type NodeDetailProps = { entry: VisibleEntry | null };
@@ -49,6 +50,7 @@ export const NodeDetail = ({ entry }: NodeDetailProps) => {
             <BuiltMark node={node} />
           </h2>
           {model.canPlanArea(node) ? <PlanAction node={node} /> : <PlanBadge node={node} />}
+          <TemporaryChip node={node} />
         </div>
         <LinkIcons links={model.linksOf(node)} size={14} />
         <button id="bp-node-detail-close" title={labels.close} aria-label={labels.closeAria} onClick={() => actions.selectNode(node.id)}>

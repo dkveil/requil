@@ -1,6 +1,5 @@
 #bp-flows-layer .bp-node[data-bp-plan]::before,#bp-flows-layer .bp-step[data-bp-plan]::before{content:"";position:absolute;left:-1px;top:6px;bottom:6px;width:3px;border-radius:0 2px 2px 0;background:var(--bp-mark);pointer-events:none}
 .bp-plan-badge{display:inline-block;max-width:150px;padding:0 6px;border-radius:8px;background:var(--bp-mark);color:#fff;font:600 9.5px/15px ui-sans-serif,system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
-#bp-flows-layer .bp-node > .bp-plan-badge,#bp-flows-layer .bp-step > .bp-plan-badge{position:absolute;left:8px;top:-8px;z-index:1}
 .bp-built-mark{display:inline-grid;place-items:center;flex:none;width:15px;height:15px;border-radius:50%;background:#dcfce7;color:#15803d;vertical-align:middle}
 .bp-built-mark svg{display:block}
 #bp-flows-layer .bp-node > .bp-built-mark{position:absolute;right:4px;top:4px}

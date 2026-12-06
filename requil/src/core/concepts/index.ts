@@ -29,6 +29,7 @@ export {
 } from './plan-area-concept';
 export { planAreaTarget, type AreaRestage, type AreaTarget, type AreaTargetConcept, type AreaTargetStage, type PlannedTarget } from './plan-area-target';
 export { AREA_ORDER_CODE, checkAreaOrder } from './check-area-order';
+export { createTemporaryResolver, ownTemporary, TEMPORARY_KEY, temporaryEndOf, type TemporaryEnd, type TemporaryMark, type TemporaryResolver, type TemporaryValue } from './temporary';
 export { planAreaStage, type AreaStagePlan, type AreaStagePlanResult, type AreaStageRequest } from './plan-area-stage';
 export {
   countPlans,

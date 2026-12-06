@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { cn } from '@shared/lib/cn';
 import { PlanLegend } from './plan-legend';
+import { TemporaryLegend } from './temporary-legend';
 import { useTreeViewContext } from './tree-view-context';
 
 export const LegendSections = () => {
@@ -9,6 +10,7 @@ export const LegendSections = () => {
   return (
     <>
       {marks.isOn && !!model.bundle.concepts.length && <PlanLegend />}
+      <TemporaryLegend />
       {!!model.config.variant && (
         <>
           <h3>{labels.variantsLegend}</h3>

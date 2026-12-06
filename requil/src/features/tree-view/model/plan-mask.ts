@@ -1,4 +1,4 @@
-import type { ConceptStageChoice, NodePlan } from '@core/concepts';
+import type { ConceptStageChoice, NodePlan, TemporaryMark } from '@core/concepts';
 import type { ConceptDef } from '@core/model';
 import type { TreeNode } from './build-tree-nodes';
 
@@ -23,5 +23,15 @@ export const createPlanMask = (concepts: ConceptDef[], choice: PlanChoice, planO
     if (hidden.has(plan.conceptId)) return false;
     const limit = chosen.get(plan.conceptId);
     return limit == null || (plan.stageIndex >= 0 && plan.stageIndex <= limit);
+  };
+};
+
+export const createTemporaryMask = (concepts: ConceptDef[], choice: PlanChoice, temporaryOf: (node: TreeNode) => TemporaryMark | null) => {
+  const chosen = chosenIndexes(concepts, choice.conceptStages);
+  if (!chosen.size) return null;
+  return (node: TreeNode) => {
+    const end = temporaryOf(node)?.end;
+    const limit = end ? chosen.get(end.conceptId) : null;
+    return limit == null || !end || end.stageIndex > limit;
   };
 };

@@ -1,4 +1,4 @@
-import type { AreaTarget } from '@core/concepts';
+import type { AreaTarget, TemporaryValue } from '@core/concepts';
 import type { ConceptDef, ConceptStage } from '@core/model';
 import type { AreaPlanRequest } from './area-plan-request';
 
@@ -8,7 +8,7 @@ export const NO_STAGE = '(no stage)';
 
 export const NEW_STAGE = '(new stage)';
 
-export type AreaStageDraft = { concept: string; conceptName: string; stage: string; stageName: string };
+export type AreaStageDraft = { concept: string; conceptName: string; stage: string; stageName: string; temporary: boolean; until: string };
 
 const DEFAULT_STAGE_WORD = 'Stage';
 const NUMBERED_NAME = /^(.*?)(\d+)\s*$/;
@@ -44,7 +44,8 @@ export const initialStageDraft = (concepts: ConceptDef[], request: AreaPlanReque
   const preferred = current?.conceptId === concept ? current.stageId : null;
   const isOwnUnstaged = !!request.ownPlannedBy && current?.isStart && current.conceptId === concept && !current.stageId;
   const stage = isOwnUnstaged ? NO_STAGE : defaultStage(concepts, concept, preferred);
-  return { concept, conceptName: '', stage, stageName: nextStageName(stagesOf(concepts, concept)) };
+  const [untilConcept, untilStage = ''] = typeof request.ownTemporary === 'string' ? request.ownTemporary.split('/') : [];
+  return { concept, conceptName: '', stage, stageName: nextStageName(stagesOf(concepts, concept)), temporary: request.ownTemporary != null, until: untilConcept === concept ? untilStage : '' };
 };
 
 export const conceptChanged = (concepts: ConceptDef[], draft: AreaStageDraft, concept: string): AreaStageDraft => ({
@@ -58,3 +59,16 @@ export const draftTarget = (draft: AreaStageDraft, fallbackName: string): AreaTa
   ...(draft.concept === NEW_CONCEPT ? { conceptName: draft.conceptName.trim() || fallbackName } : { concept: draft.concept }),
   ...(draft.stage === NEW_STAGE ? { newStage: draft.stageName } : draft.stage === NO_STAGE ? {} : { stage: draft.stage }),
 });
+
+export const untilOptions = (concepts: ConceptDef[], draft: AreaStageDraft): ConceptStage[] => {
+  if (draft.stage === NEW_STAGE) return [];
+  const stages = stagesOf(concepts, draft.concept);
+  const own = stages.findIndex((stage) => stage.id === draft.stage);
+  return stages.slice(own + 1);
+};
+
+export const draftTemporary = (concepts: ConceptDef[], draft: AreaStageDraft, own: TemporaryValue | null): TemporaryValue | null | undefined => {
+  if (!draft.temporary) return own == null ? undefined : null;
+  const isOffered = untilOptions(concepts, draft).some((stage) => stage.id === draft.until);
+  return isOffered ? `${draft.concept}/${draft.until}` : true;
+};

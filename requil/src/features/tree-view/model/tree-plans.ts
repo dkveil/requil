@@ -1,15 +1,16 @@
-import type { NodePlan, PlanResolver } from '@core/concepts';
 import type { TreeNode } from './build-tree-nodes';
 
-export const collectPlans = (roots: TreeNode[], resolve: PlanResolver): ReadonlyMap<string, NodePlan> => {
-  const plans = new Map<string, NodePlan>();
+export const collectPlans = <T>(roots: TreeNode[], resolve: (chain: unknown[]) => T | null): ReadonlyMap<string, T> => {
+  const found = new Map<string, T>();
+  const visited = new Set<string>();
   const visit = (node: TreeNode, ancestors: unknown[]) => {
-    if (plans.has(node.id)) return;
+    if (visited.has(node.id)) return;
+    visited.add(node.id);
     const chain = [node.data, ...ancestors];
-    const plan = resolve(chain);
-    if (plan) plans.set(node.id, plan);
+    const value = resolve(chain);
+    if (value) found.set(node.id, value);
     for (const child of node.children) visit(child, chain);
   };
   for (const root of roots) visit(root, []);
-  return plans;
+  return found;
 };

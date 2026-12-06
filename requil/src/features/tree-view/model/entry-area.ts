@@ -1,4 +1,4 @@
-import { collectArea, PLANNED_BY_KEY } from '@core/concepts';
+import { collectArea, ownTemporary, PLANNED_BY_KEY } from '@core/concepts';
 import type { AreaNodeInput } from '@core/model';
 import type { AreaPlanRequest } from '@features/concepts';
 import type { TreeNode } from './build-tree-nodes';
@@ -29,6 +29,7 @@ export const entryArea = (model: TreeModel, entry: TreeNode): AreaPlanRequest =>
     current: model.planOf(entry),
     inheritedFrom: source ? labelOf(model, source) : '',
     ownPlannedBy: readText(entry.data, PLANNED_BY_KEY),
+    ownTemporary: ownTemporary(entry.data),
     canSwitch: model.hasSwitches,
   };
 };
