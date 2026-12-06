@@ -31,4 +31,4 @@ A project keeps the documentation of the application next to its map: decisions,
 
 ## Local-only material
 
-The reference page and the local projects (`reference-project`, `reference-concepts`, `product-model`) contain company data and are ignored by git. The byte-for-byte round-trip and engine tests need them, so those tests only run on a machine that has them.
+The reference page and the local projects (`reference-project`, `product-model` and others) contain company data and are ignored by git. The byte-for-byte round-trip and engine tests need them, so those tests only run on a machine that has them.
