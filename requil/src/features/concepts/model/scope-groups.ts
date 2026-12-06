@@ -1,3 +1,4 @@
+import { fillLabel, type MapPanelLabels } from '@core/views';
 import type { SwitchesGroupView, SwitchesRowView } from '@features/switches';
 import { groupKey } from './concept-keys';
 
@@ -15,9 +16,21 @@ const counterOf = (group: SwitchesGroupView, rows: SwitchesRowView[]) => {
   return `${members.filter((member) => member.isOn).length}${COUNTER_SEPARATOR}${members.length}`;
 };
 
-export const scopeGroups = (groups: SwitchesGroupView[], scope: string, openGroups: string[], belongs: (row: SwitchesRowView) => boolean) =>
+const counterHintOf = (name: string, counter: string, labels: MapPanelLabels) => {
+  const [on = '', total] = counter.split(COUNTER_SEPARATOR);
+  return total == null ? fillLabel(labels.groupCountHint, { group: name, count: on }) : fillLabel(labels.groupHint, { group: name, on, total });
+};
+
+export const scopeGroups = (
+  groups: SwitchesGroupView[],
+  scope: string,
+  openGroups: string[],
+  labels: MapPanelLabels,
+  belongs: (row: SwitchesRowView) => boolean,
+): SwitchesGroupView[] =>
   groups.flatMap((group) => {
     const rows = group.rows.filter(belongs);
     if (!rows.length) return [];
-    return [{ name: group.name, rows, counter: counterOf(group, rows), isOpen: openGroups.includes(groupKey(scope, group.name)) }];
+    const counter = counterOf(group, rows);
+    return [{ name: group.name, rows, counter, counterHint: counterHintOf(group.name, counter, labels), isOpen: openGroups.includes(groupKey(scope, group.name)) }];
   });

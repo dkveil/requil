@@ -1,4 +1,5 @@
-import { conceptStages, stageAddress, stageIndexByFeature, type PlanConceptCount } from '@core/concepts';
+import { conceptStages, stageAddress, stageIndexByFeature, stagePartAddress, type PlanConceptCount } from '@core/concepts';
+import type { MapPanelLabels } from '@core/views';
 import type { ConceptDef } from '@core/model';
 import type { SwitchState } from '@core/switches';
 import type { SwitchesGroupView } from '@features/switches';
@@ -14,27 +15,30 @@ export type StagePartView = {
   total: number;
   nodes: number;
   built: number;
+  isFolded: boolean;
+  isOffMap: boolean;
   groups: SwitchesGroupView[];
 };
+
+export type StagePartState = { openGroups: string[]; foldedStages: readonly string[]; shownStage: string };
 
 type BuildStagePartsParams = {
   concept: ConceptDef;
   owned: string[];
   selection: SwitchState;
   groups: SwitchesGroupView[];
-  openGroups: string[];
   counts: PlanConceptCount | null;
+  state: StagePartState;
+  labels: MapPanelLabels;
 };
 
-const UNPLANNED_NAME = 'Not planned';
-const UNPLANNED_SCOPE_ID = ':not-planned';
-
-export const buildStageParts = ({ concept, owned, selection, groups, openGroups, counts }: BuildStagePartsParams): StagePartView[] => {
+export const buildStageParts = ({ concept, owned, selection, groups, counts, state, labels }: BuildStagePartsParams): StagePartView[] => {
   const stages = conceptStages(concept);
   if (!stages.length) return [];
   const stageOf = stageIndexByFeature(concept);
+  const shownIndex = stages.findIndex((stage) => stage.id === state.shownStage);
   const part = (id: string | null, name: string, position: number, features: string[]): StagePartView => {
-    const scope = stageAddress(concept.id, id ?? UNPLANNED_SCOPE_ID);
+    const scope = stagePartAddress(concept.id, id);
     const inPart = new Set(features);
     const count = counts?.stages.find((stage) => stage.stageId === id);
     return {
@@ -47,12 +51,14 @@ export const buildStageParts = ({ concept, owned, selection, groups, openGroups,
       total: features.length,
       nodes: count?.nodes ?? 0,
       built: count?.built ?? 0,
-      groups: scopeGroups(groups, scope, openGroups, (row) => rowMembers(row).some((member) => inPart.has(member.id))),
+      isFolded: state.foldedStages.includes(scope),
+      isOffMap: shownIndex >= 0 && (!id || position > shownIndex + 1),
+      groups: scopeGroups(groups, scope, state.openGroups, labels, (row) => rowMembers(row).some((member) => inPart.has(member.id))),
     };
   };
   const planned = stages.map((stage, index) => part(stage.id, stage.name, index + 1, owned.filter((feature) => stageOf.get(feature) === index)));
   const unplanned = owned.filter((feature) => !stageOf.has(feature));
-  return unplanned.length ? [...planned, part(null, UNPLANNED_NAME, 0, unplanned)] : planned;
+  return unplanned.length ? [...planned, part(null, labels.notPlanned, 0, unplanned)] : planned;
 };
 
 export const shownStageOf = (concept: ConceptDef, conceptStageChoice: Record<string, string>) => {

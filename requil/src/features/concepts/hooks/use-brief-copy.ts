@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { useCopyText } from '@features/shortcuts';
 
-const BRIEF_LABEL = 'Copy brief for agent';
-const BRIEF_PENDING_LABEL = 'Preparing brief…';
-const BRIEF_COPIED_LABEL = 'Copied';
+export type BriefCopyTexts = { copyBrief: string; preparing: string; copied: string };
 
-const briefLabelOf = (isCopied: boolean, isPending: boolean) => {
-  if (isCopied) return BRIEF_COPIED_LABEL;
-  return isPending ? BRIEF_PENDING_LABEL : BRIEF_LABEL;
+const DEFAULT_TEXTS: BriefCopyTexts = { copyBrief: 'Copy brief for agent', preparing: 'Preparing brief…', copied: 'Copied' };
+
+const briefLabelOf = (texts: BriefCopyTexts, isCopied: boolean, isPending: boolean) => {
+  if (isCopied) return texts.copied;
+  return isPending ? texts.preparing : texts.copyBrief;
 };
 
-export const useBriefCopy = () => {
+export const useBriefCopy = (texts: BriefCopyTexts = DEFAULT_TEXTS) => {
   const { isCopied, copy } = useCopyText();
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,5 +26,5 @@ export const useBriefCopy = () => {
     setIsPending(false);
   };
 
-  return { label: briefLabelOf(isCopied, isPending), error, copyBrief };
+  return { label: briefLabelOf(texts, isCopied, isPending), error, copyBrief };
 };

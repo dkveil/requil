@@ -1,5 +1,6 @@
 import { z } from '@shared/lib/zod-setup';
 import { TemplateSourceSchema } from '@core/template';
+import { MapPanelLabelsSchema } from './map-panel-labels';
 
 const DATA_ATTRIBUTE = /^data-[a-z][a-z0-9-]*$/;
 
@@ -150,6 +151,7 @@ const SwitchesPanelSchema = z
     copy: z.string().default('Copy choices'),
     copied: z.string().default('Copied'),
     copyKey: z.string().default('switches'),
+    map: MapPanelLabelsSchema,
   })
   .prefault({});
 

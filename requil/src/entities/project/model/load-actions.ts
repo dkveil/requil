@@ -6,11 +6,13 @@ import type { ProjectPayload } from '@core/model';
 import { clearCanvasMemory } from '@shared/components';
 import { loadPlugins, runPluginRules, samePluginRefs, type LoadPluginsResult } from '@shared/plugins';
 import { fetchProject, fetchRegistry, postProject } from '../api/project-api';
-import type { ProjectActions, ProjectState } from './project-store.types';
+import type { ProjectActions, ProjectState, ShellUi } from './project-store.types';
 import { normalizeShellUi } from './shell-ui';
 import type { StoreGet, StoreSet } from './store-api.types';
 
 type LoadActions = Pick<ProjectActions, 'loadRegistry' | 'openProject' | 'createProject' | 'reloadProject'>;
+
+const pickReloaded = ({ activeView, foldedStages }: ShellUi) => ({ activeView, foldedStages });
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -64,7 +66,7 @@ export const createLoadActions = (set: StoreSet, get: StoreGet): LoadActions => 
         if (token !== loadToken) return;
         const engine = createSwitchEngine(payload.bundle);
         const selection = engine.restore({ switches: payload.ui.switches, defaultsRev: payload.ui.defaultsRev });
-        const ui = normalizeShellUi(payload.ui, payload.bundle.views);
+        const ui = normalizeShellUi(payload.ui, payload.bundle.views, payload.bundle.concepts);
         set({
           ...loadedFields(payload, plugins),
           engine,
@@ -101,7 +103,7 @@ export const createLoadActions = (set: StoreSet, get: StoreGet): LoadActions => 
           engine,
           selection,
           switchState: maskSwitchState(engine, selection, payload.bundle.concepts, ui.conceptsOff, ui.conceptStages),
-          ui: { ...ui, activeView: normalizeShellUi(ui, payload.bundle.views).activeView },
+          ui: { ...ui, ...pickReloaded(normalizeShellUi(ui, payload.bundle.views, payload.bundle.concepts)) },
         });
       } catch (error) {
         if (token !== loadToken) return;

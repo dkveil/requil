@@ -9,25 +9,23 @@ import { ConceptOverlays } from './concept-overlays';
 import { ConceptSection } from './concept-section';
 import { LooseSection } from './loose-section';
 
-type ConceptsPanelProps = { title: string; panel: ConceptsPanelModel; dragHandleProps: DragHandleProps };
+type ConceptsPanelProps = { panel: ConceptsPanelModel; dragHandleProps: DragHandleProps };
 
-const COLLAPSE_LABEL = 'Collapse the map panel';
-
-export const ConceptsPanel = ({ title, panel, dragHandleProps }: ConceptsPanelProps) => {
+export const ConceptsPanel = ({ panel, dragHandleProps }: ConceptsPanelProps) => {
   const overlays = useConceptOverlay();
-  const { view, texts, handlers } = panel;
+  const { view, texts, labels, handlers } = panel;
   const { overlay } = overlays;
   const openMenuId = overlay?.name === 'menu' ? overlay.conceptId : null;
   const openStageMenu = (conceptId: string) => (overlay?.name === 'stage-menu' && overlay.conceptId === conceptId ? overlay.stageId : null);
   return (
     <section id="bp-concepts" aria-labelledby="bp-concepts-title">
       <header {...dragHandleProps}>
-        <h1 id="bp-concepts-title">{title}</h1>
-        <button id="bp-sidebar-close" title={COLLAPSE_LABEL} aria-label={COLLAPSE_LABEL} onClick={() => handlers.handleSetOpen(false)}>
+        <h1 id="bp-concepts-title">{labels.title}</h1>
+        <button id="bp-sidebar-close" title={labels.collapse} aria-label={labels.collapse} onClick={() => handlers.handleSetOpen(false)}>
           ×
         </button>
       </header>
-      <BaselineRow isBaselineOnly={view.isBaselineOnly} built={view.built} onToggle={panel.handleToggleBaseline} />
+      <BaselineRow isBaselineOnly={view.isBaselineOnly} built={view.built} labels={labels} onToggle={panel.handleToggleBaseline} />
       <FeatureList onHover={handlers.handleHover}>
         {view.blocks.map((block) => (
           <Fragment key={block.heading}>
@@ -36,6 +34,7 @@ export const ConceptsPanel = ({ title, panel, dragHandleProps }: ConceptsPanelPr
               <ConceptSection
                 key={concept.id}
                 concept={concept}
+                labels={labels}
                 detailsText={texts.details}
                 handlersFor={panel.scopedHandlers}
                 isMenuOpen={openMenuId === concept.id}
@@ -45,16 +44,17 @@ export const ConceptsPanel = ({ title, panel, dragHandleProps }: ConceptsPanelPr
                 onToggleMenu={(trigger) => overlays.toggleMenu(concept.id, trigger)}
                 onShowStage={(stageId) => panel.handleShowStage(concept.id, stageId)}
                 onToggleStageMenu={(stageId, trigger) => overlays.toggleStageMenu(concept.id, stageId, trigger)}
+                onSetStageFolded={panel.handleSetStageFolded}
               />
             ))}
           </Fragment>
         ))}
         {view.loose ? (
-          <LooseSection loose={view.loose} detailsText={texts.details} handlers={panel.scopedHandlers(LOOSE_SCOPE)} onCreate={overlays.startCreate} />
+          <LooseSection loose={view.loose} labels={labels} detailsText={texts.details} handlers={panel.scopedHandlers(LOOSE_SCOPE)} onCreate={overlays.startCreate} />
         ) : null}
       </FeatureList>
       <SwitchesSummary view={panel.summary} texts={texts} handlers={handlers} />
-      <ConceptOverlays view={view} overlays={overlays} onCreated={(conceptId) => panel.handleSetExpanded(conceptId, true)} />
+      <ConceptOverlays view={view} labels={labels} overlays={overlays} onCreated={(conceptId) => panel.handleSetExpanded(conceptId, true)} />
     </section>
   );
 };

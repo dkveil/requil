@@ -40,7 +40,7 @@ Then every stage in order of work as a section:
 - Scope, derived from the files and never typed: the planned areas that start in the stage (label, step count, built count; a click opens the first tree view that draws the kind, focused on that entry, with the concept shown and no stage chosen), the switches of the stage (a click reveals the stage in the concepts panel), the temporary areas ("built as a stop gap, leaves in <stage>" and "removed in this stage", a click opens the entity page) and the related documents (entities other than the steps of the tree views that link to the stage or its switches, the same index edges as the brief; a click opens the entity page). A group longer than ten items shows eight and "Show all".
 - Actions: "Copy brief for agent" (the stage brief), "Copy prompt: mark as built after merge" ([../mapping.md](../mapping.md)) and "Show the map after this stage" (shows the concept, chooses the stage in `conceptStages` and opens the first tree view).
 
-After the stages, "Not planned": the planned areas of the concept in no stage and its switches in no stage.
+After the stages, "Not planned" (the map panel text `switches.map.notPlanned`, [../details.md](../details.md)): the planned areas of the concept in no stage and its switches in no stage.
 
 The page has a maximum line width, scrolls on its own, follows the light and the dark scheme of the minimal theme and is keyboard reachable (every action is a button, edit buttons show on hover and on focus).
 

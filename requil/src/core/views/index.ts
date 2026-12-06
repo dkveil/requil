@@ -67,6 +67,7 @@ export type {
   TextBlockConfig,
 } from './details-config.schema';
 export { detailsConfigIssues, readDetailsConfig } from './read-details-config';
+export { MapPanelLabelsSchema, type MapPanelLabels } from './map-panel-labels';
 export { collectEntityArea, collectEntityPlanArea, entityTitle, type EntityArea } from './entity-area';
 export {
   fillLabel,

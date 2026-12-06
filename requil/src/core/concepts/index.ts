@@ -46,5 +46,6 @@ export {
   type PlanStageCount,
 } from './node-plan';
 export { builtStateOf, type BuiltState } from './built-state';
+export { resolveStageParts, stagePartAddress, UNPLANNED_STAGE_ID, unplannedAddress, type StagePart } from './stage-parts';
 export { entityChain, entityKey, entityParents, type EntityParents } from './entity-chain';
 export { entityTitleOf, ownPlannedAreas, stageTemporaries, type StageTemporaries, type StageTemporary } from './area-brief';

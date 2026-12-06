@@ -15,7 +15,7 @@ export type ChoiceRowView = RowBase & { type: 'choice'; name: string; options: P
 
 export type SwitchesRowView = SwitchRowView | ChoiceRowView;
 
-export type SwitchesGroupView = { name: string; counter: string; isOpen: boolean; rows: SwitchesRowView[] };
+export type SwitchesGroupView = { name: string; counter: string; counterHint?: string; isOpen: boolean; rows: SwitchesRowView[] };
 
 export type SwitchesView = {
   groups: SwitchesGroupView[];

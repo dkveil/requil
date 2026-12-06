@@ -96,6 +96,12 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
       persistUi();
     },
 
+    setStageFolded: (address, isFolded) => {
+      const { foldedStages } = get().ui;
+      if (foldedStages.includes(address) === isFolded) return;
+      setUi({ foldedStages: isFolded ? [...foldedStages, address] : foldedStages.filter((item) => item !== address) });
+    },
+
     setActiveView: (viewId) => setUi({ activeView: viewId }),
 
     setViewState: (viewId, patch) => {
@@ -150,7 +156,7 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
       if (!bundle) return;
       clearCanvasMemory();
       const selection = engine ? engine.restore({ switches: saved.switches, defaultsRev: saved.defaultsRev }) : EMPTY_SWITCH_STATE;
-      const ui = normalizeShellUi(saved, bundle.views);
+      const ui = normalizeShellUi(saved, bundle.views, bundle.concepts);
       set({
         selection,
         switchState: shownState(selection, ui),

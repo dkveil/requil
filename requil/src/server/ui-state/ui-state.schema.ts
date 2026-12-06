@@ -11,6 +11,7 @@ export const UiStateFileSchema = z.looseObject({
   conceptsOff: z.array(z.string()).optional(),
   conceptStages: z.record(z.string(), z.string()).optional(),
   currentOnly: z.boolean().optional(),
+  foldedStages: z.array(z.string()).optional(),
   views: z.record(z.string(), z.record(z.string(), z.unknown())).optional(),
   panels: z.record(z.string(), PositionSchema).optional(),
 });

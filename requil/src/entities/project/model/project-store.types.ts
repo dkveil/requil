@@ -79,6 +79,7 @@ export type ProjectActions = {
   setConceptOn: (conceptId: string, on: boolean) => void;
   setConceptStage: (conceptId: string, stageId: string | null) => void;
   setCurrentOnly: (isOn: boolean) => void;
+  setStageFolded: (address: string, isFolded: boolean) => void;
   setActiveView: (viewId: string) => void;
   setUi: (patch: Partial<ShellUi>) => void;
   setViewState: (viewId: string, patch: Record<string, unknown>) => void;

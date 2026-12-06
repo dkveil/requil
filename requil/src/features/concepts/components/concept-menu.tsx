@@ -1,13 +1,14 @@
 import type { RefObject } from 'react';
 import { CONCEPT_STATUSES, type ConceptStatus } from '@core/model';
+import { fillLabel, type MapPanelLabels } from '@core/views';
 import { PopoverMenu, type MenuAnchor } from '@shared/components';
 import { cn } from '@shared/lib/cn';
 import { useConceptMenu } from '../hooks/use-concept-menu';
 import type { ConceptSectionView } from '../model/build-concepts-view';
-import { CONCEPT_STATUS_LABELS } from '../model/concept-status-labels';
 
 type ConceptMenuProps = {
   concept: ConceptSectionView;
+  labels: MapPanelLabels;
   anchor: MenuAnchor;
   triggerRef: RefObject<HTMLElement | null>;
   onSplit: () => void;
@@ -19,10 +20,10 @@ type ConceptMenuProps = {
   onReturnFocus: () => void;
 };
 
-export const ConceptMenu = ({ concept, anchor, triggerRef, onSplit, onPlan, onRename, onStatus, onDelete, onClose, onReturnFocus }: ConceptMenuProps) => {
-  const menu = useConceptMenu(concept);
+export const ConceptMenu = ({ concept, labels, anchor, triggerRef, onSplit, onPlan, onRename, onStatus, onDelete, onClose, onReturnFocus }: ConceptMenuProps) => {
+  const menu = useConceptMenu(concept, labels);
   return (
-    <PopoverMenu label={`Concept ${concept.name}`} anchor={anchor} triggerRef={triggerRef} onClose={onClose} onReturnFocus={onReturnFocus}>
+    <PopoverMenu label={fillLabel(labels.conceptActions, { concept: concept.name })} anchor={anchor} triggerRef={triggerRef} onClose={onClose} onReturnFocus={onReturnFocus}>
       <button type="button" role="menuitem" data-bp-action="copy-concept-brief" onClick={menu.handleCopyBrief}>
         <span aria-live="polite">{menu.briefLabel}</span>
         <small className={cn(menu.hasBriefError && 'bp-menu-error')}>{menu.briefHint}</small>
@@ -34,21 +35,21 @@ export const ConceptMenu = ({ concept, anchor, triggerRef, onSplit, onPlan, onRe
         aria-disabled={!!menu.splitBlocker}
         onClick={() => (menu.splitBlocker ? null : onSplit())}
       >
-        Split off ticked features…
+        {labels.split}
         <small>{menu.splitHint}</small>
       </button>
       <button type="button" role="menuitem" data-bp-action="plan-stages" onClick={onPlan}>
-        Plan stages…
+        {labels.planStages}
         <small>{menu.stagesHint}</small>
       </button>
       <button type="button" role="menuitem" data-bp-action="rename-concept" onClick={onRename}>
-        Rename…
+        {labels.rename}
       </button>
       <hr />
-      <h3>Status</h3>
+      <h3>{labels.statusHeading}</h3>
       {CONCEPT_STATUSES.map((status) => (
         <button key={status} type="button" role="menuitemradio" aria-checked={concept.status === status} data-bp-status={status} onClick={() => onStatus(status)}>
-          {CONCEPT_STATUS_LABELS[status]}
+          {labels.status[status]}
         </button>
       ))}
       <hr />
@@ -59,7 +60,7 @@ export const ConceptMenu = ({ concept, anchor, triggerRef, onSplit, onPlan, onRe
         data-bp-action="delete-concept"
         onClick={() => (menu.isConfirmingDelete ? onDelete() : menu.confirmDelete())}
       >
-        {menu.isConfirmingDelete ? `Delete “${concept.name}”? Click again to confirm` : 'Delete concept'}
+        {menu.isConfirmingDelete ? fillLabel(labels.deleteConfirm, { concept: concept.name }) : labels.deleteConcept}
       </button>
     </PopoverMenu>
   );

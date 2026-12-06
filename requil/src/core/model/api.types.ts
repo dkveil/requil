@@ -17,6 +17,7 @@ export type UiState = {
   conceptsOff: string[];
   conceptStages: Record<string, string>;
   currentOnly: boolean;
+  foldedStages: string[];
   views: Record<string, Record<string, unknown>>;
   panels: Record<string, Position>;
 };

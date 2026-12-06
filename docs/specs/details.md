@@ -49,8 +49,31 @@ A visible target gives `<button class="go" data-...>text<i>label</i></button>`, 
 | `balance` | Balance: | The balance label. |
 | `copy`, `copied` | Copy choices, Copied | The copy button and the text after copying. |
 | `copyKey` | switches | The key of the object copied to the clipboard: `{"<copyKey>": {id: bool}}`. |
+| `map` | English texts | The texts of the map panel (the concepts panel that replaces the switches panel in a project with concepts), below. |
 
 The open questions badge next to a row is the template `open.labels.badge` from `switches.yaml` (`{count}`). The panel state (open, expanded groups) is in `ui/state.json` (`panelOpen`, `openGroups`). Hovering over a row sets `hoveredSwitch` in the store, and the views highlight the elements brought in by that switch. Picking a choice option moves the open details of a switch that belongs to the choice to the picked option.
+
+### Map panel texts (`switches.map`)
+
+Every text that the map panel owns comes from `switches.map`, each key optional with an English default (`requil/src/core/views/map-panel-labels.ts`). Placeholders in braces are filled in; counts are written as fractions or after a colon, so a translation needs no plural forms.
+
+| Key | Default | Where |
+| --- | --- | --- |
+| `title`, `collapse` | `Map`, `Collapse the map panel` | The panel heading and the closed panel button, the collapse button. |
+| `currentState`, `nothingBuilt`, `builtCount`, `only` | `Current state`, `nothing built yet`, `{count} built`, `Only` | The current state row. |
+| `onlyHint`, `onlyBuiltHint`, `showAllHint`, `nothingBuiltHint` | | The tooltips of `Only`. |
+| `status.draft`, `status.accepted`, `status.in-progress`, `status.done` | `draft`, `accepted`, `in progress`, `done` | The status word in the concept head and the status items of the concept menu. |
+| `on`, `built`, `done` | `On`, `Built`, `Done` | The words before the counts: `On 5/7` (switched on features), `Built 0/40` (built planned steps), `Done` when every planned step is built. |
+| `onHint`, `builtHint`, `doneHint` | `Switched on: {on} of {total} features`, `Built: {built} of {total} planned steps in the tree views`, `Done: all {total} planned steps are built` | The tooltips of the counts. |
+| `groupHint`, `groupCountHint` | `{group}: {on} of {total} switched on`, `{group}: {count}` | The tooltip and accessible name of a group count. |
+| `mapAfter`, `mapAfterHint`, `allStages` | `Map after stage`, a sentence, `All stages` | The stage select of a concept; its options read `1. <stage name>`. |
+| `afterStage`, `offMap` | `after stage {position}`, `Not on the map after stage {position}` | The chip in the concept head and the tooltip of a stage that the chosen stage takes off the map. |
+| `notPlanned` | `Not planned` | The part of a concept with its features in no stage; also the "no stage" option of the stage plan dialog and the last section of the `stages` view. |
+| `showConcept`, `conceptActions`, `stageActions` | `Show concept {concept} on the map`, `Actions for concept {concept}`, `Actions for stage {stage}` | Accessible names of the concept switch and the menu buttons. |
+| `copyBrief`, `preparing`, `copied`, `wholeConcept`, `ticked` | | The brief item of the concept and stage menus and its hints. |
+| `split`, `splitHint`, `nothingTicked`, `allTicked`, `planStages`, `planStagesHint`, `stagesPlanned`, `rename`, `statusHeading`, `deleteConcept`, `deleteConfirm` | | The concept menu. |
+| `stageBriefHint`, `builtPrompt`, `builtPromptHint`, `copyAddress` | | The stage menu. |
+| `notInConcept`, `newConcept`, `newConceptBlocked` | `Not in a concept`, `New concept from ticked…`, a sentence | The section of the switches outside every concept. |
 
 ## Open questions (`openQuestions`)
 

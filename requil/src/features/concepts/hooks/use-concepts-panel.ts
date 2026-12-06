@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { builtStateOf } from '@core/concepts';
-import { projectPlanCounts, type SwitchesPanelConfig } from '@core/views';
+import { projectPlanCounts, type MapPanelLabels, type SwitchesPanelConfig } from '@core/views';
 import { useBundle, useDetails, useProjectActions, useSelection, useShellUi, useSwitchEngine } from '@entities/project';
 import { buildSwitchesView, useSwitchesPanel, type SwitchesPanelHandlers, type SwitchesView } from '@features/switches';
 import { buildConceptsView, type ConceptsView } from '../model/build-concepts-view';
@@ -12,6 +12,7 @@ export type ConceptsPanelModel = {
   view: ConceptsView;
   summary: SwitchesView;
   texts: SwitchesPanelConfig;
+  labels: MapPanelLabels;
   colorCss: string;
   isOpen: boolean;
   handlers: SwitchesPanelHandlers;
@@ -20,6 +21,7 @@ export type ConceptsPanelModel = {
   handleSetConceptOn: (conceptId: string, isOn: boolean) => void;
   handleShowStage: (conceptId: string, stageId: string) => void;
   handleToggleBaseline: () => void;
+  handleSetStageFolded: (address: string, isFolded: boolean) => void;
 };
 
 export const useConceptsPanel = (): ConceptsPanelModel | null => {
@@ -28,8 +30,8 @@ export const useConceptsPanel = (): ConceptsPanelModel | null => {
   const engine = useSwitchEngine();
   const selection = useSelection();
   const details = useDetails();
-  const { openGroups, conceptsOff, conceptStages, currentOnly } = useShellUi();
-  const { setConceptOn, setConceptStage, setCurrentOnly } = useProjectActions();
+  const { openGroups, conceptsOff, conceptStages, currentOnly, foldedStages } = useShellUi();
+  const { setConceptOn, setConceptStage, setCurrentOnly, setStageFolded } = useProjectActions();
   const texts = panel?.texts ?? null;
   const concepts = bundle?.concepts;
 
@@ -40,8 +42,22 @@ export const useConceptsPanel = (): ConceptsPanelModel | null => {
   const view = useMemo(() => {
     if (!bundle || !engine || !texts) return null;
     const { groups } = buildSwitchesView({ bundle, engine, switchState: selection, details, openGroups, texts });
-    return buildConceptsView({ concepts: bundle.concepts, colors, engine, selection, groups, openGroups, conceptsOff, conceptStages, planCounts, built, currentOnly });
-  }, [bundle, engine, texts, selection, details, openGroups, conceptsOff, conceptStages, colors, planCounts, built, currentOnly]);
+    return buildConceptsView({
+      concepts: bundle.concepts,
+      colors,
+      engine,
+      selection,
+      groups,
+      openGroups,
+      conceptsOff,
+      conceptStages,
+      planCounts,
+      built,
+      currentOnly,
+      foldedStages,
+      labels: texts.map,
+    });
+  }, [bundle, engine, texts, selection, details, openGroups, conceptsOff, conceptStages, colors, planCounts, built, currentOnly, foldedStages]);
 
   if (!panel || !view) return null;
   const { handlers } = panel;
@@ -50,6 +66,7 @@ export const useConceptsPanel = (): ConceptsPanelModel | null => {
     view,
     summary: panel.view,
     texts: panel.texts,
+    labels: panel.texts.map,
     colorCss,
     isOpen: panel.isOpen,
     handlers,
@@ -61,5 +78,6 @@ export const useConceptsPanel = (): ConceptsPanelModel | null => {
     handleSetConceptOn: setConceptOn,
     handleShowStage: (conceptId, stageId) => setConceptStage(conceptId, stageId || null),
     handleToggleBaseline: () => setCurrentOnly(!view.isBaselineOnly),
+    handleSetStageFolded: setStageFolded,
   };
 };

@@ -1,19 +1,20 @@
 import { useBundle, useProjectActions } from '@entities/project';
 import { NameDialog } from '@shared/components';
 import type { ConceptOverlayApi } from '../hooks/use-concept-overlay';
+import type { MapPanelLabels } from '@core/views';
 import type { ConceptsView } from '../model/build-concepts-view';
 import { ConceptMenu } from './concept-menu';
 import { StageMenu } from './stage-menu';
 import { StagePlanDialog } from './stage-plan-dialog';
 
-type ConceptOverlaysProps = { view: ConceptsView; overlays: ConceptOverlayApi; onCreated: (conceptId: string) => void };
+type ConceptOverlaysProps = { view: ConceptsView; labels: MapPanelLabels; overlays: ConceptOverlayApi; onCreated: (conceptId: string) => void };
 
 const CREATE_LABEL = 'Create concept';
 const CREATE_PENDING_LABEL = 'Creating…';
 
 const featuresLabel = (count: number) => `${count} ticked ${count === 1 ? 'feature' : 'features'}`;
 
-export const ConceptOverlays = ({ view, overlays, onCreated }: ConceptOverlaysProps) => {
+export const ConceptOverlays = ({ view, labels, overlays, onCreated }: ConceptOverlaysProps) => {
   const { createConcept, updateConcept } = useProjectActions();
   const bundle = useBundle();
   const { overlay } = overlays;
@@ -39,6 +40,7 @@ export const ConceptOverlays = ({ view, overlays, onCreated }: ConceptOverlaysPr
     return (
       <ConceptMenu
         concept={concept}
+        labels={labels}
         anchor={overlay.anchor}
         triggerRef={overlays.triggerRef}
         onSplit={() => overlays.startSplit(concept.id)}
@@ -58,6 +60,7 @@ export const ConceptOverlays = ({ view, overlays, onCreated }: ConceptOverlaysPr
       <StageMenu
         conceptId={concept.id}
         stage={stage}
+        labels={labels}
         anchor={overlay.anchor}
         triggerRef={overlays.triggerRef}
         onClose={overlays.close}

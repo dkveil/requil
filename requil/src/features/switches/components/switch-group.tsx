@@ -9,7 +9,9 @@ export const SwitchGroup = ({ group, detailsText, handlers }: SwitchGroupProps) 
   <details data-group={group.name} open={group.isOpen} onToggle={(event) => handlers.handleGroupToggle(group.name, event.currentTarget.open)}>
     <summary>
       {group.name}
-      <span>{group.counter}</span>
+      <span title={group.counterHint} aria-label={group.counterHint}>
+        {group.counter}
+      </span>
     </summary>
     <div>
       {group.rows.map((row) =>

@@ -1,25 +1,30 @@
 import type { SwitchState } from '@core/switches';
-import type { LayoutState, Position, UiState, ViewDef } from '@core/model';
+import { resolveStageParts } from '@core/concepts';
+import type { ConceptDef, LayoutState, Position, UiState, ViewDef } from '@core/model';
 import type { SavedUiInput, ShellUi } from './project-store.types';
 
 export const GRAPH_VIEW_TYPE = 'graph';
 
 export const EMPTY_SWITCH_STATE: SwitchState = { values: {}, defaultsRev: 0 };
 
-export const EMPTY_SHELL_UI: ShellUi = { activeView: '', panelOpen: false, openGroups: [], conceptsOff: [], conceptStages: {}, currentOnly: false, views: {}, panels: {} };
+export const EMPTY_SHELL_UI: ShellUi = { activeView: '', panelOpen: false, openGroups: [], conceptsOff: [], conceptStages: {}, currentOnly: false, foldedStages: [], views: {}, panels: {} };
 
 const resolveActiveView = (requested: string | undefined, views: ViewDef[]) => {
   if (requested && views.some((view) => view.id === requested)) return requested;
   return views[0]?.id ?? '';
 };
 
-export const normalizeShellUi = (saved: Partial<UiState>, views: ViewDef[]): ShellUi => ({
+export const knownStageParts = (concepts: ConceptDef[], addresses: readonly string[] | undefined) =>
+  resolveStageParts(concepts, addresses ?? []).map((part) => part.address);
+
+export const normalizeShellUi = (saved: Partial<UiState>, views: ViewDef[], concepts: ConceptDef[]): ShellUi => ({
   activeView: resolveActiveView(saved.activeView, views),
   panelOpen: !!saved.panelOpen,
   openGroups: saved.openGroups ?? [],
   conceptsOff: saved.conceptsOff ?? [],
   conceptStages: saved.conceptStages ?? {},
   currentOnly: !!saved.currentOnly,
+  foldedStages: knownStageParts(concepts, saved.foldedStages),
   views: saved.views ?? {},
   panels: saved.panels ?? {},
 });

@@ -9,7 +9,6 @@ import '../concepts.css';
 
 const SIDEBAR_CLASS = 'bp-sidebar-on';
 const SIDEBAR_OPEN_CLASS = 'bp-sidebar-open';
-const PANEL_TITLE = 'Map';
 const SIDEBAR_PANEL_ID = 'sidebar';
 
 export const ConceptsSidebar = () => {
@@ -26,10 +25,10 @@ export const ConceptsSidebar = () => {
       <ConceptColors css={panel.colorCss} />
       <aside id="bp-sidebar" ref={panelRef}>
         {panel.isOpen ? (
-          <ConceptsPanel title={PANEL_TITLE} panel={panel} dragHandleProps={handleProps} />
+          <ConceptsPanel panel={panel} dragHandleProps={handleProps} />
         ) : (
           <button id="bp-sidebar-toggle" aria-expanded={false} onClick={() => handlers.handleSetOpen(true)} {...handleProps}>
-            {PANEL_TITLE}
+            {panel.labels.title}
             <span>{summary.enabledCount ? String(summary.enabledCount) : ''}</span>
           </button>
         )}

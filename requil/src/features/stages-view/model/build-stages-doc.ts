@@ -1,4 +1,4 @@
-import { conceptStages, entityTitleOf, relatedDocuments, stageAddress, stageTemporaries, unplannedFeatures, type PlanConceptCount, type RelatedDocument } from '@core/concepts';
+import { conceptStages, entityTitleOf, relatedDocuments, stageAddress, stageTemporaries, UNPLANNED_STAGE_ID, unplannedFeatures, type PlanConceptCount, type RelatedDocument } from '@core/concepts';
 import { formatAddress, parseAddress, type ProjectIndex } from '@core/index';
 import type { Bundle, ConceptDef, ConceptStage, ConceptStatus, Entity } from '@core/model';
 import { projectPlanCounts, stageAreas, treeViewsOf, type ProjectPlanNode, type TreeViewKinds } from '@core/views';
@@ -37,12 +37,9 @@ export type ConceptDoc = {
   unplanned: StageDocSection | null;
 };
 
-type DocContext = { bundle: Bundle; nodes: ProjectPlanNode[]; counts: PlanConceptCount[]; index: ProjectIndex; trees: TreeViewKinds[]; switchKind: string };
+type DocContext = { bundle: Bundle; nodes: ProjectPlanNode[]; counts: PlanConceptCount[]; index: ProjectIndex; trees: TreeViewKinds[]; switchKind: string; unplannedName: string };
 
-export type StagesDocInput = { bundle: Bundle; nodes: ProjectPlanNode[]; index: ProjectIndex; switchKind: string; conceptIds?: string[] };
-
-const UNPLANNED_KEY = ':not-planned';
-const UNPLANNED_NAME = 'Not planned';
+export type StagesDocInput = { bundle: Bundle; nodes: ProjectPlanNode[]; index: ProjectIndex; switchKind: string; unplannedName: string; conceptIds?: string[] };
 
 const SUMMARY_TITLE_END = ': ';
 
@@ -103,10 +100,10 @@ const unplannedSection = (context: DocContext, concept: ConceptDef): StageDocSec
   const features = unplannedFeatures(concept);
   if (!areas.length && !features.length) return null;
   return {
-    key: UNPLANNED_KEY,
+    key: UNPLANNED_STAGE_ID,
     id: null,
     position: 0,
-    name: UNPLANNED_NAME,
+    name: context.unplannedName,
     address: '',
     summary: '',
     notes: '',
@@ -131,8 +128,8 @@ const conceptDoc = (context: DocContext, concept: ConceptDef): ConceptDoc => {
   };
 };
 
-export const buildStagesDoc = ({ bundle, nodes, index, switchKind, conceptIds }: StagesDocInput): ConceptDoc[] => {
-  const context: DocContext = { bundle, nodes, counts: projectPlanCounts(bundle, nodes), index, trees: treeViewsOf(bundle), switchKind };
+export const buildStagesDoc = ({ bundle, nodes, index, switchKind, unplannedName, conceptIds }: StagesDocInput): ConceptDoc[] => {
+  const context: DocContext = { bundle, nodes, counts: projectPlanCounts(bundle, nodes), index, trees: treeViewsOf(bundle), switchKind, unplannedName };
   const shown = conceptIds ? bundle.concepts.filter((concept) => conceptIds.includes(concept.id)) : bundle.concepts;
   return shown.map((concept) => conceptDoc(context, concept));
 };

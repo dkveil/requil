@@ -1,5 +1,6 @@
 import { conceptOwners, type BuiltState, type PlanConceptCount } from '@core/concepts';
 import type { ConceptDef, ConceptStatus } from '@core/model';
+import type { MapPanelLabels } from '@core/views';
 import type { SwitchEngine, SwitchState } from '@core/switches';
 import type { SwitchesGroupView } from '@features/switches';
 import { buildStageParts, shownStageOf, type StagePartView } from './build-stage-parts';
@@ -45,6 +46,8 @@ type BuildConceptsViewParams = {
   planCounts: PlanConceptCount[];
   built: BuiltState;
   currentOnly: boolean;
+  foldedStages: string[];
+  labels: MapPanelLabels;
 };
 
 const toBlocks = (sections: ConceptSectionView[]): ConceptBlockView[] => {
@@ -53,11 +56,13 @@ const toBlocks = (sections: ConceptSectionView[]): ConceptBlockView[] => {
   return [...blocks].map(([heading, concepts]) => ({ heading, concepts }));
 };
 
-export const buildConceptsView = ({ concepts, colors, engine, selection, groups, openGroups, conceptsOff, conceptStages, planCounts, built, currentOnly }: BuildConceptsViewParams): ConceptsView => {
+export const buildConceptsView = (params: BuildConceptsViewParams): ConceptsView => {
+  const { concepts, colors, engine, selection, groups, openGroups, conceptsOff, conceptStages, planCounts, built, currentOnly, foldedStages, labels } = params;
   const owners = conceptOwners(concepts);
   const ownerId = (feature: string) => owners.get(feature)?.id ?? null;
   const sections = concepts.map((concept): ConceptSectionView => {
     const owned = concept.features.filter((feature) => ownerId(feature) === concept.id && !!engine.switchView(feature));
+    const shownStage = shownStageOf(concept, conceptStages);
     return {
       id: concept.id,
       name: concept.name,
@@ -68,12 +73,20 @@ export const buildConceptsView = ({ concepts, colors, engine, selection, groups,
       isExpanded: openGroups.includes(conceptKey(concept.id)),
       ticked: owned.filter((feature) => !!selection.values[feature]),
       total: owned.length,
-      groups: scopeGroups(groups, concept.id, openGroups, (row) => rowMembers(row).some((member) => ownerId(member.id) === concept.id)),
-      stages: buildStageParts({ concept, owned, selection, groups, openGroups, counts: planCounts.find((count) => count.conceptId === concept.id) ?? null }),
-      shownStage: shownStageOf(concept, conceptStages),
+      groups: scopeGroups(groups, concept.id, openGroups, labels, (row) => rowMembers(row).some((member) => ownerId(member.id) === concept.id)),
+      stages: buildStageParts({
+        concept,
+        owned,
+        selection,
+        groups,
+        counts: planCounts.find((count) => count.conceptId === concept.id) ?? null,
+        state: { openGroups, foldedStages, shownStage },
+        labels,
+      }),
+      shownStage,
     };
   });
-  const looseGroups = scopeGroups(groups, LOOSE_SCOPE, openGroups, (row) => rowMembers(row).every((member) => !owners.has(member.id)));
+  const looseGroups = scopeGroups(groups, LOOSE_SCOPE, openGroups, labels, (row) => rowMembers(row).every((member) => !owners.has(member.id)));
   const looseTicked = looseGroups.flatMap((group) => group.rows.flatMap(rowMembers)).filter((member) => member.isOn);
   return {
     blocks: toBlocks(sections),
