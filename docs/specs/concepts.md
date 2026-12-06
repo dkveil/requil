@@ -97,6 +97,23 @@ The server edits the files through the YAML document model, so comments and key 
 - The user's own ticks (`switches` in `ui/state.json`) do not change. Showing the concept again brings everything back.
 - When nothing is hidden the function returns the same state object.
 
+## Current state: what is built
+
+"Current state" means what exists in the code, the main branch. A project **tracks built state** when any entity or nested item carries the common field `state` ([format.md](format.md)), or any concept has stages. The rule is one pure function, `builtStateOf(bundle)` in `@core/concepts`: it returns `{ tracks, built }`, where `built` counts the entities and nested items with `state: built`.
+
+The concepts panel starts with the row "Current state" and its button "Only":
+
+- In a project that does not track built state, "Only" hides every concept (all ids go into `conceptsOff`) and shows them all again, as a shortcut for the switches of the concepts.
+- In a project that tracks built state, the row shows a quiet count (`12 built`, or `nothing built yet`). "Only" hides every concept and sets `currentOnly: true` in `ui/state.json`; every `tree` view then shows only what is built, through the same `onlyBuilt` input of its model as the view toggle "Only what is built" (that toggle shows as on and locked while "Only" is on). In that mode the tree ignores the chosen stages and the hidden concepts for `plannedBy` areas, and keeps a built node and the path to it even when a hidden concept's switch would turn it off: "Only" wins over "Map after" while it is on. Pressing "Only" again shows the concepts and clears the flag; showing any concept clears it too.
+- When nothing is built yet, "Only" is disabled (`aria-disabled`) and its tooltip says why and what to do: after a merge, ask the agent to map the code, so the parts it finds get `state: built` with evidence ([mapping.md](mapping.md)).
+
+Counting is one source: `countPlans` over the nodes of every `tree` view of the project (`projectPlanCounts(bundle)` in `@core/views`, the entities of the kinds the tree views draw, with the plan of their nearest planned ancestor through `children` fields or parent references; `projectPlanNodes` and `stageAreas` give the same nodes grouped by area). The legend of a tree counts the nodes of that tree with the same `countPlans`. In the concepts panel a stage with planned nodes shows a quiet check with `built/total` next to its feature count; it turns green and reads "Done" in its tooltip when every node is built.
+
+### Getting things built without hand editing
+
+- "Copy prompt: mark as built after merge" in the stage menu of the concepts panel and in the menu of a stage row of the tree legend: a deterministic English prompt for a coding agent (`buildBuiltPrompt({ bundle, concept, stage })` in `@core/mapping`). It names the stage address, lists the planned areas of the stage with every step under them (built ones marked `[built]`), the switches of the stage and its temporary areas, and tells the agent to read `map-brief`, to look for every step that is not built in the code, to set `state: built` with `evidence` through `entity set` (`--set state=built --set "evidence={ repo: web, file: src/x.tsx }"`) only for what it finds, to leave the rest untouched and list it, to follow the promotion and divergence rules of the skill `requil-map-code`, and to finish with `check`.
+- "Built" in the row menu of a tree index: a checkable item that sets `state: built` on that one entity or removes the `state` key. It writes no evidence, so `check` keeps its warning `state-without-evidence` until an agent adds it; the tooltip says so.
+
 ## The map after a stage
 
 A concept with stages can show the product as it would be after one of its stages. `ui/state.json` has the map `conceptStages` (concept id to stage id), passed as the last argument: `maskSwitchState(engine, state, concepts, conceptsOff, conceptStages)`.
@@ -239,4 +256,5 @@ A node whose plan comes from its own condition or its own `plannedBy` starts an 
 - The concept menu has `Plan stages…`: a dialog with the stages (add, rename, move up and down, remove) and every feature of the concept with a stage select (`Not planned` included). Problems are shown live through `checkConceptStages`; errors block saving, warnings do not. Saving sends one `PATCH` with `stages`. A new stage gets its id from its name; renaming keeps the id.
 - A concept with stages lists its features grouped by stage in order (`<n>. <name>`, `ticked/total`, the usual rows), then `Not planned`. A concept without stages looks as before.
 - `Map after` (`All`, then each stage) stores the choice in `conceptStages`; the concept head then shows `after stage <n>`. Ticks are never changed.
-- Each stage header has a menu: `Copy brief for agent` (the brief of the whole stage) and `Copy address`.
+- Each stage header has a menu: `Copy brief for agent` (the brief of the whole stage), `Copy prompt: mark as built after merge` and `Copy address`. A stage with planned nodes in the tree views shows `built/total` with a check, green when the stage is done.
+- The row "Current state" shows what is built and its "Only" button (section "Current state: what is built").

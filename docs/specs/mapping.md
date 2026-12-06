@@ -75,6 +75,19 @@ A read-only Markdown brief for an agent about to update the map. Sections:
 
 Exit code 1 with a message: an unknown repository id (with the known ids), `--repo` or `--since` without a value, `--since` without `--repo` when several repositories are tracked, a `--since` revision that does not exist in the checkout. Code: `src/cli/commands/map-brief.ts`, `src/core/mapping/build-map-brief.ts`, git queries in `src/server/repos/repo-changes.ts`.
 
+## The prompt "mark as built after merge"
+
+After the work of a stage is merged, the person copies a prompt for their coding agent from the stage menu of the concepts panel or the stage row of a tree legend ([concepts.md](concepts.md), "Current state: what is built"). It is deterministic Markdown in English, built by `buildBuiltPrompt({ bundle, concept, stage })` in `@core/mapping` from the same sources as the rest of this document:
+
+1. `# Mark as built after merge: <stage> (<concept>/<stage>)`, the concept and the position of the stage, the project and its directory, the stage summary.
+2. `## Planned areas`: every area of a tree in the stage (`stageAreas` over `projectPlanNodes`), with the number of steps and built steps, and every step under it by title and address, the built ones marked `[built]`.
+3. `## Switches of the stage`: name and address of each switch, or a note that the stage is planned through areas only.
+4. `## Temporary areas` when there are any: stop gaps that start in the stage and those that leave in it.
+5. `## What to do`: `map-brief` first, then every step that is not built, looked up in the code; found ones get `state: built` and `evidence` through `entity set` (the exact command, with the repository id when exactly one repository is tracked), the rest stays untouched and goes into the report; switches follow the promotion rules; a divergence stops the marking; `check` at the end and a report of both lists.
+6. `## Rules`: built only with evidence in code, never from a branch name, a commit message or a ticket, and the pointers to `requil-map-code` and `requil-edit`.
+
+`entity set` reads `evidence` as a YAML flow value when the kind declares no field of that name: `--set "evidence={ repo: web, file: src/x.tsx }"` writes a list with one entry, `--set "evidence=[{ file: a.ts }, { commit: 1a2b3c }]"` a list of two.
+
 ## `requil hook <project dir> --repo <id> [--format skill|agents] [--out <file>] [--force]`
 
 Generates the instructions to place in the application repository so every agent working there keeps the map current.

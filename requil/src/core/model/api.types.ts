@@ -16,6 +16,7 @@ export type UiState = {
   openGroups: string[];
   conceptsOff: string[];
   conceptStages: Record<string, string>;
+  currentOnly: boolean;
   views: Record<string, Record<string, unknown>>;
   panels: Record<string, Position>;
 };

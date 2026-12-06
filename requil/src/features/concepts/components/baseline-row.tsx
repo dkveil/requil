@@ -1,16 +1,27 @@
-type BaselineRowProps = { isBaselineOnly: boolean; onToggle: () => void };
+import type { BuiltState } from '@core/concepts';
+import { baselineTexts } from '../model/baseline-texts';
+
+type BaselineRowProps = { isBaselineOnly: boolean; built: BuiltState; onToggle: () => void };
 
 const BASELINE_LABEL = 'Current state';
 const ONLY_LABEL = 'Only';
-const ONLY_TITLE = 'Show only the current state and hide every concept';
-const ALL_TITLE = 'Show the concepts again';
 
-export const BaselineRow = ({ isBaselineOnly, onToggle }: BaselineRowProps) => (
-  <div className="bp-baseline">
-    <i className="bp-concept-dot" />
-    <span>{BASELINE_LABEL}</span>
-    <button id="bp-baseline-only" aria-pressed={isBaselineOnly} title={isBaselineOnly ? ALL_TITLE : ONLY_TITLE} onClick={onToggle}>
-      {ONLY_LABEL}
-    </button>
-  </div>
-);
+export const BaselineRow = ({ isBaselineOnly, built, onToggle }: BaselineRowProps) => {
+  const texts = baselineTexts(isBaselineOnly, built);
+  return (
+    <div className="bp-baseline" data-bp-tracks={built.tracks || undefined}>
+      <i className="bp-concept-dot" />
+      <span>{BASELINE_LABEL}</span>
+      {texts.count && <small className="bp-baseline-count">{texts.count}</small>}
+      <button
+        id="bp-baseline-only"
+        aria-pressed={isBaselineOnly}
+        aria-disabled={texts.isDisabled || undefined}
+        title={texts.title}
+        onClick={texts.isDisabled ? undefined : onToggle}
+      >
+        {ONLY_LABEL}
+      </button>
+    </div>
+  );
+};

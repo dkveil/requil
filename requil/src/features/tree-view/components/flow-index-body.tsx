@@ -10,7 +10,6 @@ type FlowIndexBodyProps = { state: UseTreeViewStateResult; isFull: boolean; entr
 export const FlowIndexBody = ({ state, isFull, entries, bounds }: FlowIndexBodyProps) => {
   const { model, actions } = useTreeViewContext();
   const { labels } = model.config;
-  const hasBuiltState = model.hasStates || !!model.bundle.concepts.length;
   return (
     <>
       <div className="bp-option bp-modes">
@@ -47,15 +46,15 @@ export const FlowIndexBody = ({ state, isFull, entries, bounds }: FlowIndexBodyP
           {labels.planMarks}
         </label>
       )}
-      {hasBuiltState && (
+      {model.showsBuiltControls && (
         <label className="bp-option">
           <input type="checkbox" id="bp-toggle-unbuilt" checked={state.dimUnbuilt || model.showsOnlyBuilt} disabled={model.showsOnlyBuilt} onChange={actions.toggleDimUnbuilt} />
           {labels.dimUnbuilt}
         </label>
       )}
-      {hasBuiltState && (
-        <label className="bp-option">
-          <input type="checkbox" id="bp-toggle-only-built" checked={model.showsOnlyBuilt} disabled={!model.hasBuilt} onChange={actions.toggleOnlyBuilt} />
+      {model.showsBuiltControls && (
+        <label className="bp-option" title={model.isCurrentOnly ? labels.onlyBuiltLocked : undefined}>
+          <input type="checkbox" id="bp-toggle-only-built" checked={model.showsOnlyBuilt} disabled={!model.hasBuilt || model.isCurrentOnly} onChange={actions.toggleOnlyBuilt} />
           {labels.onlyBuilt}
         </label>
       )}

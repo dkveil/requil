@@ -12,6 +12,7 @@ export const useProjectActions = (): ProjectActions =>
       setSwitch: state.setSwitch,
       setConceptOn: state.setConceptOn,
       setConceptStage: state.setConceptStage,
+      setCurrentOnly: state.setCurrentOnly,
       setActiveView: state.setActiveView,
       setUi: state.setUi,
       setViewState: state.setViewState,

@@ -1,4 +1,5 @@
 import { SwitchGroup, type SwitchesPanelHandlers } from '@features/switches';
+import { Icon } from '@shared/components';
 import { cn } from '@shared/lib/cn';
 import type { StagePartView } from '../model/build-stage-parts';
 
@@ -10,6 +11,8 @@ type StagePartProps = {
   onToggleMenu: (trigger: HTMLElement) => void;
 };
 
+const builtTitle = ({ built, nodes }: StagePartView) => (built === nodes ? `Done: all ${nodes} planned steps are built` : `${built} of ${nodes} planned steps built`);
+
 export const StagePart = ({ stage, detailsText, handlers, isMenuOpen, onToggleMenu }: StagePartProps) => (
   <div className={cn('bp-stage', !stage.id && 'bp-stage-unplanned')} data-bp-stage={stage.id ?? undefined}>
     <div className="bp-stage-head">
@@ -19,6 +22,12 @@ export const StagePart = ({ stage, detailsText, handlers, isMenuOpen, onToggleMe
       <span className="bp-concept-count">
         {stage.ticked.length}/{stage.total}
       </span>
+      {stage.nodes > 0 && (
+        <span className="bp-stage-built" data-bp-done={stage.built === stage.nodes || undefined} title={builtTitle(stage)}>
+          <Icon name="check" size={11} />
+          {stage.built}/{stage.nodes}
+        </span>
+      )}
       {stage.id ? (
         <button
           className="bp-stage-more"

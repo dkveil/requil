@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
-import type { SwitchesPanelConfig } from '@core/views';
+import { builtStateOf } from '@core/concepts';
+import { projectPlanCounts, type SwitchesPanelConfig } from '@core/views';
 import { useBundle, useDetails, useProjectActions, useSelection, useShellUi, useSwitchEngine } from '@entities/project';
 import { buildSwitchesView, useSwitchesPanel, type SwitchesPanelHandlers, type SwitchesView } from '@features/switches';
 import { buildConceptsView, type ConceptsView } from '../model/build-concepts-view';
@@ -27,18 +28,20 @@ export const useConceptsPanel = (): ConceptsPanelModel | null => {
   const engine = useSwitchEngine();
   const selection = useSelection();
   const details = useDetails();
-  const { openGroups, conceptsOff, conceptStages } = useShellUi();
-  const { setConceptOn, setConceptStage } = useProjectActions();
+  const { openGroups, conceptsOff, conceptStages, currentOnly } = useShellUi();
+  const { setConceptOn, setConceptStage, setCurrentOnly } = useProjectActions();
   const texts = panel?.texts ?? null;
   const concepts = bundle?.concepts;
 
   const colors = useMemo(() => resolveConceptColors(concepts ?? []), [concepts]);
+  const planCounts = useMemo(() => (bundle ? projectPlanCounts(bundle) : []), [bundle]);
+  const built = useMemo(() => (bundle ? builtStateOf(bundle) : { tracks: false, built: 0 }), [bundle]);
   const colorCss = useMemo(() => conceptColorCss(concepts ?? [], colors), [concepts, colors]);
   const view = useMemo(() => {
     if (!bundle || !engine || !texts) return null;
     const { groups } = buildSwitchesView({ bundle, engine, switchState: selection, details, openGroups, texts });
-    return buildConceptsView({ concepts: bundle.concepts, colors, engine, selection, groups, openGroups, conceptsOff, conceptStages });
-  }, [bundle, engine, texts, selection, details, openGroups, conceptsOff, conceptStages, colors]);
+    return buildConceptsView({ concepts: bundle.concepts, colors, engine, selection, groups, openGroups, conceptsOff, conceptStages, planCounts, built, currentOnly });
+  }, [bundle, engine, texts, selection, details, openGroups, conceptsOff, conceptStages, colors, planCounts, built, currentOnly]);
 
   if (!panel || !view) return null;
   const { handlers } = panel;
@@ -57,6 +60,6 @@ export const useConceptsPanel = (): ConceptsPanelModel | null => {
     handleSetExpanded: (conceptId, isExpanded) => handlers.handleGroupToggle(conceptKey(conceptId), isExpanded),
     handleSetConceptOn: setConceptOn,
     handleShowStage: (conceptId, stageId) => setConceptStage(conceptId, stageId || null),
-    handleToggleBaseline: () => view.conceptIds.forEach((conceptId) => setConceptOn(conceptId, view.isBaselineOnly)),
+    handleToggleBaseline: () => setCurrentOnly(!view.isBaselineOnly),
   };
 };

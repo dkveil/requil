@@ -21,6 +21,7 @@ export type TreeModelParams = {
   hidden?: ReadonlySet<string>;
   isJoined?: boolean;
   onlyBuilt?: boolean;
+  currentOnly?: boolean;
   planChoice?: PlanChoice;
 };
 
@@ -36,13 +37,15 @@ const keepAll = (rules: KeepRule[]) => {
   return active.length ? (node: TreeNode) => active.every((rule) => rule(node)) : undefined;
 };
 
-export const createTreeModel = ({ bundle, config, sources, isOn, switchValues, hidden, isJoined, onlyBuilt = false, planChoice = NO_CHOICE }: TreeModelParams) => {
+export const createTreeModel = ({ bundle, config, sources, isOn, switchValues, hidden, isJoined, onlyBuilt = false, currentOnly = false, planChoice = NO_CHOICE }: TreeModelParams) => {
   const roots = buildTreeNodes(sources, { children: config.children, parent: config.parent });
   const texts = createTreeTexts({ bundle, config });
   const isBuilt = (node: TreeNode) => isBuiltNode(node.data);
   const builtBranches = collectBuiltBranches(roots, isBuilt);
   const hasBuilt = builtBranches.size > 0;
-  const showsOnlyBuilt = onlyBuilt && hasBuilt;
+  const isCurrentOnly = currentOnly && hasBuilt;
+  const showsOnlyBuilt = (onlyBuilt || isCurrentOnly) && hasBuilt;
+  const choice = isCurrentOnly ? NO_CHOICE : planChoice;
   const plans = collectPlans(roots, createPlanResolver(bundle));
   const planOf = (node: TreeNode) => plans.get(node.id) ?? null;
   const temporaries = collectPlans(roots, createTemporaryResolver(bundle));
@@ -50,10 +53,11 @@ export const createTreeModel = ({ bundle, config, sources, isOn, switchValues, h
   const ownTemporaryOf = (node: TreeNode) => ownTemporary(node.data);
   const isKept = keepAll([
     showsOnlyBuilt ? (node) => builtBranches.has(node.id) : null,
-    createPlanMask(bundle.concepts, planChoice, planOf),
-    createTemporaryMask(bundle.concepts, planChoice, temporaryOf),
+    createPlanMask(bundle.concepts, choice, planOf),
+    createTemporaryMask(bundle.concepts, choice, temporaryOf),
   ]);
-  const structure = createTreeStructure({ config, texts, roots, isOn, switchValues, hidden, isJoined, isKept });
+  const isPresent = isCurrentOnly ? (node: TreeNode) => builtBranches.has(node.id) || isOn(node.data) : undefined;
+  const structure = createTreeStructure({ config, texts, roots, isOn, switchValues, hidden, isJoined, isKept, isPresent });
   const groups = createTreeGroups({ bundle, config, texts, isOn, isRef: structure.isRef });
   const kinds = new Set(config.kinds.map((entry) => entry.kind));
   const hasKind = (kind: string) => kinds.has(kind);
@@ -67,6 +71,7 @@ export const createTreeModel = ({ bundle, config, sources, isOn, switchValues, h
   const evidenceOf = (node: TreeNode) => evidenceLines(node.data);
   const planCounts = countPlans(bundle.concepts, structure.everyNode.map((node) => ({ plan: planOf(node), isBuilt: isBuilt(node) })));
   const hasStates = structure.everyNode.some((node) => !!readText(node.data, STATE_FIELD));
+  const showsBuiltControls = hasStates || bundle.concepts.length > 0;
   return {
     bundle,
     config,
@@ -84,8 +89,10 @@ export const createTreeModel = ({ bundle, config, sources, isOn, switchValues, h
     isBuilt,
     hasBuilt,
     showsOnlyBuilt,
+    isCurrentOnly,
     evidenceOf,
     hasStates,
+    showsBuiltControls,
     planCounts,
     ...texts,
     ...structure,

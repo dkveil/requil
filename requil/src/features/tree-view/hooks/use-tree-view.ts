@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, type RefObject } from 'react';
 import { TEMPORARY_KEY } from '@core/concepts';
+import { builtPatch } from '../model/built-patch';
 import { reportSaveError, usePendingFocus, useProjectActions } from '@entities/project';
 import type { CanvasApi, FitOptions } from '@shared/components';
 import type { TreeCardMode, TreeViewConfig } from '@core/views/tree-view.schema';
@@ -37,6 +38,7 @@ export type TreeActions = Omit<TreeLayerActions, 'reveal'> & {
   toggleWideFocus: () => void;
   toggleScopeStart: (id: string) => void;
   toggleTemporary: (id: string) => void;
+  toggleBuilt: (id: string) => void;
   togglePlanMarks: () => void;
   toggleDimUnbuilt: () => void;
   toggleOnlyBuilt: () => void;
@@ -177,6 +179,11 @@ export const useTreeView = (viewId: string, config: TreeViewConfig): UseTreeView
       if (!model || !node?.entity) return;
       const patch = model.ownTemporaryOf(node) != null ? { unset: [TEMPORARY_KEY] } : { set: { [TEMPORARY_KEY]: true } };
       patchEntity(node.kind, node.entity.id, patch).catch(reportSaveError);
+    },
+    toggleBuilt: (id) => {
+      const node = model?.everyNode.find((item) => item.id === id);
+      if (!model || !node?.entity) return;
+      patchEntity(node.kind, node.entity.id, builtPatch(model.isBuilt(node))).catch(reportSaveError);
     },
     togglePlanMarks: () => state.update({ planMarks: !state.planMarks }),
     toggleDimUnbuilt: () => state.update({ dimUnbuilt: !state.dimUnbuilt }),

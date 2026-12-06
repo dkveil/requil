@@ -75,6 +75,21 @@ export const IndexRowMenu = ({ node, label, anchor, triggerRef, onPlan, onClose,
           {labels.temporary}
         </button>
       )}
+      {!!node.entity && model.showsBuiltControls && (
+        <button
+          type="button"
+          role="menuitemcheckbox"
+          aria-checked={model.isBuilt(node)}
+          data-bp-action="built"
+          title={labels.builtHint}
+          onClick={() => {
+            actions.toggleBuilt(node.id);
+            onReturnFocus();
+          }}
+        >
+          {labels.built}
+        </button>
+      )}
       {steps?.deleteStep && (
         <>
           <hr />

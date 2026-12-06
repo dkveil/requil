@@ -1,3 +1,4 @@
+import { parse } from 'yaml';
 import type { EntityData, FieldDef, KindDef } from '@core/model';
 
 const TITLE_FIELDS = ['name', 'title'];
@@ -43,3 +44,18 @@ export const parseFieldInput = (def: FieldDef | undefined, raw: string): unknown
     .filter(Boolean)
     .map((item) => parseScalarInput(def.of, item));
 };
+
+const EVIDENCE_KEY = 'evidence';
+
+const parseEvidenceInput = (raw: string): unknown => {
+  try {
+    const value: unknown = parse(raw);
+    if (Array.isArray(value)) return value;
+    return value != null && typeof value === 'object' ? [value] : raw;
+  } catch {
+    return raw;
+  }
+};
+
+export const parseAssignmentValue = (kind: KindDef | undefined, key: string, raw: string): unknown =>
+  key === EVIDENCE_KEY && !kind?.fields[key] ? parseEvidenceInput(raw) : parseFieldInput(inputDefOf(kind, key), raw);

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, type ReactNode, type RefObject } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '@shared/lib/cn';
 import { useDismiss, useMenuKeyboard, type DismissReason } from '@shared/lib/overlay';
@@ -31,6 +31,12 @@ export const PopoverMenu = ({ label, anchor, className, triggerRef, onClose, onR
   const handleDismiss = useCallback((reason: DismissReason) => (reason === 'escape' ? onReturnFocus() : onClose()), [onClose, onReturnFocus]);
   useDismiss(true, refs, handleDismiss);
   useMenuKeyboard(true, menuRef, onReturnFocus);
+  useLayoutEffect(() => {
+    const menu = menuRef.current;
+    if (!menu || !anchor) return;
+    const overflow = menu.getBoundingClientRect().bottom - (window.innerHeight - VIEWPORT_MARGIN_PX);
+    if (overflow > 0) menu.style.top = `${Math.max(VIEWPORT_MARGIN_PX, anchor.top - overflow)}px`;
+  }, [anchor]);
   return createPortal(
     <div ref={menuRef} className={cn('bp-menu', className ?? null)} role="menu" aria-label={label} style={anchor}>
       {children}

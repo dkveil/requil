@@ -65,7 +65,8 @@ Wikilink in a section, the body field, a free note or a `text` field: `[[kind/id
 ## Shared fields (every entity and every nested object)
 
 - `state`: `built`, `planned` or `concept`. `built` requires `evidence`.
-- `evidence`: a list of `{ file: ... }`, `{ commit: ... }` or `{ endpoint: ... }`, optionally with `note`.
+- `evidence`: a list of `{ file: ... }`, `{ commit: ... }` or `{ endpoint: ... }`, optionally with `repo` and `note`. With the CLI: `requil entity set . <kind/id> --set state=built --set "evidence={ repo: web, file: src/cart.tsx }"` (one object or a YAML list).
+- A project **tracks built state** when any entity or nested item has `state`, or a concept has stages. Then "Current state" in the app means what is built, and its "Only" button shows only the built part of the trees. The row menu of a tree index has a checkable "Built" item that sets `state: built` without evidence (the person can do it by hand); `check` then warns `state-without-evidence` until you add the evidence.
 - `aliases`: a list of additional names (for `find` and mentions).
 - Presence condition: `when: <switch id>` / `unless: <id>`. A project can rename them (`conditions` in `project.yaml`). The switch must exist (`condition-unknown`).
 

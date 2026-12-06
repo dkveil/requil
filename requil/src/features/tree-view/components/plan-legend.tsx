@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { useShellUi } from '@entities/project';
 import { Icon } from '@shared/components';
 import { legendPlans } from '../model/legend-plans';
+import { LegendStageMenu } from './legend-stage-menu';
 import { useTreeViewContext } from './tree-view-context';
 
 export const PlanLegend = () => {
@@ -43,6 +44,7 @@ export const PlanLegend = () => {
                             <Icon name="check" size={11} />
                           </span>
                         )}
+                        {stage.stageId && <LegendStageMenu conceptId={concept.conceptId} stageId={stage.stageId} stageName={stage.name} />}
                       </li>
                     );
                   })}

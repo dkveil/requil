@@ -55,6 +55,10 @@ Evidence names the repository: `{ repo: web, file: src/cart/pay-button.tsx }`. W
 
 `map-brief --since <rev>` maps from another commit (for example when `mapped` is missing); without `mapped` and `--since` the brief shows the last 20 commits. The brief changes nothing.
 
+## Marking a stage as built after merge
+
+The app copies a ready prompt for this: "Copy prompt: mark as built after merge" in the stage menu of the concepts panel or the stage row of a tree legend. It lists the planned areas of the stage with every step (built ones marked `[built]`), the switches and the temporary areas, and repeats the procedure above in short: `map-brief`, look for every step that is not built in the code, `requil entity set <project> <kind/id> --set state=built --set "evidence={ repo: <id>, file: <path> }"` only for what you found, leave the rest untouched and list it with what you looked for, promotion and divergence as above, `check`, and two lists of addresses in the report. When the person pastes it, follow it; when they only say "mark stage X as built", run `requil concept <project> <concept> --stage <stage>` to see the stage and work the same way.
+
 ## Every application repository gets the hook
 
 So that every agent working in the application keeps the map current, generate the instructions once per repository and commit them there:

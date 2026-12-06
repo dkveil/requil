@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { inputDefOf, parseFieldInput } from '@core/data';
+import { parseAssignmentValue } from '@core/data';
 import { parseAddress } from '@core/index';
 import type { EntityData, KindDef } from '@core/model';
 import {
@@ -28,7 +28,7 @@ const parseAssignments = (kind: KindDef, assignments: string[]): EntityData => {
     const separator = assignment.indexOf(ASSIGNMENT_SEPARATOR);
     if (separator <= 0) throw new Error(`--set expects key=value, got “${assignment}”.`);
     const key = assignment.slice(0, separator).trim();
-    data[key] = parseFieldInput(inputDefOf(kind, key), assignment.slice(separator + 1));
+    data[key] = parseAssignmentValue(kind, key, assignment.slice(separator + 1));
   }
   return data;
 };

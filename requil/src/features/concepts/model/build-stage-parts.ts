@@ -1,4 +1,4 @@
-import { conceptStages, stageAddress, stageIndexByFeature } from '@core/concepts';
+import { conceptStages, stageAddress, stageIndexByFeature, type PlanConceptCount } from '@core/concepts';
 import type { ConceptDef } from '@core/model';
 import type { SwitchState } from '@core/switches';
 import type { SwitchesGroupView } from '@features/switches';
@@ -12,6 +12,8 @@ export type StagePartView = {
   scope: string;
   ticked: string[];
   total: number;
+  nodes: number;
+  built: number;
   groups: SwitchesGroupView[];
 };
 
@@ -21,18 +23,20 @@ type BuildStagePartsParams = {
   selection: SwitchState;
   groups: SwitchesGroupView[];
   openGroups: string[];
+  counts: PlanConceptCount | null;
 };
 
 const UNPLANNED_NAME = 'Not planned';
 const UNPLANNED_SCOPE_ID = ':not-planned';
 
-export const buildStageParts = ({ concept, owned, selection, groups, openGroups }: BuildStagePartsParams): StagePartView[] => {
+export const buildStageParts = ({ concept, owned, selection, groups, openGroups, counts }: BuildStagePartsParams): StagePartView[] => {
   const stages = conceptStages(concept);
   if (!stages.length) return [];
   const stageOf = stageIndexByFeature(concept);
   const part = (id: string | null, name: string, position: number, features: string[]): StagePartView => {
     const scope = stageAddress(concept.id, id ?? UNPLANNED_SCOPE_ID);
     const inPart = new Set(features);
+    const count = counts?.stages.find((stage) => stage.stageId === id);
     return {
       id,
       name,
@@ -41,6 +45,8 @@ export const buildStageParts = ({ concept, owned, selection, groups, openGroups 
       scope,
       ticked: features.filter((feature) => !!selection.values[feature]),
       total: features.length,
+      nodes: count?.nodes ?? 0,
+      built: count?.built ?? 0,
       groups: scopeGroups(groups, scope, openGroups, (row) => rowMembers(row).some((member) => inPart.has(member.id))),
     };
   };

@@ -23,6 +23,12 @@ body:has(#bp-bar:not([hidden])) #bp-sidebar{max-height:calc(100% - 130px)}
 .bp-baseline button{border:1px solid #e4e4e7;background:#fff;border-radius:4px;padding:1px 8px;font-size:11.5px;color:#52525b;cursor:pointer}
 .bp-baseline button:hover{border-color:#a1a1aa;color:#18181b}
 .bp-baseline button[aria-pressed=true]{background:#18181b;border-color:#18181b;color:#fff}
+.bp-baseline .bp-baseline-count{flex:none;font-size:11px;color:#a1a1aa;font-variant-numeric:tabular-nums}
+.bp-baseline button[aria-disabled=true]{opacity:.5;cursor:default}
+.bp-baseline button[aria-disabled=true]:hover{border-color:#e4e4e7;color:#52525b}
+.bp-stage-built{display:inline-flex;align-items:center;gap:3px;flex:none;font-size:11px;color:#a1a1aa;font-variant-numeric:tabular-nums}
+.bp-stage-built svg{display:block}
+.bp-stage-built[data-bp-done]{color:#15803d}
 
 #bp-feature-list .bp-concept-heading{margin:10px 14px 3px;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#a1a1aa}
 .bp-concept{border-bottom:1px solid #f4f4f5}
@@ -111,6 +117,10 @@ body.bp-sidebar-on :is(#bp-flow-index,#bp-node-detail,#bp-details){scrollbar-gut
   .bp-baseline button{border-color:var(--m-line);border-radius:var(--m-radius-sm);background:transparent;font-size:var(--m-fs-meta);color:var(--m-text-2);transition:background-color .1s,border-color .1s,color .1s}
   .bp-baseline button:hover{border-color:var(--m-line-strong);background:var(--m-surface-hover);color:var(--m-text)}
   .bp-baseline button[aria-pressed=true]{background:var(--m-text);border-color:var(--m-text);color:var(--m-text-inverse)}
+  .bp-baseline .bp-baseline-count{font-size:var(--m-fs-meta);color:var(--m-text-3)}
+  .bp-baseline button[aria-disabled=true]:hover{border-color:var(--m-line);background:transparent;color:var(--m-text-2)}
+  .bp-stage-built{font-size:var(--m-fs-meta);color:var(--m-text-3)}
+  .bp-stage-built[data-bp-done]{color:var(--m-green-text)}
   #bp-feature-list .bp-concept-heading{font-size:var(--m-fs-micro);color:var(--m-text-3)}
   .bp-concept{border-bottom-color:var(--m-line-soft)}
   .bp-concept[data-bp-concept] > .bp-concept-head{background:var(--m-surface)}

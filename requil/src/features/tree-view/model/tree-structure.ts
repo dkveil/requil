@@ -14,6 +14,7 @@ type TreeStructureParams = {
   hidden?: ReadonlySet<string>;
   isJoined?: boolean;
   isKept?: (node: TreeNode) => boolean;
+  isPresent?: (node: TreeNode) => boolean;
 };
 
 export type TreeStructure = ReturnType<typeof createTreeStructure>;
@@ -48,9 +49,10 @@ const collectParents = (roots: TreeNode[], childrenOf: (node: TreeNode) => TreeN
 
 const KEEP_ALL = () => true;
 
-export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, hidden = NOTHING_HIDDEN, isJoined = false, isKept = KEEP_ALL }: TreeStructureParams) => {
+export const createTreeStructure = ({ config, texts, roots, isOn, switchValues, hidden = NOTHING_HIDDEN, isJoined = false, isKept = KEEP_ALL, isPresent }: TreeStructureParams) => {
   const everyNode = collectEvery(roots);
-  const isIncluded = (node: TreeNode) => isOn(node.data) && isKept(node);
+  const isNodeOn = isPresent ?? ((node: TreeNode) => isOn(node.data));
+  const isIncluded = (node: TreeNode) => isNodeOn(node) && isKept(node);
   const shownRoots = roots.filter(isIncluded);
   const shownChildren = (node: TreeNode) => node.children.filter(isIncluded);
   const isHidden = (node: TreeNode) => hidden.has(node.id);

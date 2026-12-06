@@ -27,7 +27,7 @@ export const ConceptsPanel = ({ title, panel, dragHandleProps }: ConceptsPanelPr
           ×
         </button>
       </header>
-      <BaselineRow isBaselineOnly={view.isBaselineOnly} onToggle={panel.handleToggleBaseline} />
+      <BaselineRow isBaselineOnly={view.isBaselineOnly} built={view.built} onToggle={panel.handleToggleBaseline} />
       <FeatureList onHover={handlers.handleHover}>
         {view.blocks.map((block) => (
           <Fragment key={block.heading}>

@@ -22,7 +22,7 @@ export const IndexLayerRow = ({ entry, layers, wideFocus, isMenuOpen, onMenu }: 
   const { labels } = model.config;
   const isHidden = layers.hidden === 'self';
   const node = model.everyNode.find((item) => item.id === entry.id);
-  const hasMenu = !!node && (model.canMarkScope(node) || model.canPlanArea(node) || !!stepActionsOf(model, dialogs, node));
+  const hasMenu = !!node && (model.canMarkScope(node) || model.canPlanArea(node) || !!stepActionsOf(model, dialogs, node) || (!!node.entity && model.showsBuiltControls));
   const plan = node ? model.planOf(node) : null;
   const start = plan?.isStart ? plan : null;
   const canWiden = !!model.config.scope && layers.spot === 'active';

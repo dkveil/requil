@@ -76,7 +76,8 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
     setConceptOn: (conceptId, on) => {
       const { selection, ui } = get();
       const conceptsOff = on ? ui.conceptsOff.filter((id) => id !== conceptId) : [...new Set([...ui.conceptsOff, conceptId])];
-      set({ ui: { ...ui, conceptsOff }, switchState: shownState(selection, { ...ui, conceptsOff }) });
+      const currentOnly = ui.currentOnly && !on;
+      set({ ui: { ...ui, conceptsOff, currentOnly }, switchState: shownState(selection, { ...ui, conceptsOff }) });
       persistUi();
     },
 
@@ -85,6 +86,13 @@ export const createUiActions = (set: StoreSet, get: StoreGet): UiActions => {
       const others = Object.fromEntries(Object.entries(ui.conceptStages).filter(([id]) => id !== conceptId));
       const conceptStages = stageId ? { ...others, [conceptId]: stageId } : others;
       set({ ui: { ...ui, conceptStages }, switchState: shownState(selection, { ...ui, conceptStages }) });
+      persistUi();
+    },
+
+    setCurrentOnly: (isOn) => {
+      const { selection, ui, bundle } = get();
+      const conceptsOff = isOn ? (bundle?.concepts ?? []).map((concept) => concept.id) : [];
+      set({ ui: { ...ui, conceptsOff, currentOnly: isOn }, switchState: shownState(selection, { ...ui, conceptsOff }) });
       persistUi();
     },
 

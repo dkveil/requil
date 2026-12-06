@@ -1,3 +1,4 @@
+export { buildBuiltPrompt, type BuiltPromptInput } from './build-built-prompt';
 export { buildMapBrief } from './build-map-brief';
 export { buildSyncHook, mappingCommands, SYNC_SKILL_NAME } from './build-sync-hook';
 export { mappingLimits, mappingSteps } from './mapping-rules';

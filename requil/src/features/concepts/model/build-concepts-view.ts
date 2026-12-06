@@ -1,4 +1,4 @@
-import { conceptOwners } from '@core/concepts';
+import { conceptOwners, type BuiltState, type PlanConceptCount } from '@core/concepts';
 import type { ConceptDef, ConceptStatus } from '@core/model';
 import type { SwitchEngine, SwitchState } from '@core/switches';
 import type { SwitchesGroupView } from '@features/switches';
@@ -30,6 +30,7 @@ export type ConceptsView = {
   loose: LooseSectionView | null;
   conceptIds: string[];
   isBaselineOnly: boolean;
+  built: BuiltState;
 };
 
 type BuildConceptsViewParams = {
@@ -41,6 +42,9 @@ type BuildConceptsViewParams = {
   openGroups: string[];
   conceptsOff: string[];
   conceptStages: Record<string, string>;
+  planCounts: PlanConceptCount[];
+  built: BuiltState;
+  currentOnly: boolean;
 };
 
 const toBlocks = (sections: ConceptSectionView[]): ConceptBlockView[] => {
@@ -49,7 +53,7 @@ const toBlocks = (sections: ConceptSectionView[]): ConceptBlockView[] => {
   return [...blocks].map(([heading, concepts]) => ({ heading, concepts }));
 };
 
-export const buildConceptsView = ({ concepts, colors, engine, selection, groups, openGroups, conceptsOff, conceptStages }: BuildConceptsViewParams): ConceptsView => {
+export const buildConceptsView = ({ concepts, colors, engine, selection, groups, openGroups, conceptsOff, conceptStages, planCounts, built, currentOnly }: BuildConceptsViewParams): ConceptsView => {
   const owners = conceptOwners(concepts);
   const ownerId = (feature: string) => owners.get(feature)?.id ?? null;
   const sections = concepts.map((concept): ConceptSectionView => {
@@ -65,7 +69,7 @@ export const buildConceptsView = ({ concepts, colors, engine, selection, groups,
       ticked: owned.filter((feature) => !!selection.values[feature]),
       total: owned.length,
       groups: scopeGroups(groups, concept.id, openGroups, (row) => rowMembers(row).some((member) => ownerId(member.id) === concept.id)),
-      stages: buildStageParts({ concept, owned, selection, groups, openGroups }),
+      stages: buildStageParts({ concept, owned, selection, groups, openGroups, counts: planCounts.find((count) => count.conceptId === concept.id) ?? null }),
       shownStage: shownStageOf(concept, conceptStages),
     };
   });
@@ -75,6 +79,7 @@ export const buildConceptsView = ({ concepts, colors, engine, selection, groups,
     blocks: toBlocks(sections),
     loose: looseGroups.length ? { ticked: looseTicked.map((member) => member.id), groups: looseGroups } : null,
     conceptIds: concepts.map((concept) => concept.id),
-    isBaselineOnly: concepts.every((concept) => conceptsOff.includes(concept.id)),
+    isBaselineOnly: (!built.tracks || currentOnly) && concepts.every((concept) => conceptsOff.includes(concept.id)),
+    built,
   };
 };

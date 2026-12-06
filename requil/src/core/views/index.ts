@@ -67,3 +67,4 @@ export type {
 } from './details-config.schema';
 export { detailsConfigIssues, readDetailsConfig } from './read-details-config';
 export { collectEntityArea, collectEntityPlanArea, entityTitle, type EntityArea } from './entity-area';
+export { projectPlanCounts, projectPlanNodes, stageAreas, treeViewKinds, type ProjectPlanNode, type StageArea } from './project-plans';
