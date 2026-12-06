@@ -44,8 +44,8 @@
 [data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(:hover):not(:focus-within):not(:has(> button:first-child[aria-pressed=true])) > .bp-eye[aria-pressed=true]{background:var(--m-surface)}
 [data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row[data-bp-hidden=self]{padding-right:26px}
 [data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row) > :is(.bp-row-more,.bp-eye):hover{background:var(--m-line)}
-#bp-flow-index .bp-list .bp-index-row:is(:has(> .bp-concept-mark > .bp-plan-stage),:has(> .bp-temp-chip)) > button:first-child{flex-shrink:0;max-width:calc(100% - 26px)}
-#bp-flow-index .bp-list .bp-index-row:has(> .bp-temp-chip):has(> .bp-concept-mark > .bp-plan-stage) > button:first-child,#bp-flow-index .bp-list .bp-index-row:has(> .bp-widen):is(:has(> .bp-concept-mark > .bp-plan-stage),:has(> .bp-temp-chip)) > button:first-child{max-width:calc(100% - 52px)}
+#bp-flow-index .bp-list .bp-index-row:is(:has(> .bp-concept-mark > .bp-plan-stage),:has(> .bp-temp-chip)) > button:first-child{flex-shrink:0;max-width:calc(100% - 27px)}
+#bp-flow-index .bp-list .bp-index-row:has(> .bp-temp-chip):has(> .bp-concept-mark > .bp-plan-stage) > button:first-child,#bp-flow-index .bp-list .bp-index-row:has(> .bp-widen):is(:has(> .bp-concept-mark > .bp-plan-stage),:has(> .bp-temp-chip)) > button:first-child{max-width:calc(100% - 54px)}
 [data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:has(> .bp-widen){padding-right:50px}
 [data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row) > button:first-child{flex-grow:0}
 [data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row:not(.bp-all-row) > button:first-child::after{content:"";position:absolute;inset:0;border-radius:inherit}
