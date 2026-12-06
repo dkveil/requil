@@ -15,10 +15,11 @@ import {
   writePlannedEntity,
 } from '@server/project-fs';
 import { flagString, flagValues, type ParsedArgs } from '../parse-args';
+import { runNewStep } from './entity-new-step';
 import { printFindings } from '../print-findings';
 
 const USAGE =
-  'Usage: entity new <project dir> <kind> [--id <id>] [--set key=value ...] | entity set <project dir> <kind/id> [--set key=value ...] [--unset key ...] | entity rm <project dir> <kind/id> [--force]';
+  'Usage: entity new <project dir> <kind> [--id <id>] [--under <kind/id>] [--after <kind/id>] [--set key=value ...] | entity set <project dir> <kind/id> [--set key=value ...] [--unset key ...] | entity rm <project dir> <kind/id> [--force]';
 const ASSIGNMENT_SEPARATOR = '=';
 
 const parseAssignments = (kind: KindDef, assignments: string[]): EntityData => {
@@ -40,6 +41,9 @@ const runNew = (parsed: ParsedArgs) => {
     return 1;
   }
   const data = parseAssignments(readKind(dir, kind), flagValues(parsed, 'set'));
+  const under = flagString(parsed, 'under');
+  const after = flagString(parsed, 'after');
+  if (under || after) return runNewStep({ dir, kind, id: flagString(parsed, 'id') ?? undefined, data, under, after });
   const planned = planEntityCreate(dir, { kind, id: flagString(parsed, 'id') ?? undefined, data });
   if (planned.error != null) {
     if (planned.findings.length) printFindings(planned.findings);

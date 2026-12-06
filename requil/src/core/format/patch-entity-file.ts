@@ -1,4 +1,4 @@
-import { isCollection, isMap, isNode, isScalar, parseDocument, type Document } from 'yaml';
+import { isCollection, isMap, isNode, isScalar, isSeq, parseDocument, type Document } from 'yaml';
 import type { EntityPatch, KindDef, SectionDef } from '@core/model';
 import { isRecord, splitPath } from '@core/data';
 import { blockText, splitBody, type BodyBlock } from './body-blocks';
@@ -41,6 +41,7 @@ const setFrontValue = (document: Document, path: string, value: unknown) => {
     node.comment = current.comment;
     node.commentBefore = current.commentBefore;
   }
+  if (isSeq(current) && current.flow && isSeq(node)) node.flow = true;
   document.setIn(keys, node);
 };
 

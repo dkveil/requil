@@ -1,6 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import path from 'node:path';
 import { readJsonBody, sendJson } from '@server/http';
 import { isEntityId } from '@core/bundle';
+import type { CreatedTreeStep } from '@core/model';
 import {
   deleteEntity,
   entityFileOf,
@@ -13,11 +15,12 @@ import {
   plannedPaths,
   referencedError,
   writePlannedEntity,
+  writeTreeStep,
   type NewEntityInput,
 } from '@server/project-fs';
 import type { ApiHost } from './api-host.types';
-import { EntityDataSchema, EntityPatchSchema, NewEntityBodySchema } from './api-schemas';
-import { findRegistryProject, sendProjectNotFound } from './project-handlers';
+import { CreateTreeStepInputSchema, EntityDataSchema, EntityPatchSchema, NewEntityBodySchema } from './api-schemas';
+import { findRegistryProject, resolveProjectDir, sendProjectNotFound } from './project-handlers';
 import { scheduleIndexRefresh } from './index-refresh';
 import { markServerWrite } from './server-writes';
 
@@ -114,4 +117,17 @@ export const deleteEntityRoute = (params: EntityRouteParams, request: IncomingMe
   deleteEntity(dir, params.kind, params.entityId);
   scheduleIndexRefresh(dir);
   return sendJson(response, 200, { ok: true, referrers });
+};
+
+export const postTreeStepRoute = async ({ host, projectId }: { host: ApiHost; projectId: string }, request: IncomingMessage, response: ServerResponse) => {
+  const parsed = CreateTreeStepInputSchema.safeParse(await readJsonBody(request));
+  if (!parsed.success) return sendJson(response, 400, { error: parsed.error.message });
+  const dir = resolveProjectDir(host, projectId, response);
+  if (!dir) return;
+  const result = writeTreeStep(dir, parsed.data);
+  markServerWrite(result.written.map((file) => path.join(dir, file)));
+  if (result.written.length) scheduleIndexRefresh(dir);
+  if (result.error != null) return sendJson(response, result.status, { error: result.error, written: result.written });
+  const payload: CreatedTreeStep = { kind: parsed.data.kind, id: result.id, written: result.written };
+  return sendJson(response, 201, payload);
 };

@@ -29,9 +29,9 @@ export const TreeViewCanvas = ({ viewId, config }: TreeViewCanvasProps) => {
   const context = useMemo<TreeViewContextValue | null>(
     () =>
       model
-        ? { model, actions, screenRenderer, spot, exits, marks, dialogs, openLink: (link: TreeChipLink, id: string) => navigate({ view: link.view, kind: link.kind, id }) }
+        ? { viewId, model, actions, screenRenderer, spot, exits, marks, dialogs, openLink: (link: TreeChipLink, id: string) => navigate({ view: link.view, kind: link.kind, id }) }
         : null,
-    [model, actions, screenRenderer, spot, exits, marks, dialogs, navigate],
+    [viewId, model, actions, screenRenderer, spot, exits, marks, dialogs, navigate],
   );
   if (!model || !context) return null;
   return (

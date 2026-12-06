@@ -12,6 +12,8 @@ import type {
   EntityPatch,
   PlanAreaInput,
   PlannedArea,
+  CreateTreeStepInput,
+  CreatedTreeStep,
   Finding,
   LayoutState,
   Position,
@@ -84,6 +86,7 @@ export type ProjectActions = {
   patchEntity: (kind: string, id: string, patch: EntityPatch) => Promise<void>;
   createEntity: (kind: string, input: NewEntityRequest) => Promise<string>;
   deleteEntity: (kind: string, id: string, options?: { force?: boolean }) => Promise<void>;
+  createTreeStep: (input: CreateTreeStepInput) => Promise<CreatedTreeStep>;
   createView: (input: CreateViewInput) => Promise<string>;
   renameView: (viewId: string, name: string) => Promise<void>;
   setViewTabGroup: (viewId: string, tabGroup: string | null) => Promise<void>;

@@ -20,6 +20,8 @@
 .bp-plan-action button:focus-visible{outline:2px solid #a1a1aa;outline-offset:1px}
 #bp-node-detail .bp-plan-action{margin-top:6px}
 #bp-node-detail header .bp-plan-action button{font-size:inherit;line-height:inherit;padding:1px 4px}
+#bp-node-detail header .bp-plan-action button:first-child{padding-left:0}
+#bp-node-detail header .bp-plan-action button:first-child:hover{background:transparent}
 #bp-node-detail header .bp-plan-action .bp-plan-badge{margin-top:0}
 #bp-flows-layer .bp-step .bp-plan-action{margin-top:8px;padding-top:6px;border-top:1px dashed #e4e4e7}
 #bp-flow-index .bp-focus-plan{display:flex;align-items:center;gap:6px;margin:2px 6px 6px;padding:4px 4px 4px 8px;border-radius:6px;background:#fafafa}

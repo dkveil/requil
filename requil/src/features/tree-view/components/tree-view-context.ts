@@ -10,6 +10,7 @@ import type { TreeModel } from '../model/tree-model';
 export type ChipTrigger = 'press' | 'click';
 
 export type TreeViewContextValue = {
+  viewId: string;
   model: TreeModel;
   actions: TreeActions;
   screenRenderer: RendererComponent | null;

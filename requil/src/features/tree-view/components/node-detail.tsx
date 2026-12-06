@@ -6,6 +6,7 @@ import type { VisibleEntry } from '../model/tree-structure';
 import { WHO_SEPARATOR } from '../model/tree-who';
 import { HopButton } from './hop-button';
 import { LinkHops } from './link-hops';
+import { NodeStepActions } from './node-step-actions';
 import { PlanAction } from './plan-action';
 import { BuiltMark, PlanBadge } from './plan-marks';
 import { StepContent } from './step-content';
@@ -71,6 +72,7 @@ export const NodeDetail = ({ entry }: NodeDetailProps) => {
           </>
         )}
         <LinkHops node={node} trigger="click" />
+        <NodeStepActions node={node} />
       </div>
     </aside>
   );

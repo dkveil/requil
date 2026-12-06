@@ -3,6 +3,7 @@ import type { IndexEntry } from '../model/index-entries';
 import type { EntryLayers } from '../model/index-layers';
 import { ConceptDot } from './concept-dot';
 import { BuiltMark } from './plan-marks';
+import { stepActionsOf } from './step-actions';
 import { useTreeViewContext } from './tree-view-context';
 
 type IndexLayerRowProps = {
@@ -16,11 +17,11 @@ type IndexLayerRowProps = {
 const ROW_INSET_PX = 4;
 
 export const IndexLayerRow = ({ entry, layers, wideFocus, isMenuOpen, onMenu }: IndexLayerRowProps) => {
-  const { model, actions, marks } = useTreeViewContext();
+  const { model, actions, marks, dialogs } = useTreeViewContext();
   const { labels } = model.config;
   const isHidden = layers.hidden === 'self';
   const node = model.everyNode.find((item) => item.id === entry.id);
-  const hasMenu = !!node && (model.canMarkScope(node) || model.canPlanArea(node));
+  const hasMenu = !!node && (model.canMarkScope(node) || model.canPlanArea(node) || !!stepActionsOf(model, dialogs, node));
   const plan = node ? model.planOf(node) : null;
   const start = plan?.isStart ? plan : null;
   const canWiden = !!model.config.scope && layers.spot === 'active';

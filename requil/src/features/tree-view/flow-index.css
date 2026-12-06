@@ -1,4 +1,10 @@
 #bp-flow-index .bp-list .bp-index-row{display:flex;align-items:center;gap:2px}
+#bp-flow-index .bp-list .bp-add-path{display:flex;align-items:center;gap:6px;margin-top:8px;color:#71717a}
+#bp-flow-index .bp-list .bp-add-path svg{flex:none}
+#bp-node-detail .bp-node-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid #f4f4f5}
+#bp-node-detail .bp-node-actions button{padding:3px 9px;border:1px solid #e4e4e7;border-radius:5px;background:transparent;font:inherit;font-size:12px;color:#3f3f46;cursor:pointer}
+#bp-node-detail .bp-node-actions button:hover{border-color:#a1a1aa;color:#18181b}
+#bp-node-detail .bp-node-actions button:focus-visible{outline:2px solid #a1a1aa;outline-offset:1px}
 #bp-flow-index .bp-list .bp-index-row > button{width:auto;min-width:0}
 #bp-flow-index .bp-list .bp-index-row > button:first-child{flex:1 1 auto;overflow-wrap:anywhere}
 #bp-flow-index .bp-list .bp-index-row > :is(.bp-eye,.bp-show-all,.bp-row-more,.bp-widen){flex:none}
@@ -20,3 +26,9 @@
 [data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row > .bp-concept-mark:focus-visible{outline-color:var(--m-focus)}
 [data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row[data-bp-section]:not(:first-of-type){margin-top:10px}
 [data-bp-theme=minimal] #bp-flow-index .bp-list .bp-index-row[data-bp-spot=exit] > button:first-child{color:var(--m-text-2)}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-add-path{color:var(--m-text-3)}
+[data-bp-theme=minimal] #bp-flow-index .bp-list .bp-add-path:hover{color:var(--m-text)}
+[data-bp-theme=minimal] #bp-node-detail .bp-node-actions{border-top-color:var(--m-line-soft)}
+[data-bp-theme=minimal] #bp-node-detail .bp-node-actions button{border-color:var(--m-line);border-radius:var(--m-radius);font-size:var(--m-fs-small);color:var(--m-text-2)}
+[data-bp-theme=minimal] #bp-node-detail .bp-node-actions button:hover{border-color:var(--m-line-strong);background:var(--m-surface-hover);color:var(--m-text)}
+[data-bp-theme=minimal] #bp-node-detail .bp-node-actions button:focus-visible{outline-color:var(--m-focus)}

@@ -121,6 +121,11 @@ const LabelsSchema = z.object({
   notPlanned: z.string().default('Not planned'),
   changePlan: z.string().default('Change'),
   planFocused: z.string().default('Plan…'),
+  addBelow: z.string().default('Add step below'),
+  addAfter: z.string().default('Add step after'),
+  addTransition: z.string().default('Add transition to…'),
+  addPath: z.string().default('Add a new path'),
+  deleteStep: z.string().default('Delete step'),
 });
 
 const PositionSchema = z.object({ x: z.number(), y: z.number(), z: z.number().positive() });

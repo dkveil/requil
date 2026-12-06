@@ -43,6 +43,8 @@ export const CreatedViewSchema = z.object({ id: z.string() });
 
 export const CreatedConceptSchema = z.object({ id: z.string() });
 
+export const CreatedTreeStepSchema = z.object({ kind: z.string(), id: z.string(), written: z.array(z.string()) });
+
 export const PlannedAreaSchema = z.object({ conceptId: z.string().nullable(), stageId: z.string().nullable(), plannedBy: z.string().nullable(), written: z.array(z.string()) });
 
 export const CreatedAreaConceptSchema = z.object({ id: z.string(), switchId: z.string(), stageId: z.string().nullable() });

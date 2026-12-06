@@ -14,6 +14,8 @@ import type {
   LayoutState,
   PlanAreaInput,
   PlannedArea,
+  CreateTreeStepInput,
+  CreatedTreeStep,
   ProjectPayload,
   RegistryEntry,
   RegistryPayload,
@@ -31,6 +33,7 @@ import {
   CreatedProjectSchema,
   CreatedViewSchema,
   PlannedAreaSchema,
+  CreatedTreeStepSchema,
   ProjectPayloadSchema,
   RegistryPayloadSchema,
 } from './project-api.schema';
@@ -137,6 +140,9 @@ export const createConceptRequest = (projectId: string, input: CreateConceptInpu
 
 export const createAreaConceptRequest = (projectId: string, input: CreateAreaConceptInput): Promise<CreatedAreaConcept> =>
   sendFor(CreatedAreaConceptSchema, `${projectUrl(projectId)}/concepts-from-area`, 'POST', input);
+
+export const createTreeStepRequest = (projectId: string, input: CreateTreeStepInput): Promise<CreatedTreeStep> =>
+  sendFor(CreatedTreeStepSchema, `${projectUrl(projectId)}/tree-steps`, 'POST', input);
 
 export const planAreaRequest = (projectId: string, input: PlanAreaInput): Promise<PlannedArea> =>
   sendFor(PlannedAreaSchema, `${projectUrl(projectId)}/area-plan`, 'POST', input);

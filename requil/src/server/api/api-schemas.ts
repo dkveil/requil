@@ -81,6 +81,15 @@ export const CreateAreaConceptInputSchema = z.object({
   newStage: z.string().optional(),
 });
 
+export const CreateTreeStepInputSchema = z.object({
+  kind: z.string(),
+  id: z.string().optional(),
+  data: EntityDataSchema.default({}),
+  parent: z.object({ kind: z.string(), id: z.string(), field: z.string(), after: z.string().optional() }).optional(),
+  orderAfter: z.string().optional(),
+  targetAnchor: z.object({ kind: z.string(), id: z.string(), field: z.string(), value: z.string().min(1) }).optional(),
+});
+
 export const PlanAreaInputSchema = z.object({
   entry: z.object({ kind: z.string(), id: z.string() }),
   name: z.string().optional(),

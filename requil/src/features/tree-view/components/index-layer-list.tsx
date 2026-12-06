@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useRowOverlay } from '../hooks/use-row-overlay';
 import type { IndexEntry } from '../model/index-entries';
 import { entryLayers, type FocusBounds } from '../model/index-layers';
+import { AddPathButton } from './add-path-button';
 import { FocusPlan } from './focus-plan';
 import { IndexLayerRow } from './index-layer-row';
 import { IndexRowOverlays } from './index-row-overlays';
@@ -39,6 +40,7 @@ export const IndexLayerList = ({ spotlight, hidden, entries, bounds, wideFocus }
           onMenu={(trigger) => overlays.toggleMenu(entry.id, trigger)}
         />
       ))}
+      <AddPathButton />
       <IndexRowOverlays overlays={overlays} />
     </>
   );

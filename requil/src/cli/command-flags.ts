@@ -23,7 +23,7 @@ export const COMMAND_FLAGS: Record<string, string[]> = {
   'map-brief': ['repo', 'since'],
   hook: ['repo', 'format', 'out', 'force'],
   pack: ['samples', 'skip-existing', 'dry-run'],
-  entity: ['id', 'set', 'unset', 'force'],
+  entity: ['id', 'set', 'unset', 'force', 'under', 'after'],
   skills: ['project', 'user', 'agent', 'link', 'force', 'dry-run'],
 };
 

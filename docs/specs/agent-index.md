@@ -118,12 +118,12 @@ node bin/requil.mjs new <target directory> --id <id> --name <name> [--template <
 The commands that create and delete one entity (the same planner and guard as the app's entity routes, [format.md](format.md) "App API"):
 
 ```
-node bin/requil.mjs entity new <project dir> <kind> [--id <id>] [--set key=value ...]
+node bin/requil.mjs entity new <project dir> <kind> [--id <id>] [--under <kind/id>] [--after <kind/id>] [--set key=value ...]
 node bin/requil.mjs entity set <project dir> <kind/id> [--set key=value ...] [--unset key ...]
 node bin/requil.mjs entity rm <project dir> <kind/id> [--force]
 ```
 
-- `entity new`: the id from `--id` or a slug of the title field, made unique; `--set` may repeat, a list field takes comma-separated values. Validated like `check`: errors print the findings and end with exit code 1, as do an existing id and an unknown kind; nothing is written then. Otherwise the file and the `_order.yaml` line are written and the index is refreshed.
+- `entity new`: the id from `--id` or a slug of the title field, made unique; `--set` may repeat, a list field takes comma-separated values. Validated like `check`: errors print the findings and end with exit code 1, as do an existing id and an unknown kind; nothing is written then. Otherwise the file and the `_order.yaml` line are written and the index is refreshed. `--under <kind/id>` adds it as a child of that entity in the same validated write: appended to the parent's `children` field for its kind (or, without one, the new entity's `ref` field with `parent: true` is set to the parent); `--after <kind/id>` places it right after that sibling in the parent's list (the parent is found from the sibling when `--under` is missing), or, for a root, right after it in `_order.yaml`. An unknown parent or sibling, or a parent that cannot hold the kind, is exit code 1.
 - `entity set`: the same patch as the app's entity patch route (`patchEntityFile`: only the named keys and sections change, the flow style of the front matter is kept), validated against the errors of that entity the way `entity new` is; errors print the findings and end with exit code 1, nothing is written. A missing entity is exit code 1. The index is refreshed after a change.
 - `entity rm`: refused with exit code 1 and the list of referrers while other entities point at the entity (any relation except `mention`), unless `--force`; an unknown entity is exit code 1. The index is refreshed after a delete.
 

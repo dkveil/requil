@@ -51,6 +51,14 @@ export type PlanAreaInput = {
   remove?: boolean;
 };
 
+export type TreeStepParent = { kind: string; id: string; field: string; after?: string };
+
+export type TreeStepAnchor = { kind: string; id: string; field: string; value: string };
+
+export type CreateTreeStepInput = { kind: string; id?: string; data: EntityData; parent?: TreeStepParent; orderAfter?: string; targetAnchor?: TreeStepAnchor };
+
+export type CreatedTreeStep = { kind: string; id: string; written: string[] };
+
 export type PlannedArea = { conceptId: string | null; stageId: string | null; plannedBy: string | null; written: string[] };
 
 export type ConceptBrief = { text: string };

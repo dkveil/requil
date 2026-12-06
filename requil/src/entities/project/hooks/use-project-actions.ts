@@ -20,6 +20,7 @@ export const useProjectActions = (): ProjectActions =>
       patchEntity: state.patchEntity,
       createEntity: state.createEntity,
       deleteEntity: state.deleteEntity,
+      createTreeStep: state.createTreeStep,
       createView: state.createView,
       renameView: state.renameView,
       setViewTabGroup: state.setViewTabGroup,
